@@ -2893,6 +2893,9 @@ In code (constructors / generator):
   first artifact's metrics and source counts against each case's expected
   counts. Both require warning-free acceptance in Verilator, both Yosys
   plans and Icarus for every artifact.
+- `output_assignment_macros` changes the emitted assignment keyword in
+  ordinary DUT output drives. Each module scopes its own macro
+  definitions, and the metric counts actual invocations in each arm.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

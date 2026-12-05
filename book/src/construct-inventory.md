@@ -285,6 +285,14 @@ census counts each file containing several module definitions as
 primitive declarations, with generate loops for wide wires. The census
 counts files that contain those declarations under `hier.gate_primitive`.
 
+## Preprocessor macros
+
+`--output-assignment-macros` emits conditional directives, macro
+definitions and undefinitions around driven modules. The census records
+the physical backtick tokens. The module metric counts the output
+assignment invocations, while the preprocessor expands their aliases
+into `assign`. [Output assignment macros](knobs.md#output-assignment-macros)
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,

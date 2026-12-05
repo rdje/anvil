@@ -1123,9 +1123,45 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7h.3 — gate system functions`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7i`
-  Status: `pending`
+  Status: `active`
   Goal: `Preprocessor and attributes.`
-  Acceptance: `An emission pass that wraps existing output with directives and macros, and attributes chosen so they cannot change validity. The generator stays deterministic, and `include needs a file on disk, so decide what that means for an artifact.`
+  Acceptance: `Wrap existing output with directives and macros and preserve its behavior. Attach synthesis attributes where they leave the generated design valid. Keep output deterministic, and give includes a portable artifact contract.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7i.1`, `CAPABILITY-BREADTH-EXPANSION.7i.2`, `CAPABILITY-BREADTH-EXPANSION.7i.3`, `CAPABILITY-BREADTH-EXPANSION.7i.4`, `CAPABILITY-BREADTH-EXPANSION.7i.5`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7i.1`
+  Status: `done`
+  Goal: `Render ordinary DUT output assignments through locally defined macros.`
+  Acceptance: `Expose a default-off CLI/config/MCP option. Exercise direct and nested macros and conditional preprocessing, undefine local names, count actual invocations and prove that preprocessing recovers the original output assignments.`
+  Verification: `2026-12-06. Five cases match exact CLI/config/MCP sources and introspection. They retain 2 short-alias, 2 nested, 6 direct, 6 specialized and 16 grouped invocations. The metrics and independent token census agree on all 32. The raw sources recover the prior assignments when macro definitions are removed and their invocations are replaced. Icarus preprocessing independently recovers every nonblank line of the disabled source in six runs, including the split hierarchy and the exact mdBook example. The portless child has zero invocations. A sentinel after the sources confirms that all five macro names are undefined. Removing the base keyword changes the preprocessed source and fails Icarus compilation. All 24 Verilator, Yosys and Icarus tool operations pass without warnings. The focused count test and six canonical export byte comparisons pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7i.1 — emit output assignment macros`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7i.2`
+  Status: `pending`
+  Goal: `Emit compilation directives around generated DUT modules.`
+  Acceptance: `Exercise default net type, time scale, resetall, logical source locations and cell boundaries while preserving generated DUT behavior. Check the compilation-unit boundaries in split and grouped output.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7i.3`
+  Status: `pending`
+  Goal: `Emit a synthesis keep attribute on ordinary generated logic.`
+  Acceptance: `Select a live declaration, preserve the design behavior, count the actual attribute and verify tool acceptance.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7i.4`
+  Status: `pending`
+  Goal: `Deliver a generated include with its ordinary DUT artifact.`
+  Acceptance: `Declare where the header lives and how consumers open it. Keep the header and its references portable, deterministic and within the artifact's repository-volume workspace.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7i.5`
+  Status: `pending`
+  Goal: `Gate emitted directives, macros and attributes.`
+  Acceptance: `Compare physical artifacts and metrics, verify required tool columns, and provide a negative control and mdBook replay.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1147,6 +1183,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Status: `pending`
   Goal: `Spelling variety.`
   Acceptance: `reg, const, var, literal forms, compound assignment, always @*, static functions and more. Lowest value, so add only alongside CAPABILITY-PROPOSALS.1, where a spelling pair is an oracle.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.8`
+  Status: `deferred`
+  Goal: `Run full verification for the agreed DUT construct expansion.`
+  Acceptance: `After the agreed implementation leaves through .7k and any accepted .7l work have landed, run the pinned CI-equivalent checks and replay the installed downstream family gates. Record passed and failed verification separately from slice results.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1243,10 +1286,15 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 8 | `CAPABILITY-BREADTH-EXPANSION.7h.1` | `done` | Use elaboration-time width queries. |
 | 8.1 | `CAPABILITY-BREADTH-EXPANSION.7h.2` | `done` | Emit combinational bit queries. |
 | 8.2 | `CAPABILITY-BREADTH-EXPANSION.7h.3` | `done` | Four DUTs retain all five functions and pass all four tool columns. |
-| 9 | `CAPABILITY-BREADTH-EXPANSION.7i` | `pending` | No directive appears today. |
+| 9.1 | `CAPABILITY-BREADTH-EXPANSION.7i.1` | `done` | All three expansion forms recover the original assignment tokens. |
+| 9.2 | `CAPABILITY-BREADTH-EXPANSION.7i.2` | `pending` | Emit compilation directives. |
+| 9.3 | `CAPABILITY-BREADTH-EXPANSION.7i.3` | `pending` | Emit synthesis attributes. |
+| 9.4 | `CAPABILITY-BREADTH-EXPANSION.7i.4` | `pending` | Bundle a portable include. |
+| 9.5 | `CAPABILITY-BREADTH-EXPANSION.7i.5` | `pending` | Gate retained directives, macros and attributes. |
 | 10 | `CAPABILITY-BREADTH-EXPANSION.7j` | `pending` | The lanes already write them. |
 | 11 | `CAPABILITY-BREADTH-EXPANSION.7k` | `pending` | Needs the per-tool plan. |
 | 12 | `CAPABILITY-BREADTH-EXPANSION.7l` | `pending` | Lowest value. |
+| 12.1 | `CAPABILITY-BREADTH-EXPANSION.8` | `deferred` | Verify the agreed feature set after implementation. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6d` | `done` | **Every construct ruled.** 12 groups accepted in order, 9 declined with what would reopen them. The first pick is flop forms. |
 | — | `CAPABILITY-BREADTH-EXPANSION.1` | `superseded` | By `.6d`: its version-distinctive premise does not hold. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6b` | `done` | **Every missing construct probed through every tool.** 110 of 175 rows pass all three, none is version-distinctive, and three real tool bugs turned up. |
@@ -1437,6 +1485,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.1` | CLI/config/MCP parity, token census, actual preprocessing, macro scope and missing-keyword controls, and downstream acceptance. | 32 invocations across five cases, six exact preprocessing comparisons, 24 clean tool operations and six unchanged canonical RTL exports. The missing keyword causes a compile failure. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7h.3` | Exact mdBook commands for both emission gates, source/metrics comparison, changed predicate, shifted seed and skipped tools. | 187 system function calls, 52 warning-free tool operations across both gates, four shifted-seed gaps and both skip options refused. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7h.2` | Seven CLI/config/MCP cases, independent census, node-driver checks, ordinary differential simulation and exhaustive Icarus vectors. | 484 queries, 28 tool operations, 262,128 four-state checks and 1,536 unmasked binary tokens. The changed one-hot predicate fails. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7h.1` | Six CLI/config/MCP cases, independent token census, original RTL normalization, paired specialized Icarus runs and differential simulation. | 19 $bits and two $clog2 queries, 24 tool operations, 4,356 paired four-state vectors and 768 unmasked binary tokens. Replacing the width query with a fixed value fails the specialization check. |
@@ -1552,6 +1601,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7i.1` | `CAPABILITY-BREADTH-EXPANSION.7i.1 — emit output assignment macros` | Uses locally defined and undefined macro aliases for ordinary output assignments. |
 | `CAPABILITY-BREADTH-EXPANSION.7h.3` | `CAPABILITY-BREADTH-EXPANSION.7h.3 — gate system functions` | Requires matching retained function counts and warning-free acceptance in all four tool columns. |
 | `CAPABILITY-BREADTH-EXPANSION.7h.2` | `CAPABILITY-BREADTH-EXPANSION.7h.2 — emit combinational bit queries` | Emits appropriately sized population counts and one-hot queries through ordinary combinational cones. |
 | `CAPABILITY-BREADTH-EXPANSION.7h.1` | `CAPABILITY-BREADTH-EXPANSION.7h.1 — emit output width queries` | Sizes forwarding declarations with $bits and reports actual $bits and $clog2 width queries. |

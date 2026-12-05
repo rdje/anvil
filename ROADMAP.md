@@ -932,6 +932,10 @@ operand value, and the one-hot predicates return one bit.
 `.7h.3` gates the retained source and metrics for all five system
 functions through Verilator, both Yosys plans and Icarus.
 
+`CAPABILITY-BREADTH-EXPANSION.7i.1` adds local preprocessor macros for
+DUT output assignments. The remaining `.7i` leaves cover compilation
+directives, attributes, portable includes and a combined gate.
+
 ## Phase 5b — Synthesizable aggregates (done)
 
 **Status:** done as of 2026-05-18 (exit criteria met and banked at

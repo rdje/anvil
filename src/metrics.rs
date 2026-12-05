@@ -106,6 +106,9 @@ pub struct Metrics {
     /// Elaboration-time `$clog2` queries sizing guarded power table indices.
     #[serde(default)]
     pub num_emitted_clog2_width_queries: usize,
+    /// Macro invocations that expand to an output assignment keyword.
+    #[serde(default)]
+    pub num_emitted_output_assignment_macros: usize,
     /// Generated loop headers that declare their genvar inline.
     #[serde(default)]
     pub num_emitted_inline_genvars: usize,
@@ -751,6 +754,9 @@ pub struct DesignMetrics {
     /// Power table index width queries across emitted definitions.
     #[serde(default)]
     pub num_emitted_clog2_width_queries: usize,
+    /// Output assignment macro invocations across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_output_assignment_macros: usize,
     /// Inline genvar declarations across module definitions.
     #[serde(default)]
     pub num_emitted_inline_genvars: usize,
@@ -1421,6 +1427,7 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
         num_emitted_packed_output_unions: generate.packed_output_unions,
         num_emitted_bits_width_queries: generate.bits_width_queries,
         num_emitted_clog2_width_queries: generate.clog2_width_queries,
+        num_emitted_output_assignment_macros: generate.output_assignment_macros,
         num_emitted_inline_genvars: generate.inline_genvars,
         num_emitted_bare_generate_constructs: generate.bare_constructs,
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,
@@ -2008,6 +2015,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_emitted_packed_output_unions: generate.packed_output_unions,
         num_emitted_bits_width_queries: generate.bits_width_queries,
         num_emitted_clog2_width_queries: generate.clog2_width_queries,
+        num_emitted_output_assignment_macros: generate.output_assignment_macros,
         num_emitted_inline_genvars: generate.inline_genvars,
         num_emitted_bare_generate_constructs: generate.bare_constructs,
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,

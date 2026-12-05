@@ -1595,9 +1595,13 @@ for lab, det, gate, src in [
     fam("Sequential", lab, det, gate, src)
 
 # --- preprocessor
+OUTPUT_ASSIGNMENT_DIRECTIVES = {"define", "ifdef", "ifndef", "else", "elsif", "endif", "undef"}
 for d in "define ifdef ifndef else elsif endif include default_nettype timescale resetall undef undefineall pragma line celldefine endcelldefine unconnected_drive nounconnected_drive begin_keywords end_keywords".split():
-    fam("Preprocessor", f"`` `{d} ``", f"pp.`{d}", "", "no literal in any emitter")
-fam("Preprocessor", "any macro use `` `NAME ``", "pp.ANY", "", "the scan reports every backtick token; see totals")
+    if d in OUTPUT_ASSIGNMENT_DIRECTIVES:
+        fam("Preprocessor", f"`` `{d} ``", f"pp.`{d}", "output_assignment_macros", "sv.rs scopes output assignment macros around each driven module")
+    else:
+        fam("Preprocessor", f"`` `{d} ``", f"pp.`{d}", "", "no literal in any emitter")
+fam("Preprocessor", "any macro use `` `NAME ``", "pp.ANY", "output_assignment_macros", "sv.rs emit_output_assignments expands a keyword alias")
 
 # --- attributes
 fam("Attributes", "`(* ... *)` attribute instance", "attr.attribute_instance", "", "no literal; verified by regex over the normalized token stream")

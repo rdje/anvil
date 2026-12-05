@@ -1439,6 +1439,9 @@ pub struct Config {
     /// Derive output forwarding widths with an elaboration-time `$bits` query.
     #[serde(default)]
     pub output_bits_width: bool,
+    /// Emit DUT output assignments through locally defined preprocessor macros.
+    #[serde(default)]
+    pub output_assignment_macros: bool,
 
     /// Phase 6 (advanced motifs). Probability that the free-standing
     /// single-module lane builds a rules-first generated-encoding FSM
@@ -1693,6 +1696,7 @@ impl Default for Config {
             output_generate_form: OutputGenerateForm::default(),
             packed_union_output_drives: false,
             output_bits_width: false,
+            output_assignment_macros: false,
             fsm_prob: default_fsm_prob(),
             fsm_mealy_prob: default_fsm_mealy_prob(),
             fsm_state_enum: false,
@@ -2459,6 +2463,9 @@ impl Config {
         if let Some(v) = o.output_bits_width {
             self.output_bits_width = v;
         }
+        if let Some(v) = o.output_assignment_macros {
+            self.output_assignment_macros = v;
+        }
         if let Some(v) = o.fsm_prob {
             self.fsm_prob = v;
         }
@@ -2609,6 +2616,7 @@ pub struct Overrides {
     pub output_generate_form: Option<OutputGenerateForm>,
     pub packed_union_output_drives: Option<bool>,
     pub output_bits_width: Option<bool>,
+    pub output_assignment_macros: Option<bool>,
     pub fsm_prob: Option<f64>,
     pub fsm_mealy_prob: Option<f64>,
     pub fsm_state_enum: Option<bool>,
@@ -2892,6 +2900,7 @@ fn knob_group(name: &str) -> &'static str {
             return "duplication"
         }
         "width_parameterization_prob" | "output_bits_width" => return "parameterization",
+        "output_assignment_macros" => return "preprocessor",
         "two_state_outputs" | "integer_output_type" | "packed_union_output_drives" => {
             return "port_types"
         }
@@ -3272,6 +3281,7 @@ mod tests {
             output_generate_form: Some(OutputGenerateForm::If),
             packed_union_output_drives: Some(true),
             output_bits_width: Some(true),
+            output_assignment_macros: Some(true),
             fsm_prob: Some(0.937),
             fsm_mealy_prob: Some(0.937),
             fsm_state_enum: Some(true),
@@ -3353,6 +3363,7 @@ mod tests {
         fields.remove("direct_packed_array_ports");
         fields.remove("packed_union_output_drives");
         fields.remove("output_bits_width");
+        fields.remove("output_assignment_macros");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
@@ -3369,6 +3380,7 @@ mod tests {
         assert!(!cfg.direct_packed_array_ports);
         assert!(!cfg.packed_union_output_drives);
         assert!(!cfg.output_bits_width);
+        assert!(!cfg.output_assignment_macros);
     }
 
     #[test]

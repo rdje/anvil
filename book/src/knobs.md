@@ -745,6 +745,32 @@ target/release/anvil --seed 42 --min-inputs 4 --max-inputs 4 --min-width 1 --max
 breaks the count down by name. Use `node_drivers` to see the operand
 reference and result width of a particular query.
 
+### Output assignment macros
+
+Enable `--output-assignment-macros` or set `"output_assignment_macros": true`
+to spell each generated output assignment keyword as `` `ANVIL_DUT_ASSIGN ``.
+Conditional directives choose a direct expansion, a one-step alias or a
+two-step alias according to the number of driven outputs modulo three.
+Each expansion produces the original `assign` keyword with the same
+operands. The setting consumes no random choices.
+
+Each driven module defines its macros before the header and undefines
+them after `endmodule`. Reserve the `ANVIL_DUT_ASSIGN` macro prefix for
+generated HDL when supplying additional compiler definitions.
+`num_emitted_output_assignment_macros` counts each written output
+assignment, including both arms of an output generate construct.
+
+<!-- book-test: skip — runs the local CLI and Icarus preprocessor -->
+```bash
+mkdir -p .cache/scratch
+target/release/anvil --seed 42 --min-inputs 2 --max-inputs 2 \
+  --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 \
+  --max-depth 2 --flop-prob 0 --output-assignment-macros \
+  > .cache/scratch/output-macros.sv
+iverilog -g2012 -E -o .cache/scratch/output-macros-expanded.sv \
+  .cache/scratch/output-macros.sv
+```
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks

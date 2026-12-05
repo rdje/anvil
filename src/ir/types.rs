@@ -193,6 +193,8 @@ pub struct Module {
     pub(crate) packed_union_output_drives: bool,
     /// Size each original output forwarding declaration with `$bits`.
     pub(crate) output_bits_width: bool,
+    /// Emit output assignments with a locally defined preprocessor keyword alias.
+    pub(crate) output_assignment_macros: bool,
     /// Declare generated loop iterators in their `for` headers.
     pub(crate) inline_genvar: bool,
     /// Emit generate constructs without explicit region delimiters.

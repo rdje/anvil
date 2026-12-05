@@ -28587,3 +28587,9 @@ comparison. It counts function names directly in the emitted HDL and uses
 the retained metrics for a separate count. The width-query case covers
 output forwarding and guarded power table widths together. Three bit-query
 cases require the complete set of predicates and counts in each strategy.
+
+The output assignment macro option is a rendering choice after generation.
+The driven output count selects direct, one-step or two-step expansion
+without an RNG draw. Macro definitions and undefinitions bracket each
+driven module, so combined and split designs expand the same assignment
+tokens. The count includes both written arms of a generated output region.
