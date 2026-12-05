@@ -166,7 +166,10 @@ emit `always_ff @(negedge clk or negedge rst_n)` with the default reset.
 FSMs and memories use the declared edge of `Module.clock`.
 
 A module with only resetless flops can set `Module.clock` and leave
-`Module.reset` unset when it uses one implicit domain.
+`Module.reset` unset when it uses one implicit domain. The RTL leaves these
+flops uninitialized. A four-state simulator reads `x` until the active edge
+captures a defined D value. If D still depends on unknown state, the clock
+edge can leave Q unknown.
 
 Run `anvil::ir::validate::validate` on a caller-built module before emission.
 It checks each flop's domain index and requires a one-bit clock input for
