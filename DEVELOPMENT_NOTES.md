@@ -28269,3 +28269,7 @@ The opt-in guarded roll uses the shared scalar picker before the
 signed roll, on widths two through eight. Zero skips the roll.
 The branch chooses guarded division, remainder, square and cube with
 equal probability. Guarded remainder rejects an operand paired with itself.
+
+Schema `1.38` counts the retained `Guarded` and `Power` nodes as
+`num_guarded_arithmetic_gates`. Each emitted definition contributes once
+to the design total. The individual counts remain available in `gates_by_kind`.

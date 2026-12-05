@@ -36,6 +36,9 @@ pub struct Metrics {
     /// Retained signed scalar gates.
     #[serde(default)]
     pub num_signed_gates: usize,
+    /// Retained guarded division, remainder, square and cube gates.
+    #[serde(default)]
+    pub num_guarded_arithmetic_gates: usize,
     pub num_constants: usize,
     pub num_primary_inputs: usize,
     pub num_flop_q_refs: usize,
@@ -605,6 +608,9 @@ pub struct DesignMetrics {
     /// Retained signed scalar gates across emitted module definitions.
     #[serde(default)]
     pub num_signed_gates: usize,
+    /// Retained guarded arithmetic gates across emitted module definitions.
+    #[serde(default)]
+    pub num_guarded_arithmetic_gates: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1188,6 +1194,8 @@ pub fn compute(m: &Module) -> Metrics {
             Node::Gate { op, operands, .. } => {
                 out.num_gates += 1;
                 out.num_signed_gates += usize::from(matches!(op, GateOp::Signed(_)));
+                out.num_guarded_arithmetic_gates +=
+                    usize::from(matches!(op, GateOp::Guarded(_) | GateOp::Power(_)));
                 let kind = gate_kind_name(*op).to_string();
                 *out.gates_by_kind.entry(kind.clone()).or_insert(0) += 1;
 
@@ -1633,6 +1641,18 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
     // CAPABILITY-BREADTH-EXPANSION.2b (decision 0024): modules carrying a Mealy FSM.
     let num_mealy_fsm_modules = count_modules_with(|c| c.num_mealy_fsms);
 
+    let mut num_signed_gates = 0;
+    let mut num_guarded_arithmetic_gates = 0;
+    for node in design.modules.iter().flat_map(|module| &module.nodes) {
+        if let Node::Gate { op, .. } = node {
+            match op {
+                GateOp::Signed(_) => num_signed_gates += 1,
+                GateOp::Guarded(_) | GateOp::Power(_) => num_guarded_arithmetic_gates += 1,
+                _ => {}
+            }
+        }
+    }
+
     let mut out = DesignMetrics {
         design: design.top.clone(),
         num_sync_reset_flops: design
@@ -1652,20 +1672,8 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
             .map(|module| count_flops_by_reset_kind(module, ResetKind::None))
             .sum(),
         num_enabled_flops: design.modules.iter().map(count_enabled_flops).sum(),
-        num_signed_gates: design
-            .modules
-            .iter()
-            .flat_map(|module| &module.nodes)
-            .filter(|node| {
-                matches!(
-                    node,
-                    Node::Gate {
-                        op: GateOp::Signed(_),
-                        ..
-                    }
-                )
-            })
-            .count(),
+        num_signed_gates,
+        num_guarded_arithmetic_gates,
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,
@@ -4505,6 +4513,65 @@ mod tests {
             serde_json::from_value::<DesignMetrics>(old_design)
                 .unwrap()
                 .num_signed_gates,
+            0
+        );
+    }
+
+    #[test]
+    fn metrics_count_retained_guarded_arithmetic() {
+        use crate::ir::{GuardedOp, PowerExponent};
+
+        let mut module = Module {
+            name: "guarded_arithmetic".into(),
+            ..Module::default()
+        };
+        module.nodes.extend([
+            Node::Constant { width: 4, value: 6 },
+            Node::Constant { width: 4, value: 2 },
+        ]);
+        for (op, operands) in [
+            (GateOp::Guarded(GuardedOp::Divide), vec![0, 1]),
+            (GateOp::Guarded(GuardedOp::Remainder), vec![0, 1]),
+            (GateOp::Power(PowerExponent::Square), vec![0]),
+            (GateOp::Power(PowerExponent::Cube), vec![1]),
+            (GateOp::Signed(SignedOp::Add), vec![0, 1]),
+        ] {
+            module.intern_gate(op, operands, 4, DepSet::new());
+        }
+
+        let metrics = compute(&module);
+        assert_eq!(metrics.num_signed_gates, 1);
+        assert_eq!(metrics.num_guarded_arithmetic_gates, 4);
+        for kind in ["guarded_div", "guarded_rem", "square", "cube"] {
+            assert_eq!(metrics.gates_by_kind[kind], 1);
+        }
+        let design = compute_design(&Design {
+            top: module.name.clone(),
+            modules: vec![module],
+        });
+        assert_eq!(design.num_signed_gates, 1);
+        assert_eq!(design.num_guarded_arithmetic_gates, 4);
+
+        let mut old_module = serde_json::to_value(metrics).unwrap();
+        old_module
+            .as_object_mut()
+            .unwrap()
+            .remove("num_guarded_arithmetic_gates");
+        assert_eq!(
+            serde_json::from_value::<Metrics>(old_module)
+                .unwrap()
+                .num_guarded_arithmetic_gates,
+            0
+        );
+        let mut old_design = serde_json::to_value(design).unwrap();
+        old_design
+            .as_object_mut()
+            .unwrap()
+            .remove("num_guarded_arithmetic_gates");
+        assert_eq!(
+            serde_json::from_value::<DesignMetrics>(old_design)
+                .unwrap()
+                .num_guarded_arithmetic_gates,
             0
         );
     }

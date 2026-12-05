@@ -2840,6 +2840,8 @@ In code (constructors / generator):
 - `guarded_arithmetic_prob` chooses the four guarded forms through the
   shared scalar picker at widths two through eight. The default skips
   the roll in both builders.
+- `num_guarded_arithmetic_gates` counts retained `Guarded` and `Power`
+  nodes in each module and across each design's emitted definitions.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

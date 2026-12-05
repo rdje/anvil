@@ -1652,13 +1652,13 @@ other five remain `active` with a design-first `.1` ADR frontier:
    reset, falling-edge clocks, resetless flops and explicit enables.
    Their retained counts are covered by `--flop-forms-gate`.
    Signed scalar generation is opt-in across all three construction
-   strategies. Schema `1.37` reports retained signed gates, and
+   strategies. Introspection reports retained signed gates, and
    `--signed-operators-gate` checks all eight forms within each strategy.
    The signed syntax is documented in the
    [construct inventory](book/src/construct-inventory.md). Guarded division,
    remainder and constant powers are available through the authored IR and
-   the opt-in `guarded_arithmetic_prob` setting. Retained metrics and a focused
-   tool gate are next in the
+   the opt-in `guarded_arithmetic_prob` setting. Schema `1.38` reports retained
+   guarded operations. A focused tool gate is next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

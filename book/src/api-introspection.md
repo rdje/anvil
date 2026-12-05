@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.37",
+  "schema_version": "1.38",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -52,6 +52,7 @@ Every document is a thin, versioned envelope:
                         "num_resetless_flops": 0,
                         "num_enabled_flops": 0,
                         "num_signed_gates": 0,
+                        "num_guarded_arithmetic_gates": 0,
                         "gates_by_kind": { "…": "…" } },
     "coverage_readout": { "knob_fire_rates": { "…": "…" }, "category_fire_rates": { "…": "…" },
                           "gate_kind_histogram": { "…": "…" } }
@@ -62,7 +63,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.37`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.38`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -124,6 +125,14 @@ Two reading notes worth carrying:
   most one packed-aggregate layout whose input and output groups are
   independently optional, so `2` means both halves of the interface were
   projected and `1` means one was.
+
+### Retained guarded arithmetic (schema `1.38`)
+
+`num_guarded_arithmetic_gates` counts the settled `guarded_div`, `guarded_rem`,
+`square` and `cube` gates. Read `module_metrics.gates_by_kind` for the individual
+operation counts. `design_metrics.num_guarded_arithmetic_gates` sums each
+emitted module definition once, including definitions reused by several
+instances. Older metric reports read back with zero when the count is absent.
 
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
@@ -259,7 +268,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.37`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.38`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

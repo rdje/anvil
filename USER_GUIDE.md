@@ -203,6 +203,8 @@ shift. Examples:
   shows the operation breakdown, and a design counts each emitted
   module definition once. Signed comparisons take equal-width operands
   and produce one bit.
+- `num_guarded_arithmetic_gates` counts retained guarded division, remainder,
+  square and cube gates. A design counts each emitted module definition once.
 - At effective `operand-unique` and above, `operand_duplication_rate < 1.0`
   keeps Add and Mul operand IDs distinct during construction and settled rewrites.
 - Raising `max_ast_instances` should raise `max_gate_ast_multiplicity`.

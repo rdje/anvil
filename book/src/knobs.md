@@ -511,13 +511,14 @@ choice selects one of its four forms uniformly.
 
 The divisor guard changes zero to one and preserves every other defined
 divisor. Squares and cubes use elaborated tables and keep the result's
-low bits. The settled `gates_by_kind` counters report `guarded_div`,
-`guarded_rem`, `square` and `cube`. Knob attempts and fires count
+low bits. `num_guarded_arithmetic_gates` sums the settled `gates_by_kind`
+counts for `guarded_div`, `guarded_rem`, `square` and `cube`. Design totals
+count each emitted module definition once. Knob attempts and fires count
 construction choices before cleanup.
 
-At seed 42, this four-bit run retains three division gates and three
-square gates. Cleanup and the seed determine which of the four forms
-remain in a single module.
+At seed 42, this four-bit run reports `num_guarded_arithmetic_gates = 6`
+from three division gates and three square gates. Cleanup and the seed
+determine which of the four forms remain in a single module.
 
 <!-- book-test: skip — runs the local CLI and writes an RTL sample -->
 ```bash
@@ -1793,7 +1794,7 @@ which are bugs worth investigating.
 | `min_coefficient` / `max_coefficient` | `constants_by_width` distribution                  |
 | `const_shift_amount_prob`     | `gates_by_kind["shl"]` / `gates_by_kind["shr"]` constants  |
 | `signed_arithmetic_prob`      | `num_signed_gates` and the signed entries in `gates_by_kind` |
-| `guarded_arithmetic_prob`     | `guarded_div`, `guarded_rem`, `square` and `cube` in `gates_by_kind` |
+| `guarded_arithmetic_prob`     | `num_guarded_arithmetic_gates` and the four guarded entries in `gates_by_kind` |
 | `gate_shift_weight`           | `gates_by_kind["shl"]` + `gates_by_kind["shr"]`            |
 | `const_comparand_prob`        | `gates_by_kind["eq"]` with width-1 constants               |
 | `min_comparand` / `max_comparand` | `constants_by_width` at the comparison operand width   |
