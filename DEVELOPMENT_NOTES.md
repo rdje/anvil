@@ -28074,3 +28074,8 @@ into bits with different enable behavior.
 Matching D inputs establish equal captured values only after a clock
 transition. An exact identity proof uses a shared reset value as its base
 case. Resetless register pairs retain their independent startup state.
+
+Differential simulation places the initial value for a resetless register
+in the Icarus copy, within the module that updates it. The emitter's
+unconditional flop block identifies those registers. Synchronous-reset
+blocks start with their reset condition and receive the normal reset drive.

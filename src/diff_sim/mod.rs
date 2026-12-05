@@ -409,7 +409,7 @@ fn simulator_step(tool: &str, command: &mut Command, binary: &str) -> Result<Str
     })))
 }
 
-/// The same text with every memory and read register started at zero, for Icarus.
+/// A copy of emitted RTL with memories and resetless registers started at zero, for Icarus.
 ///
 /// **Two simulators cannot be compared from unknown state, and masking does not fix it.**
 /// A memory has no reset, so its first reads are unknown in a 4-state simulator, and a
@@ -419,11 +419,22 @@ fn simulator_step(tool: &str, command: &mut Command, binary: &str) -> Result<Str
 /// `all-live`: seed 10 printed no unknown digit at all and differed on 54 of 64 rows,
 /// and with memories zeroed it agreed on 64 of 64. So both simulators start from the
 /// same defined state: Verilator by `--x-initial 0`, and Icarus by this, in its own copy
-/// of the text, since it has no such option. The memory is the only unreset state the
-/// emitter writes: across every profile, 45 memories, 45 read registers, 45 unreset blocks.
+/// of the text. A resetless flop feeding a procedural selector needs the same treatment.
 pub fn zero_unreset_state(sv: &str) -> String {
     let mut out = String::with_capacity(sv.len());
-    for line in sv.lines() {
+    let mut lines = sv.lines();
+    while let Some(line) = lines.next() {
+        if is_clock_only_block(line) {
+            // The emitter puts plain flop assignments at the start of a
+            // resetless block. A synchronous reset block starts with `if`.
+            let updates = lines.clone().map_while(|line| {
+                let (name, _) = line.trim().split_once(" <= ")?;
+                is_numbered(name, "flop_").then_some(name)
+            });
+            for name in updates {
+                writeln!(out, "    initial {name} = '0;").unwrap();
+            }
+        }
         out.push_str(line);
         out.push('\n');
         let tokens: Vec<&str> = line.split_whitespace().collect();
@@ -457,7 +468,21 @@ pub fn zero_unreset_state(sv: &str) -> String {
     out
 }
 
-/// `mem_12` for the prefix `mem_`, and not `mem_a` or `memrd_12`.
+fn is_clock_only_block(line: &str) -> bool {
+    let Some(event) = line
+        .trim()
+        .strip_prefix("always_ff @(")
+        .and_then(|event| event.strip_suffix(") begin"))
+    else {
+        return false;
+    };
+    let mut tokens = event.split_whitespace();
+    matches!(tokens.next(), Some("posedge" | "negedge"))
+        && tokens.next().is_some()
+        && tokens.next().is_none()
+}
+
+/// Accepts the emitter's numeric suffix, such as `mem_12` for `mem_`.
 fn is_numbered(name: &str, prefix: &str) -> bool {
     name.strip_prefix(prefix)
         .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
@@ -1205,6 +1230,48 @@ endmodule\n";
             .map(|l| format!("{l}\n"))
             .collect();
         assert_eq!(kept, sv);
+    }
+
+    #[test]
+    fn initializes_only_resetless_flops_in_each_module() {
+        let sv = "module mixed(input logic clk_n, input logic rst_n, input logic d);
+    logic flop_0;
+    logic flop_1;
+    logic flop_2;
+    always_ff @(negedge clk_n or negedge rst_n) begin
+        if (!rst_n) begin
+            flop_0 <= 1'b0;
+        end else begin
+            flop_0 <= d;
+        end
+    end
+    always_ff @(negedge clk_n) begin
+        if (!rst_n) begin
+            flop_1 <= 1'b0;
+        end else begin
+            flop_1 <= d;
+        end
+    end
+    always_ff @(negedge clk_n) begin
+        flop_2 <= d;
+    end
+endmodule
+module clock_only(input logic clk, input logic d);
+    logic flop_0;
+    always_ff @(posedge clk) begin
+        flop_0 <= d;
+    end
+endmodule
+";
+        let text = zero_unreset_state(sv);
+        assert!(text.contains("    initial flop_2 = '0;\n    always_ff @(negedge clk_n)"));
+        assert!(text.contains("    initial flop_0 = '0;\n    always_ff @(posedge clk)"));
+        assert_eq!(text.matches("initial flop_").count(), 2);
+        let original: String = text
+            .split_inclusive('\n')
+            .filter(|line| !line.trim_start().starts_with("initial "))
+            .collect();
+        assert_eq!(original, sv);
     }
 
     /// A width named by a parameter is read at the parameter's default, which is

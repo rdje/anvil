@@ -324,15 +324,10 @@ For each module in the subset the harness:
    A design with no data inputs gets the same number of clock cycles, since
    its flops move on the clock alone. Those used to be reported as not run,
    which was 2 of 200 designs at default knobs and 7 of 60 at `max_inputs: 1`.
-3. Holds reset, deasserts at a known negedge, runs a fixed
-   warmup, then samples outputs at a single canonical post-reset
-   cycle offset (combinational: `#1` settle + sample; sequential:
-   `@(negedge clk)` drive → `@(posedge clk)` latch →
-   `@(negedge clk)` sample). The post-reset canonical sample
-   neutralises iverilog's pre-reset 4-state (`x`) vs Verilator's
-   2-state-default (`0`) divergence. A memory has no reset, so both
-   simulators start it at zero, for the reason
-   [below](#why-both-simulators-start-memories-at-zero).
+3. Samples clocked DUTs on inactive edges after the warmup described above.
+   For combinational DUTs, it waits `#1` after driving inputs before sampling.
+   Both simulators start [memories](#why-both-simulators-start-memories-at-zero)
+   and [resetless flops](#resetless-registers-in-differential-simulation) at zero.
 4. Shells `iverilog -g2012 + vvp` and `verilator --binary` on
    the *same* testbench file, normalizes the fixed-width-hex
    traces, and byte-compares.
@@ -419,6 +414,18 @@ check compares what the design does from there. Over the same 64 designs, 2 fals
 mismatches and 609 masked comparisons became 0 and 0, and a real difference, such as
 the Verilator bug below, still reads as one. What it does not compare is how the two
 treat unknowns, which they are allowed to do differently.
+
+### Resetless registers in differential simulation
+
+A resetless register can preserve its startup value through warmup. For
+example, `flop_0 <= flop_0` retains `x` in Icarus while the Verilator model
+starts at zero. A `case` on that register can return two different defined
+values. The Icarus comparison copy adds `initial flop_0 = '0;` for the
+resetless register. The original DUT has its usual unknown startup, and
+the comparison measures both simulators' behavior from the selected start.
+A falling-edge fixture with this `case` gives eight defined differences
+when the Icarus copy starts unknown. With the shared start, all eight
+samples agree.
 
 ### How many vectors is enough?
 
