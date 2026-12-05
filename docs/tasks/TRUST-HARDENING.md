@@ -953,18 +953,18 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.71 — bind negative-control backups to their files`
 
 - ID: `TRUST-HARDENING.72`
-  Status: `pending`
+  Status: `done`
   Goal: `Give the stale-pool width-adapter test a fixture that exercises the fallback it names.`
   Acceptance: `Found in .22b. The tier-2 test requests width 2 from a 4-bit input and a stale 2-bit constant. Disabling the shared predicate makes tier 1 grab the stale exact-width entry, so the named test fails before the fallback. With tier 1 intact, the widest-source fallback prefers the 4-bit input even if it admits the stale 2-bit entry. Change only the fixture and assertions so neither candidate is width 2 and the stale entry outranks the valid source unless the tier-2 filter works. Re-run the exact test with only that filter removed and verify that the intended branch fails.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. The revised test requests width 2 from a 4-bit valid input and an 8-bit stale constant. It proves there is no width-2 entry and verifies the returned slice takes its bits from the valid input. The exact test passes with the filter intact. Replacing only the fallback's node check with an index check makes the exact test panic at the adapter's Node::Constant guard. Tier 1 keeps its normal predicate. The probe restored src/gen/cone/terminals.rs byte-for-byte at its original mode. Pinned hygiene and mdBook checks and live-doc containment pass.`
+  Commit: `TRUST-HARDENING.72 — exercise the width-adapter filter`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 24.3 | `TRUST-HARDENING.72` | `pending` | Make the width-adapter test cover its own candidate filter. |
+| 24.4 | `TRUST-HARDENING.69` | `pending` | Repair checkout paths in the default hunt findings before lower-priority instrument work. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
@@ -974,7 +974,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 29.2 | `TRUST-HARDENING.19d` | `pending` | Remove the unreachable constant-source for-fold fallback. |
 | 29.4 | `TRUST-HARDENING.66` | `pending` | Keep CI pin-check diagnostics on the repository volume before the next push. |
 | 29.5 | `TRUST-HARDENING.67` | `pending` | Correct the stale hunt sandbox comment with locality maintenance. |
-| 29.6 | `TRUST-HARDENING.69` | `pending` | Keep default hunt findings portable after the soak supplies a relative sandbox. |
 | 29.7 | `TRUST-HARDENING.15c` | `pending` | Add a repeatable advisory check for the locked dependencies. |
 | 30 | `TRUST-HARDENING.60` | `pending` | Find the source of the intermittent guard warning after product work. |
 | 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
@@ -1114,6 +1113,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.72` | Exact Rust test, filter-only control, source restoration and pinned mdBook. | The fixture requires an adapter. Only the valid input produces the expected slice, and removing the fallback filter trips its constant guard. |
 | `2026-12-05` | `TRUST-HARDENING.22b` | Eight cases over four isolated Git source exports, plus isolated tier-2 control and pinned mdBook. | Four expected named assertions and one wrong assertion. One compiler diagnostic, one no-match and one bad baseline. The tier-2 fixture gap became `.72`. |
 | `2026-12-05` | `TRUST-HARDENING.71` | Old runner fixtures, 70 self-tests, isolated public-process checks, three Cargo probes, shell syntax and pinned mdBook. | Restore requires the recorded subject. The original survives relocation, interruption and concurrent requests. |
 | `2026-12-05` | `TRUST-HARDENING.22a` | Legacy false positive, eight live Cargo probes, 49 self-tests, shell syntax and pinned mdBook. | Strict test mode distinguishes the intended test from a compiler error and a different test. Every probe round-trips bytes and mode. |
@@ -1209,6 +1209,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.72` | `TRUST-HARDENING.72 — exercise the width-adapter filter` | Uses a stale candidate that would win the fallback without its own filter. |
 | `TRUST-HARDENING.22b` | `TRUST-HARDENING.22b — replay older negative controls` | Records the bounded historical sample and assigns the tier-2 fixture repair. |
 | `TRUST-HARDENING.71` | `TRUST-HARDENING.71 — bind negative-control backups to their files` | Verifies the subject identity and makes saved originals portable. |
 | `TRUST-HARDENING.22a` | `TRUST-HARDENING.22a — verify negative control failure reasons` | Adds strict failure expectations and keeps local command transcripts. |

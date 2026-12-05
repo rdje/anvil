@@ -895,6 +895,9 @@ matters too. Removing the shared predicate failed the named tier-2 test at
 its earlier tier-1 assertion. Removing only the tier-2 filter left the test
 passing because its widest source was already the valid input. The historical
 replay and the fixture repair are tracked as `TRUST-HARDENING.22b` and `.72`.
+The repaired test asks for a 2-bit signal with a valid 4-bit input and a stale
+8-bit constant in the pool. It checks that the fallback returns a slice of the
+input. Removing its source filter makes the adapter's constant guard fire.
 
 Three layers:
 

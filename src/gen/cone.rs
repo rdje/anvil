@@ -1900,30 +1900,26 @@ mod tests {
             ..Config::default()
         };
         let mut g = Generator::new(cfg);
-        // One 4-bit input; nothing of width 2, so tier 1 must miss and tier 2 run.
         let (mut m, mut pool) = fixture_with_inputs(1, 4, 0);
-        let deps = node_deps(&m, 0);
+        let input = 0;
+        let deps = node_deps(&m, input);
 
-        // A 2-bit constant filed under non-empty deps: the ONLY width-2 candidate,
-        // and — were it admitted — also the widest-of-its-kind source tier 2 would
-        // otherwise reach for at that width.
-        let (stale, is_new) = m.intern_constant(2, 3);
+        // Neither candidate has the requested width. The stale constant is
+        // wider than the input, so it wins the fallback if its filter is removed.
+        let stale_width = 8;
+        let (stale, is_new) = m.intern_constant(stale_width, 3);
         assert!(is_new);
-        pool.add(stale, 2, deps.clone());
+        pool.add(stale, stale_width, deps);
+        assert!(pool.of_width(2).next().is_none());
 
-        for _ in 0..50 {
-            let picked = pick_terminal_dep_bearing(&mut g, &mut m, &mut pool, 2, None);
-            assert_ne!(picked, stale, "tier 1 admitted the stale constant");
-            assert!(
-                !matches!(m.nodes[picked as usize], Node::Constant { .. }),
-                "tier 2 adapted from a stale constant and produced one"
-            );
-            assert_eq!(
-                m.nodes[picked as usize].width(),
-                2,
-                "the adapter must land on the requested width"
-            );
-        }
+        let picked = pick_terminal_dep_bearing(&mut g, &mut m, &mut pool, 2, None);
+        let adapted = &m.nodes[picked as usize];
+        assert!(matches!(
+            adapted,
+            Node::Gate { op: GateOp::Slice { hi: 1, lo: 0 }, operands, .. }
+                if operands.as_slice() == [input]
+        ));
+        assert_eq!(adapted.width(), 2);
     }
 
     /// `UNUSED-BITS-OF-SIGNAL.2a`: the source rule admits only a dep-bearing signal wide
