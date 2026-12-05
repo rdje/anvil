@@ -397,6 +397,11 @@ Schema 1.63 adds `packed_union_output_drives` and
 packed union declared for an output drive. Design metrics sum the
 counts across definitions.
 
+Schema 1.64 adds `output_bits_width`, `num_emitted_bits_width_queries`
+and `num_emitted_clog2_width_queries`. The counters count elaboration
+queries on output forwarding declarations and guarded power table
+indices. Each table width contributes one `$clog2` query per definition.
+
 ### 6.3 `design_metrics` — per-design composition facts
 
 | | |
@@ -860,7 +865,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.63"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.64"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -870,7 +875,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.63"`**.
+This document defines **`schema_version = "1.64"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1131,6 +1136,8 @@ This document defines **`schema_version = "1.63"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.63` → `1.64` (`CAPABILITY-BREADTH-EXPANSION.7h.1`).** Adds the
+  `output_bits_width` setting and retained width query counts.
 - **`1.62` → `1.63` (`CAPABILITY-BREADTH-EXPANSION.7g.6`).** Adds the
   `packed_union_output_drives` setting and actual packed union counts.
 - **`1.61` → `1.62` (`CAPABILITY-BREADTH-EXPANSION.7g.5`).** Adds the
@@ -1497,5 +1504,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.63"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.64"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

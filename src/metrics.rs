@@ -97,6 +97,12 @@ pub struct Metrics {
     /// Equal-width packed unions driving ordinary DUT outputs.
     #[serde(default)]
     pub num_emitted_packed_output_unions: usize,
+    /// Elaboration-time `$bits` queries sizing output forwarding declarations.
+    #[serde(default)]
+    pub num_emitted_bits_width_queries: usize,
+    /// Elaboration-time `$clog2` queries sizing guarded power table indices.
+    #[serde(default)]
+    pub num_emitted_clog2_width_queries: usize,
     /// Generated loop headers that declare their genvar inline.
     #[serde(default)]
     pub num_emitted_inline_genvars: usize,
@@ -733,6 +739,12 @@ pub struct DesignMetrics {
     /// Packed output unions across emitted module definitions.
     #[serde(default)]
     pub num_emitted_packed_output_unions: usize,
+    /// Output forwarding width queries across emitted definitions.
+    #[serde(default)]
+    pub num_emitted_bits_width_queries: usize,
+    /// Power table index width queries across emitted definitions.
+    #[serde(default)]
+    pub num_emitted_clog2_width_queries: usize,
     /// Inline genvar declarations across module definitions.
     #[serde(default)]
     pub num_emitted_inline_genvars: usize,
@@ -1401,6 +1413,8 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
         num_emitted_output_generate_ifs: generate.output_ifs,
         num_emitted_output_generate_cases: generate.output_cases,
         num_emitted_packed_output_unions: generate.packed_output_unions,
+        num_emitted_bits_width_queries: generate.bits_width_queries,
+        num_emitted_clog2_width_queries: generate.clog2_width_queries,
         num_emitted_inline_genvars: generate.inline_genvars,
         num_emitted_bare_generate_constructs: generate.bare_constructs,
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,
@@ -1982,6 +1996,8 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_emitted_output_generate_ifs: generate.output_ifs,
         num_emitted_output_generate_cases: generate.output_cases,
         num_emitted_packed_output_unions: generate.packed_output_unions,
+        num_emitted_bits_width_queries: generate.bits_width_queries,
+        num_emitted_clog2_width_queries: generate.clog2_width_queries,
         num_emitted_inline_genvars: generate.inline_genvars,
         num_emitted_bare_generate_constructs: generate.bare_constructs,
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,

@@ -2882,6 +2882,10 @@ In code (constructors / generator):
   assignment in one ordinary packed union of the output width.
   The emitter writes the unsigned member and reads the signed view at
   the same width. Generated output regions declare it in the chosen arm.
+- `output_bits_width` queries each driven output's type at elaboration.
+  The forwarding wire or equal-width union uses that result. The guarded
+  power table emitter and `$clog2` metrics share the power widths selected
+  from the retained IR.
 - `tool_matrix --data-types-gate` compares the first artifact's type
   metrics with its source declarations in every scenario. It requires
   acceptance without warnings in Verilator, both Yosys plans and Icarus.

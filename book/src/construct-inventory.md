@@ -189,6 +189,16 @@ members have the output's width. This is SystemVerilog 2012 syntax.
 
 [Packed union example](knobs.md#packed-output-unions)
 
+## Elaboration-time width queries
+
+`--output-bits-width` derives a forwarding width with `$bits` of the
+declared output. An enabled packed output union uses that value for both
+members. Guarded power tables use `$clog2` of the constant table width
+to size their index expressions. One query serves every retained
+exponent at that table width.
+
+[Output width query example](knobs.md#elaboration-time-output-widths)
+
 ## Memory forms
 
 The legacy templates use a full-word assignment and a registered read.

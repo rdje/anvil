@@ -28566,3 +28566,10 @@ count and reads its physical source for an independent count. Yosys's
 ordinary matrix default runs one synthesis plan, so this gate selects
 both plans and enables Icarus compilation. The accepted totals make a
 tool skip or a warning visible even when the remaining tools succeed.
+
+Output forwarding widths can now query the output's type with `$bits`.
+The generated localparam is shared by both union members when that
+projection is enabled. The query tracks the child port's elaborated
+width after a parameter override. Guarded power tables already use
+`$clog2` once per retained table width, even when two exponents share it.
+Their metric and renderer read the same exponent groups.

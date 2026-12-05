@@ -922,6 +922,10 @@ byte-identical; further breadth, if pursued, lands as optional
 post-Phase-5 `rN`/task-tree work without reopening the phase. Closing
 artifact: `anvil-tool-matrix-phase5-p1/tool_matrix_report.json`.
 
+`CAPABILITY-BREADTH-EXPANSION.7h.1` adds an opt-in `$bits` query
+that sizes a forwarding declaration from the elaborated output type.
+The same expression sizes both members of an enabled packed union.
+
 ## Phase 5b — Synthesizable aggregates (done)
 
 **Status:** done as of 2026-05-18 (exit criteria met and banked at

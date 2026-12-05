@@ -700,6 +700,27 @@ target/release/anvil --seed 7 --min-inputs 2 --max-inputs 2 --min-width 2 --max-
 This example emits two declarations. `num_emitted_packed_output_unions`
 counts them and sums the counts across module definitions for a design.
 
+### Elaboration-time output widths
+
+`output_bits_width` defaults to `false`. Enable it to size each output
+forwarder from a localparam whose value is `$bits(output_port)`.
+The query uses the output's elaborated type, including its parameter
+specialization. With `packed_union_output_drives`, the localparam
+sizes both union members. The original expression still drives the
+port at the same width.
+
+<!-- book-test: skip — runs the local CLI and writes an RTL sample -->
+```bash
+mkdir -p .cache/scratch
+target/release/anvil --seed 7 --min-inputs 2 --max-inputs 2 --min-width 2 --max-width 2 --min-outputs 2 --max-outputs 2 --max-depth 1 --flop-prob 0 --output-bits-width --metrics > .cache/scratch/output-widths.sv
+```
+
+The example emits two declarations using `$bits` on the two outputs.
+`num_emitted_bits_width_queries` counts them. The separate
+`num_emitted_clog2_width_queries` counts index widths for retained
+[guarded power tables](construct-inventory.md#guarded-arithmetic-forms).
+Design totals sum each query across emitted definitions.
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks

@@ -31,19 +31,19 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.63",
+  "schema_version": "1.64",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
     "seed": 42,
     "lane": "dut",
     "knobs": { "…": "the full effective Config" },
-    "run_id": "c4627d9a2eddfa42"
+    "run_id": "43f4fc25a877a419"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/c4627d9a2eddfa42/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/43f4fc25a877a419/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -64,7 +64,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.63`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.64`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -277,6 +277,13 @@ metric sums definitions. [Direct packed-array ports](knobs.md#direct-packed-arra
 unions declared on output drives. The design metric sums definitions.
 [Packed output unions](knobs.md#packed-output-unions)
 
+### Elaboration-time width queries (schema `1.64`)
+
+`num_emitted_bits_width_queries` counts output forwarding queries.
+`num_emitted_clog2_width_queries` counts index width queries for
+guarded power tables. Each module contributes one `$clog2` query
+per distinct table width. [Elaboration-time output widths](knobs.md#elaboration-time-output-widths)
+
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
 `coverage_readout` is the **read** half of coverage steering
@@ -417,7 +424,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.63`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.64`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

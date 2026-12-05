@@ -1396,11 +1396,13 @@ pub(crate) struct GenerateSyntaxCounts {
     pub(crate) output_ifs: usize,
     pub(crate) output_cases: usize,
     pub(crate) packed_output_unions: usize,
+    pub(crate) bits_width_queries: usize,
+    pub(crate) clog2_width_queries: usize,
     pub(crate) inline_genvars: usize,
     pub(crate) bare_constructs: usize,
 }
 
-/// Count the conditions and loops selected by the DUT emitter.
+/// Count output declarations, elaboration calls and DUT generate constructs.
 pub(crate) fn generate_syntax_counts<'a>(
     modules: impl IntoIterator<Item = &'a Module>,
 ) -> GenerateSyntaxCounts {
@@ -1412,6 +1414,10 @@ pub(crate) fn generate_syntax_counts<'a>(
         if m.packed_union_output_drives {
             counts.packed_output_unions += m.drives.len();
         }
+        if m.output_bits_width {
+            counts.bits_width_queries += m.drives.len();
+        }
+        counts.clog2_width_queries += power_table_exponents(m).len();
         if !m.inline_genvar && !m.bare_generate {
             continue;
         }
@@ -1454,11 +1460,18 @@ fn selected_output_generate_form(m: &Module) -> OutputGenerateForm {
 
 fn emit_output_drives(out: &mut String, m: &Module, names: &[Option<String>]) {
     let form = selected_output_generate_form(m);
-    let union_prefix = (m.packed_union_output_drives && !m.drives.is_empty())
-        .then(|| internal_signal_prefix(m, "__anvil_output_union_"));
-    let union_prefix = union_prefix.as_deref();
+    let drive_prefix = if m.drives.is_empty() {
+        None
+    } else if m.packed_union_output_drives {
+        Some(internal_signal_prefix(m, "__anvil_output_union_"))
+    } else if m.output_bits_width {
+        Some(internal_signal_prefix(m, "__anvil_output_width_"))
+    } else {
+        None
+    };
+    let drive_prefix = drive_prefix.as_deref();
     if form == OutputGenerateForm::Direct {
-        emit_output_assignments(out, m, names, "    ", true, union_prefix);
+        emit_output_assignments(out, m, names, "    ", true, drive_prefix);
         return;
     }
     // Both selector values occur across ordinary modules. The selected arm
@@ -1478,19 +1491,19 @@ fn emit_output_drives(out: &mut String, m: &Module, names: &[Option<String>]) {
             )
             .unwrap();
             let arm_indent = format!("{indent}        ");
-            emit_output_assignments(out, m, names, &arm_indent, selected, union_prefix);
+            emit_output_assignments(out, m, names, &arm_indent, selected, drive_prefix);
             writeln!(out, "{indent}    end else begin : g_outputs_false").unwrap();
-            emit_output_assignments(out, m, names, &arm_indent, !selected, union_prefix);
+            emit_output_assignments(out, m, names, &arm_indent, !selected, drive_prefix);
             writeln!(out, "{indent}    end").unwrap();
         }
         OutputGenerateForm::Case => {
             writeln!(out, "{indent}    case (ANVIL_OUTPUT_SELECT)").unwrap();
             writeln!(out, "{indent}        1'b1: begin : g_outputs_true").unwrap();
             let arm_indent = format!("{indent}            ");
-            emit_output_assignments(out, m, names, &arm_indent, selected, union_prefix);
+            emit_output_assignments(out, m, names, &arm_indent, selected, drive_prefix);
             writeln!(out, "{indent}        end").unwrap();
             writeln!(out, "{indent}        default: begin : g_outputs_false").unwrap();
-            emit_output_assignments(out, m, names, &arm_indent, !selected, union_prefix);
+            emit_output_assignments(out, m, names, &arm_indent, !selected, drive_prefix);
             writeln!(out, "{indent}        end").unwrap();
             writeln!(out, "{indent}    endcase").unwrap();
         }
@@ -1504,22 +1517,15 @@ fn emit_output_assignments(
     names: &[Option<String>],
     indent: &str,
     use_original_drives: bool,
-    union_prefix: Option<&str>,
+    drive_prefix: Option<&str>,
 ) {
     for (port_id, node_id) in &m.drives {
         let out_port = m.output_port(*port_id).expect("output port exists");
         let rhs = if use_original_drives {
             let source = node_ref(*node_id, m, names);
-            if let Some(prefix) = union_prefix {
-                let union = format!("{prefix}{port_id}");
-                let range = param_width_decl(m, out_port);
-                writeln!(
-                    out,
-                    "{indent}union packed {{ logic {range} bits; logic signed {range} view; }} {union};"
-                )
-                .unwrap();
-                writeln!(out, "{indent}assign {union}.bits = {source};").unwrap();
-                format!("{union}.view")
+            if let Some(prefix) = drive_prefix {
+                let drive = format!("{prefix}{port_id}");
+                emit_output_forwarder(out, m, out_port, indent, drive, &source)
             } else {
                 source
             }
@@ -1527,6 +1533,40 @@ fn emit_output_assignments(
             "'0".into()
         };
         writeln!(out, "{indent}assign {} = {rhs};", out_port.name).unwrap();
+    }
+}
+
+fn emit_output_forwarder(
+    out: &mut String,
+    m: &Module,
+    port: &Port,
+    indent: &str,
+    drive: String,
+    source: &str,
+) -> String {
+    let range = if m.output_bits_width {
+        writeln!(
+            out,
+            "{indent}localparam int {drive}_width = $bits({});",
+            port.name
+        )
+        .unwrap();
+        format!("[{drive}_width-1:0]")
+    } else {
+        param_width_decl(m, port)
+    };
+
+    if m.packed_union_output_drives {
+        writeln!(
+            out,
+            "{indent}union packed {{ logic {range} bits; logic signed {range} view; }} {drive};"
+        )
+        .unwrap();
+        writeln!(out, "{indent}assign {drive}.bits = {source};").unwrap();
+        format!("{drive}.view")
+    } else {
+        writeln!(out, "{indent}wire {range} {drive} = {source};").unwrap();
+        drive
     }
 }
 
@@ -2183,7 +2223,7 @@ fn internal_signal_prefix(m: &Module, stem: &str) -> String {
     prefix
 }
 
-fn emit_power_tables(out: &mut String, m: &Module) {
+fn power_table_exponents(m: &Module) -> BTreeMap<u32, BTreeSet<PowerExponent>> {
     let mut powers_by_width = BTreeMap::<u32, BTreeSet<PowerExponent>>::new();
     for node in &m.nodes {
         if let Node::Gate {
@@ -2195,6 +2235,11 @@ fn emit_power_tables(out: &mut String, m: &Module) {
             powers_by_width.entry(*width).or_default().insert(*exponent);
         }
     }
+    powers_by_width
+}
+
+fn emit_power_tables(out: &mut String, m: &Module) {
+    let powers_by_width = power_table_exponents(m);
     if powers_by_width.is_empty() {
         return;
     }
@@ -3402,6 +3447,24 @@ mod tests {
             crate::metrics::compute(&module).num_emitted_packed_output_unions,
             1
         );
+    }
+
+    #[test]
+    fn bits_query_sizes_the_forwarder_and_both_union_members() {
+        let mut module = comb_child("dut");
+        module.output_bits_width = true;
+        let sv = to_sv(&module);
+        assert!(sv.contains("localparam int __anvil_output_width_1_width = $bits(o);"));
+        assert!(sv.contains("wire [__anvil_output_width_1_width-1:0] __anvil_output_width_1 = a;"));
+        assert!(sv.contains("assign o = __anvil_output_width_1;"));
+
+        module.packed_union_output_drives = true;
+        let sv = to_sv(&module);
+        assert_eq!(sv.matches("$bits(o)").count(), 1);
+        assert_eq!(sv.matches("[__anvil_output_union_1_width-1:0]").count(), 2);
+        let metrics = crate::metrics::compute(&module);
+        assert_eq!(metrics.num_emitted_bits_width_queries, 1);
+        assert_eq!(metrics.num_emitted_clog2_width_queries, 0);
     }
 
     fn seq_child(name: &str) -> Module {

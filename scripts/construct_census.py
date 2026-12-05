@@ -1626,6 +1626,8 @@ for d in "clog2 bits signed unsigned size left right low high increment dimensio
         fam("System functions", f"`${d}`", f"sys.${d}", gate, source)
     elif d == "clog2":
         fam("System functions", "`$clog2`", "sys.$clog2", "guarded_arithmetic_prob", "sv.rs emit_power_tables sizes the packed table index")
+    elif d == "bits":
+        fam("System functions", "`$bits`", "sys.$bits", "output_bits_width", "sv.rs emit_output_forwarder sizes a forwarding declaration from the output type")
     else:
         fam("System functions", f"`${d}`", f"sys.${d}", "", "no literal in any emitter")
 for lab, det in [("`$display` / `$finish` / `$stop` / `$monitor` / `$random` / `$error` / `$fatal` / `$info` / `$warning`",

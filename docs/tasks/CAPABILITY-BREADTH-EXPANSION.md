@@ -1094,9 +1094,31 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7g.7 — gate ordinary data types`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7h`
-  Status: `pending`
-  Goal: `Elaboration-time system functions.`
+  Status: `active`
+  Goal: `Elaboration-time and combinational system functions.`
   Acceptance: `$clog2 and $bits at elaboration, with constant arguments where needed, as the probe found; $countones, $onehot and similar as combinational functions.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7h.1`, `CAPABILITY-BREADTH-EXPANSION.7h.2`, `CAPABILITY-BREADTH-EXPANSION.7h.3`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7h.1`
+  Status: `done`
+  Goal: `Size ordinary output forwarding wires with $bits and surface retained elaboration-time width queries.`
+  Acceptance: `Use a structurally known argument and preserve output behavior in concrete and specialized DUTs. Count actual $bits widths and the existing $clog2 calls on guarded power tables. Prove matching HDL behavior with the installed tools.`
+  Verification: `2026-12-05. Six CLI/config/MCP cases match exact RTL and metrics. The independent census finds 19 $bits and two $clog2 queries. Substituting original forwarding and union widths recovers the prior bytes. Scalar, non-ANSI specialized union, native, power table and grouped packed array combinations pass all 24 Verilator, Yosys and Icarus operations. Icarus compares 4,356 four-state vectors and catches replacing $bits with the original fixed width at a specialized W of 3. Six ordinary dual-simulator runs agree on 768 unmasked output tokens. Verilator builds use one worker. Disabled configurations preserve 028d75de RTL, and the power case reports both pre-existing $clog2 queries even with output width queries disabled. Census self-test passes. The six canonical RTL exports match their baseline. Pinned all-target checking, formatting, Clippy, mdBook build and doctests, and live-document containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7h.1 — emit output width queries`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7h.2`
+  Status: `pending`
+  Goal: `Emit $countones, $onehot and $onehot0 in ordinary combinational cones.`
+  Acceptance: `Preserve operand and result widths, report retained expressions, and verify binary and four-state behavior independently.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7h.3`
+  Status: `pending`
+  Goal: `Gate retained elaboration-time and combinational system functions.`
+  Acceptance: `Compare actual source and metrics, require the installed tool columns, and demonstrate a negative coverage control and a book replay.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1218,7 +1240,9 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 7.4 | `CAPABILITY-BREADTH-EXPANSION.7g.5` | `done` | Emit direct packed dimensions. |
 | 7.5 | `CAPABILITY-BREADTH-EXPANSION.7g.6` | `done` | Emit equal-width packed unions. |
 | 7.6 | `CAPABILITY-BREADTH-EXPANSION.7g.7` | `done` | Gate retained data type forms. |
-| 8 | `CAPABILITY-BREADTH-EXPANSION.7h` | `pending` | No system function appears today. |
+| 8 | `CAPABILITY-BREADTH-EXPANSION.7h.1` | `done` | Use elaboration-time width queries. |
+| 8.1 | `CAPABILITY-BREADTH-EXPANSION.7h.2` | `pending` | Emit combinational bit queries. |
+| 8.2 | `CAPABILITY-BREADTH-EXPANSION.7h.3` | `pending` | Gate retained system functions. |
 | 9 | `CAPABILITY-BREADTH-EXPANSION.7i` | `pending` | No directive appears today. |
 | 10 | `CAPABILITY-BREADTH-EXPANSION.7j` | `pending` | The lanes already write them. |
 | 11 | `CAPABILITY-BREADTH-EXPANSION.7k` | `pending` | Needs the per-tool plan. |
@@ -1413,6 +1437,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7h.1` | Six CLI/config/MCP cases, independent token census, original RTL normalization, paired specialized Icarus runs and differential simulation. | 19 $bits and two $clog2 queries, 24 tool operations, 4,356 paired four-state vectors and 768 unmasked binary tokens. Replacing the width query with a fixed value fails the specialization check. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.7` | Run the exact mdBook gate command, verify declared forms against physical RTL, and exercise shifted coverage, skipped tools, changed native keyword and Icarus warning controls. | 28 declarations, 36 accepted tool operations, zero gaps. The shifted seed reports two gaps despite clean tools. Each control detects its intended change. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.6` | Six CLI/config/MCP cases, one-writer census, independent member reads, unequal-width and changed-writer controls, and dual-simulator runs. | 19 declared unions, 24 tool operations, 4,612 four-state vectors and 768 unmasked binary tokens. Both changed-union controls fail. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.5` | Eight CLI/config/MCP cases, legacy child binding reproduction, actual declaration census, split/grouped files, independent Icarus bit-order check and differential runs. | Eight direct declarations, 16 direct tool operations, 640 paired vectors, and 512 unmasked tokens. The reversed range fails. The repaired typedef and direct hierarchies elaborate and retain the original canonical signatures. |
@@ -1525,6 +1550,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7h.1` | `CAPABILITY-BREADTH-EXPANSION.7h.1 — emit output width queries` | Sizes forwarding declarations with $bits and reports actual $bits and $clog2 width queries. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.7` | `CAPABILITY-BREADTH-EXPANSION.7g.7 — gate ordinary data types` | Requires retained declaration counts in real sources and clean acceptance in all four tool columns. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.6` | `CAPABILITY-BREADTH-EXPANSION.7g.6 — emit packed output unions` | Emits one equal-width packed union in each original output drive and counts the declarations. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.5` | `CAPABILITY-BREADTH-EXPANSION.7g.5 — emit direct packed array ports` | Emits actual packed dimensions on eligible ports and restores legal instantiated library interfaces. |

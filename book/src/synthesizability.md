@@ -656,6 +656,13 @@ An unequal member width fails elaboration, and a changed writer
 expression fails the bit mapping check. Both simulators agree on
 768 binary output tokens across six DUT shapes.
 
+For elaboration-time output widths, Icarus compares 4,356 four-state
+vectors against the original forwarding assignments. The specialized
+parameter case checks the actual forwarding width and catches a fixed
+width substituted for `$bits`. The usual binary harness compares
+768 output tokens across six shapes, including the guarded power
+table case that uses `$clog2`.
+
 <!-- book-test: skip — opt-in column requires iverilog + verilator on PATH; runtime is multi-minute even on the per-axis subset; documented in the verification log of DIFFERENTIAL-SIMULATION.3b.2 -->
 ```bash
 # Add the diff-sim column to a tool_matrix run

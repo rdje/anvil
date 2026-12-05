@@ -835,6 +835,7 @@ impl Generator {
         for module in &mut design.modules {
             module.output_generate_form = self.cfg.output_generate_form;
             module.packed_union_output_drives = self.cfg.packed_union_output_drives;
+            module.output_bits_width = self.cfg.output_bits_width;
             module.inline_genvar = self.cfg.inline_genvar;
             module.bare_generate = self.cfg.bare_generate;
             module.positional_param_overrides = self.cfg.positional_param_overrides;
