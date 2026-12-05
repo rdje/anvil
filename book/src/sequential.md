@@ -345,9 +345,9 @@ In this K=1 shape, every flop uses `clk` (posedge) and `rst_n`
 For K=N multi-clock modules, each flop's domain tag selects one of the
 declared clock and reset pairs. All flops sharing a reset port use the
 same assertion level. All flops sharing a clock use its declared edge.
-The Rust IR accepts [falling-edge clock declarations](ir.md). Generated
-DUTs use the rising edge, and the differential bench samples state after
-that edge.
+The Rust IR accepts [falling-edge clock declarations](ir.md), and the
+differential bench follows the declared edge. Generated DUTs still use
+rising-edge clocks.
 
 (Flop names are `flop_<id>` per Rule 12; the D-driving wire is a
 gate named `<kind>_<N>` — `add_3` above stands in for whatever op

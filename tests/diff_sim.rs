@@ -196,6 +196,12 @@ fn ir_testbench_uses_control_roles_with_caller_chosen_names() {
     assert!(sv.contains("initial begin\n        clear = 1'b1;"));
     assert!(sv.contains("@(negedge tick);\n        clear = 1'b0;"));
     assert_eq!(sv.matches("clear = ").count(), 2);
+
+    top.falling_edge_clock_ports.insert(clock);
+    let sv = emit_testbench(&top, &[vec![0], vec![1]]);
+    assert!(sv.contains("initial tick = 1'b1;"));
+    assert!(sv.contains("@(posedge tick);\n        clear = 1'b0;"));
+    assert!(sv.contains("@(negedge tick);\n        @(posedge tick);\n        $display"));
 }
 
 // ===================================================================

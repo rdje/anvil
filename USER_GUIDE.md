@@ -1616,8 +1616,9 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
 - `--diff-sim` to add an opt-in **cross-simulator semantic-agreement**
   column (`DIFFERENTIAL-SIMULATION`,
   `docs/tasks/DIFFERENTIAL-SIMULATION.md`). It compares sampled behavior
-  in Icarus and Verilator. The RTL bench holds `rst_n` and `rst_n_*` low
-  and `rst` and other `rst_*` resets high before warmup. A per-axis subset
+  in Icarus and Verilator. Its RTL bench uses falling edges on `clk_n` and
+  `clk_n_*`. It holds `rst_n` and `rst_n_*` low and other named resets high
+  before warmup. A per-axis subset
   selector picks the first scenario per major axis (combinational / sequential-flop /
   hierarchy / memory / fsm), capped at K=5, deterministic; the
   chosen names land in the report under `diff_sim_subset` and are

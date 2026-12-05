@@ -137,32 +137,52 @@ pub fn is_sequential(top: &Module) -> bool {
 
 #[derive(Default)]
 struct TestbenchControls<'a> {
-    clocks: Vec<&'a str>,
+    clocks: Vec<TestbenchClock<'a>>,
     resets: Vec<(&'a str, bool)>,
+}
+
+struct TestbenchClock<'a> {
+    name: &'a str,
+    falling: bool,
+}
+
+impl TestbenchClock<'_> {
+    fn active_and_inactive_edges(&self) -> (&'static str, &'static str) {
+        if self.falling {
+            ("negedge", "posedge")
+        } else {
+            ("posedge", "negedge")
+        }
+    }
 }
 
 impl TestbenchControls<'_> {
     fn includes(&self, name: &str) -> bool {
-        self.clocks.contains(&name) || self.resets.iter().any(|&(reset, _)| reset == name)
+        self.clocks.iter().any(|clock| clock.name == name)
+            || self.resets.iter().any(|&(reset, _)| reset == name)
     }
 
     fn begin_clocked_stimulus(&self, out: &mut String) {
         for clock in &self.clocks {
-            writeln!(out, "    initial {clock} = 1'b0;").unwrap();
-            writeln!(out, "    always #5 {clock} = ~{clock};").unwrap();
+            let name = clock.name;
+            let inactive_level = u8::from(clock.falling);
+            writeln!(out, "    initial {name} = 1'b{inactive_level};").unwrap();
+            writeln!(out, "    always #5 {name} = ~{name};").unwrap();
         }
         out.push_str("    initial begin\n");
         self.assign_resets(out, true);
     }
 
-    fn finish_warmup(&self, out: &mut String, clock: &str) {
+    fn finish_warmup(&self, out: &mut String, clock: &TestbenchClock<'_>) {
+        let name = clock.name;
+        let (active, inactive) = clock.active_and_inactive_edges();
         for _ in 0..4 {
-            writeln!(out, "        @(posedge {clock});").unwrap();
+            writeln!(out, "        @({active} {name});").unwrap();
         }
-        writeln!(out, "        @(negedge {clock});").unwrap();
+        writeln!(out, "        @({inactive} {name});").unwrap();
         self.assign_resets(out, false);
         for _ in 0..2 {
-            writeln!(out, "        @(posedge {clock});").unwrap();
+            writeln!(out, "        @({active} {name});").unwrap();
         }
     }
 
@@ -179,14 +199,17 @@ impl TestbenchControls<'_> {
 /// between iverilog -g2012 and verilator --binary.
 ///
 /// Uses the emitted input list and the module's declared clock and reset
-/// roles. For clocked designs, the clocks run in phase. Drive vectors at
-/// a falling edge and sample after the next rising edge has settled.
+/// roles and edges. Clock domains take their active edges together. The
+/// bench drives vectors on an inactive edge and samples after state settles.
 pub fn emit_testbench(top: &Module, vectors: &[Vec<u128>]) -> String {
     let testbench_inputs: Vec<_> = top.emitted_input_ports().collect();
     let mut controls = TestbenchControls::default();
     for port in &testbench_inputs {
         if top.is_declared_clock_port(port.id) {
-            controls.clocks.push(&port.name);
+            controls.clocks.push(TestbenchClock {
+                name: &port.name,
+                falling: top.clock_uses_falling_edge(port.id),
+            });
         } else if top.declared_reset_ports().any(|reset| reset == port.id) {
             controls
                 .resets
@@ -234,7 +257,9 @@ pub fn emit_testbench(top: &Module, vectors: &[Vec<u128>]) -> String {
         .filter(|p| !controls.includes(&p.name))
         .collect();
 
-    if let Some(&clock) = controls.clocks.first() {
+    if let Some(clock) = controls.clocks.first() {
+        let name = clock.name;
+        let (active, inactive) = clock.active_and_inactive_edges();
         controls.begin_clocked_stimulus(&mut s);
         for p in &data_inputs {
             s.push_str(&format!(
@@ -244,14 +269,10 @@ pub fn emit_testbench(top: &Module, vectors: &[Vec<u128>]) -> String {
             ));
         }
         controls.finish_warmup(&mut s, clock);
-        // Cycle-accurate per-vector loop: drive at negedge (quiet
-        // point — no flops fire), let the next posedge latch, then
-        // sample at the FOLLOWING negedge when outputs have
-        // settled. Both sims agree on edge ordering with this
-        // idiom (`.2b.1`'s `#10` raced with the posedge across
-        // iverilog vs verilator).
+        // Drive on the inactive edge and sample on the next inactive edge,
+        // after the active edge has updated state.
         for v in vectors {
-            writeln!(s, "        @(negedge {clock});").unwrap();
+            writeln!(s, "        @({inactive} {name});").unwrap();
             for (i, p) in data_inputs.iter().enumerate() {
                 let val = v.get(i).copied().unwrap_or(0);
                 s.push_str(&format!(
@@ -260,8 +281,8 @@ pub fn emit_testbench(top: &Module, vectors: &[Vec<u128>]) -> String {
                     fmt_stimulus(val, p.width)
                 ));
             }
-            writeln!(s, "        @(posedge {clock});").unwrap();
-            writeln!(s, "        @(negedge {clock});").unwrap();
+            writeln!(s, "        @({active} {name});").unwrap();
+            writeln!(s, "        @({inactive} {name});").unwrap();
             emit_display_outputs(&mut s, &top.outputs);
         }
         s.push_str("        $finish;\n");
@@ -862,7 +883,8 @@ fn struct_width(sv: &str, type_name: &str) -> Result<u32, String> {
 /// [`emit_testbench`]'s IR-driven version, but is driven from parsed
 /// ports — this is the path the SV-text consumer (`tool_matrix`'s
 /// `--diff-sim` column, and now the bug-hunt loop) uses when it has
-/// no live `Module` in scope. One-bit `clk` and `clk_*` inputs are clocks.
+/// no live `Module` in scope. One-bit `clk_n` and `clk_n_*` inputs are
+/// falling-edge clocks. Other one-bit `clk` and `clk_*` inputs use rising edges.
 /// One-bit `rst_n` and `rst_n_*` inputs are active-low resets, and one-bit
 /// `rst` and other `rst_*` inputs are active-high resets.
 pub fn emit_testbench_for_ports(top_name: &str, ports: &[DutPort], n_vectors: usize) -> String {
@@ -872,7 +894,10 @@ pub fn emit_testbench_for_ports(top_name: &str, ports: &[DutPort], n_vectors: us
     for port in inputs.iter().filter(|port| port.width == 1) {
         let name = port.name.as_str();
         if name == "clk" || name.starts_with("clk_") {
-            controls.clocks.push(name);
+            controls.clocks.push(TestbenchClock {
+                name,
+                falling: name == "clk_n" || name.starts_with("clk_n_"),
+            });
         } else if name == "rst_n" || name.starts_with("rst_n_") {
             controls.resets.push((name, false));
         } else if name == "rst" || name.starts_with("rst_") {
@@ -918,7 +943,9 @@ pub fn emit_testbench_for_ports(top_name: &str, ports: &[DutPort], n_vectors: us
     }
     s.push_str("    );\n");
 
-    if let Some(&clock) = controls.clocks.first() {
+    if let Some(clock) = controls.clocks.first() {
+        let name = clock.name;
+        let (active, inactive) = clock.active_and_inactive_edges();
         controls.begin_clocked_stimulus(&mut s);
         for p in &data_inputs {
             s.push_str(&format!(
@@ -929,7 +956,7 @@ pub fn emit_testbench_for_ports(top_name: &str, ports: &[DutPort], n_vectors: us
         }
         controls.finish_warmup(&mut s, clock);
         for v in &vectors {
-            writeln!(s, "        @(negedge {clock});").unwrap();
+            writeln!(s, "        @({inactive} {name});").unwrap();
             for (i, p) in data_inputs.iter().enumerate() {
                 let val = v.get(i).copied().unwrap_or(0);
                 s.push_str(&format!(
@@ -938,8 +965,8 @@ pub fn emit_testbench_for_ports(top_name: &str, ports: &[DutPort], n_vectors: us
                     fmt_stimulus(val, p.width)
                 ));
             }
-            writeln!(s, "        @(posedge {clock});").unwrap();
-            writeln!(s, "        @(negedge {clock});").unwrap();
+            writeln!(s, "        @({active} {name});").unwrap();
+            writeln!(s, "        @({inactive} {name});").unwrap();
             push_display_for_ports(&mut s, &outputs);
         }
         s.push_str("        $finish;\n");
@@ -1343,8 +1370,17 @@ endmodule\n";
         // Reset is asserted in the prologue.
         assert!(seq_tb.contains("rst_n = 1'b0;"));
 
+        let mut falling_ports = seq_ports.clone();
+        falling_ports[0].name = "clk_n".into();
+        let falling_tb = emit_testbench_for_ports("falling_top", &falling_ports, 4);
+        assert!(falling_tb.contains("initial clk_n = 1'b1;"));
+        assert!(falling_tb.contains("@(posedge clk_n);\n        rst_n = 1'b1;"));
+        assert!(
+            falling_tb.contains("@(negedge clk_n);\n        @(posedge clk_n);\n        $display")
+        );
+
         let mut mixed_ports = seq_ports.clone();
-        for name in ["clk_b", "rst_b"] {
+        for name in ["clk_n_b", "rst_b"] {
             mixed_ports.push(DutPort {
                 name: name.into(),
                 width: 1,
@@ -1352,7 +1388,8 @@ endmodule\n";
             });
         }
         let mixed_tb = emit_testbench_for_ports("mixed_top", &mixed_ports, 4);
-        assert!(mixed_tb.contains("always #5 clk_b = ~clk_b;"));
+        assert!(mixed_tb.contains("initial clk = 1'b0;"));
+        assert!(mixed_tb.contains("initial clk_n_b = 1'b1;"));
         assert!(mixed_tb.contains("initial begin\n        rst_n = 1'b0;\n        rst_b = 1'b1;"));
         assert!(mixed_tb.contains("@(negedge clk);\n        rst_n = 1'b1;\n        rst_b = 1'b0;"));
         assert_eq!(mixed_tb.matches("rst_b = ").count(), 2);

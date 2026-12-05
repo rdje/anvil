@@ -28050,3 +28050,8 @@ Clock edge is a property of the declared input. A module keeps its existing
 domain and instance bindings when the caller marks a falling-edge clock.
 Canonical signatures include an edge marker only when a falling clock is
 declared, preserving earlier rising-clock signatures.
+
+Differential simulation starts each clock at the level opposite its first
+active transition. The clocks therefore advance state together even when
+different declarations choose rising and falling edges. Vector drives and
+samples use the primary clock's inactive edge.

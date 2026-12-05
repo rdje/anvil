@@ -370,11 +370,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.4.1 — declare and emit falling-edge clocks`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.4.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Use the declared clock edge in differential simulation.`
   Acceptance: `Take clock edges from the typed IR or the generated clk_n convention. Drive test vectors on the inactive edge and sample after the active edge. Verify both simulator paths and rising-edge compatibility.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Three focused Rust tests pass. Both baseline benches at 95de64fe fail an inactive-edge assertion for the mixed falling and rising DUT. The corrected typed and parsed benches each pass that assertion in Icarus and Verilator and produce identical four-row traces. Four combinational and rising-edge testbenches from the baseline match exactly (8,328 bytes).`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.4.2 — drive differential benches by clock edge`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.4.3`
   Status: `pending`
@@ -501,7 +501,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.3.3.2 | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.2` | `done` | CLI, config and MCP expose the declared active-high form. |
 | 1.3.4 | `CAPABILITY-BREADTH-EXPANSION.7a.3.4` | `done` | Schema 1.33 measures retained active-high asynchronous flops, and the focused matrix verifies coverage. |
 | 1.4.1 | `CAPABILITY-BREADTH-EXPANSION.7a.4.1` | `done` | The validator, emitter and identity proofs use the declared clock edge. |
-| 1.4.2 | `CAPABILITY-BREADTH-EXPANSION.7a.4.2` | `pending` | Drive and sample differential simulation at the correct edges. |
+| 1.4.2 | `CAPABILITY-BREADTH-EXPANSION.7a.4.2` | `done` | Both benches drive inputs on the inactive edge and sample after the active edge. |
 | 1.4.3 | `CAPABILITY-BREADTH-EXPANSION.7a.4.3` | `pending` | Replay the selected edge in netlist checking. |
 | 1.4.4 | `CAPABILITY-BREADTH-EXPANSION.7a.4.4` | `pending` | Expose the falling-edge option in generated DUTs. |
 | 1.4.5 | `CAPABILITY-BREADTH-EXPANSION.7a.4.5` | `pending` | Count retained falling-edge flops and prove tool acceptance. |
@@ -708,6 +708,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.4.2` | Three Rust checks, two mixed-edge real-tool fixtures with baseline controls and four legacy testbench comparisons. | Both old benches fail the edge assertion. Both corrected benches pass with matching Icarus and Verilator traces, and rising-edge defaults are byte-identical. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.4.1` | Six focused Rust tests, authored Icarus and Verilator timing, Yosys inference and six default RTL comparisons. | Both simulators observe the declared falling edge. The rising control fails and the inferred clock polarity is zero. Default RTL bytes match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.4` | Flop, FSM and memory clock events, sequential proof, differential timing and netlist replay. | The work is assigned to declaration, verification, generation and coverage slices. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3.4` | Domain-aware metric controls, CLI and MCP, six live matrix units, paired Yosys inference, and Icarus and Verilator timing. | Four tool columns pass 6/0 with no gaps. Both simulation outputs match expectations and the Icarus control rejects the synchronous substitution. |
@@ -742,6 +743,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.4.2` | `CAPABILITY-BREADTH-EXPANSION.7a.4.2 — drive differential benches by clock edge` | Aligns declared active transitions and supports the generated falling-edge convention. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.4.1` | `CAPABILITY-BREADTH-EXPANSION.7a.4.1 — declare and emit falling-edge clocks` | Adds per-port clock edge metadata and uses it consistently in state emission and identity. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.4` | `CAPABILITY-BREADTH-EXPANSION.7a.4 — scope declared clock edge` | Starts with optional clock metadata on the existing domain interface. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.3.4` | `CAPABILITY-BREADTH-EXPANSION.7a.3.4 — count and gate active-high async reset` | Counts retained flops, verifies both reset forms, and closes active-high reset. |
