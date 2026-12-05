@@ -49,6 +49,9 @@ pub struct Metrics {
     /// Retained flops with no reset.
     #[serde(default)]
     pub num_resetless_flops: usize,
+    /// Retained flops with an explicit capture enable.
+    #[serde(default)]
+    pub num_enabled_flops: usize,
     pub num_instances: usize,
     /// `MULTI-CLOCK-CDC.3b.2` — declared clock domains
     /// (`Module.clock_domains.len()`). `0` for K=1 single-clock
@@ -596,6 +599,9 @@ pub struct DesignMetrics {
     /// Resetless flops across the emitted module definitions.
     #[serde(default)]
     pub num_resetless_flops: usize,
+    /// Explicitly enabled flops across the emitted module definitions.
+    #[serde(default)]
+    pub num_enabled_flops: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1117,6 +1123,10 @@ fn count_falling_edge_flops(m: &Module) -> usize {
         .count()
 }
 
+fn count_enabled_flops(m: &Module) -> usize {
+    m.flops.iter().filter(|flop| flop.enable.is_some()).count()
+}
+
 pub fn compute(m: &Module) -> Metrics {
     let cdc_chain_lengths = cdc_synchronizer_chain_stage_lengths(m);
     let mut out = Metrics {
@@ -1129,6 +1139,7 @@ pub fn compute(m: &Module) -> Metrics {
         num_active_high_async_reset_flops: count_active_high_async_reset_flops(m),
         num_falling_edge_flops: count_falling_edge_flops(m),
         num_resetless_flops: count_flops_by_reset_kind(m, ResetKind::None),
+        num_enabled_flops: count_enabled_flops(m),
         num_instances: m.instances.len(),
         // `MULTI-CLOCK-CDC.3b.2` — surface multi-clock + CDC
         // facts into the per-module Metrics so `tool_matrix`'s
@@ -1628,6 +1639,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
             .iter()
             .map(|module| count_flops_by_reset_kind(module, ResetKind::None))
             .sum(),
+        num_enabled_flops: design.modules.iter().map(count_enabled_flops).sum(),
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,
@@ -4288,6 +4300,40 @@ mod tests {
             modules: vec![module],
         };
         assert_eq!(compute_design(&design).num_resetless_flops, 3);
+    }
+
+    #[test]
+    fn enabled_flop_count_uses_retained_capture_conditions() {
+        let module = Generator::new(Config {
+            seed: 45,
+            flop_prob: 1.0,
+            max_flops_per_module: 4,
+            max_depth: 4,
+            flop_enable_prob: 0.5,
+            flop_resetless_prob: 0.5,
+            flop_sync_reset_prob: 1.0,
+            active_high_reset: true,
+            falling_edge_clock: true,
+            ..Config::default()
+        })
+        .generate_module();
+        let metrics = compute(&module);
+        assert_eq!(metrics.num_enabled_flops, 2);
+        assert_eq!(metrics.num_flops, 4);
+
+        let mut old_metrics = serde_json::to_value(&metrics).unwrap();
+        old_metrics
+            .as_object_mut()
+            .unwrap()
+            .remove("num_enabled_flops");
+        let decoded: Metrics = serde_json::from_value(old_metrics).unwrap();
+        assert_eq!(decoded.num_enabled_flops, 0);
+
+        let design = Design {
+            top: module.name.clone(),
+            modules: vec![module],
+        };
+        assert_eq!(compute_design(&design).num_enabled_flops, 2);
     }
 
     #[test]

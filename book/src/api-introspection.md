@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.35",
+  "schema_version": "1.36",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -50,6 +50,7 @@ Every document is a thin, versioned envelope:
   "introspection": {
     "module_metrics": { "avg_fanout": "…", "num_falling_edge_flops": 0,
                         "num_resetless_flops": 0,
+                        "num_enabled_flops": 0,
                         "gates_by_kind": { "…": "…" } },
     "coverage_readout": { "knob_fire_rates": { "…": "…" }, "category_fire_rates": { "…": "…" },
                           "gate_kind_histogram": { "…": "…" } }
@@ -60,7 +61,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.35`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.36`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -257,7 +258,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.35`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.36`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

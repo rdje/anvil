@@ -28136,3 +28136,11 @@ startup state. The same width adapter and signal pool manage this
 slice as other gate operands. The zero setting skips the roll and
 source selection. Dedicated CDC and registered hierarchy constructors
 leave the enable unset.
+
+## 2026-12-05 — Count enabled registers before synthesis
+
+`num_enabled_flops` counts retained one-bit capture conditions in the
+IR. A design counts each emitted module definition once. The focused
+flop-form gate constructs an enabled case for every strategy. Mapped
+enable cells are measured with Yosys separately, since optimization can
+change the register and cell counts.

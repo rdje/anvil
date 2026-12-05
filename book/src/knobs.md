@@ -252,7 +252,8 @@ Control flop emission and D-input mux shape.
   bit 0 of a selected data input, leaving the module interface free of
   dedicated enable ports. Use `--flop-enable-prob` or supply the field in
   the full CLI or MCP JSON config. Default `0.0` keeps unconditional
-  capture and consumes no enable-selection draws.
+  capture and consumes no enable-selection draws. `num_enabled_flops`
+  counts the retained registers that have an explicit enable.
 - `active_high_reset` — use active-high reset ports for the entire DUT.
   Default `false` preserves active-low `rst_n` and `rst_n_b`. Set
   `--active-high-reset` or set `active_high_reset: true` in the CLI or MCP

@@ -120,9 +120,10 @@ the retained flops and child bindings are known.
 bit. Zero skips the enable roll and source selection. Dedicated CDC and
 registered hierarchy flops continue to capture on their normal edges.
 Metrics count retained falling-edge flops by clock domain, resetless flops
-by reset kind, and active-high asynchronous flops by reset port and kind.
+by reset kind, active-high asynchronous flops by reset port and kind,
+and enabled flops by the presence of their capture condition.
 The focused matrix covers synchronous reset, active-high asynchronous reset,
-falling-edge clocks, and resetless flops.
+falling-edge clocks, resetless flops, and enabled flops.
 Authored IR can declare falling-edge clock ports. The flop, FSM and memory
 emitters use the declaration, and sequential identity compares clock edge.
 

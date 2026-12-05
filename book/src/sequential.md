@@ -175,9 +175,10 @@ and [netlist replay](synthesizability.md#what-a-replay-says) follow the selected
 `num_active_high_async_reset_flops` counts retained asynchronous flops whose
 declared reset port asserts high. `num_falling_edge_flops` counts retained
 flops whose declared clock samples on the falling edge. `num_resetless_flops`
-counts retained flops without reset. The CLI and MCP report all three counts.
-Hierarchy totals count each emitted module definition
-once, even when several instances share it.
+counts retained flops without reset. `num_enabled_flops` counts retained
+flops with an explicit capture condition. The CLI and MCP report these
+counts. Hierarchy totals count each emitted module definition once, even
+when several instances share it.
 
 Add `--introspect` to the falling-edge example above to read
 `introspection.module_metrics.num_falling_edge_flops`. Seed 44 reports `3`
@@ -190,16 +191,34 @@ For resetless generation, the seed 44 example reports four retained
 and `--flop-sync-reset-prob 1` reports three resetless flops and one
 synchronous-reset flop. The two counts describe the retained state.
 
+The seed 11 enable example reports one `num_enabled_flops` with
+`--introspect`. This field counts the flop in the emitted design, before
+synthesis optimizes the circuit. Query `flop_reset_provenance` to find
+the node that controls capture.
+
 The focused matrix builds synchronous-reset, active-high asynchronous-reset,
-falling-edge, and resetless forms for each construction strategy. It requires
-`saw_sync_reset_flops`, `saw_active_high_async_reset_flops`,
-`saw_falling_edge_flops`, and `saw_resetless_flops` from the generated designs.
+falling-edge, resetless, and explicit-enable forms for each construction
+strategy. It requires `saw_sync_reset_flops`, `saw_active_high_async_reset_flops`,
+`saw_falling_edge_flops`, `saw_resetless_flops`, and `saw_enabled_flops`
+from the generated designs.
 
 <!-- book-test: skip — requires installed Verilator, Yosys, and Icarus -->
 ```bash
 cargo run --release --bin tool_matrix -- --flop-forms-gate --yosys-mode both \
   --iverilog-compile --out .cache/scratch/flop-forms-gate
 ```
+
+At base seed 0, each explicit-enable case retains four enabled flops.
+All 15 cases pass without warnings through Verilator, Icarus and both
+Yosys synthesis plans. The seed 42 hierarchy reports 12 enabled flops
+across four definitions, with counts of 4, 4, 4 and 0.
+
+A generated one-bit synchronous-reset example at seed 10 uses `i_1`
+as the enable and `i_0` as the data. Yosys infers one `$sdffe` with a
+falling clock and active-high reset and enable. The simulation observes
+hold while disabled, capture while enabled, and reset on the falling edge
+even when the enable is high. Both netlist synthesis plans prove the
+fixture through three steps.
 
 On the seed 44 example, Yosys `proc` and `opt` inferred three `$sdff`
 cells and one `$sdffe` cell with synchronous reset. The default reset

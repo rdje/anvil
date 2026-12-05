@@ -267,12 +267,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `pending`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a`
-  Status: `active`
+  Status: `done`
   Goal: `Flop forms: negedge clock, active-high async reset, sync reset, no reset, and if (en) enable.`
   Acceptance: `ANVIL has one flop template. Ruled first in 0134's order: all three tools accept every form, each reaches inference paths the current surface does not, and the IR already has a reset kind. Check the books non-goals and structural Rule 5 as you go, since Rule 5 covers per-flop polarity. Measure what each form reaches in Yosys, such as opt_dff producing enable and sync-reset cells, so the claim is shown and not assumed.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7a.1`, `CAPABILITY-BREADTH-EXPANSION.7a.2`, `CAPABILITY-BREADTH-EXPANSION.7a.3`, `CAPABILITY-BREADTH-EXPANSION.7a.4`, `CAPABILITY-BREADTH-EXPANSION.7a.5`, `CAPABILITY-BREADTH-EXPANSION.7a.6`
-  Verification: `2026-12-05 baseline. build_flop_leaf selects ResetKind::Async for ordinary generated flops. Emitter and validator already support authored Sync and None IR, as covered by TRUST-HARDENING.19b and .19e. Provenance reports each flop's reset kind. The clock-domain contract only carries ports and a label, so polarity, clock edge, resetless generation and explicit enable each need their own compatibility and state checks.`
-  Commit: `CAPABILITY-BREADTH-EXPANSION.7a — scope the accepted flip-flop forms`
+  Verification: `2026-12-05. Delivered synchronous reset, active-high asynchronous reset, falling-edge clocks, resetless flops and explicit enables through typed IR, CLI and MCP. Each form preserves default RTL and has a retained metric and tool check. The 15-case focused matrix passes all four acceptance columns. Timing probes exercise the selected clock and reset semantics, capture and hold. Yosys infers the expected reset and enable cells. The component leaves record the scoped netlist and simulator checks.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.6.4 — count and gate flop enables`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.1`
   Status: `done`
@@ -441,12 +441,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.5.5 — count and gate resetless flops`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.6`
-  Status: `active`
+  Status: `done`
   Goal: `Generate a controllable explicit flop enable.`
   Acceptance: `Preserve the flop's intended hold and update semantics under shared clock and reset metadata. Verify the default path, lowered enable behavior, settled metric and inferred enable cells through the downstream gate.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7a.6.1`, `CAPABILITY-BREADTH-EXPANSION.7a.6.2`, `CAPABILITY-BREADTH-EXPANSION.7a.6.3`, `CAPABILITY-BREADTH-EXPANSION.7a.6.4`
-  Verification: `2026-12-05 scope. A one-bit capture condition participates in flop updates and can survive the settled IR, including with clock-only or reset-defined state. Plan the oracle, authored IR, generated form, and retained coverage as separate slices.`
-  Commit: `pending`
+  Verification: `2026-12-05. Authored and generated flops carry a one-bit capture condition through IR liveness, analysis, identity and emission. Enabled flops compose with all reset kinds and edges. The CLI and MCP share a default-off probability and expose the retained count and enable-node provenance. Generated seed 11 captures and holds without reset. Seed 10 shows synchronous reset priority on the falling edge and yields a one-bit Yosys enable cell. Scoped tools and default byte comparisons pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.6.4 — count and gate flop enables`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.6.1`
   Status: `done`
@@ -470,11 +470,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.6.3 — generate data-input flop enables`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.6.4`
-  Status: `pending`
+  Status: `done`
   Goal: `Count and gate retained explicit flop enables.`
   Acceptance: `Expose the metric through CLI and MCP, exercise the form per strategy in the focused gate, and verify an enabled flip-flop cell inferred by Yosys. Compare a generated enabled DUT in both simulators and demonstrate reset priority and hold.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Schema 1.36 reports 0 default, 4 resetless, 2 mixed and 12 hierarchical enables in paired CLI and MCP documents. The hierarchy counts [4, 4, 4, 0]. The focused metrics test decodes older reports with zero and checks the retained count. The base-seed-0 matrix keeps four enabled flops per strategy. All 15 cases pass without warnings through Verilator, Yosys with and without ABC, and Icarus. The generated synchronous seed 10 produces x, 0, 0, 0, 1, 1, 1, 0 in the raw timing bench. Yosys infers one $sdffe with CLK_POLARITY=0, EN_POLARITY=1 and SRST_POLARITY=1. Both plans prove the seed 10 fixture through three cycles. Icarus and Verilator agree on 16 defined samples each for seed 10 and resetless seed 11. The six canonical release RTL exports match 0d1239eb. Pinned hygiene and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.6.4 — count and gate flop enables`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b`
   Status: `pending`
@@ -578,7 +578,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.6.1 | `CAPABILITY-BREADTH-EXPANSION.7a.6.1` | `done` | The Icarus copy initializes guarded resetless flops. |
 | 1.6.2 | `CAPABILITY-BREADTH-EXPANSION.7a.6.2` | `done` | The authored guard survives compaction and controls the state update. |
 | 1.6.3 | `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | `done` | CLI, Config and MCP generate an ordinary flop enable from a data-input bit. |
-| 1.6.4 | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | `pending` | Measure retained enables and verify the inferred cells. |
+| 1.6.4 | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | `done` | Schema 1.36 and the focused matrix measure retained explicit enables. |
 | 2 | `CAPABILITY-BREADTH-EXPANSION.7b` | `pending` | Changes what a design computes, and it is where tools disagree. |
 | 3 | `CAPABILITY-BREADTH-EXPANSION.7c` | `pending` | Published bugs, with a guard needed. |
 | 4 | `CAPABILITY-BREADTH-EXPANSION.7d` | `pending` | A distinct inference path. |
@@ -780,6 +780,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | Focused metrics and gate tests, CLI and MCP count parity, 15 tool-matrix units, Yosys inference, paired netlist proof, both simulators and six export pairs. | Four acceptance columns pass without warnings. Both generated fixtures agree from a shared start, and the synchronous fixture proves in both plans with reset priority. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | Config and generator tests, default bytes, MCP round trip, Icarus capture and hierarchy controls, Verilator lint, pinned hygiene and pinned mdBook. | Public inputs control capture and hold. CLI and MCP produce identical RTL, and dedicated registered routes retain their schedule. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.2` | Two targeted Rust tests, public authored IR timing, three tool checks, six release export pairs, pinned hygiene and pinned mdBook. | The enabled forms hold or capture at the declared edge, reset has priority, and Yosys infers the three expected enable cells. The six default outputs match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.1` | Public two-simulator comparison before and after the change, original RTL byte comparison, focused mixed-module test, pinned hygiene and pinned mdBook. | Seven of eight defined values differed before the change. All eight agree from the shared start, and the original RTL bytes match. |
@@ -827,6 +828,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | `CAPABILITY-BREADTH-EXPANSION.7a.6.4 — count and gate flop enables` | Adds the enabled-flop metric and closes the five accepted flop forms. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | `CAPABILITY-BREADTH-EXPANSION.7a.6.3 — generate data-input flop enables` | Ordinary flops can use an existing primary input bit as their enable. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.6.2` | `CAPABILITY-BREADTH-EXPANSION.7a.6.2 — carry authored flop enables through the IR` | Preserves optional one-bit guards through validation, liveness, analysis, identity and emission. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.6.1` | `CAPABILITY-BREADTH-EXPANSION.7a.6.1 — align guarded resetless simulator starts` | Initializes guarded resetless registers only in the comparison copy. |

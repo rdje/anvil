@@ -250,7 +250,7 @@ Enum value sets are owned by `ConstructionStrategy`, `HierarchyChildSourceMode`,
 
 `Metrics` **category groups** (fields owned by `src/metrics.rs`): module id;
 size (incl. `num_sync_reset_flops`, `num_active_high_async_reset_flops`,
-`num_falling_edge_flops`, `num_resetless_flops`,
+`num_falling_edge_flops`, `num_resetless_flops`, `num_enabled_flops`,
 `num_clock_domains`, `num_cdc_2_flop_synchronizers`,
 `num_cdc_synchronizer_chains`, `max_cdc_synchronizer_stages`); per-gate-kind
 distribution (`gates_by_kind`); constants distribution; mux shape; concat
@@ -321,7 +321,8 @@ modules whose per-module count is non-zero.
 
 `DesignMetrics` **category groups** (fields owned by `src/metrics.rs`): design
 id; retained flop-form counts (`num_sync_reset_flops`,
-`num_active_high_async_reset_flops`, `num_falling_edge_flops`, `num_resetless_flops`);
+`num_active_high_async_reset_flops`, `num_falling_edge_flops`, `num_resetless_flops`,
+`num_enabled_flops`);
 hierarchy-aware identity instrumentation (`canonical_module_signatures`,
 `semantic_module_signatures`, the distinct/duplicate counts, the Phase-5/5b/6
 module counts, incl. `num_mealy_fsm_modules` — the Mealy-FSM-bearing module count,
@@ -757,7 +758,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.35"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.36"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -767,7 +768,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.35"`**.
+This document defines **`schema_version = "1.36"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1028,6 +1029,11 @@ This document defines **`schema_version = "1.35"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.35` → `1.36` (`CAPABILITY-BREADTH-EXPANSION.7a.6.4`).** Adds
+  `num_enabled_flops` to module and design metrics. It counts retained
+  flops with an explicit one-bit capture condition. Each emitted module
+  definition contributes its count once. Older documents default the absent
+  field to zero. Enabled flop provenance includes the optional `enable_node`.
 - **`1.34` → `1.35` (`CAPABILITY-BREADTH-EXPANSION.7a.5.5`).** Adds
   `num_resetless_flops` to module and design metrics. It counts retained
   flops with `ResetKind::None`. A design counts each emitted module
@@ -1308,5 +1314,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.35"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.36"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

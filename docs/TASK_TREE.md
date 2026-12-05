@@ -92,7 +92,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `UNGATED-PRACTICE-AUDIT` | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. |
 | `MCP-COMPLETENESS` | **`.2` next** — a census of the surface and a check that keeps `0017` true. `.1` closed `2026-11-06`: hostile requests now get `403`, `report_path` no longer opens any file, and 10 controls fire. A running tool still has no time limit. |
 | `AGENT-APP-INTEGRATION` | **`.0` next** — a dated requirement matrix per host from primary sources. Local before remote, and no listing without the owner's say. |
-| `TRUST-HARDENING` | `.76` follows explicit enable coverage. `.63` joins the outgoing artifact audit before publication. |
+| `TRUST-HARDENING` | **`.76` next** — repair default muxes that acquire equal branches in settled rewrites. `.63` joins the outgoing artifact audit before publication. |
 | `NOTHING-LEFT-HANGING` | **`.1` next** — a census with definitions, to turn about 1,700 loose hits into a real number. |
 | `CAPABILITY-PROPOSALS` | **`.1` next** — thirty-one proposals, none accepted yet, ordered by evidence, each with the experiment that decides it. Six need an owner ruling on a non-goal. |
 | `SIGNOFF-AUTOMATION-EXPANSION` | **`.4f` next** — Xor's bound, left in a sentence with no owner. `.4j` closed `2026-11-06`: the warning census now runs its whole plan, and 402 of 440 runs finish with 0 warnings; the other 38 are `union soft`, which Yosys cannot parse. |
@@ -105,7 +105,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `KNOB-ERGONOMICS-AND-PRESETS` | **`.5` next** — can anything watch a published claim nothing re-reads? **Two** classes since the owner's `2026-08-30` ruling: one the binary falsified (`.4`), and a **causal** claim whose experiment does not discriminate (`0122` §(D)) — whose tell reads the **producer**, not the prose. |
 | `CI-PACKAGING-DISTRIBUTION` | **None active** — `.2` is complete (release workflow + composite Action + docs); more targets, a Marketplace listing and an MCP-driven variant are optional `.N` picks. |
 | `PHASE-4-HIERARCHY` | **None active** — `.4` closed `2026-08-15`: multi-clock promotion appended ports to children the planner had already bound. **1 of 96 → 0 of 96**. |
-| `CAPABILITY-BREADTH-EXPANSION` | **`.7a.6.4` next** — count retained flop enables and verify the focused gate. |
+| `CAPABILITY-BREADTH-EXPANSION` | **`.7b` next** — scope signed arithmetic. All five flop forms pass their focused gate. |
 | `YOSYS-ABC-COMPAT` | **`.4` deferred** — whether to report the ABC stall upstream is the owner's call. `.3` closed `2026-11-06`: temporary files stay with the run, and a killed Yosys takes `yosys-abc` with it. |
 | `POLICY-SOURCE-SYNC` | **None active** — both bodies hash equal to their sources as of `2026-11-06`. `.3`, `.4` and `.5` own what the containment update newly obliges, deferred behind the product-first order. |
 | `ARTIFACT-CLEANUP` | **`.3` pending** — migrate inherited outputs after product work. `.4` owns the pre-push history audit and repair. The daily cleanup is tracked in `docs/ARTIFACT_CLEANUP.md`. |
