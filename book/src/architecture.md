@@ -867,9 +867,23 @@ you owe, not as one this repository will catch you failing.**
 `cargo llvm-cov --release` measures Rust source coverage. The historical
 baseline and its reproducing commands are in `docs/coverage-baseline.md`.
 Coverage describes the code exercised by an instrumented test run. A locked
-build and the coverage recipe check compilation and execution. A dependency
-advisory check requires an advisory database and has its own follow-up
-under `TRUST-HARDENING.15c`.
+build and the coverage recipe check compilation and execution.
+
+Check the locked crates.io versions against a local OSV advisory snapshot.
+On macOS or Linux, the refresh command uses `curl`, `shasum` and `unzip`.
+
+```bash
+scripts/check_dependency_advisories.sh refresh
+scripts/check_dependency_advisories.sh check
+```
+
+Refresh verifies the pinned scanner binary and saves the database by its
+SHA-256 under `.cache/scratch/dependency-advisories/`. The check runs offline
+and reports the scanner version and both input digests. To repeat a check
+against an earlier retained snapshot, pass its printed database digest as
+the second argument after `check`. Exit `0` means no advisory matched the
+locked versions in that snapshot, `1` means a match, and `2` means the check
+was unavailable. [OSV Scanner documentation](https://google.github.io/osv-scanner/usage/)
 
 `scripts/pin_freshness.sh` compares the CI lint toolchain pin with the
 stable release. Its temporary pin-reader diagnostics stay under the
