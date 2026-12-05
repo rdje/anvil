@@ -181,6 +181,8 @@ pub struct Module {
     pub(crate) omit_port_list: bool,
     /// Emit port declarations in the module body.
     pub(crate) non_ansi_ports: bool,
+    /// Declare ordinary output ports using packed `bit`.
+    pub(crate) two_state_outputs: bool,
     /// Elaboration projection for the output assignments.
     pub(crate) output_generate_form: crate::config::OutputGenerateForm,
     /// Declare generated loop iterators in their `for` headers.

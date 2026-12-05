@@ -28527,3 +28527,11 @@ Enum case results declare one member per distinct arm value, including
 zero for the default. This also covers narrow results with repeated
 arms. Symbolic-width results keep their ordinary declarations because
 an enum member's sized literal must match the type after elaboration.
+
+Two-state output declarations convert X and Z at each selected port, so
+parent logic can observe the conversion at a child boundary. The RTL
+differential reader uses the header's port order and checks that every
+non-ANSI body declaration names the matching port before sizing it.
+An independent Icarus comparison uses the four-state output as the
+reference for each bit. A generated scalar pass-through exposes both X
+and Z directly, while ordinary logical expressions expose X.

@@ -773,13 +773,15 @@ pub fn parse_dut_ports(sv: &str, top_name: &str) -> Option<Vec<DutPort>> {
 /// `DIFFERENTIAL-SIMULATION.3b.2` path), flattening every port to a width.
 ///
 /// The testbench only ever drives a flat vector, which SystemVerilog lets a
-/// packed port take, so a width is all it needs. Three shapes are read, which are
-/// the three a corpus across every profile holds:
+/// packed port take, so a width is all it needs. It reads:
 ///
 /// - `input logic name` and `input logic [7:0] name`,
+/// - `output bit name` and `output bit [7:0] name`,
 /// - `input logic [W-1:0] name`, sized from `parameter int W = 32` in the header,
 ///   since the testbench leaves the parameter at its default,
 /// - `input some_t name`, sized by adding up the fields of `typedef struct packed`.
+///
+/// Non-ANSI headers use the corresponding body declarations in header order.
 ///
 /// Anything else is an `Err` naming what stopped it, and the caller reports that
 /// as the reason the check did not run. Lines are whitespace-normalised with
@@ -812,17 +814,47 @@ pub fn read_dut_ports(sv: &str, top_name: &str) -> Result<Vec<DutPort>, String> 
             .next()
             .ok_or_else(|| format!("port list of `{top_name}` never opens"))?;
     }
-    let mut ports = Vec::new();
-    for line in lines {
+    let mut header = Vec::new();
+    for line in lines.by_ref() {
         if line.starts_with(");") || line == ")" {
-            return Ok(ports);
+            return read_port_declarations(sv, &header, &params, lines);
         }
         let stripped = line.trim_start_matches('(').trim();
         if !stripped.is_empty() {
-            ports.push(read_port(sv, stripped, &params)?);
+            header.push(stripped);
         }
     }
     Err(format!("port list of `{top_name}` never closes"))
+}
+
+fn read_port_declarations<'a>(
+    sv: &str,
+    header: &[&str],
+    params: &[(String, i64)],
+    mut body: impl Iterator<Item = &'a str>,
+) -> Result<Vec<DutPort>, String> {
+    let is_name = |line: &&str| line.trim_end_matches(',').split_whitespace().count() == 1;
+    if header.iter().all(is_name) {
+        return header
+            .iter()
+            .map(|name| {
+                let name = name.trim_end_matches(',');
+                let declaration = body
+                    .next()
+                    .and_then(|line| line.strip_suffix(';'))
+                    .ok_or_else(|| format!("no body declaration for port `{name}`"))?;
+                let port = read_port(sv, declaration, params)?;
+                if port.name != name {
+                    return Err(format!("expected the body declaration for port `{name}`"));
+                }
+                Ok(port)
+            })
+            .collect();
+    }
+    header
+        .iter()
+        .map(|line| read_port(sv, line, params))
+        .collect()
 }
 
 /// `parameter int W = 32,` to `("W", 32)`.
@@ -846,8 +878,10 @@ fn read_port(sv: &str, line: &str, params: &[(String, i64)]) -> Result<DutPort, 
         _ => return Err(cannot_read()),
     };
     let (width, name) = match rest {
-        ["logic", name] => (1, *name),
-        ["logic", range, name] => (range_width(range, params).ok_or_else(cannot_read)?, *name),
+        ["logic" | "bit", name] => (1, *name),
+        ["logic" | "bit", range, name] => {
+            (range_width(range, params).ok_or_else(cannot_read)?, *name)
+        }
         [type_name, name] => (struct_width(sv, type_name)?, *name),
         _ => return Err(cannot_read()),
     };
@@ -1300,12 +1334,39 @@ module top #(\n\
 ) (\n\
     input  logic [W-1:0] i_0,\n\
     input  logic  i_1,\n\
-    output logic [W-1:0] o_0\n\
+    output bit [W-1:0] o_0\n\
 );\n\
 endmodule\n";
         let ports = read_dut_ports(sv, "top").expect("parse should succeed");
         let widths: Vec<_> = ports.iter().map(|p| (p.name.as_str(), p.width)).collect();
         assert_eq!(widths, vec![("i_0", 32), ("i_1", 1), ("o_0", 32)]);
+    }
+
+    #[test]
+    fn a_non_ansi_port_is_sized_from_its_body_declaration() {
+        let sv = "\
+module top #(\n\
+    parameter int W = 8\n\
+) (\n\
+    i_0,\n\
+    o_0,\n\
+    o_1\n\
+);\n\
+    input logic [W-1:0] i_0;\n\
+    output bit [W-1:0] o_0;\n\
+    output bit o_1;\n\
+endmodule\n";
+        let ports = read_dut_ports(sv, "top").expect("read non-ANSI declarations");
+        let signature: Vec<_> = ports
+            .iter()
+            .map(|port| (port.name.as_str(), port.width, port.is_input))
+            .collect();
+        assert_eq!(
+            signature,
+            [("i_0", 8, true), ("o_0", 8, false), ("o_1", 1, false)]
+        );
+        let wrong_name = sv.replace("output bit o_1;", "output bit wrong;");
+        assert!(read_dut_ports(&wrong_name, "top").is_err());
     }
 
     /// A packed struct port is its fields added up, which is all a flat vector needs.

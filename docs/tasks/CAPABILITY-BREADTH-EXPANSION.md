@@ -1058,11 +1058,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7g.2 — emit enum case results`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7g.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Emit two-state packed bit declarations in an ordinary DUT.`
   Acceptance: `Define the boundary between two-state and four-state signals. Prove binary-input behavior and independently measure the X/Z conversion where the declaration is selected. Publish actual counts and the differential simulation scope.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Five CLI/config/MCP cases agree on exact SV bytes and 19 actual bit output declarations. Replacing just those declarations with logic restores the prior artifact in each case. The disabled option and old config retain the bytes of 79520295. The aggregate output and portless module both count zero. All 20 Verilator, Yosys and Icarus tool runs pass. Three Icarus pairs cover all 516 four-state vectors at the selected widths, including X and Z at a scalar pass-through output. Changing the selected declarations back to logic fails all three conversion checks. The grouped pair agrees on all 64 binary vectors. The ordinary differential harness compares 832 defined output tokens over four 64-sample runs, including parameterized non-ANSI and grouped forms. Verilator builds use one worker. All six canonical RTL exports match the signed-metrics baseline. Pinned all-target checking, formatting, Clippy, mdBook build and doctests, and live-document containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7g.3 — emit two-state outputs`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7g.4`
   Status: `pending`
@@ -1212,7 +1212,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 6.1 | `CAPABILITY-BREADTH-EXPANSION.7f.2` | `done` | Gate retained operators through the tools. |
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g.1` | `done` | Emit enum states for the existing FSM motif. |
 | 7.1 | `CAPABILITY-BREADTH-EXPANSION.7g.2` | `done` | Emit a typed enum datapath selection. |
-| 7.2 | `CAPABILITY-BREADTH-EXPANSION.7g.3` | `pending` | Emit two-state bit types. |
+| 7.2 | `CAPABILITY-BREADTH-EXPANSION.7g.3` | `done` | Emit two-state bit types. |
 | 7.3 | `CAPABILITY-BREADTH-EXPANSION.7g.4` | `pending` | Emit fixed-width integer declarations. |
 | 7.4 | `CAPABILITY-BREADTH-EXPANSION.7g.5` | `pending` | Emit direct packed dimensions. |
 | 7.5 | `CAPABILITY-BREADTH-EXPANSION.7g.6` | `pending` | Emit equal-width packed unions. |
@@ -1412,6 +1412,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.3` | Five CLI/config/MCP pairs. Compare old and selected RTL, independently enumerate Icarus four-state results, and run the ordinary differential harness at 64 vectors per DUT. | 19 declarations, 20 tool checks, 516 four-state vectors, 64 grouped binary vectors, and 832 unmasked cross-simulator output tokens. The aggregate control keeps identical bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.2` | Four CLI/config/MCP pairs, integer assignment control, declaration census, four-state equivalence and tool plans. | All 28 declarations, 16 tool runs and 52 paired samples agree. The untyped assignment fails and the symbolic result control counts zero. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.1` | Seven CLI/config/MCP pairs, three state encodings and both decode modes, same-seed simulations, four acceptance checks and enum assignment controls. | All 28 tool operations and 12,300 paired simulation observations pass. The grouped design reports two enum declarations, and Icarus detects the untyped assignments. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7f.2` | Three strategies, six DUTs, census, pre-optimization cell mapping, changed comparison and disabled coverage controls. | All 24 tool checks pass. The 793 retained nodes match syntax and front-end cells. The gate catches a missing `case_eq` and refuses skipped Yosys. |
@@ -1519,6 +1520,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7g.3` | `CAPABILITY-BREADTH-EXPANSION.7g.3 — emit two-state outputs` | Adds the ordinary output type, actual declaration counts and differential reader support for both header styles. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.2` | `CAPABILITY-BREADTH-EXPANSION.7g.2 — emit enum case results` | Builds literal-valued cases and reports their real enum declarations. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.1` | `CAPABILITY-BREADTH-EXPANSION.7g.1 — emit enum FSM states` | Adds a typed declaration projection with counts and FSM provenance. |
 | `CAPABILITY-BREADTH-EXPANSION.7f.2` | `CAPABILITY-BREADTH-EXPANSION.7f.2 — gate extended logic operators` | Requires eight retained kinds per strategy and documents the case comparison cell witness. |

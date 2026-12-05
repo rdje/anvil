@@ -150,6 +150,16 @@ Both `case` and its `if`-chain projection assign those member names.
 
 [Enum case results](knobs.md#enum-case-results)
 
+## Two-state outputs
+
+`--two-state-outputs` emits `output bit` for scalar output ports and
+`output bit [W-1:0]` for parameterized packed output ports. Both ANSI
+headers and body-separated declarations use the same type. Aggregate
+ports keep their packed typedefs. The option uses SystemVerilog 2012
+syntax in every target mode.
+
+[Two-state output behavior and example](knobs.md#two-state-outputs)
+
 ## Memory forms
 
 The legacy templates use a full-word assignment and a registered read.

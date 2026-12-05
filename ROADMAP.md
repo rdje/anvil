@@ -948,6 +948,9 @@ The sub-paths have different costs and benefits (full analysis in
 - **Enums** — `CAPABILITY-BREADTH-EXPANSION.7g` covers typed declarations
   and assignments. Tool probes found a distinct type-checking path when
   assigning a ternary expression to an enum variable.
+- **Two-state bit outputs** — `CAPABILITY-BREADTH-EXPANSION.7g.3` adds
+  opt-in `bit` declarations for ordinary outputs, with X/Z conversion at
+  each selected output port and independent binary-input agreement checks.
 
 **Exit criteria (met):**
 

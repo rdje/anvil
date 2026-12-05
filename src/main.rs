@@ -616,6 +616,9 @@ struct Cli {
     /// Separate DUT port names in the header from declarations in the body.
     #[arg(long)]
     non_ansi_ports: bool,
+    /// Declare ordinary DUT output ports as packed two-state bits.
+    #[arg(long)]
+    two_state_outputs: bool,
     /// Select named, implicit, wildcard or positional DUT child associations.
     #[arg(long, value_enum)]
     instance_connection_style: Option<InstanceConnectionStyle>,
@@ -1303,6 +1306,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         positional_param_overrides: cli.positional_param_overrides.then_some(true),
         defparam_overrides: cli.defparam_overrides.then_some(true),
         non_ansi_ports: cli.non_ansi_ports.then_some(true),
+        two_state_outputs: cli.two_state_outputs.then_some(true),
         instance_connection_style: cli.instance_connection_style,
         instance_arrays: cli.instance_arrays.then_some(true),
         group_design_modules: cli.group_design_modules.then_some(true),

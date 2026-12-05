@@ -595,6 +595,20 @@ cycles, then releases both on the primary clock's inactive edge. After two
 warmup cycles, the bench drives and samples on inactive edges. A falling-edge
 clock therefore gets its vectors on rising edges and updates between them.
 
+`--two-state-outputs` changes the value domain at each ordinary output
+port. The binary stimulus comparison checks agreement on sampled,
+defined behavior. Icarus separately exercises X and Z conversion
+against the four-state output declaration. An output conversion can
+also affect downstream logic reached through a child port. The
+comparison uses initialized state and evaluates defined output values.
+
+The focused checks compare 516 four-state stimulus vectors against
+ordinary packed-logic outputs in Icarus. One scalar DUT lets X and Z
+reach the declaration directly. The ordinary dual-simulator harness
+also compares 64 binary samples for each of four shapes, including
+a parameterized non-ANSI example and a grouped design, with zero masked
+output tokens.
+
 <!-- book-test: skip — opt-in column requires iverilog + verilator on PATH; runtime is multi-minute even on the per-axis subset; documented in the verification log of DIFFERENTIAL-SIMULATION.3b.2 -->
 ```bash
 # Add the diff-sim column to a tool_matrix run
@@ -613,10 +627,11 @@ For each module in the subset the harness:
 
 1. Emits a generic SystemVerilog testbench from the parsed port
    section of the already-emitted DUT. Every port is driven as a flat
-   vector, so all it needs is a width. It reads a plain `logic` port, a
-   width named by a parameter, sized at the parameter's default, and a
-   packed struct, sized by adding up its fields. Anything else skips the
-   module and the report names what stopped it.
+   vector, so all it needs is a width. It reads `logic` and `bit` ports
+   declared in the header or in the body in header order. It sizes
+   parameter widths at their default and packed structs by adding up
+   their fields. An unsupported declaration skips the module and is
+   reported as the reason.
 2. Drives a deterministic baked stimulus (canonical edge cases —
    all-zeros, all-ones, walking-1 — then seeded `ChaCha8`
    pseudo-random), 64 vectors by default. `$random` is intentionally

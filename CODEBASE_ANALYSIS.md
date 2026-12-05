@@ -2866,6 +2866,10 @@ In code (constructors / generator):
   enum declarations. Result expressions use the declared member names in
   both case statements and priority chains. Metrics and `node_drivers`
   use the same predicate.
+- `two_state_outputs` changes the emitted type of ordinary output ports.
+  The header renderer and metrics share the port iterator that excludes
+  aggregate members. The RTL differential reader sizes those `bit` ports
+  in both header styles, including widths resolved at a parameter default.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

@@ -1028,6 +1028,10 @@ pub struct Config {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub non_ansi_ports: bool,
 
+    /// Declare ordinary DUT output ports as packed two-state bits.
+    #[serde(default)]
+    pub two_state_outputs: bool,
+
     /// Spelling of DUT child port associations.
     #[serde(default, skip_serializing_if = "InstanceConnectionStyle::is_named")]
     pub instance_connection_style: InstanceConnectionStyle,
@@ -1596,6 +1600,7 @@ impl Default for Config {
             positional_param_overrides: false,
             defparam_overrides: false,
             non_ansi_ports: false,
+            two_state_outputs: false,
             instance_connection_style: InstanceConnectionStyle::default(),
             instance_arrays: false,
             group_design_modules: false,
@@ -2337,6 +2342,9 @@ impl Config {
         if let Some(v) = o.non_ansi_ports {
             self.non_ansi_ports = v;
         }
+        if let Some(v) = o.two_state_outputs {
+            self.two_state_outputs = v;
+        }
         if let Some(v) = o.instance_connection_style {
             self.instance_connection_style = v;
         }
@@ -2501,6 +2509,7 @@ pub struct Overrides {
     pub positional_param_overrides: Option<bool>,
     pub defparam_overrides: Option<bool>,
     pub non_ansi_ports: Option<bool>,
+    pub two_state_outputs: Option<bool>,
     pub instance_connection_style: Option<InstanceConnectionStyle>,
     pub instance_arrays: Option<bool>,
     pub group_design_modules: Option<bool>,
@@ -2794,6 +2803,7 @@ fn knob_group(name: &str) -> &'static str {
             return "duplication"
         }
         "width_parameterization_prob" => return "parameterization",
+        "two_state_outputs" => return "port_types",
         "memory_prob" => return "memory_motif",
         "fsm_prob" => return "fsm",
         "fsm_mealy_prob" | "fsm_state_enum" => return "fsm",
@@ -3155,6 +3165,7 @@ mod tests {
             positional_param_overrides: Some(true),
             defparam_overrides: Some(true),
             non_ansi_ports: Some(true),
+            two_state_outputs: Some(true),
             instance_connection_style: Some(InstanceConnectionStyle::Implicit),
             instance_arrays: Some(true),
             group_design_modules: Some(true),
@@ -3240,6 +3251,7 @@ mod tests {
         fields.remove("extended_logic_prob");
         fields.remove("fsm_state_enum");
         fields.remove("enum_case_outputs");
+        fields.remove("two_state_outputs");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
@@ -3250,6 +3262,7 @@ mod tests {
         assert_eq!(cfg.extended_logic_prob, 0.0);
         assert!(!cfg.fsm_state_enum);
         assert!(!cfg.enum_case_outputs);
+        assert!(!cfg.two_state_outputs);
     }
 
     #[test]

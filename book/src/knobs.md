@@ -588,6 +588,30 @@ Verilator, both Yosys synthesis paths and Icarus. The paired simulations
 matched the equivalent packed-logic declarations for all 52 four-state
 input combinations across the four DUTs.
 
+### Two-state outputs
+
+`two_state_outputs` defaults to `false`. Set it to declare each
+ordinary DUT output as `bit`, preserving its declared width. Each X or Z
+bit becomes zero when assigned to that output. A parent using a child's
+selected output sees the converted value. Inputs and internal
+expressions keep their existing declarations, and packed aggregate
+ports keep their typedefs and field types.
+
+<!-- book-test: skip — runs the local CLI and writes an RTL sample -->
+```bash
+mkdir -p .cache/scratch
+target/release/anvil --seed 42 --min-inputs 2 --max-inputs 2 \
+  --min-width 2 --max-width 2 --min-outputs 2 --max-outputs 2 \
+  --max-depth 2 --flop-prob 0 --two-state-outputs --metrics \
+  > .cache/scratch/two-state.sv
+```
+
+The example emits two declarations such as `output bit [1:0] o_0`.
+`num_emitted_two_state_output_ports` counts actual declarations in both
+header styles. A design counts each emitted module definition once.
+
+[Simulation scope](synthesizability.md#differential-simulation)
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks

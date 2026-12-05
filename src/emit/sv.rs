@@ -145,6 +145,7 @@ fn inline_parameter_override<'a>(
 #[derive(Default)]
 pub(crate) struct InterfaceSyntaxCounts {
     pub(crate) non_ansi_headers: usize,
+    pub(crate) two_state_output_ports: usize,
     pub(crate) named_overrides: usize,
     pub(crate) positional_overrides: usize,
 }
@@ -156,6 +157,9 @@ pub(crate) fn interface_syntax_counts<'a>(
     let mut counts = InterfaceSyntaxCounts::default();
     for m in modules {
         counts.non_ansi_headers += usize::from(emits_non_ansi_header(m, lookup));
+        if m.two_state_outputs {
+            counts.two_state_output_ports += ordinary_output_ports(m).count();
+        }
         let Some(lookup) = lookup else { continue };
         if m.defparam_overrides
             || m.instances
@@ -218,7 +222,8 @@ fn emit_module_header(out: &mut String, m: &Module, modules: Option<&BTreeMap<&s
     // Phase 5b: ports that were folded into a packed aggregate are
     // skipped in the flat port list and replaced by one aggregate
     // port per side. Empty sets (default-off) ⇒ no port is skipped.
-    let (agg_in_ids, agg_out_ids) = aggregate_member_ids(m);
+    let agg_in_ids =
+        aggregate_member_ids(m.aggregate_layout.as_ref().and_then(|l| l.inputs.as_ref()));
 
     // Port list. Control ports are visible iff the module carries
     // sequential state locally or through instantiated descendants.
@@ -231,13 +236,11 @@ fn emit_module_header(out: &mut String, m: &Module, modules: Option<&BTreeMap<&s
             format_args!("input  logic {}", param_width_decl(m, p)),
         );
     }
-    for p in &m.outputs {
-        if agg_out_ids.contains(&p.id) {
-            continue;
-        }
+    let output_type = if m.two_state_outputs { "bit" } else { "logic" };
+    for p in ordinary_output_ports(m) {
         emit_port(
             &p.name,
-            format_args!("output logic {}", param_width_decl(m, p)),
+            format_args!("output {output_type} {}", param_width_decl(m, p)),
         );
     }
     // Phase 5b: the aggregate ports replace their folded members.
@@ -1904,18 +1907,19 @@ fn aggregate_field_accessor(kind: &AggregateKind, idx: usize, field: &str) -> St
     }
 }
 
-/// Phase 5b: the `(input_member_ids, output_member_ids)` port ids that
-/// were folded into a packed aggregate, so the flat port list can skip
-/// them. Both empty when `aggregate_layout == None` (default-off).
-fn aggregate_member_ids(m: &Module) -> (BTreeSet<PortId>, BTreeSet<PortId>) {
-    let collect = |grp: Option<&AggregateGroup>| -> BTreeSet<PortId> {
-        grp.map(|g| g.fields.iter().map(|(_, pid)| *pid).collect())
-            .unwrap_or_default()
-    };
-    match &m.aggregate_layout {
-        Some(l) => (collect(l.inputs.as_ref()), collect(l.outputs.as_ref())),
-        None => (BTreeSet::new(), BTreeSet::new()),
-    }
+/// Port ids folded into one packed aggregate declaration.
+fn aggregate_member_ids(group: Option<&AggregateGroup>) -> BTreeSet<PortId> {
+    group
+        .map(|group| group.fields.iter().map(|(_, id)| *id).collect())
+        .unwrap_or_default()
+}
+
+fn ordinary_output_ports(m: &Module) -> impl Iterator<Item = &Port> {
+    let aggregate = m.aggregate_layout.as_ref().and_then(|l| l.outputs.as_ref());
+    let folded = aggregate_member_ids(aggregate);
+    m.outputs
+        .iter()
+        .filter(move |port| !folded.contains(&port.id))
 }
 
 /// Width declaration for an interface `port`, honoring Phase 5

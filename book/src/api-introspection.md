@@ -31,19 +31,19 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.59",
+  "schema_version": "1.60",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
     "seed": 42,
     "lane": "dut",
     "knobs": { "…": "the full effective Config" },
-    "run_id": "3bcdc7c75ea1a7c7"
+    "run_id": "7f6584f31173c561"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/3bcdc7c75ea1a7c7/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/7f6584f31173c561/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -64,7 +64,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.59`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.60`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -251,6 +251,13 @@ eligible case results. `node_drivers` reports `result_declared_as_enum`
 when a gate emits one of these declarations. The field is absent from
 other nodes. [Enum case results](knobs.md#enum-case-results)
 
+### Emitted two-state outputs (schema `1.60`)
+
+`num_emitted_two_state_output_ports` counts `output bit` declarations
+in the ANSI header or the non-ANSI declaration block. The design
+count sums definitions. Aggregate port typedefs and portless
+definitions contribute zero. [Two-state outputs](knobs.md#two-state-outputs)
+
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
 `coverage_readout` is the **read** half of coverage steering
@@ -391,7 +398,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.59`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.60`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 
