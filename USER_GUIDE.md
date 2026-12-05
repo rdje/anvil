@@ -106,10 +106,14 @@ the records it already completed and exits with the artifact error.
 A retry with the same seed and configuration regenerates those files.
 
 When hierarchy is enabled (`--hierarchy-depth 1`), each generated
-design still writes one `.sv` file per module, but `manifest.json`
+design writes one `.sv` file per module by default, and `manifest.json`
 switches to a `designs` array. Each design entry records the `top`
-module name plus the module/file list for that design. The current
-wrapper slice also separates leaf-library size
+module name plus the module/file list for that design. With
+`--group-design-modules`, all modules of each design go into
+`designs/<top>.sv` under the output directory. The design entry's
+`grouped_sv_path` and every module's `file` point to that file.
+
+The wrapper separates leaf-library size
 (`--num-leaf-modules`) from instantiated child count
 (`--num-child-instances`): `0` preserves the legacy exact-once wrapper
 behavior, smaller values under-instantiate the library, and larger
@@ -436,6 +440,7 @@ separate flag namespace; its flags are tabled under
 | `--non-ansi-ports` | off | List port names in the module header and declare them in the body |
 | `--instance-connection-style` | `named` | Use `implicit` for `.port`, `wildcard` for `.*`, or `positional` for ordered child bindings |
 | `--instance-arrays` | off | Group adjacent children with the same module, parameters, and wired output ports |
+| `--group-design-modules` | off | Write each hierarchical DUT to one `designs/<top>.sv` file with `--out` |
 | `--aggregate-prob`      | 0.0      | Per-module probability of packed-`struct` aggregate emission (Phase 5b) |
 | `--aggregate-array-prob` | 0.0     | Given an aggregate-projected module, the probability a uniform-width group becomes a packed array. Does nothing unless `--aggregate-prob` projects the module first. |
 | `--memory-prob`         | 0.0      | Per-module probability of an inferrable memory block (Phase 6) |

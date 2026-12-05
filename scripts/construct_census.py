@@ -1511,7 +1511,7 @@ for lab, det, gate, src in [
 for lab, det, gate, src in [
     ("`module...endmodule`", "kw.module", "always", "sv.rs"),
     ("Multiple modules, one .sv per module", "hier.multi_file_design", "hierarchy knobs", "USER_GUIDE.md:893-911"),
-    ("Multiple modules in one .sv", "hier.multi_module_file", "frontend lane only", "frontend/mod.rs emit_sv"),
+    ("Multiple modules in one .sv", "hier.multi_module_file", "group_design_modules in DUT directory output; complete DUT SV streams", "emit/sv.rs design emission; frontend/mod.rs emit_sv"),
     ("Named instantiation of a child", "inst.instances", "hierarchy knobs; frontend always", "sv.rs instance block"),
     ("Parameter port list `#(...)`", "hdr.parameter_port_list", "width_parameterization_prob; lanes always", "sv.rs:139"),
     ("Named param override `#(.W(n))`", "inst.param_named", "width_parameterization + hierarchy; frontend always", "sv.rs instance block; frontend"),

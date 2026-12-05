@@ -190,6 +190,10 @@ order. The `inst.conn_positional` count includes empty slots.
 counted as `inst.array`. This counts declarations, while introspection
 also counts their elements.
 
+`--group-design-modules` writes one file per hierarchical DUT. The
+census counts each file containing several module definitions as
+`hier.multi_module_file`.
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,

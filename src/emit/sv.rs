@@ -59,16 +59,43 @@ pub fn to_sv_design(design: &Design) -> String {
 /// `to_sv_design`. See `to_sv_versioned`.
 #[instrument(level = "info", skip(design), fields(top = %design.top, sv_version = ?sv_version))]
 pub fn to_sv_design_versioned(design: &Design, sv_version: SvVersion) -> String {
-    let modules = build_module_lookup(design);
     let mut out = String::new();
-    for (idx, module) in design.modules.iter().enumerate() {
-        if idx > 0 {
-            writeln!(out).unwrap();
-            writeln!(out).unwrap();
-        }
-        out.push_str(&to_sv_with_modules(module, Some(&modules), sv_version));
+    for (separator, module) in design_sv_chunks(design, sv_version) {
+        out.push_str(separator);
+        out.push_str(&module);
     }
     out
+}
+
+/// Write the combined design in module order, buffering one module at a time.
+pub fn write_sv_design_versioned(
+    design: &Design,
+    sv_version: SvVersion,
+    mut out: impl std::io::Write,
+) -> std::io::Result<()> {
+    for (separator, module) in design_sv_chunks(design, sv_version) {
+        out.write_all(separator.as_bytes())?;
+        out.write_all(module.as_bytes())?;
+    }
+    out.flush()
+}
+
+fn design_sv_chunks(
+    design: &Design,
+    sv_version: SvVersion,
+) -> impl Iterator<Item = (&'static str, String)> + '_ {
+    let modules = build_module_lookup(design);
+    design
+        .modules
+        .iter()
+        .enumerate()
+        .map(move |(index, module)| {
+            let separator = if index == 0 { "" } else { "\n\n" };
+            (
+                separator,
+                to_sv_with_modules(module, Some(&modules), sv_version),
+            )
+        })
 }
 
 fn build_module_lookup(design: &Design) -> BTreeMap<&str, &Module> {

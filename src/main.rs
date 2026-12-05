@@ -613,6 +613,9 @@ struct Cli {
     /// Group adjacent compatible DUT child instances into instance arrays.
     #[arg(long)]
     instance_arrays: bool,
+    /// Write one SystemVerilog file per hierarchical DUT under the output directory.
+    #[arg(long)]
+    group_design_modules: bool,
     /// Per-module probability of packed-struct aggregate emission (Phase 5b).
     #[arg(long)]
     aggregate_prob: Option<f64>,
@@ -823,6 +826,9 @@ fn main() -> anyhow::Result<()> {
         }
         (Some(dir), n) => {
             std::fs::create_dir_all(dir)?;
+            if hierarchical && cfg.group_design_modules {
+                std::fs::create_dir_all(dir.join(anvil::manifest::GROUPED_DESIGN_DIR))?;
+            }
             // Stream the manifest array element-by-element so peak
             // metadata memory stays O(1) in `--count` instead of
             // O(`--count`) (`WORKLOAD-MEMORY-SAFETY.2`). The `.sv` files
@@ -871,18 +877,34 @@ fn main() -> anyhow::Result<()> {
                             anvil::ir::validate::validate_design(&design)
                                 .map_err(|e| std::io::Error::other(e.to_string()))?;
                             let design_metrics = anvil::metrics::compute_design(&design);
+                            let grouped_sv_path = cfg
+                                .group_design_modules
+                                .then(|| anvil::manifest::grouped_design_sv_path(&design.top));
+                            if let Some(path) = &grouped_sv_path {
+                                let file = std::fs::File::create(dir.join(path))?;
+                                anvil::emit::write_sv_design_versioned(
+                                    &design,
+                                    cfg.sv_version,
+                                    std::io::BufWriter::new(file),
+                                )?;
+                            }
                             let mut modules = Vec::new();
                             for module in &design.modules {
                                 let metrics = anvil::metrics::compute(module);
-                                let fname = format!("{}.sv", module.name);
-                                std::fs::write(
-                                    dir.join(&fname),
-                                    anvil::emit::to_sv_in_design_versioned(
-                                        module,
-                                        &design,
-                                        cfg.sv_version,
-                                    ),
-                                )?;
+                                let fname = if let Some(path) = &grouped_sv_path {
+                                    path.clone()
+                                } else {
+                                    let name = format!("{}.sv", module.name);
+                                    std::fs::write(
+                                        dir.join(&name),
+                                        anvil::emit::to_sv_in_design_versioned(
+                                            module,
+                                            &design,
+                                            cfg.sv_version,
+                                        ),
+                                    )?;
+                                    name
+                                };
                                 modules.push(serde_json::json!({
                                     "file": fname,
                                     "name": module.name,
@@ -899,12 +921,16 @@ fn main() -> anyhow::Result<()> {
                                     eprintln!("{s}");
                                 }
                             }
-                            Ok(serde_json::json!({
+                            let mut entry = serde_json::json!({
                                 "index": idx,
                                 "top": design.top,
                                 "metrics": design_metrics,
                                 "modules": modules,
-                            }))
+                            });
+                            if let Some(path) = grouped_sv_path {
+                                entry["grouped_sv_path"] = serde_json::json!(path);
+                            }
+                            Ok(entry)
                         })())
                     }),
                 )
@@ -1259,6 +1285,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         non_ansi_ports: cli.non_ansi_ports.then_some(true),
         instance_connection_style: cli.instance_connection_style,
         instance_arrays: cli.instance_arrays.then_some(true),
+        group_design_modules: cli.group_design_modules.then_some(true),
         aggregate_prob: cli.aggregate_prob,
         aggregate_array_prob: cli.aggregate_array_prob,
         memory_prob: cli.memory_prob,

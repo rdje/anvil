@@ -875,12 +875,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.7.2 — gate DUT instance arrays`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.8`
-  Status: `active`
+  Status: `done`
   Goal: `Allow multiple module definitions in one emitted file.`
   Acceptance: `Group a complete design in stable order and retain the same modules, top and observable behavior through CLI and MCP.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7e.8.1`, `CAPABILITY-BREADTH-EXPANSION.7e.8.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Grouped directory files preserve the existing combined SystemVerilog bytes and expose the same relative path through CLI and MCP. Completed manifests remain readable after an artifact failure. The reusable packaging coverage is tracked with the hierarchy checks at .7e.12.`
+  Commit: `Closed by CAPABILITY-BREADTH-EXPANSION.7e.8.2 — group DUT design files`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.8.1`
   Status: `done`
@@ -890,11 +890,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.8.1 — keep failure manifests valid`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.8.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Package each hierarchical DUT in one opt-in SystemVerilog file.`
   Acceptance: `Write one stable file per design in directory output, with every manifest module mapped to it. Expose the same file path and RTL through MCP. Compare bytes, top, interfaces and behavior with the ordinary split output and verify multiple design names and retries.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. --group-design-modules streams each hierarchy to designs/<top>.sv. CLI and config produce identical directory trees. Across three two-design runs, all 24 definition names, six top names, per-module and design metrics, and exact ordered SV bytes agree with split output. Cases cover clocked wildcard arrays, recursive non-ANSI positional arrays, and specialized width overrides. Verilator lint and both Yosys synthesis plans pass, and split and grouped Icarus runs match all 6,144 samples. The census sees six multi-module files and none among the split files. The first design of each case matches the CLI stream and the MCP SV resource. MCP generate and schema 1.50 introspection report the actual relative path. A second-file failure keeps the first design record and retries byte-identically in each case. Mixed-layout reuse preserves the old per-module files and the current manifest identifies grouped files. Flat and default file bytes match 7c374fdd. The 41 config tests, all-targets, pinned hygiene, mdBook, census self-test, historical replay and live-doc containment pass. The six canonical exports match byte for byte.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.8.2 — group DUT design files`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.9`
   Status: `pending`
@@ -920,7 +920,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.12`
   Status: `pending`
   Goal: `Complete emitted-form metrics and focused tool_matrix coverage for the earlier hierarchy syntax slices.`
-  Acceptance: `After .7e.11, expose actual emitted generate, genvar, width-override, header and association syntax from the rendering decisions through CLI and MCP introspection. Tie focused tool_matrix cases to those counters and use the syntax census as an independent comparison. Keep broader feature-set verification separate.`
+  Acceptance: `After .7e.11, expose actual emitted generate, genvar, width-override, header and association syntax from the rendering decisions through CLI and MCP introspection. Tie focused tool_matrix cases to those counters and the grouped file packaging at .7e.8. Use the syntax census as an independent comparison. Keep broader feature-set verification separate.`
   Verification: `Pending repair. On e869e73c the seed 42 hierarchy in the mdBook instance-connections example emits two wildcard associations. Adding --introspect echoes the wildcard request, but the per-module metrics contain no corresponding association count. src/metrics.rs counts logical structure and lacks projections of the .7e.1 through .7e.6 spelling decisions. src/bin/tool_matrix.rs has no dedicated scenarios for these forms. The existing per-slice checks prove the examples' behavior and syntax, but agents cannot query achieved coverage and the reusable gate cannot require that each setting fired.`
   Commit: `pending`
 
@@ -1042,7 +1042,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.06 | `CAPABILITY-BREADTH-EXPANSION.7e.7.1` | `done` | Emit instance arrays and expose element identities and counts. |
 | 5.06.1 | `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | `done` | Add the focused generated instance-array gate. |
 | 5.07 | `CAPABILITY-BREADTH-EXPANSION.7e.8.1` | `done` | Preserve completed directory manifest records after an output error. |
-| 5.07.1 | `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | `pending` | Emit each complete design in one file and report its path. |
+| 5.07.1 | `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | `done` | Emit each complete design in one file and report its path. |
 | 5.08 | `CAPABILITY-BREADTH-EXPANSION.7e.9` | `pending` | Emit gate primitives. |
 | 5.09 | `CAPABILITY-BREADTH-EXPANSION.7e.10` | `pending` | Emit no-port modules. |
 | 5.10 | `CAPABILITY-BREADTH-EXPANSION.7e.11` | `pending` | Emit defparam overrides. |
@@ -1244,6 +1244,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | Six grouped and split designs, CLI/config/MCP parity, mixed-directory and failed-write retries, Icarus, Verilator, both Yosys plans and census. | All six top names, 24 definitions and 6,144 output samples match. Each manifest module resolves to the same group file, and retries produce the same bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.8.1` | Three real directory write errors and retries, RSS governor control and three manifest tests. | The original errors propagate with complete JSON and only finished records. Successful and retried output match the previous uninterrupted bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | Four generated scenarios, syntax census, acceptance plans, separate coverage control, Icarus and Verilator state reference. | Sixteen acceptance invocations pass. The reference checks 1,024 cycles in each simulator and rejects a reversed input concatenation at cycle 1. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.7.1` | Five CLI/config/MCP pairs, directory manifests, binding maps, syntax census, Verilator lint, both Yosys plans, equivalence and Icarus element states. | Three declarations group seven logical instances. All 21 child bindings and 4,352 outputs agree. Two independently varying state registers agree with their originals over 1,024 cycles. |
@@ -1335,6 +1336,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | `CAPABILITY-BREADTH-EXPANSION.7e.8.2 — group DUT design files` | Streams one file per hierarchy and exposes its relative path in the manifest and MCP. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.8.1` | `CAPABILITY-BREADTH-EXPANSION.7e.8.1 — keep failure manifests valid` | Finishes the manifest's completed prefix and preserves the artifact error. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | `CAPABILITY-BREADTH-EXPANSION.7e.7.2 — gate DUT instance arrays` | Requires realized array shapes and adds an independent clocked element replay. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.7.1` | `CAPABILITY-BREADTH-EXPANSION.7e.7.1 — emit DUT instance arrays` | One grouping drives array syntax, element identities and structural metrics. |

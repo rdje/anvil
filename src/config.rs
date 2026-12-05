@@ -1026,6 +1026,10 @@ pub struct Config {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub instance_arrays: bool,
 
+    /// Package each hierarchical DUT as a single file in directory output.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub group_design_modules: bool,
+
     /// Phase 5b (synthesizable aggregates). Probability that a
     /// finalized, non-parameterized module with an eligible
     /// same-direction data-port group is given a packed-aggregate
@@ -1569,6 +1573,7 @@ impl Default for Config {
             non_ansi_ports: false,
             instance_connection_style: InstanceConnectionStyle::default(),
             instance_arrays: false,
+            group_design_modules: false,
             aggregate_prob: default_aggregate_prob(),
             aggregate_array_prob: default_aggregate_array_prob(),
             soft_union_slice_prob: default_soft_union_slice_prob(),
@@ -2300,6 +2305,9 @@ impl Config {
         if let Some(v) = o.instance_arrays {
             self.instance_arrays = v;
         }
+        if let Some(v) = o.group_design_modules {
+            self.group_design_modules = v;
+        }
         if let Some(v) = o.aggregate_prob {
             self.aggregate_prob = v;
         }
@@ -2445,6 +2453,7 @@ pub struct Overrides {
     pub non_ansi_ports: Option<bool>,
     pub instance_connection_style: Option<InstanceConnectionStyle>,
     pub instance_arrays: Option<bool>,
+    pub group_design_modules: Option<bool>,
     pub aggregate_prob: Option<f64>,
     pub aggregate_array_prob: Option<f64>,
     pub memory_prob: Option<f64>,
@@ -3090,6 +3099,7 @@ mod tests {
             non_ansi_ports: Some(true),
             instance_connection_style: Some(InstanceConnectionStyle::Implicit),
             instance_arrays: Some(true),
+            group_design_modules: Some(true),
             aggregate_prob: Some(0.937),
             aggregate_array_prob: Some(0.937),
             memory_prob: Some(0.937),

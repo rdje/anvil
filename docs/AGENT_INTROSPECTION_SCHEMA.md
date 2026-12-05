@@ -125,6 +125,7 @@ IntrospectionDocument {
                                 //   NOT inlined by default (bulk → resource).
     sv_sha256: string | null    // optional content hash of the .sv resource.
     manifest: ResourceRef | null// pointer to the lane manifest resource, if any.
+    grouped_sv_path?: string    // relative save path for a grouped DUT design.
   }
   introspection: IntrospectionPayload   // the structured facts. REQUIRED.
   warnings: string[]            // non-fatal notes (e.g. "coverage section
@@ -227,7 +228,8 @@ sequential bounds (`max_flops_per_module`, `min/max_mux_arms`,
 `flop_mux_encoding_prob`, `comb_mux_prob`,
 `comb_mux_encoding_prob`); hierarchy (the `hierarchy_*`, `num_*`,
 `*_child_instances*`, `*_parent_cone_instance*`, `*_parent_flop*` family);
-hierarchy emission (`instance_arrays`, `instance_connection_style`);
+hierarchy emission (`instance_arrays`, `instance_connection_style`,
+`group_design_modules`);
 module dedup (`hierarchy_module_dedup`, `hierarchy_semantic_module_dedup`);
 Phase 5 (`width_parameterization_prob`); Phase 5b (`aggregate_prob`,
 `aggregate_array_prob`); Phase 6 (`memory_prob`, `fsm_prob`); multi-clock
@@ -784,7 +786,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.49"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.50"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -794,7 +796,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.49"`**.
+This document defines **`schema_version = "1.50"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1055,6 +1057,10 @@ This document defines **`schema_version = "1.49"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.49` → `1.50` (`CAPABILITY-BREADTH-EXPANSION.7e.8.2`).** Adds
+  the optional `group_design_modules` setting and `artifact.grouped_sv_path`
+  for a hierarchical DUT packaged as a complete file. MCP generate reports
+  the same relative path alongside the existing SystemVerilog resource.
 - **`1.48` → `1.49` (`CAPABILITY-BREADTH-EXPANSION.7e.7.1`).** Adds
   the optional `instance_arrays` setting and emitted array and element
   counts at module and design level. Per-module entries include the
@@ -1387,5 +1393,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.49"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.50"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

@@ -415,11 +415,14 @@ to_sv_design(&Design)
 be emitted with design context so child modules can be resolved and
 instantiation wiring can be rendered.
 
-Directory output in hierarchy mode now writes:
+Directory output in hierarchy mode defaults to:
 
 - one `.sv` file per module in the design, and
 - a `manifest.json` whose top-level payload uses `designs: [...]`
   rather than the old flat `modules: [...]` list.
+
+Select [grouped design files](#grouped-design-files) to write all module
+definitions of each hierarchy together.
 
 The streaming manifest records each design after its files finish
 writing. If a later design fails, the writer closes and flushes the
@@ -1958,3 +1961,28 @@ verilator --binary --timing -j 1 --top-module instance_array_states_tb \
   "$out"/matrix/instance_array_clocked/*.sv
 "$out/obj/Vinstance_array_states_tb"
 ```
+
+### Grouped design files
+
+Use `--group-design-modules` or set `"group_design_modules": true` to
+write each hierarchical DUT as a single `designs/<top>.sv` under
+`--out`. All definitions appear in the same order as the combined
+stdout and MCP SystemVerilog. The files are streamed one module at a
+time.
+
+```bash
+anvil --seed 42 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 2 \
+  --count 2 --group-design-modules --out .cache/scratch/grouped-designs
+```
+
+The manifest has two design records. Each record's `grouped_sv_path`
+is relative to the output directory, and every module entry in that
+design points to the same file. Each top has its own file. If the
+directory also contains per-module output from an earlier run, the
+current manifest identifies the files for the current run.
+
+For the same option through MCP, supply
+`"group_design_modules": true` in the config. `generate` and the
+introspection artifact report the relative save path as
+`grouped_sv_path`. Read the existing SystemVerilog resource to obtain
+the file contents. Flat DUTs already write one file per module.

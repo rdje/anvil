@@ -1640,6 +1640,9 @@ that set is exactly the drift this section just paid for.
   adjacent compatible child instances into descending arrays. See
   [Instance arrays](hierarchy.md#instance-arrays) and the
   [focused gate](hierarchy.md#focused-array-acceptance-and-state-replay).
+- `group_design_modules` (`--group-design-modules`, default `false`)
+  writes each directory-output hierarchy to one SystemVerilog file. See
+  [Grouped design files](hierarchy.md#grouped-design-files).
 - `aggregate_prob` (Phase 5b, default `0.0`) — per-module probability
   that a finalized **non-instantiated** module's contiguous
   same-direction data ports are folded into one packed-`struct`

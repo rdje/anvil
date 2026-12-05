@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.49",
+  "schema_version": "1.50",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -63,13 +63,18 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.49`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.50`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
 | `artifact` | the descriptor: `kind` (`module` / `design`), `top`, the `sv` resource pointer (`uri` + byte length — never inlined), optional `sv_sha256`, and the lane `manifest` pointer |
 | `introspection` | the payload (below) |
 | `warnings` | non-fatal notes (e.g. coverage is absent for a single artifact) |
+
+A hierarchical DUT with `group_design_modules` enabled carries
+`artifact.grouped_sv_path`, the relative destination used by directory
+output. Read `artifact.sv.uri` for the file bytes. The field is absent
+for flat modules and ordinary per-module layouts.
 
 ANVIL decodes its serialized floating-point metrics back to the original
 binary64 values. This preserves fractional metrics such as `avg_fanout` when
@@ -298,7 +303,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.49`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.50`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

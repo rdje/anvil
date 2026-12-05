@@ -39,6 +39,14 @@
 use serde_json::Value;
 use std::io::{self, Write};
 
+/// Subdirectory used when each design is packaged in one file.
+pub const GROUPED_DESIGN_DIR: &str = "designs";
+
+/// Relative output path of a grouped DUT, also published by introspection.
+pub fn grouped_design_sv_path(top: &str) -> String {
+    format!("{GROUPED_DESIGN_DIR}/{top}.sv")
+}
+
 /// Unique sentinel that cannot collide with real manifest content. It
 /// is inserted as the array key's value purely so we can locate where
 /// serde placed that key in the sorted-key framing, then replace it

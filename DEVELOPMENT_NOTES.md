@@ -28446,3 +28446,9 @@ The streaming manifest closes its array and object after an artifact
 error. The iterator stops at the failed artifact and the writer returns
 the original error after the completed records reach the output.
 Successful runs use the same JSON framing.
+
+Grouped output and the complete SystemVerilog stream consume the same
+ordered module chunks. A grouped directory run writes each chunk
+directly to a buffered file and publishes one relative path for the
+design. The path also appears in MCP metadata, and the per-module
+outputs use a separate location when both layouts share a directory.

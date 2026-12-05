@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `CAPABILITY-BREADTH-EXPANSION`
-- next_action: `CAPABILITY-BREADTH-EXPANSION.7e.8.2` — package each hierarchical DUT in one opt-in SystemVerilog file.
+- next_action: `CAPABILITY-BREADTH-EXPANSION.7e.9` — implement eligible gate primitive emission and Boolean parity checks.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.
