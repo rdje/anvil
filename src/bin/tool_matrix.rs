@@ -1,7 +1,7 @@
 use anvil::config::{
     ConstructionStrategy, CountRange, FactorizationLevel, HierarchyChildSourceMode, IdentityMode,
-    InstanceConnectionStyle, MemoryForm, SvVersion, STRUCTURED_EMISSION_MAX_PROB,
-    STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
+    InstanceConnectionStyle, MemoryForm, OutputGenerateForm, SvVersion,
+    STRUCTURED_EMISSION_MAX_PROB, STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
 };
 // AGENT-INTROSPECTION-MCP.5.1 — the hardened downstream-tool invocations live in
 // the library (`anvil::downstream`) so the agent `validate`/`minimize` tools
@@ -168,6 +168,10 @@ struct Cli {
     /// Require defparam bindings and compatible array grouping.
     #[arg(long)]
     defparam_gate: bool,
+
+    /// Require DUT hierarchy syntax and matching grouped and split sources.
+    #[arg(long)]
+    hierarchy_syntax_gate: bool,
 
     /// Elevate the run to the repo-owned per-version SystemVerilog gate
     /// (`SV-VERSION-TARGETING.2b.2b`): sweep the three IEEE 1800 targets
@@ -1305,6 +1309,7 @@ enum ScenarioSet {
     GatePrimitives,
     NoPortModules,
     Defparam,
+    HierarchySyntax,
     /// `SV-VERSION-TARGETING.2b.2b` — the repo-owned per-version
     /// acceptance gate. Sweeps the three IEEE 1800 emission targets
     /// (2012/2017/2023) over a focused comb-leaf / seq-leaf / recursive
@@ -1590,6 +1595,8 @@ struct MatrixReport {
     no_port_modules_gate: bool,
     #[serde(default)]
     defparam_gate: bool,
+    #[serde(default)]
+    hierarchy_syntax_gate: bool,
     /// `SV-VERSION-TARGETING.2b.2b` — whether `--sv-version-gate` drove
     /// this run. When `true`, every scenario carries a non-default
     /// `sv_version` only via the sweep, Verilator ran in the matching
@@ -1812,6 +1819,10 @@ fn main() -> Result<()> {
         !cli.defparam_gate || !(cli.skip_verilator || cli.skip_yosys),
         "--defparam-gate requires Verilator and Yosys"
     );
+    ensure!(
+        !cli.hierarchy_syntax_gate || !(cli.skip_verilator || cli.skip_yosys),
+        "--hierarchy-syntax-gate requires Verilator and Yosys"
+    );
 
     let plan = derive_run_plan(&cli, scenarios.len());
 
@@ -1947,6 +1958,12 @@ fn main() -> Result<()> {
     if scenario_set == ScenarioSet::Defparam {
         coverage_gaps.extend(defparam_coverage_gaps(cli.base_seed, &scenario_reports));
     }
+    if scenario_set == ScenarioSet::HierarchySyntax {
+        coverage_gaps.extend(hierarchy_syntax_gaps(cli.base_seed, &scenario_reports));
+        if let Err(error) = check_grouped_hierarchy_sources(&scenario_reports, out_dir) {
+            coverage_gaps.push(error.to_string());
+        }
+    }
     let report = MatrixReport {
         base_seed: cli.base_seed,
         modules_per_scenario: plan.modules_per_scenario,
@@ -1967,6 +1984,7 @@ fn main() -> Result<()> {
         gate_primitives_gate: cli.gate_primitives_gate,
         no_port_modules_gate: cli.no_port_modules_gate,
         defparam_gate: cli.defparam_gate,
+        hierarchy_syntax_gate: cli.hierarchy_syntax_gate,
         sv_version_gate: cli.sv_version_gate,
         function_emit_gate: cli.function_emit_gate,
         generate_loop_gate: cli.generate_loop_gate,
@@ -2247,6 +2265,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(1),
     },
     GateSpec {
+        flag: "--hierarchy-syntax-gate",
+        enabled: |c| c.hierarchy_syntax_gate,
+        scenario_set: ScenarioSet::HierarchySyntax,
+        unit_floor: UnitFloor::PerScenario(1),
+    },
+    GateSpec {
         flag: "--sv-version-gate",
         enabled: |c| c.sv_version_gate,
         scenario_set: ScenarioSet::SvVersionSweep,
@@ -2389,6 +2413,9 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::GatePrimitives => emission_count_scenarios(gate_primitive_cases(base_seed))?,
         ScenarioSet::NoPortModules => emission_count_scenarios(no_port_module_cases(base_seed))?,
         ScenarioSet::Defparam => emission_count_scenarios(defparam_cases(base_seed))?,
+        ScenarioSet::HierarchySyntax => {
+            emission_count_scenarios(hierarchy_syntax_cases(base_seed))?
+        }
         ScenarioSet::SvVersionSweep => build_sv_version_sweep_scenarios(base_seed)?,
         ScenarioSet::FunctionEmitSweep => build_function_emit_sweep_scenarios(base_seed)?,
         ScenarioSet::GenerateLoopSweep => build_generate_loop_sweep_scenarios(base_seed)?,
@@ -4588,12 +4615,12 @@ fn build_memory_form_scenarios(seed: u64) -> Result<Vec<Scenario>> {
         .collect()
 }
 
-struct EmissionCountCase {
+struct EmissionCountCase<Counts = (usize, usize)> {
     name: &'static str,
     description: &'static str,
     config: Config,
     /// Expected counts in the first artifact.
-    counts: (usize, usize),
+    counts: Counts,
 }
 
 fn instance_array_cases(seed: u64) -> [EmissionCountCase; 4] {
@@ -4851,8 +4878,197 @@ fn defparam_cases(seed: u64) -> [EmissionCountCase; 4] {
     ]
 }
 
-fn emission_count_scenarios(
-    cases: impl IntoIterator<Item = EmissionCountCase>,
+const HIERARCHY_SYNTAX_SPLIT_CASE: &str = "hierarchy_syntax_case_split";
+const HIERARCHY_SYNTAX_GROUPED_CASE: &str = "hierarchy_syntax_case_grouped";
+
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+struct HierarchySyntaxCounts {
+    output_ifs: usize,
+    output_cases: usize,
+    inline_genvars: usize,
+    bare_constructs: usize,
+    non_ansi_headers: usize,
+    named_overrides: usize,
+    positional_overrides: usize,
+    implicit_connections: usize,
+    wildcard_connections: usize,
+    positional_connections: usize,
+    open_positional_connections: usize,
+}
+
+fn hierarchy_syntax_cases(seed: u64) -> [EmissionCountCase<HierarchySyntaxCounts>; 9] {
+    let common = Config {
+        seed: seed.wrapping_add(42),
+        min_inputs: 2,
+        max_inputs: 2,
+        min_outputs: 2,
+        max_outputs: 2,
+        min_width: 4,
+        max_width: 4,
+        max_depth: 3,
+        max_flops_per_module: 1,
+        flop_prob: 0.0,
+        ..Config::default()
+    };
+    let replication = Config {
+        seed: seed.wrapping_add(4),
+        min_inputs: 3,
+        max_inputs: 5,
+        min_outputs: 1,
+        max_width: 8,
+        constant_prob: 0.0,
+        inline_genvar: true,
+        ..common.clone()
+    };
+    let nested = Config {
+        hierarchy_depth: 1,
+        num_leaf_modules: 2,
+        num_child_instances: 2,
+        non_ansi_ports: true,
+        bare_generate: true,
+        nested_generate_loop_emit_prob: 1.0,
+        output_generate_form: OutputGenerateForm::Case,
+        ..replication.clone()
+    };
+    let nested_counts = HierarchySyntaxCounts {
+        output_cases: 3,
+        inline_genvars: 2,
+        bare_constructs: 5,
+        non_ansi_headers: 3,
+        ..HierarchySyntaxCounts::default()
+    };
+    let parameterized = Config {
+        hierarchy_depth: 1,
+        num_leaf_modules: 1,
+        num_child_instances: 3,
+        width_parameterization_prob: 1.0,
+        min_outputs: 1,
+        max_width: 8,
+        ..common.clone()
+    };
+    let clocked = Config {
+        hierarchy_depth: 1,
+        num_leaf_modules: 2,
+        num_child_instances: 2,
+        flop_prob: 1.0,
+        ..common.clone()
+    };
+    [
+        EmissionCountCase {
+            name: "hierarchy_syntax_output_if",
+            description: "One bare output generate-if.",
+            config: Config {
+                min_outputs: 1,
+                max_outputs: 1,
+                max_depth: 2,
+                comb_mux_prob: 0.0,
+                output_generate_form: OutputGenerateForm::If,
+                bare_generate: true,
+                ..common.clone()
+            },
+            counts: HierarchySyntaxCounts {
+                output_ifs: 1,
+                bare_constructs: 1,
+                ..HierarchySyntaxCounts::default()
+            },
+        },
+        EmissionCountCase {
+            name: "hierarchy_syntax_inline_genvar",
+            description: "One inline genvar in an explicit replication region.",
+            config: Config {
+                generate_loop_emit_prob: 1.0,
+                ..replication
+            },
+            counts: HierarchySyntaxCounts {
+                inline_genvars: 1,
+                ..HierarchySyntaxCounts::default()
+            },
+        },
+        EmissionCountCase {
+            name: HIERARCHY_SYNTAX_SPLIT_CASE,
+            description: "Bare cases and nested loops in split non-ANSI definitions.",
+            config: nested.clone(),
+            counts: nested_counts,
+        },
+        EmissionCountCase {
+            name: HIERARCHY_SYNTAX_GROUPED_CASE,
+            description: "The same non-ANSI definitions in one grouped file.",
+            config: Config {
+                group_design_modules: true,
+                ..nested
+            },
+            counts: nested_counts,
+        },
+        EmissionCountCase {
+            name: "hierarchy_syntax_named_width",
+            description: "Three named parameter overrides with ANSI headers.",
+            config: parameterized.clone(),
+            counts: HierarchySyntaxCounts {
+                named_overrides: 3,
+                ..HierarchySyntaxCounts::default()
+            },
+        },
+        EmissionCountCase {
+            name: "hierarchy_syntax_positional_width",
+            description: "Three positional parameter overrides with non-ANSI headers.",
+            config: Config {
+                positional_param_overrides: true,
+                non_ansi_ports: true,
+                ..parameterized
+            },
+            counts: HierarchySyntaxCounts {
+                non_ansi_headers: 2,
+                positional_overrides: 3,
+                ..HierarchySyntaxCounts::default()
+            },
+        },
+        EmissionCountCase {
+            name: "hierarchy_syntax_implicit",
+            description: "Implicit names for clock and reset bindings.",
+            config: Config {
+                instance_connection_style: InstanceConnectionStyle::Implicit,
+                ..clocked.clone()
+            },
+            counts: HierarchySyntaxCounts {
+                implicit_connections: 4,
+                ..HierarchySyntaxCounts::default()
+            },
+        },
+        EmissionCountCase {
+            name: "hierarchy_syntax_wildcard",
+            description: "Wildcard tokens for the same clocked hierarchy.",
+            config: Config {
+                instance_connection_style: InstanceConnectionStyle::Wildcard,
+                ..clocked
+            },
+            counts: HierarchySyntaxCounts {
+                wildcard_connections: 2,
+                ..HierarchySyntaxCounts::default()
+            },
+        },
+        EmissionCountCase {
+            name: "hierarchy_syntax_positional_ports",
+            description: "Positional lists with a trailing open slot.",
+            config: Config {
+                seed: seed.wrapping_add(2),
+                hierarchy_depth: 1,
+                num_leaf_modules: 2,
+                num_child_instances: 3,
+                max_width: 8,
+                instance_connection_style: InstanceConnectionStyle::Positional,
+                ..common
+            },
+            counts: HierarchySyntaxCounts {
+                positional_connections: 12,
+                open_positional_connections: 1,
+                ..HierarchySyntaxCounts::default()
+            },
+        },
+    ]
+}
+
+fn emission_count_scenarios<Counts>(
+    cases: impl IntoIterator<Item = EmissionCountCase<Counts>>,
 ) -> Result<Vec<Scenario>> {
     cases
         .into_iter()
@@ -11300,6 +11516,118 @@ fn defparam_coverage_gaps(seed: u64, scenarios: &[ScenarioReport]) -> Vec<String
     )
 }
 
+fn hierarchy_syntax_counts<'a>(
+    modules: impl IntoIterator<Item = &'a Metrics>,
+) -> HierarchySyntaxCounts {
+    let mut counts = HierarchySyntaxCounts::default();
+    for m in modules {
+        counts.output_ifs += m.num_emitted_output_generate_ifs;
+        counts.output_cases += m.num_emitted_output_generate_cases;
+        counts.inline_genvars += m.num_emitted_inline_genvars;
+        counts.bare_constructs += m.num_emitted_bare_generate_constructs;
+        counts.non_ansi_headers += m.num_emitted_non_ansi_port_headers;
+        counts.named_overrides += m.num_emitted_named_param_overrides;
+        counts.positional_overrides += m.num_emitted_positional_param_overrides;
+        counts.implicit_connections += m.num_emitted_implicit_named_connections;
+        counts.wildcard_connections += m.num_emitted_wildcard_connections;
+        counts.positional_connections += m.num_emitted_positional_connections;
+        counts.open_positional_connections += m.num_emitted_open_positional_connections;
+    }
+    counts
+}
+
+fn first_hierarchy_syntax_counts(report: &ScenarioReport) -> Option<HierarchySyntaxCounts> {
+    if let Some(design) = report.designs.first() {
+        return Some(hierarchy_syntax_counts(
+            design.modules.iter().map(|m| &m.metrics),
+        ));
+    }
+    let module = report.modules.first()?;
+    Some(hierarchy_syntax_counts(std::iter::once(&module.metrics)))
+}
+
+fn hierarchy_syntax_gaps(seed: u64, scenarios: &[ScenarioReport]) -> Vec<String> {
+    hierarchy_syntax_cases(seed)
+        .into_iter()
+        .filter_map(|case| {
+            let actual = scenarios
+                .iter()
+                .find(|report| report.name == case.name)
+                .and_then(first_hierarchy_syntax_counts);
+            (actual != Some(case.counts)).then(|| {
+                format!(
+                    "{} expects {:?}, observed {actual:?}",
+                    case.name, case.counts
+                )
+            })
+        })
+        .collect()
+}
+
+fn check_grouped_hierarchy_sources(scenarios: &[ScenarioReport], out_dir: &Path) -> Result<()> {
+    let split = scenarios
+        .iter()
+        .find(|report| report.name == HIERARCHY_SYNTAX_SPLIT_CASE)
+        .context("missing split hierarchy syntax scenario")?;
+    let grouped = scenarios
+        .iter()
+        .find(|report| report.name == HIERARCHY_SYNTAX_GROUPED_CASE)
+        .context("missing grouped hierarchy syntax scenario")?;
+    ensure!(
+        !split.designs.is_empty() && split.designs.len() == grouped.designs.len(),
+        "split and grouped hierarchy scenarios require matching designs"
+    );
+    let split_dir = out_dir.join(HIERARCHY_SYNTAX_SPLIT_CASE);
+    let grouped_dir = out_dir.join(HIERARCHY_SYNTAX_GROUPED_CASE);
+    for (split, grouped) in split.designs.iter().zip(&grouped.designs) {
+        let expected_path = anvil::manifest::grouped_design_sv_path(&split.top);
+        ensure!(
+            split.top == grouped.top
+                && grouped.grouped_sv_path.as_deref() == Some(expected_path.as_str())
+                && grouped.files.as_slice() == std::slice::from_ref(&expected_path),
+            "{} requires one grouped source at {expected_path} with the same top",
+            grouped.top
+        );
+        ensure!(
+            split.grouped_sv_path.is_none()
+                && split.modules.len() > 1
+                && split.modules.len() == split.files.len()
+                && split.modules.len() == grouped.modules.len()
+                && split.metrics == grouped.metrics
+                && split
+                    .modules
+                    .iter()
+                    .zip(&split.files)
+                    .zip(&grouped.modules)
+                    .all(|((module, file), grouped_module)| module.file == *file
+                        && module.name == grouped_module.name
+                        && module.metrics == grouped_module.metrics
+                        && grouped_module.file == expected_path),
+            "{} requires the same definitions and metrics in the split and grouped reports",
+            grouped.top
+        );
+        let mut combined = String::new();
+        for (index, file) in split.files.iter().enumerate() {
+            let path = split_dir.join(file);
+            let source = std::fs::read_to_string(&path)
+                .with_context(|| format!("read split source {}", path.display()))?;
+            if index != 0 {
+                combined.push_str("\n\n");
+            }
+            combined.push_str(&source);
+        }
+        let path = grouped_dir.join(expected_path);
+        let source = std::fs::read_to_string(&path)
+            .with_context(|| format!("read grouped source {}", path.display()))?;
+        ensure!(
+            source == combined,
+            "{} grouped source differs from the split definitions in order",
+            grouped.top
+        );
+    }
+    Ok(())
+}
+
 fn emission_count_gaps(
     cases: impl IntoIterator<Item = EmissionCountCase>,
     scenarios: &[ScenarioReport],
@@ -11339,6 +11667,7 @@ fn compute_coverage_gaps(
             | ScenarioSet::GatePrimitives
             | ScenarioSet::NoPortModules
             | ScenarioSet::Defparam
+            | ScenarioSet::HierarchySyntax
     ) {
         // These corpora check specific elaboration shapes in scenario reports.
         return gaps;
@@ -11777,6 +12106,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::GatePrimitives
         | ScenarioSet::NoPortModules
         | ScenarioSet::Defparam
+        | ScenarioSet::HierarchySyntax
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11822,6 +12152,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::GatePrimitives
         | ScenarioSet::NoPortModules
         | ScenarioSet::Defparam
+        | ScenarioSet::HierarchySyntax
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12652,6 +12983,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::GatePrimitives
         | ScenarioSet::NoPortModules
         | ScenarioSet::Defparam
+        | ScenarioSet::HierarchySyntax
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12808,6 +13140,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::GatePrimitives => "gate-primitives",
         ScenarioSet::NoPortModules => "no-port-modules",
         ScenarioSet::Defparam => "defparam",
+        ScenarioSet::HierarchySyntax => "hierarchy-syntax",
         ScenarioSet::SvVersionSweep => "sv-version-sweep",
         ScenarioSet::FunctionEmitSweep => "function-emit-sweep",
         ScenarioSet::GenerateLoopSweep => "generate-loop-sweep",
@@ -12844,6 +13177,7 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::MemoryForms
         | ScenarioSet::GatePrimitives
         | ScenarioSet::NoPortModules
+        | ScenarioSet::HierarchySyntax
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12909,6 +13243,7 @@ mod tests {
             gate_primitives_gate: false,
             no_port_modules_gate: false,
             defparam_gate: false,
+            hierarchy_syntax_gate: false,
             sv_version_gate: false,
             function_emit_gate: false,
             generate_loop_gate: false,
@@ -17660,6 +17995,40 @@ mod tests {
             .collect();
         assert_eq!(actual_files, expected_files);
 
+        let _ = fs::remove_dir_all(out_root);
+    }
+
+    #[test]
+    fn hierarchy_syntax_gate_compares_the_physical_grouped_source() {
+        let out_root = temp_test_dir("hierarchy-syntax-source-check");
+        let cli = test_cli_resume();
+        let plan = derive_run_plan(&cli, 2);
+        let reports: Vec<_> = hierarchy_syntax_cases(0)
+            .into_iter()
+            .filter(|case| {
+                matches!(
+                    case.name,
+                    HIERARCHY_SYNTAX_SPLIT_CASE | HIERARCHY_SYNTAX_GROUPED_CASE
+                )
+            })
+            .map(|case| {
+                let scenario = make_scenario(case.name, case.description, case.config).unwrap();
+                run_design_scenario(&scenario, &cli, &plan, &out_root, None, false).unwrap()
+            })
+            .collect();
+        check_grouped_hierarchy_sources(&reports, &out_root).unwrap();
+        let grouped = reports
+            .iter()
+            .find(|report| report.name == HIERARCHY_SYNTAX_GROUPED_CASE)
+            .unwrap();
+        let path = out_root
+            .join(&grouped.name)
+            .join(&grouped.designs[0].files[0]);
+        let mut source = fs::read_to_string(&path).unwrap();
+        source.push_str("// extra source line\n");
+        fs::write(&path, source).unwrap();
+        let error = check_grouped_hierarchy_sources(&reports, &out_root).unwrap_err();
+        assert!(error.to_string().contains("grouped source differs"));
         let _ = fs::remove_dir_all(out_root);
     }
 

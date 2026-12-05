@@ -1350,14 +1350,15 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   (`operand_duplication_rate`), equal mux arms (`mux_arm_duplication_rate`),
   packed arrays (`aggregate_array_prob`), and memory with FSM in each strategy.
   All cases must pass Verilator and both Yosys modes.
-- `--flop-forms-gate` checks synchronous reset, active-high asynchronous reset, falling-edge clocks, resetless flops, and explicit enables.
+- `--flop-forms-gate` checks sync reset, active-high async reset, no reset, falling edges and enables.
 - `--signed-operators-gate` checks all eight signed operators per strategy.
 - `--guarded-arithmetic-gate` requires all four guarded forms per strategy.
-- `--memory-forms-gate` checks each memory form and its inferred port layout per strategy.
+- `--memory-forms-gate` checks memory forms and inferred ports per strategy.
 - `--instance-arrays-gate` checks clocked, recursive and specialized arrays.
 - `--gate-primitives-gate` checks scalar and vector primitives.
 - `--no-port-modules-gate` checks portless children and matched controls.
 - `--defparam-gate` checks scalar overrides and array grouping.
+- `--hierarchy-syntax-gate` checks DUT syntax and grouped source files.
 - `--sv-version-gate` to run the repo-owned per-version acceptance
   matrix (`SV-VERSION-TARGETING.2b.2b`) and fail unless every targeted
   IEEE 1800 standard's corpus is **accepted in the matching tool

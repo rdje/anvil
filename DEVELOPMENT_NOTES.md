@@ -28500,3 +28500,7 @@ open slots. Grouped children contribute one connection list per declaration.
 Grouped tool_matrix scenarios use the ordinary combined DUT renderer.
 Definition metrics keep the shared file path. Tools and resume consume
 the physical source list, so one grouped DUT has one hashed input.
+
+The hierarchy syntax gate compares the same-seed split and grouped
+artifacts as actual source files. It checks each definition's metrics
+and path, then compares the full grouped text in definition order.

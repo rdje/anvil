@@ -2921,6 +2921,9 @@ In code (constructors / generator):
 - `tool_matrix` prepares physical design sources and per-definition
   report entries separately, so a grouped scenario gives its adapters
   one source and checkpoints the exact combined bytes.
+- `tool_matrix --hierarchy-syntax-gate` requires actual source counts
+  for the earlier syntax options and compares grouped and split sources
+  for the same design and definition order.
 - `src/ir/primitive_emit.rs` selects plain concrete bitwise gates
   for scalar primitive emission. The emitter and metrics share the
   selection, with one generated scalar lane per bit of a wide gate.
