@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.36",
+  "schema_version": "1.37",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -51,6 +51,7 @@ Every document is a thin, versioned envelope:
     "module_metrics": { "avg_fanout": "…", "num_falling_edge_flops": 0,
                         "num_resetless_flops": 0,
                         "num_enabled_flops": 0,
+                        "num_signed_gates": 0,
                         "gates_by_kind": { "…": "…" } },
     "coverage_readout": { "knob_fire_rates": { "…": "…" }, "category_fire_rates": { "…": "…" },
                           "gate_kind_histogram": { "…": "…" } }
@@ -61,7 +62,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.36`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.37`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -258,16 +259,15 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.36`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.37`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 
-- a **MINOR** bump (e.g. `1.26 → 1.27`) is purely **additive** — a new
-  optional field or a whole new payload array — and leaves every prior reply
-  **byte-identical** (new sections are `skip_serializing_if`, so a query that
-  does not use them is unchanged). Adding each `analyze` query kind was a
-  MINOR bump, each leaving the earlier queries' bytes untouched: the
-  **fourteen** derived queries are:
+- A **MINOR** bump adds fields or payload arrays and preserves the JSON
+  types of existing fields. A counter can cover more shapes as the IR
+  grows. The version label advances. New
+  `analyze` query payloads appear only when requested. The **fourteen**
+  derived queries are:
 
   - `output_support`, `input_reach`, `flop_reset_provenance`,
     `module_reachability` (the four named in decision `0011`)

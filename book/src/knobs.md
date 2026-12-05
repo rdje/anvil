@@ -489,6 +489,14 @@ rate such as `0.65` lets both signed and ordinary operations occur in
 one cone. The rule applies in sequential, shuffled and interleaved
 construction. [Signed operations in the IR](ir.md#authored-signed-operations)
 
+`num_signed_gates` counts retained signed gates. `gates_by_kind` shows
+the operation breakdown as `signed_resize`, `signed_lt`, `ashl`, `ashr`,
+`signed_add`, `signed_sub`, `signed_mul` and `signed_neg`. Arithmetic
+shifts also contribute to the constant and variable shift counts. A
+design counts each emitted module definition once. For example, a top
+with 14 signed gates and four instances of a four-gate child definition
+has `num_signed_gates = 18`.
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks
@@ -1752,6 +1760,7 @@ which are bugs worth investigating.
 | `coefficient_prob`            | `gates_by_kind["mul"]` uptick (each coefficient → `Mul`)   |
 | `min_coefficient` / `max_coefficient` | `constants_by_width` distribution                  |
 | `const_shift_amount_prob`     | `gates_by_kind["shl"]` / `gates_by_kind["shr"]` constants  |
+| `signed_arithmetic_prob`      | `num_signed_gates` and the signed entries in `gates_by_kind` |
 | `gate_shift_weight`           | `gates_by_kind["shl"]` + `gates_by_kind["shr"]`            |
 | `const_comparand_prob`        | `gates_by_kind["eq"]` with width-1 constants               |
 | `min_comparand` / `max_comparand` | `constants_by_width` at the comparison operand width   |
@@ -1761,7 +1770,7 @@ which are bugs worth investigating.
 | `gate_*_weight`               | `gates_by_kind` bucket shares                              |
 | `max_ast_instances`           | `max_gate_ast_multiplicity`, `max_constant_ast_multiplicity` |
 | `mux_arm_duplication_rate`    | `num_muxes_degenerate`; matrix `saw_mux_arm_duplication` (`--signoff-knob-sweep-gate`) |
-| `operand_duplication_rate`    | `num_operator_gates_with_duplicate_operands` — count of `Add`/`Mul` gates with a repeated operand slot (at `operand-unique` and above, repeats are permitted only at `1.0`); matrix `saw_operand_duplication` (`--signoff-knob-sweep-gate`) |
+| `operand_duplication_rate`    | `num_operator_gates_with_duplicate_operands` counts signed and unsigned adds and multiplies with a repeated operand slot. Matrix `saw_operand_duplication` (`--signoff-knob-sweep-gate`) checks the same property. |
 | `identity_mode`               | `max_gate_ast_multiplicity`, `max_constant_ast_multiplicity`, `num_gates`, `semantic_gates_merged`, and `flops_merged`: `relaxed` disables the ladder entirely, so multiplicities rise, raw gate count rises, and both post-construction semantic merges drop to 0 |
 | `factorization_level`         | `num_gates` (typically shrinks as the ladder rises toward `e-graph`); `nested_associative_operand_count` — residual flattening opportunity at / above `associative`, decreasing once that layer lands; `flops_merged` becomes eligible at `cse` and above; `semantic_gates_merged` becomes eligible at `e-graph` |
 | `hierarchy_sibling_route_prob` | `child_input_bindings_from_instance_outputs`, `child_input_bindings_from_mixed_support`, `instance_output_child_input_binding_fraction`, `top_instance_output_child_input_binding_fraction` |

@@ -2818,6 +2818,9 @@ In code (constructors / generator):
   share the cast renderer. Inline negation uses a signed operand wire.
   `signed_arithmetic_prob` opts into these forms at the scalar picker
   shared across construction strategies.
+- `num_signed_gates` counts retained signed nodes at module and design
+  scope. Signed shifts share the variable and constant shift metrics.
+  The design total counts each emitted module definition once.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

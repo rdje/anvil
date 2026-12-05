@@ -513,9 +513,31 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7b.4 — generate signed expressions`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.5`
-  Status: `pending`
+  Status: `active`
   Goal: `Measure retained signed forms and exercise them in the focused tool gate.`
   Acceptance: `Report retained forms in CLI and MCP metrics, gate each strategy on real signed behavior, and run paired simulation and synthesis checks. Update the inventory and book examples against measured emission.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7b.5.1`, `CAPABILITY-BREADTH-EXPANSION.7b.5.2`, `CAPABILITY-BREADTH-EXPANSION.7b.5.3`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7b.5.1`
+  Status: `done`
+  Goal: `Count signed gates at module and design scope.`
+  Acceptance: `Count retained signed gates and include arithmetic shifts in the existing shift-amount counters. Check per-operation names, older report decoding, defaults and CLI and MCP parity on flat and hierarchical designs.`
+  Verification: `2026-12-05. Schema 1.37 adds num_signed_gates for a module or emitted design. The focused metrics test counts both logical and arithmetic shifts by their literal or dynamic amount, sees signed duplicates and operation names, and decodes old module and design reports with zero. Default, signed flat and reused-child signed hierarchy CLI metrics and MCP introspection agree with independent RTL gate enumeration at 0, 4 and 18. The two hierarchy definitions count 4 and 14, with the four-gate child used four times. The six canonical RTL exports match 23afe1ee. Pinned hygiene, all-targets and mdBook pass. The schema chapter also clarifies the minor-version promise in terms of additive fields and field types.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7b.5.1 — count retained signed gates`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7b.5.2`
+  Status: `pending`
+  Goal: `Gate the generated signed forms in each construction strategy.`
+  Acceptance: `Check retained signed forms on bounded seeded cases in all three strategies. Reject a case with no signed coverage. Run the downstream plans and verify signed arithmetic in both simulators and synthesis.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7b.5.3`
+  Status: `pending`
+  Goal: `Measure signed syntax and document its current inventory.`
+  Acceptance: `Measure signed expressions using the construct census and the focused gate artifacts. Keep the regenerated inventory in ignored repository-local storage under the generated-artifact policy. Preserve the historical census and make the current signed forms and runnable examples visible in the authored book.`
   Verification: `pending`
   Commit: `pending`
 
@@ -619,7 +641,9 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 2.1 | `CAPABILITY-BREADTH-EXPANSION.7b.2` | `done` | Authored resize, less-than and arithmetic right shift pass the signed checks. |
 | 2.2 | `CAPABILITY-BREADTH-EXPANSION.7b.3` | `done` | Authored signed arithmetic, literals and typed inline negation pass. |
 | 2.3 | `CAPABILITY-BREADTH-EXPANSION.7b.4` | `done` | The default-off knob emits signed cones in all three strategies. |
-| 2.4 | `CAPABILITY-BREADTH-EXPANSION.7b.5` | `pending` | Measure and gate the retained capability. |
+| 2.4 | `CAPABILITY-BREADTH-EXPANSION.7b.5.1` | `done` | CLI and MCP report retained signed gates and shifts. |
+| 2.5 | `CAPABILITY-BREADTH-EXPANSION.7b.5.2` | `pending` | Exercise all strategies and downstream plans. |
+| 2.6 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3` | `pending` | Publish an authored inventory update from the measurements. |
 | 3 | `CAPABILITY-BREADTH-EXPANSION.7c` | `pending` | Published bugs, with a guard needed. |
 | 4 | `CAPABILITY-BREADTH-EXPANSION.7d` | `pending` | A distinct inference path. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
@@ -820,6 +844,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.1` | Signed and ordinary shift counts, legacy decoding, CLI and MCP parity and independent RTL enumeration, canonical exports and mdBook. | Default, flat and hierarchy counts are 0, 4 and 18. A child reused four times contributes its definition once. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.4` | Three strategies, old JSON and overrides, CLI and MCP parity and bounds, real tools, exhaustive generated mixed-cone replay and six exports. | Matched CLI and MCP RTL at 0.65. Both simulators match all 8192 mixed-cone inputs with a failing logical-shift control. Default bytes match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.3` | Focused wrapping and emitter tests, public authored probe in Icarus and Verilator, unsigned-literal control, Yosys and six canonical exports. | Both simulators match all 753664 output comparisons. The literal control fails and the canonical exports match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.2` | Focused proof, validation and emitter tests, public authored probe in Icarus and Verilator, Yosys, six canonical exports and pinned mdBook. | Both simulators match all 409600 output comparisons. Canonical RTL matches. |
@@ -872,6 +897,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7b.5.1` | `CAPABILITY-BREADTH-EXPANSION.7b.5.1 — count retained signed gates` | Exposes schema 1.37 counts and classifies signed shift amounts. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.4` | `CAPABILITY-BREADTH-EXPANSION.7b.4 — generate signed expressions` | Exposes a shared default-off scalar decision in Config, CLI and MCP. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.3` | `CAPABILITY-BREADTH-EXPANSION.7b.3 — complete signed scalar forms` | Adds signed arithmetic, left shift, signed literals and an inline signed unary operand. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.2` | `CAPABILITY-BREADTH-EXPANSION.7b.2 — add core signed IR ops` | Implements signed resize, less-than and right shift through authored IR, proof and emission. |

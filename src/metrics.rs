@@ -16,6 +16,7 @@
 
 use crate::ir::{
     Design, FlopId, GateOp, InstanceId, InstanceRole, Module, Node, NodeId, PortId, ResetKind,
+    SignedOp,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -32,6 +33,9 @@ pub struct Metrics {
     pub num_outputs: usize,
     pub num_nodes: usize,
     pub num_gates: usize,
+    /// Retained signed scalar gates.
+    #[serde(default)]
+    pub num_signed_gates: usize,
     pub num_constants: usize,
     pub num_primary_inputs: usize,
     pub num_flop_q_refs: usize,
@@ -106,7 +110,7 @@ pub struct Metrics {
     pub num_muxes_degenerate: usize,
 
     // --- Operator-gate operand duplication ----------------------
-    /// Number of finalized Add/Mul gates with a repeated operand
+    /// Number of finalized add and multiply gates with a repeated operand
     /// `NodeId`. At `OperandUnique` and above, `operand_duplication_rate`
     /// must be `1.0` to permit repeats. At weaker levels this counter
     /// can be positive even at the default `0.0`.
@@ -119,13 +123,9 @@ pub struct Metrics {
     pub num_concats_heterogeneous: usize,
 
     // --- Shift shape --------------------------------------------
-    /// Number of `Shl`/`Shr` gates whose rhs is a literal constant.
-    /// This is the constant-shift surface (`value << 3`,
-    /// `value >> 1`).
+    /// Number of logical and arithmetic shifts with a literal shift amount.
     pub num_constant_shift_gates: usize,
-    /// Number of `Shl`/`Shr` gates whose rhs is not a literal
-    /// constant. This is the variable-shift surface
-    /// (`value << signal`, `value >> signal`).
+    /// Number of logical and arithmetic shifts with a dynamic shift amount.
     pub num_variable_shift_gates: usize,
 
     // --- Sharing / fanout ---------------------------------------
@@ -602,6 +602,9 @@ pub struct DesignMetrics {
     /// Explicitly enabled flops across the emitted module definitions.
     #[serde(default)]
     pub num_enabled_flops: usize,
+    /// Retained signed scalar gates across emitted module definitions.
+    #[serde(default)]
+    pub num_signed_gates: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1184,6 +1187,7 @@ pub fn compute(m: &Module) -> Metrics {
             }
             Node::Gate { op, operands, .. } => {
                 out.num_gates += 1;
+                out.num_signed_gates += usize::from(matches!(op, GateOp::Signed(_)));
                 let kind = gate_kind_name(*op).to_string();
                 *out.gates_by_kind.entry(kind.clone()).or_insert(0) += 1;
 
@@ -1208,11 +1212,13 @@ pub fn compute(m: &Module) -> Metrics {
                 // operand `NodeId` repeated across two or more slots.
                 // Operand lists are small, so an O(n²) scan is cheaper
                 // than allocating a set.
-                if matches!(op, GateOp::Add | GateOp::Mul)
-                    && operands
-                        .iter()
-                        .enumerate()
-                        .any(|(i, slot)| operands[i + 1..].contains(slot))
+                if matches!(
+                    op,
+                    GateOp::Add | GateOp::Mul | GateOp::Signed(SignedOp::Add | SignedOp::Multiply)
+                ) && operands
+                    .iter()
+                    .enumerate()
+                    .any(|(i, slot)| operands[i + 1..].contains(slot))
                 {
                     out.num_operator_gates_with_duplicate_operands += 1;
                 }
@@ -1223,7 +1229,13 @@ pub fn compute(m: &Module) -> Metrics {
                         out.num_concats_heterogeneous += 1;
                     }
                 }
-                if matches!(op, GateOp::Shl | GateOp::Shr) && operands.len() == 2 {
+                if matches!(
+                    op,
+                    GateOp::Shl
+                        | GateOp::Shr
+                        | GateOp::Signed(SignedOp::ShiftLeft | SignedOp::ShiftRight)
+                ) && operands.len() == 2
+                {
                     if matches!(m.nodes[operands[1] as usize], Node::Constant { .. }) {
                         out.num_constant_shift_gates += 1;
                     } else {
@@ -1640,6 +1652,20 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
             .map(|module| count_flops_by_reset_kind(module, ResetKind::None))
             .sum(),
         num_enabled_flops: design.modules.iter().map(count_enabled_flops).sum(),
+        num_signed_gates: design
+            .modules
+            .iter()
+            .flat_map(|module| &module.nodes)
+            .filter(|node| {
+                matches!(
+                    node,
+                    Node::Gate {
+                        op: GateOp::Signed(_),
+                        ..
+                    }
+                )
+            })
+            .count(),
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,
@@ -4418,10 +4444,61 @@ mod tests {
         m.nodes.push(Node::Constant { width: 4, value: 1 });
         let _ = m.intern_gate(GateOp::Shl, vec![0, 2], 4, DepSet::from_port(0));
         let _ = m.intern_gate(GateOp::Shr, vec![0, 1], 4, DepSet::from_port(0));
+        let _ = m.intern_gate(
+            GateOp::Signed(SignedOp::ShiftLeft),
+            vec![0, 2],
+            4,
+            DepSet::from_port(0),
+        );
+        let _ = m.intern_gate(
+            GateOp::Signed(SignedOp::ShiftRight),
+            vec![0, 1],
+            4,
+            DepSet::from_port(0),
+        );
+        let _ = m.intern_gate(
+            GateOp::Signed(SignedOp::Add),
+            vec![0, 0],
+            4,
+            DepSet::from_port(0),
+        );
 
         let met = compute(&m);
-        assert_eq!(met.num_constant_shift_gates, 1);
-        assert_eq!(met.num_variable_shift_gates, 1);
+        assert_eq!(met.num_constant_shift_gates, 2);
+        assert_eq!(met.num_variable_shift_gates, 2);
+        assert_eq!(met.num_signed_gates, 3);
+        assert_eq!(met.num_operator_gates_with_duplicate_operands, 1);
+        for kind in ["ashl", "ashr", "signed_add"] {
+            assert_eq!(met.gates_by_kind[kind], 1);
+        }
+        let design = compute_design(&Design {
+            top: m.name.clone(),
+            modules: vec![m],
+        });
+        assert_eq!(design.num_signed_gates, 3);
+
+        let mut old_module = serde_json::to_value(&met).unwrap();
+        old_module
+            .as_object_mut()
+            .unwrap()
+            .remove("num_signed_gates");
+        assert_eq!(
+            serde_json::from_value::<Metrics>(old_module)
+                .unwrap()
+                .num_signed_gates,
+            0
+        );
+        let mut old_design = serde_json::to_value(&design).unwrap();
+        old_design
+            .as_object_mut()
+            .unwrap()
+            .remove("num_signed_gates");
+        assert_eq!(
+            serde_json::from_value::<DesignMetrics>(old_design)
+                .unwrap()
+                .num_signed_gates,
+            0
+        );
     }
 
     #[test]

@@ -28208,3 +28208,10 @@ skips the roll and keeps the existing random draws. Signed comparison
 fills one-bit targets. Wider targets can select the other signed forms,
 with a one-bit widening step for resize. Signed binary gates share the
 ordinary operand checks during construction and late aliasing.
+
+## 2026-12-05 — Count retained signed gates and shift amounts
+
+Schema `1.37` adds `num_signed_gates` from the settled graph. Existing
+operation names provide its breakdown. The same shift-amount counters
+include logical and arithmetic shifts. The design counts emitted module
+definitions, including a reused child definition once.

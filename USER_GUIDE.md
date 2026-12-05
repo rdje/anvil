@@ -199,6 +199,9 @@ shift. Examples:
   ID. Combinational rewrites and state merges preserve distinct branches at
   `mux_arm_duplication_rate=0.0`. Final cleanup also folds branches that
   emit the same known literal at that rate.
+- `num_signed_gates` counts retained signed operators. `gates_by_kind`
+  shows the operation breakdown, and a design counts each emitted
+  module definition once.
 - At effective `operand-unique` and above, `operand_duplication_rate < 1.0`
   keeps Add and Mul operand IDs distinct during construction and settled rewrites.
 - Raising `max_ast_instances` should raise `max_gate_ast_multiplicity`.
