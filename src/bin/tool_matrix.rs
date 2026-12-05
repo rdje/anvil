@@ -135,7 +135,7 @@ struct Cli {
     #[arg(long)]
     signoff_knob_sweep_gate: bool,
 
-    /// Require synchronous and active-high asynchronous reset coverage.
+    /// Require synchronous reset, active-high async reset, and falling-edge flop coverage.
     #[arg(long)]
     flop_forms_gate: bool,
 
@@ -859,6 +859,7 @@ struct AggregateMetrics {
     total_flops: usize,
     total_sync_reset_flops: usize,
     total_active_high_async_reset_flops: usize,
+    total_falling_edge_flops: usize,
     total_shared_nodes: usize,
     total_priority_encoder_blocks: u64,
     total_comb_muxes_one_hot: u64,
@@ -1004,6 +1005,7 @@ struct CoverageSummary {
     saw_mealy_fsm_design: bool,
     saw_sync_reset_flops: bool,
     saw_active_high_async_reset_flops: bool,
+    saw_falling_edge_flops: bool,
     /// `SIGNOFF-AUTOMATION-EXPANSION.2b` — at least one module carried
     /// an `Add`/`Mul` operator gate with a duplicated operand slot
     /// (`num_operator_gates_with_duplicate_operands > 0`). Proves the
@@ -4294,6 +4296,14 @@ fn build_flop_forms_scenarios(seed: u64) -> Result<Vec<Scenario>> {
             "Ordinary flop cones with active-high asynchronous reset.",
             Config {
                 active_high_reset: true,
+                ..baseline.clone()
+            },
+        )?);
+        scenarios.push(make_scenario(
+            &format!("{}_falling_edge_flops", strategy_slug(strategy)),
+            "Ordinary flop cones with falling-edge clocks.",
+            Config {
+                falling_edge_clock: true,
                 ..baseline
             },
         )?);
@@ -10089,6 +10099,7 @@ fn merge_coverage(dst: &mut CoverageSummary, src: &CoverageSummary) {
     dst.saw_mealy_fsm_design |= src.saw_mealy_fsm_design;
     dst.saw_sync_reset_flops |= src.saw_sync_reset_flops;
     dst.saw_active_high_async_reset_flops |= src.saw_active_high_async_reset_flops;
+    dst.saw_falling_edge_flops |= src.saw_falling_edge_flops;
     dst.saw_operand_duplication |= src.saw_operand_duplication;
     dst.saw_mux_arm_duplication |= src.saw_mux_arm_duplication;
     dst.saw_array_packed_aggregate_design |= src.saw_array_packed_aggregate_design;
@@ -10217,6 +10228,7 @@ fn accumulate_metrics(aggregate: &mut AggregateMetrics, metrics: &Metrics) {
     aggregate.total_flops += metrics.num_flops;
     aggregate.total_sync_reset_flops += metrics.num_sync_reset_flops;
     aggregate.total_active_high_async_reset_flops += metrics.num_active_high_async_reset_flops;
+    aggregate.total_falling_edge_flops += metrics.num_falling_edge_flops;
     aggregate.total_shared_nodes += metrics.num_shared_nodes;
     aggregate.total_priority_encoder_blocks += u64::from(metrics.num_priority_encoder_blocks);
     aggregate.total_comb_muxes_one_hot += u64::from(metrics.num_comb_muxes_one_hot);
@@ -10321,6 +10333,7 @@ fn accumulate_tool_summary(
 fn accumulate_module_coverage(coverage: &mut CoverageSummary, metrics: &Metrics) {
     coverage.saw_sync_reset_flops |= metrics.num_sync_reset_flops > 0;
     coverage.saw_active_high_async_reset_flops |= metrics.num_active_high_async_reset_flops > 0;
+    coverage.saw_falling_edge_flops |= metrics.num_falling_edge_flops > 0;
     if metrics.num_flops == 0 {
         coverage.saw_comb_only_module = true;
     } else {
@@ -10442,6 +10455,9 @@ fn compute_coverage_gaps(
             gaps.push(
                 "matrix never retained a flop with active-high asynchronous reset".to_string(),
             );
+        }
+        if !coverage.saw_falling_edge_flops {
+            gaps.push("matrix never retained a falling-edge flop".to_string());
         }
         return gaps;
     }
@@ -11932,12 +11948,12 @@ mod tests {
     }
 
     #[test]
-    fn flop_forms_gate_requires_both_retained_reset_forms() {
+    fn flop_forms_gate_requires_all_retained_forms() {
         let cli = Cli::try_parse_from(["tool_matrix", "--flop-forms-gate"]).expect("parse gate");
         let set = select_scenario_set(&cli).expect("select gate");
         assert_eq!(set, ScenarioSet::FlopForms);
         let scenarios = build_scenarios(44, set).expect("build scenarios");
-        assert_eq!(scenarios.len(), 6);
+        assert_eq!(scenarios.len(), 9);
 
         let mut enabled = CoverageSummary::default();
         let mut disabled = CoverageSummary::default();
@@ -11945,24 +11961,32 @@ mod tests {
             let mut generator = Generator::new(scenario.config.clone());
             let metrics = anvil::metrics::compute(&generator.generate_module());
             assert!(metrics.num_flops > 0, "{}", scenario.name);
-            if scenario.config.active_high_reset {
-                assert_eq!(metrics.num_active_high_async_reset_flops, metrics.num_flops);
-                assert_eq!(metrics.num_sync_reset_flops, 0);
-            } else {
-                assert_eq!(metrics.num_sync_reset_flops, metrics.num_flops);
-                assert_eq!(metrics.num_active_high_async_reset_flops, 0);
-            }
+            let expected = |enabled| if enabled { metrics.num_flops } else { 0 };
+            assert_eq!(
+                metrics.num_sync_reset_flops,
+                expected(scenario.config.flop_sync_reset_prob == 1.0)
+            );
+            assert_eq!(
+                metrics.num_active_high_async_reset_flops,
+                expected(scenario.config.active_high_reset)
+            );
+            assert_eq!(
+                metrics.num_falling_edge_flops,
+                expected(scenario.config.falling_edge_clock)
+            );
             seed_scenario_coverage(&mut enabled, scenario);
             accumulate_module_coverage(&mut enabled, &metrics);
 
             let mut config = scenario.config.clone();
             config.flop_sync_reset_prob = 0.0;
             config.active_high_reset = false;
+            config.falling_edge_clock = false;
             let mut generator = Generator::new(config);
             let metrics = anvil::metrics::compute(&generator.generate_module());
             assert!(metrics.num_flops > 0, "{}", scenario.name);
             assert_eq!(metrics.num_sync_reset_flops, 0);
             assert_eq!(metrics.num_active_high_async_reset_flops, 0);
+            assert_eq!(metrics.num_falling_edge_flops, 0);
             seed_scenario_coverage(&mut disabled, scenario);
             accumulate_module_coverage(&mut disabled, &metrics);
         }
@@ -11973,6 +11997,7 @@ mod tests {
             [
                 "matrix never retained a flop with synchronous reset",
                 "matrix never retained a flop with active-high asynchronous reset",
+                "matrix never retained a falling-edge flop",
             ]
         );
     }
@@ -12185,6 +12210,7 @@ mod tests {
             saw_mealy_fsm_design: true,
             saw_sync_reset_flops: true,
             saw_active_high_async_reset_flops: true,
+            saw_falling_edge_flops: true,
             saw_operand_duplication: true,
             saw_mux_arm_duplication: true,
             saw_array_packed_aggregate_design: true,

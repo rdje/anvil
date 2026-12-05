@@ -43,6 +43,9 @@ pub struct Metrics {
     /// Retained asynchronous-reset flops whose reset port asserts high.
     #[serde(default)]
     pub num_active_high_async_reset_flops: usize,
+    /// Retained flops whose declared clock samples on its falling edge.
+    #[serde(default)]
+    pub num_falling_edge_flops: usize,
     pub num_instances: usize,
     /// `MULTI-CLOCK-CDC.3b.2` — declared clock domains
     /// (`Module.clock_domains.len()`). `0` for K=1 single-clock
@@ -584,6 +587,9 @@ pub struct DesignMetrics {
     /// Active-high asynchronous-reset flops across emitted module definitions.
     #[serde(default)]
     pub num_active_high_async_reset_flops: usize,
+    /// Falling-edge flops across the emitted module definitions.
+    #[serde(default)]
+    pub num_falling_edge_flops: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1091,6 +1097,20 @@ fn count_active_high_async_reset_flops(m: &Module) -> usize {
         .count()
 }
 
+fn count_falling_edge_flops(m: &Module) -> usize {
+    if m.falling_edge_clock_ports.is_empty() {
+        return 0;
+    }
+    let falling_edge_domains: Vec<_> = m
+        .flop_clock_domain_ports()
+        .map(|(clock, _)| clock.is_some_and(|port| m.clock_uses_falling_edge(port)))
+        .collect();
+    m.flops
+        .iter()
+        .filter(|flop| falling_edge_domains.get(m.flop_domain(flop.id) as usize) == Some(&true))
+        .count()
+}
+
 pub fn compute(m: &Module) -> Metrics {
     let cdc_chain_lengths = cdc_synchronizer_chain_stage_lengths(m);
     let mut out = Metrics {
@@ -1101,6 +1121,7 @@ pub fn compute(m: &Module) -> Metrics {
         num_flops: m.flops.len(),
         num_sync_reset_flops: count_sync_reset_flops(m),
         num_active_high_async_reset_flops: count_active_high_async_reset_flops(m),
+        num_falling_edge_flops: count_falling_edge_flops(m),
         num_instances: m.instances.len(),
         // `MULTI-CLOCK-CDC.3b.2` — surface multi-clock + CDC
         // facts into the per-module Metrics so `tool_matrix`'s
@@ -1590,6 +1611,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
             .iter()
             .map(count_active_high_async_reset_flops)
             .sum(),
+        num_falling_edge_flops: design.modules.iter().map(count_falling_edge_flops).sum(),
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,
@@ -4173,6 +4195,46 @@ mod tests {
             modules: vec![m],
         };
         assert_eq!(compute_design(&design).num_active_high_async_reset_flops, 1);
+    }
+
+    #[test]
+    fn falling_edge_flop_count_uses_each_flops_domain() {
+        let mut m = Generator::new(Config {
+            seed: 42,
+            falling_edge_clock: true,
+            multi_clock_prob: 1.0,
+            flop_prob: 1.0,
+            min_width: 1,
+            max_width: 1,
+            ..Config::default()
+        })
+        .generate_module();
+        assert_eq!(m.clock_domains.len(), 2);
+        assert_eq!(compute(&m).num_falling_edge_flops, m.flops.len());
+
+        m.falling_edge_clock_ports.remove(&m.clock_domains[0].clk);
+        let destination_flop = m
+            .flops
+            .iter()
+            .position(|flop| m.flop_domain(flop.id) == 1)
+            .unwrap();
+        m.flops[destination_flop].reset_kind = ResetKind::Sync;
+        let metrics = compute(&m);
+        assert_eq!(metrics.num_falling_edge_flops, 2);
+        assert_eq!(metrics.num_sync_reset_flops, 1);
+        let mut old_metrics = serde_json::to_value(&metrics).unwrap();
+        old_metrics
+            .as_object_mut()
+            .unwrap()
+            .remove("num_falling_edge_flops");
+        let decoded: Metrics = serde_json::from_value(old_metrics).unwrap();
+        assert_eq!(decoded.num_falling_edge_flops, 0);
+
+        let design = Design {
+            top: m.name.clone(),
+            modules: vec![m],
+        };
+        assert_eq!(compute_design(&design).num_falling_edge_flops, 2);
     }
 
     #[test]

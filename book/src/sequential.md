@@ -103,11 +103,21 @@ addition changes the run ID. The [differential bench](synthesizability.md#differ
 and [netlist replay](synthesizability.md#what-a-replay-says) follow the selected edge.
 
 `num_active_high_async_reset_flops` counts retained asynchronous flops whose
-declared reset port asserts high. Schema `1.33` reports the count through CLI
-and MCP. Hierarchy counts sum the emitted module definitions.
+declared reset port asserts high. `num_falling_edge_flops` counts retained
+flops whose declared clock samples on the falling edge. The CLI and MCP
+report both counts. Hierarchy totals count each emitted module definition
+once, even when several instances share it.
 
-The focused matrix builds both reset forms for each construction strategy.
-It requires `saw_sync_reset_flops` and `saw_active_high_async_reset_flops`.
+Add `--introspect` to the falling-edge example above to read
+`introspection.module_metrics.num_falling_edge_flops`. Seed 44 reports `3`
+with the flag and `0` with the default clock. For a hierarchy, use
+`introspection.design_metrics.num_falling_edge_flops` for the total. The
+MCP `introspect` tool returns the same fields when sent the effective Config.
+
+The focused matrix builds synchronous-reset, active-high asynchronous-reset,
+and falling-edge forms for each construction strategy. It requires
+`saw_sync_reset_flops`, `saw_active_high_async_reset_flops`, and
+`saw_falling_edge_flops` from the generated designs.
 
 <!-- book-test: skip — requires installed Verilator, Yosys, and Icarus -->
 ```bash
@@ -122,7 +132,10 @@ one 28-bit logical flop into 15 bits without enable and 13 bits with enable.
 The active-high case inferred the same asynchronous cell types with
 `ARST_POLARITY = 1`, compared with `0` in the default. Icarus and Verilator
 observed an off-edge reset on the asynchronous output and a reset on the
-next rising edge on the synchronous output.
+next rising edge on the synchronous output. The falling-edge run retains
+the four asynchronous cells with `CLK_POLARITY = 0`, compared with `1`
+in the default. Both simulators observe 33 changes to the registered values
+on falling edges and produce the same 16 sampled rows.
 [Yosys register cells](https://yosyshq.readthedocs.io/projects/yosys/en/v0.70/cell/word_reg.html)
 
 The K=1 default is byte-identical to pre-`MULTI-CLOCK-CDC` ANVIL

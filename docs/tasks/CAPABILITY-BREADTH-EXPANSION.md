@@ -355,11 +355,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.3.4 — count and gate active-high async reset`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.4`
-  Status: `active`
+  Status: `done`
   Goal: `Generate a declared falling-edge clock form.`
   Acceptance: `Preserve positive-edge defaults, declared domain ownership and crossing rules. Verify the selected edge in emission, simulation timing, metrics and downstream inference.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7a.4.1`, `CAPABILITY-BREADTH-EXPANSION.7a.4.2`, `CAPABILITY-BREADTH-EXPANSION.7a.4.3`, `CAPABILITY-BREADTH-EXPANSION.7a.4.4`, `CAPABILITY-BREADTH-EXPANSION.7a.4.5`
-  Verification: `2026-12-05 baseline. Flop, FSM and memory emitters use a rising clock event. Differential benches drive and sample at falling edges. Netlist replay pulses a rising clock per step. Record the clock edge by declared input port and use clk_n or clk_n_b for the generated falling-edge convention.`
+  Verification: `2026-12-05. All five slices verified. Per-port metadata drives flop, FSM and memory emission, sequential identity, differential simulation and netlist replay. CLI and MCP expose the new clock form, its retained count and byte-stable default RTL. Each of the three construction strategies emits the falling-edge form and passes the focused tool gate.`
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.4 — scope declared clock edge`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.4.1`
@@ -391,11 +391,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.4.4 — generate falling-edge clocks`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.4.5`
-  Status: `pending`
+  Status: `done`
   Goal: `Count and gate falling-edge flops.`
   Acceptance: `Expose retained flop counts through CLI and MCP, extend the focused gate, and verify synthesis infers the expected clock polarity and both simulators sample the falling edge.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Two targeted Rust tests prove mixed-domain counting, old metric decoding, and detection of each missing gate form. Schema 1.34 reports 0 and 3 for rising and falling seed 44 and 128 across seven recursive definitions at seed 42, whose counts are [32, 32, 32, 32, 0, 0, 0]. MCP returns the same CLI documents. Each of the three construction strategies retains 3/4/3 for the selected form at base seed 0. All nine units pass in Verilator, Yosys with and without ABC, and Icarus, with zero warnings and gaps. On seed 44, Yosys proc/opt infers three adff and one adffe in both modes. All four have CLK_POLARITY 0 with falling clocks and 1 with rising clocks. Each simulator sees 33 registered changes on falling edges and the same 16 sample rows. The rising-edge substitution fails the edge assertion at time 50. Both compared RTL files are identical to the pre-metric bytes.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.4.5 — count and gate falling-edge flops`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.5`
   Status: `pending`
@@ -504,7 +504,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.4.2 | `CAPABILITY-BREADTH-EXPANSION.7a.4.2` | `done` | Both benches drive inputs on the inactive edge and sample after the active edge. |
 | 1.4.3 | `CAPABILITY-BREADTH-EXPANSION.7a.4.3` | `done` | Netlist replay samples first, then advances each clock on its selected edge. |
 | 1.4.4 | `CAPABILITY-BREADTH-EXPANSION.7a.4.4` | `done` | Config, CLI and MCP select falling edges across generated DUT domains. |
-| 1.4.5 | `CAPABILITY-BREADTH-EXPANSION.7a.4.5` | `pending` | Count retained falling-edge flops and prove tool acceptance. |
+| 1.4.5 | `CAPABILITY-BREADTH-EXPANSION.7a.4.5` | `done` | Schema 1.34 counts retained falling-edge flops and the matrix verifies the form. |
 | 1.5 | `CAPABILITY-BREADTH-EXPANSION.7a.5` | `pending` | Define and generate resetless state. |
 | 1.6 | `CAPABILITY-BREADTH-EXPANSION.7a.6` | `pending` | Generate an explicit enabled flop. |
 | 2 | `CAPABILITY-BREADTH-EXPANSION.7b` | `pending` | Changes what a design computes, and it is where tools disagree. |
@@ -708,6 +708,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.4.5` | Two focused Rust checks, CLI and MCP metrics, nine matrix units, paired Yosys inference and a 16-sample simulator control. | All four tool columns pass 9/0 with no warnings. Both simulators observe 33 changes on falling edges, and substituting a rising edge trips the check. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.4.4` | Eleven targeted Rust checks, paired CLI artifacts, legacy JSON, three MCP resource reads and downstream lint or elaboration. | Generated clocks follow the selected edge in all tested forms. Original default RTL bytes and hierarchy bindings are preserved. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.4.3` | Real mixed-edge replay with a baseline, two five-step proofs, eight local cuts, and four sampled fallback runs. | Icarus and 18 Verilator runs agree on the corrected trace. Rising-only bench bytes match the baseline in both start modes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.4.2` | Three Rust checks, two mixed-edge real-tool fixtures with baseline controls and four legacy testbench comparisons. | Both old benches fail the edge assertion. Both corrected benches pass with matching Icarus and Verilator traces, and rising-edge defaults are byte-identical. |
@@ -745,6 +746,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.4.5` | `CAPABILITY-BREADTH-EXPANSION.7a.4.5 — count and gate falling-edge flops` | Adds the metric, completes the clock-edge lane, and hands off to resetless state. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.4.4` | `CAPABILITY-BREADTH-EXPANSION.7a.4.4 — generate falling-edge clocks` | Declares the selected edge for leaf, wrapper and promoted clocks. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.4.3` | `CAPABILITY-BREADTH-EXPANSION.7a.4.3 — align replay clock edges` | Keeps falling and rising domains in step in shared netlist replay. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.4.2` | `CAPABILITY-BREADTH-EXPANSION.7a.4.2 — drive differential benches by clock edge` | Aligns declared active transitions and supports the generated falling-edge convention. |

@@ -103,8 +103,9 @@ child's reset.
 level and clock edge for every generated DUT domain. Leaf and wrapper
 builders declare their controls when they create the ports. A generated
 CDC domain inherits both declarations from the primary domain.
-Metrics count retained active-high asynchronous flops by their declared
-domain and reset kind. The focused flop-form matrix covers both reset forms.
+Metrics count retained falling-edge flops by clock domain and active-high
+asynchronous flops by reset port and reset kind. The focused matrix covers
+the two reset forms and falling-edge flops.
 Authored IR can declare falling-edge clock ports. The flop, FSM and memory
 emitters use the declaration, and sequential identity compares clock edge.
 

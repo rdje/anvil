@@ -28066,3 +28066,7 @@ Generated clock declarations are selected before construction of the
 cones or instance bindings. Wrappers share their declared clock port by
 ID, and CDC promotion copies its edge into the secondary domain. The
 flag changes emitted edges and names without drawing from the RNG.
+
+The falling-edge count uses settled flop-domain ownership. It counts IR
+flops once per emitted definition, even when synthesis splits a register
+into bits with different enable behavior.

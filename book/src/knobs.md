@@ -248,7 +248,8 @@ Control flop emission and D-input mux shape.
 - `falling_edge_clock` — use falling-edge clock inputs for the entire DUT.
   Default `false` keeps rising-edge `clk` and `clk_b`. Set
   `--falling-edge-clock` or set `falling_edge_clock: true` in the CLI or MCP
-  configuration to use `clk_n` and `clk_n_b`.
+  configuration to use `clk_n` and `clk_n_b`. `num_falling_edge_flops`
+  counts the retained flops using those edges.
 - `use_async_reset` — reserved field accepted in JSON and MCP configurations
   for compatibility. Use `flop_sync_reset_prob` to select reset timing.
 
