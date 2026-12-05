@@ -28376,3 +28376,13 @@ elaboration visible during comparison.
 `inline_genvar` is a rendering choice shared by the single and nested
 replication loops. Each header retains its iterator name, so the existing
 index expressions and elaborated block paths refer to the same values.
+
+The clean publication replay retains historical notes and source checkpoint
+identifiers in their original form. The local backup keeps those commits
+resolvable. Current check scripts and active evidence records use the
+corresponding revisions in the candidate history.
+
+When Git invokes the pre-commit hook in a linked worktree, it passes
+`GIT_DIR` to the hook. The hook exports its resolved `GIT_WORK_TREE` so
+a child Git command that changes directories still uses the active
+checkout. This keeps regenerated indexes at that checkout’s root.

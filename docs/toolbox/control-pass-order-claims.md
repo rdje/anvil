@@ -71,5 +71,5 @@ running the census — only by trying to make it fire and fail on demand.
   defect. Adjacency now decides it.
 
 Correcting the first moved a published figure: the swap control names **9** sites where
-`-2.4` measured **6**. The re-derivation against `3f9486a^` reproduces every other number
+`-2.4` measured **6**. The re-derivation against `36a15ab^` reproduces every other number
 that leaf published.

@@ -3,7 +3,7 @@
 - bank: `anvil-slice-read-source-gate-r1`
 - claim: The slice-source selector chooses a source another gate reads and retains downstream acceptance.
 - owning_leaf: `UNUSED-BITS-OF-SIGNAL.2b`
-- commit: `a54c6d7c5a9f`
+- commit: `7d87470df169`
 - date: `2026-11-06`
 - command: `cargo run --release --bin tool_matrix -- --slice-read-source-gate --yosys-mode both --iverilog-compile --out .cache/anvil-sandbox/anvil-slice-read-source-gate-r1`
 - report_sha256: `531f6fd33ebb977ea7d6acc5eb3fcd82f612c4222f49007d02a38d0a60f564e8`

@@ -10,7 +10,7 @@ archetype, its check and a one-line summary. The check is
 the tracked Rust source is **formatted** under the toolchain `.github/workflows/ci.yml`
 pins — read through `scripts/workflow_env.sh`, never remembered, so E3 and E4 cannot fork.
 **Why it exists, measured rather than imagined:** `cargo fmt --all --check` was red at
-`HEAD` for **five** commits on one hunk introduced at `d48b0ec`, and surfaced only because a
+`HEAD` for **five** commits on one hunk introduced at `86163eb`, and surfaced only because a
 later slice ran `scripts/hygiene.sh` for a change staging no `src/` at all. E3 could not see
 it — `.githooks/pre-commit` runs the driver and nothing else. E4 could, and at the owner's
 **300**-commit push cadence ([`0041`](../decisions/0041-owner-standing-directives-recorded-in-layer-c.md)
@@ -31,7 +31,7 @@ registered check that shells to a toolchain; the other thirteen are bash or pyth
 files. Without a scope it would make a **pure-docs** commit require `rustup`, which today it
 does not. §4(5) licenses exactly this, and the predicate is **read out of**
 `scripts/check_task_tree_ownership.sh` rather than copied, so the two cannot fork on what
-"code" means. The instance confirms the scope rather than merely permitting it: `d48b0ec`
+"code" means. The instance confirms the scope rather than merely permitting it: `86163eb`
 was a code commit, so a code-scoped check catches it where it was made.
 
 **COST, MEASURED SEPARATELY FROM `.22`'s CLIPPY REFUSAL** as `.25`'s acceptance demanded:

@@ -24,7 +24,7 @@ census reads that primitive rather than minting a second tokenizer (`0033`).
   * default — the live corpus.
   * `--rev REV` — the same corpus at a git revision, so a historical population is
     RE-DERIVED rather than carried in prose. `.11` was registered against a figure measured
-    at `b160224`; this is how that figure is checked instead of believed.
+    at `107bf58`; this is how that figure is checked instead of believed.
   * `--self-test` — the floors.
 
 FOUR OUTCOMES, NEVER TWO: `0` the census ran, `2` the instrument could not look (no corpus, no
@@ -33,7 +33,7 @@ census that failed whenever it found something would be unrunnable on the day it
 
 Usage:
     python3 scripts/reverify_arrow_census.py
-    python3 scripts/reverify_arrow_census.py --rev b160224
+    python3 scripts/reverify_arrow_census.py --rev 107bf58
     python3 scripts/reverify_arrow_census.py --self-test
 """
 

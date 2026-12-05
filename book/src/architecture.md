@@ -512,6 +512,10 @@ checks references to the affected revisions in the book and task records.
 Decision `0137` records the owner's approval to prepare one clean copy of
 the unpublished range. The workflow retains its original local commits,
 verifies the copy on the published base and uses an ordinary fast-forward.
+The replay audit compared all 320 authored trees against their originals,
+checked attribution and verified that the outgoing range adds no generated
+blobs. Active book and tooling references use the corresponding revisions
+in the clean history.
 
 Practically: before editing code, confirm or create the owning leaf,
 put its ID in the commit subject, and land one completed leaf per

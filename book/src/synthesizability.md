@@ -137,7 +137,7 @@ selector](non-triviality.md#what-held-all-live-still). Measured again on 2026-11
 use reads 2 of 26, from seeds 21 and 22. Those two take 273 and 276 writes, none of them
 non-zero, so they are the same case as before. `motif-max` reads 0 of 15.
 
-A focused replay of seeds 21 and 22 with the revised profile at `787dfda4`
+A focused replay of seeds 21 and 22 with the revised profile at `6e275ba2`
 used the same 256-vector Icarus harness. The table counts enabled writes at
 `u_0.u_0` and separates unresolved data from known values.
 
@@ -846,7 +846,7 @@ The checker reports one of these verdicts:
 
 ### December 3 census
 
-This run generated seeds 0 through 4 for each profile at `054b935c`, then
+This run generated seeds 0 through 4 for each profile at `e7c024cd`, then
 checked both synthesis plans at four cycles and 30 seconds of solver time per
 question. The tools were Yosys 0.68+post, Icarus 13.0, and Verilator 5.054. It
 used the active bounded, module, and simulation checks. The unbounded ABC
@@ -930,7 +930,7 @@ output, and controls with known answers run first on the real tools.
 **A worked example: why zero is only a question.** Both sides start at zero so
 that an unreset memory holds the same contents in each. But to Yosys, as to the
 LRM, that memory starts unknown, and it may pick any value for an unknown. In
-`all-live` seed 2 as generated at commit `a462242b`, memory `u_1.u_0` only ever stores `13'h06fd`, and bit 0 of its
+`all-live` seed 2 as generated at commit `7511e87f`, memory `u_1.u_0` only ever stores `13'h06fd`, and bit 0 of its
 read feeds the next memory's write enable, `we = ge_4 + read[0]`, a 1-bit add with
 `ge_4` at 1:
 

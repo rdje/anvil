@@ -127,7 +127,7 @@ both are recorded here because the numbers above moved:
    written until adjacency decided it: a name with nothing but an optional *"pass"*
    between it and the idiom wins; an incidental mention elsewhere does not (`S9e`/`S9f`).
 
-**The re-derivation against `3f9486a^`** — the fixed instrument run on the pre-repair tree
+**The re-derivation against `36a15ab^`** — the fixed instrument run on the pre-repair tree
 — reproduces every figure `-2.4` published: **144 sites / 30 files**, **48** non-OK in the
 repairable layers, and the **same 48-site worklist** (42 repaired + 6 correct survivors).
 What moved is the swap control's own count, corrected above: it names **9** sites, not the

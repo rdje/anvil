@@ -7,7 +7,7 @@
 #
 # WHAT IT CATCHES, AND WHY IT IS A DOCTRINE RATHER THAN A CHECKLIST LINE.
 # `cargo fmt --all --check` was red at `HEAD` for FIVE commits on one hunk
-# introduced at `d48b0ec`, and surfaced only because a later slice ran
+# introduced at `86163eb`, and surfaced only because a later slice ran
 # `scripts/hygiene.sh` for a change that staged no `src/` at all. `E3` could not
 # see it: `.githooks/pre-commit` runs `scripts/check_doctrines.sh` and nothing
 # else, and formatting was not among its thirteen doctrines. `E4` could — and at
@@ -29,7 +29,7 @@
 # which today it does not. §4(5) licenses exactly this, and the predicate is not
 # invented here: it is READ out of `scripts/check_task_tree_ownership.sh`, so the
 # two checks cannot fork on what "code" means. The instance confirms the scope
-# rather than merely permitting it — `d48b0ec` was a code commit.
+# rather than merely permitting it — `86163eb` was a code commit.
 #
 # THREE OUTCOMES, AND THE DRIVER SEES TWO. `0` holds, `1` the tree is NOT
 # formatted, `2` the check COULD NOT RUN. `scripts/check_doctrines.sh` maps any

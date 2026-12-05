@@ -117,30 +117,30 @@ def census_at(rev: str, *extra: str) -> dict:
 # is what is under test.
 
 def _a01():
-    n = len(re.findall(r'^  "[A-Z][A-Z0-9-]+\|', blob("cafc711", "scripts/check_doctrines.sh"),
+    n = len(re.findall(r'^  "[A-Z][A-Z0-9-]+\|', blob("57c86b5", "scripts/check_doctrines.sh"),
                        re.M))
-    return (HOLDS if n == 13 else FAILS), f"{n} doctrines registered at cafc711"
+    return (HOLDS if n == 13 else FAILS), f"{n} doctrines registered at 57c86b5"
 
 
 def _a03():
-    c = census_at("2b14f74", "--referent-scope", "sentence")
+    c = census_at("6e87bd8", "--referent-scope", "sentence")
     return (HOLDS if c["fires"] == 1715 else FAILS), f"sentence-scope fires = {c['fires']}"
 
 
 def _a06():
-    c = census_at("2b14f74")
+    c = census_at("6e87bd8")
     return (HOLDS if c["fires"] == 6014 else FAILS), f"block-scope fires = {c['fires']}"
 
 
 def _a07():
-    a = blob("cafc711", "src/gen/cone/terminals.rs")
-    b = blob("cafc711", "src/gen/cone/terminals.rs")
+    a = blob("57c86b5", "src/gen/cone/terminals.rs")
+    b = blob("57c86b5", "src/gen/cone/terminals.rs")
     return (HOLDS if a == b else FAILS), f"two reads {'identical' if a == b else 'DIFFER'}"
 
 
 def _a12():
     """`exactly one` of the verdict carriers was a head, at the pre-repair hook."""
-    hook = blob("64ec2c9~1", "scripts/hooks/block_status_destroying_pipe.sh")
+    hook = blob("039db7a~1", "scripts/hooks/block_status_destroying_pipe.sh")
     pat = re.search(r"^VERIFY_HEAD='(.*)'$", hook, re.M)
     if not pat:
         return NORUN, "no VERIFY_HEAD in the pre-repair hook"
@@ -193,7 +193,7 @@ def _a18():
 
 def _a08():
     """The range's floor is the CONJUNCTION: either corpus alone may be zero."""
-    p = subprocess.run(["python3", "scripts/claim_shape_census.py", "--range", "a54e01c",
+    p = subprocess.run(["python3", "scripts/claim_shape_census.py", "--range", "8ca7cf2",
                         "--json"], cwd=ROOT, capture_output=True, text=True)
     if p.returncode != 0:
         return FAILS, f"a docs-only range exited {p.returncode} (expected 0)"
@@ -234,7 +234,7 @@ def _a10():
     """The range's floor IS the conjunction: BOTH corpora empty floors, one alone does not."""
     empty = subprocess.run(["python3", "scripts/claim_shape_census.py", "--range", "HEAD..HEAD"],
                            cwd=ROOT, capture_output=True, text=True)
-    docs_only = subprocess.run(["python3", "scripts/claim_shape_census.py", "--range", "a54e01c",
+    docs_only = subprocess.run(["python3", "scripts/claim_shape_census.py", "--range", "8ca7cf2",
                                 "--json"], cwd=ROOT, capture_output=True, text=True)
     ok = empty.returncode == 2 and docs_only.returncode == 0
     return (HOLDS if ok else FAILS), (f"both-corpora-empty range -> exit {empty.returncode} "
@@ -244,7 +244,7 @@ def _a10():
 
 def _a15():
     """`exactly ONE (ram_guard.sh) was a head` — the claim NAMES the one, so check the name."""
-    hook = blob("64ec2c9~1", "scripts/hooks/block_status_destroying_pipe.sh")
+    hook = blob("039db7a~1", "scripts/hooks/block_status_destroying_pipe.sh")
     pat = re.search(r"^VERIFY_HEAD='(.*)'$", hook, re.M)
     if not pat:
         return NORUN, "no VERIFY_HEAD in the pre-repair hook"
@@ -323,11 +323,11 @@ class Refusal(NamedTuple):
 
 ASSERTIONS = [
     Assertion("C01", "…under thirteen green doctrines", "TOOLBOX.md:649#0",
-              "cafc711 — the claim is about the state when the defect landed",
+              "57c86b5 — the claim is about the state when the defect landed",
               "under thirteen green doctrines", _a01),
     Assertion("C03", "`--referent-scope sentence` gives **1,715**",
               "docs/tasks/CLAIM-SHAPE-SHADOW-RUN.md:206#0",
-              "2b14f74 — the commit that published the figure",
+              "6e87bd8 — the commit that published the figure",
               "the single-word-type-name widening", _a03),
     Assertion("C04", "from three of `intern_gate`'s **four** foreign-id return paths",
               "docs/toolbox/claim-shape-census.md:8#0",
@@ -336,10 +336,10 @@ ASSERTIONS = [
               "three of `intern_gate`'s **four** foreign-id return paths", _a04),
     Assertion("C06", "**6,014 fires** against `sentence`'s 1,715",
               "docs/toolbox/claim-shape-census.md:37#0",
-              "2b14f74 — the commit that published the figure",
+              "6e87bd8 — the commit that published the figure",
               "6,014 fires against `sentence`'s 1,715", _a06),
     Assertion("C07", "a historical blob cannot move", "docs/toolbox/claim-shape-census.md:43#0",
-              "cafc711 — the pinned blob the claim is about",
+              "57c86b5 — the pinned blob the claim is about",
               "a historical blob cannot move", _a07),
     Assertion("C08", "the range gets the floor that IS impossible for it — both corpora empty",
               "docs/tasks/CLAIM-SHAPE-SHADOW-RUN.md:113#0",
@@ -350,7 +350,7 @@ ASSERTIONS = [
               "HEAD — an ONGOING property of the instrument's two scan modes",
               "The range now carries the floor that **is** impossible for it", _a10),
     Assertion("C12", "exactly one was a head", "DEVELOPMENT_NOTES.md:27008#0",
-              "64ec2c9~1 — the pre-repair hook the claim is about",
+              "039db7a~1 — the pre-repair hook the claim is about",
               "exactly one was a head", _a12),
     Assertion("C13", "the message-destruction fault is structurally impossible through that "
               "script", "DEVELOPMENT_NOTES.md:27028#0",
@@ -361,7 +361,7 @@ ASSERTIONS = [
               "reports **tail's** status (always `0`)", _a14),
     Assertion("C15", "exactly ONE (ram_guard.sh) was a head",
               "docs/tasks/UNGATED-PRACTICE-AUDIT.md:459#0",
-              "64ec2c9~1 — the pre-repair hook, and the claim NAMES the head",
+              "039db7a~1 — the pre-repair hook, and the claim NAMES the head",
               "exactly ONE (ram_guard.sh) was a head", _a15),
     Assertion("C16", "so the next carrier cannot land unguarded",
               "docs/tasks/UNGATED-PRACTICE-AUDIT.md:459#1",
@@ -437,7 +437,7 @@ NON_CONVERTIBLE = [
 # leaf's. A round is one owner-triggered re-audit of a session's published findings (`.1`);
 # its revision is a fact about when the trigger arrived. WHICH CLAIMS that revision published
 # is what the author must not get to choose, and that is derived below.
-ROUNDS = [("R1", "2b14f74"), ("R2", "736bc04"), ("R3", "64ec2c9")]
+ROUNDS = [("R1", "6e87bd8"), ("R2", "98d32f3"), ("R3", "039db7a")]
 
 
 def parse_site(site: str) -> tuple[str, int, int]:

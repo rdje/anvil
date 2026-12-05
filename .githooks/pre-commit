@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
+worktree_root="$(git rev-parse --show-toplevel)"
+cd "${worktree_root}"
+# Linked worktree hooks inherit GIT_DIR. Keep nested Git commands anchored
+# to this checkout even when they inspect a script's own directory.
+export GIT_WORK_TREE="${worktree_root}"
 scripts/check_artifact_index.sh
 scripts/refresh_indexes.sh
 scripts/check_doctrines.sh

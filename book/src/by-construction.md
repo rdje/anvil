@@ -282,7 +282,7 @@ nothing about this.
 A repo-owned gate, `tool_matrix --decision-operand-gate`, holds this in the
 downstream tools. It is described in the [knobs chapter](knobs.md).
 
-The December 3 `all-live` sample at `79fff20a` retained 345 folds among 37,751
+The December 3 `all-live` sample at `324ac404` retained 345 folds among 37,751
 structured gates across seeds 1–5. All of them were in seven parent modules. Their
 selector widths are one bit (73 gates), two bits (194), or three bits (78).
 The parent finalizer shared the child-dependent output-repair pool with the

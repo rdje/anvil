@@ -53,7 +53,7 @@ check that keeps the chapter true is `CAPABILITY-BREADTH-EXPANSION.6e`.
 | non-DUT lanes only | Only the microdesign or frontend lane writes it |
 | not emitted | Appears nowhere, in the corpus or the sweep |
 
-**Measured `2026-11-06`** at `c9aebe52`: 220 artifacts, 680 files, 271 rows: 48, 44, 3, 9 and 167 in the order
+**Measured `2026-11-06`** at `2139b7fb`: 220 artifacts, 680 files, 271 rows: 48, 44, 3, 9 and 167 in the order
 above. 39 of 248 reserved words appear. 6 sweep runs fail by design, since on-demand child source needs
 hierarchy mode.
 

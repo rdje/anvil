@@ -65,7 +65,7 @@ The [book describes the standalone coverage and JSON output](../../book/src/synt
 | `timeout` | No answer at the bound in the time allowed. `proved_cycles` says what a smaller bound proved, 0 if none |
 | `error` | Yosys failed, which is never a proof |
 
-**Measured `2026-11-06`** at `a462242b`, on Yosys 0.68, 5 seeds, 4 cycles, 30 s per question, both plans, 2,192 s in
+**Measured `2026-11-06`** at `7511e87f`, on Yosys 0.68, 5 seeds, 4 cycles, 30 s per question, both plans, 2,192 s in
 all: 100 cases, 68 `proved`, 2 `refines_unknown`, 30 `timeout`, 0 `counterexample`, 0 `error`.
 
 See [the per-profile table](../../book/src/synthesizability.md#does-synthesis-preserve-behaviour).
@@ -79,7 +79,7 @@ theirs within the limit and never finished a proof.
 its designs with 1.5 times the nets and 3.8 times the moving nets. All 4 caught a planted mismatch, `all-live` on seed 1 after a timeout on seed 0. The
 other 6 profiles are byte-identical, so their answers stand.
 
-**The worked case is `all-live` seed 2 as generated at `a462242b`, on both plans.** `TRUST-HARDENING.34` has since
+**The worked case is `all-live` seed 2 as generated at `7511e87f`, on both plans.** `TRUST-HARDENING.34` has since
 changed that design, and it still read `refines_unknown`. `.41` then changed it again, and it reads `timeout`. From zero, one output read `1111111011111` in the RTL
 and `0` in the netlist. Memory `u_1.u_0` only ever stores `13'h06fd`, so Yosys reads it as that constant. Its bit 0
 feeds `we = ge_4 + read[0]`, a 1-bit add with `ge_4` at 1, so the next memory's write enable folds to 0 and that

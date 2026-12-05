@@ -58,7 +58,7 @@ per-seed rows for skip reasons and the measured counts behind the profile totals
 
 ## How to read it
 
-**Measured `2026-11-07`** at the commit after `c6afeefa`, on Icarus 13.0 and Yosys 0.68, 5 seeds, 256 vectors. `sv2023-upopts` is skipped,
+**Measured `2026-11-07`** at the commit after `ba3bdf95`, on Icarus 13.0 and Yosys 0.68, 5 seeds, 256 vectors. `sv2023-upopts` is skipped,
 since Icarus cannot parse `union soft`.
 
 | Profile | Nets | Never moved | Of those, `constant` | `computed` | `gone` | Top outputs that never moved | Of those, `constant` |

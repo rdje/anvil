@@ -124,7 +124,7 @@ a digest instead.
 
 ---
 
-## 2. Not evidence — ANVIL's own vocabulary (26)
+## 2. Not evidence — ANVIL's own vocabulary (28)
 
 Tokens that match the `anvil-<name>` shape but are **not** citations of a
 banked artifact: binary names, directory names, Action inputs, negative-control
@@ -184,3 +184,5 @@ closed historical fact, §2 describes a living vocabulary.
 - `anvil-validate-d8420426e78b2d05` — one real `validate` sandbox name quoted in a verification log
 - `anvil-validate` — the `validate` sandbox directory prefix (`downstream::prepare_dut_sandbox`)
 - `anvil-version` — a GitHub Action input name (`action.yml`)
+- `anvil-originals` — local Git branch namespace for the preserved unpublished commits
+- `anvil-publication` — local Git branch namespace for the clean publication candidate

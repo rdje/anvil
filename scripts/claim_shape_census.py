@@ -55,7 +55,7 @@ measured rather than assumed; `--self-test` holds a case that flips between them
 FLOORS, AND THE MEMBERSHIP ONE IS THE PART THAT MATTERS. A count floor passes a predicate
 whose membership is wrong (`prose_interval_census.py` shipped with that lesson: three
 defects that nearly cancelled under a green count floor). This census pins **two** exemplars
-at the landed revision `cafc711` — one per population — and requires each to contribute a
+at the landed revision `57c86b5` — one per population — and requires each to contribute a
 hit of its own class. A historical blob cannot move, so the pin is stable without needing a
 no-rewrite rule over `src/`. Every floor exits **2**, never a verdict.
 
@@ -129,11 +129,11 @@ FENCE = re.compile(r"^\s*(?:```|~~~)")
 # referent scope silently becomes the looser one.
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?:])[*_`\"')\]]*\s+")
 
-# THE MEMBERSHIP FLOOR'S MEMBERS, pinned at a LANDED revision so they cannot move. `cafc711`
+# THE MEMBERSHIP FLOOR'S MEMBERS, pinned at a LANDED revision so they cannot move. `57c86b5`
 # is `POOL-INDEX-STALENESS.3`, the commit that published the defect this tree exists for;
-# `b1eb51e` repaired it, so the behavioural member is absent from HEAD by design. Swept
+# `9088526` repaired it, so the behavioural member is absent from HEAD by design. Swept
 # parameters, so `--self-test` proves the floor live rather than inert.
-FLOOR_REV = "cafc711"
+FLOOR_REV = "57c86b5"
 FLOOR_MEMBERS: tuple[tuple[str, str], ...] = (
     # the defect that opened the tree — a behavioural universal, since repaired into an
     # `assert!` at `POOL-INDEX-STALENESS.4`
@@ -623,7 +623,7 @@ def self_test() -> int:
     for rid, kwargs, why in (
         ("F1", {"referent_scope": "nonsense", "corpora": ONE}, "an unknown referent scope"),
         # A REAL file at the pinned revision with a REAL class it contributes none of
-        # (measured: `terminals.rs` @ `cafc711` is 9 `behavioural`, 0 `cardinality`), so
+        # (measured: `terminals.rs` @ `57c86b5` is 9 `behavioural`, 0 `cardinality`), so
         # the row discriminates the CLASS comparison and not merely file presence — which
         # `F3` already covers.
         ("F2", {"corpora": ONE,
@@ -659,12 +659,12 @@ def self_test() -> int:
     except Floor as exc:
         row("F2b", False, f"a satisfied floor member still fired: {exc}")
 
-    # F5 — THE DEFECT `.1a` REPAIRED, replayed against the commit that produced it. `2b14f74`
+    # F5 — THE DEFECT `.1a` REPAIRED, replayed against the commit that produced it. `6e87bd8`
     # is `.1` itself: docs-only, so the doc corpus is legitimately empty, and the whole-tree
     # floor fired on the census's own first real use. A range must report that zero, and the
     # `*.md` half must still be populated.
     try:
-        r = census(rev_range="2b14f74")
+        r = census(rev_range="6e87bd8")
         row("F5", r["scanned"]["doc"]["lines"] == 0 and r["scanned"]["prose"]["files"] > 0,
             "a docs-only range reports a ZERO doc corpus rather than tripping a floor")
     except Floor as exc:
@@ -680,7 +680,7 @@ def self_test() -> int:
         real_added = added_lines
         globals()["added_lines"] = lambda rng: ("0" * 40, {})
         try:
-            census(rev_range="2b14f74")
+            census(rev_range="6e87bd8")
             row("F5b", False, "a range selecting NO file ⇒ floor did NOT fire")
         except Floor as exc:
             row("F5b", "selects NO" in str(exc),

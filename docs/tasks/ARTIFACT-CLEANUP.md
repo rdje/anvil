@@ -100,11 +100,11 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
   Commit: `ARTIFACT-CLEANUP.4b1 — record approval for a clean replay`
 
 - ID: `ARTIFACT-CLEANUP.4b2`
-  Status: `pending`
+  Status: `done`
   Goal: `Build and audit the clean local publication candidate.`
   Acceptance: `After .3, preserve original commits under a local ref. Produce a separate linear replay above the verified remote base. Check every tree and new blob, preserve authored content, change live executable Git references where necessary, restore nine Codex trailers and verify metadata. Record any historical checks that require omitted data.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Preserved the original 320 local commits at anvil-originals/pre-clean-replay-20261205 and replayed all 320 above cb147a83. For each commit, compared ls-tree entries including modes and blob IDs for every authored path, parent order and raw author and committer fields. Preserved 311 messages byte for byte and verified nine additive Codex trailers with Git trailer parsing. The replay tip had the original tip tree before reference migration. Of 1,014 classified generated blob versions including inherited ones, 613 would have been new to origin. None are reachable through the candidate range. Generated report versions at two reused paths were omitted by provenance, keeping the authored replacements. Remapped 277 live references across 28 files and checked candidate ancestry for each destination. The historical notes and original-audit checkpoints retain their original identifiers. Archived generated outputs are available from the preserved originals locally and cannot be retrieved from replay commits. From the candidate checkout, regenerated all three indexes from source. Pinned mdBook, evidence and artifact gates, containment, 26 claim-shape controls and 13 claim-assertion controls passed. The first real linked-worktree hook reproduced a root error: with inherited GIT_DIR, git -C knowledge-map/scripts treated the script directory as the checkout and generated an empty map. The hook now exports its derived GIT_WORK_TREE to child tools. Removed the one verified untracked empty map. Full pre-push checks and hosted CI belong to .4b3.`
+  Commit: `ARTIFACT-CLEANUP.4b2 — verify the clean publication replay`
 
 - ID: `ARTIFACT-CLEANUP.4b3`
   Status: `pending`
@@ -119,7 +119,7 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
 | --- | --- | --- | --- |
 | 0 | `ARTIFACT-CLEANUP.4b1` | `done` | The owner's approval and remote boundary are recorded. |
 | 1 | `ARTIFACT-CLEANUP.3` | `done` | Seven authored records preserve the citations and all generated summaries stay local. |
-| 2 | `ARTIFACT-CLEANUP.4b2` | `pending` | Verify a clean candidate against the preserved originals. |
+| 2 | `ARTIFACT-CLEANUP.4b2` | `done` | All original authored trees and attribution are preserved in the audited candidate. |
 | 3 | `ARTIFACT-CLEANUP.4b3` | `pending` | Run the pre-push gate, publish by fast-forward and follow hosted CI. |
 
 The tree stays open because the work recurs. A run is due when
@@ -151,6 +151,7 @@ Publication is blocked on the history decision in `.4b`.
 | `2026-12-05` | `ARTIFACT-CLEANUP.4a` | Remote ref read, all 300 outgoing trees, outgoing blob intersection, current tracked outputs, authored chapter classification and Git trailer parsing. | 613 generated blobs would be published. Seven generated digests remain tracked. The history repair awaits the owner's ruling. |
 | `2026-12-05` | `ARTIFACT-CLEANUP.4b1` | Recorded the owner's reply, re-read the remote ref and verified the clean local product checkpoint. | Remote main still points to the audited base. Replaying a separate verified copy is authorized. |
 | `2026-12-05` | `ARTIFACT-CLEANUP.3` | Seven saved SHA-256 values, four tool columns, summary generation, Icarus flag control, alternate index controls, containment and pinned mdBook. | The seven reports regenerate locally. Generated copies and untracked evidence citations fail the staged controls. All authored records fit the existing size limits. |
+| `2026-12-05` | `ARTIFACT-CLEANUP.4b2` | Compare 320 original and replayed trees and metadata, parse trailers, intersect outgoing objects with the generated inventory, resolve migrated references and run local controls. | 613 new generated blobs omitted, nine trailers restored, 277 references migrated. The original branch and published base are preserved. |
 
 ## Commit Log
 
@@ -162,6 +163,7 @@ Publication is blocked on the history decision in `.4b`.
 | `ARTIFACT-CLEANUP.4a` | `ARTIFACT-CLEANUP.4a — audit the publication checkpoint` | Records the outgoing audit and the specific publication decision. |
 | `ARTIFACT-CLEANUP.4b1` | `ARTIFACT-CLEANUP.4b1 — record approval for a clean replay` | Records decision 0137 and the order of the remaining publication steps. |
 | `ARTIFACT-CLEANUP.3` | `ARTIFACT-CLEANUP.3 — retain authored closure evidence` | Replaces seven generated digests with authored outcomes and keeps regenerated output local. |
+| `ARTIFACT-CLEANUP.4b2` | `ARTIFACT-CLEANUP.4b2 — verify the clean publication replay` | Records the replay audit and keeps live references resolvable on the candidate. |
 
 ## Changelog
 

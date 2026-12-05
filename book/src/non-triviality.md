@@ -514,7 +514,7 @@ repeated-arm muxes. The profile self-test checks both emitted shapes.
 
 ### Five-seed hunt profile census
 
-At `0ae5bab3` on 2026-12-03, each of the eleven profiles produced five designs
+At `7cc0ef76` on 2026-12-03, each of the eleven profiles produced five designs
 with more than five gates, for 55 designs total. The effective configs shared
 48 of 96 keys. Counts below cover seeds 1–5 and sum across emitted modules
 unless the row counts designs or gives a maximum.
@@ -569,7 +569,7 @@ python3 scripts/hunt_sweep.py --profiles all-live --base-seed 1 --seeds 1 \
 
 The August 2026 campaign (`39704c99`) used the earlier profiles. Ten profiles
 completed 960 artifacts with 957 clean and three findings. `all-live` aborted
-in the emitter on seed 47. The November 2026 warning census (`e6cde417`) also
+in the emitter on seed 47. The November 2026 warning census (`8f86949f`) also
 used the earlier profiles. Of 440 Yosys attempts, 402 completed with zero
 warnings and 38 rejected `union soft`. The table above measures emitted
 shapes for the revised profiles. The earlier totals apply to their original
