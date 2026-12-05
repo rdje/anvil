@@ -1131,6 +1131,10 @@ pub struct Config {
     #[serde(default = "default_aggregate_array_prob")]
     pub aggregate_array_prob: f64,
 
+    /// Declare multidimensional packed-array ports directly in the module.
+    #[serde(default)]
+    pub direct_packed_array_ports: bool,
+
     /// `SV-VERSION-TARGETING.3b.2` — the first version-distinctive *up-opt*.
     /// Probability, per *proper low-bits* `Slice` gate
     /// (`GateOp::Slice { hi, lo: 0 }` over a non-constant source narrower
@@ -1659,6 +1663,7 @@ impl Default for Config {
             no_port_module: false,
             aggregate_prob: default_aggregate_prob(),
             aggregate_array_prob: default_aggregate_array_prob(),
+            direct_packed_array_ports: false,
             soft_union_slice_prob: default_soft_union_slice_prob(),
             function_emit_prob: default_function_emit_prob(),
             generate_loop_emit_prob: default_generate_loop_emit_prob(),
@@ -2420,6 +2425,9 @@ impl Config {
         if let Some(v) = o.aggregate_array_prob {
             self.aggregate_array_prob = v;
         }
+        if let Some(v) = o.direct_packed_array_ports {
+            self.direct_packed_array_ports = v;
+        }
         if let Some(v) = o.memory_prob {
             self.memory_prob = v;
         }
@@ -2572,6 +2580,7 @@ pub struct Overrides {
     pub no_port_module: Option<bool>,
     pub aggregate_prob: Option<f64>,
     pub aggregate_array_prob: Option<f64>,
+    pub direct_packed_array_ports: Option<bool>,
     pub memory_prob: Option<f64>,
     pub memory_form: Option<MemoryForm>,
     pub output_generate_form: Option<OutputGenerateForm>,
@@ -2905,7 +2914,7 @@ fn knob_group(name: &str) -> &'static str {
     if name.ends_with("_emit_prob") || name == "soft_union_slice_prob" {
         return "structured_emission";
     }
-    if name.starts_with("aggregate") {
+    if name.starts_with("aggregate") || name == "direct_packed_array_ports" {
         return "aggregate";
     }
     if name.starts_with("gate_") && name.ends_with("_weight") {
@@ -3229,6 +3238,7 @@ mod tests {
             no_port_module: Some(true),
             aggregate_prob: Some(0.937),
             aggregate_array_prob: Some(0.937),
+            direct_packed_array_ports: Some(true),
             memory_prob: Some(0.937),
             memory_form: Some(MemoryForm::AsyncRead),
             output_generate_form: Some(OutputGenerateForm::If),
@@ -3309,6 +3319,7 @@ mod tests {
         fields.remove("enum_case_outputs");
         fields.remove("two_state_outputs");
         fields.remove("integer_output_type");
+        fields.remove("direct_packed_array_ports");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
@@ -3321,6 +3332,7 @@ mod tests {
         assert!(!cfg.enum_case_outputs);
         assert!(!cfg.two_state_outputs);
         assert_eq!(cfg.integer_output_type, IntegerOutputType::Packed);
+        assert!(!cfg.direct_packed_array_ports);
     }
 
     #[test]

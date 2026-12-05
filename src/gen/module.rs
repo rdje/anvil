@@ -403,6 +403,7 @@ pub(super) fn generate_leaf_module_with_interface_profile(
     m.non_ansi_ports = g.cfg.non_ansi_ports;
     m.two_state_outputs = g.cfg.two_state_outputs;
     m.integer_output_type = g.cfg.integer_output_type;
+    m.direct_packed_array_ports = g.cfg.direct_packed_array_ports;
     m.gate_primitives = g.cfg.gate_primitives;
     m.enum_case_outputs = g.cfg.enum_case_outputs;
     g.drain_pending_rolls(&mut m);

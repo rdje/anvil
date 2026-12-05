@@ -1072,11 +1072,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7g.4 — emit native integer outputs`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7g.5`
-  Status: `pending`
+  Status: `done`
   Goal: `Emit direct packed multidimensional declarations.`
   Acceptance: `Preserve bit order and width against the typedef form, expose actual counts, and verify array indexing and tool acceptance.`
-  Verification: `pending`
-  Commit: `pending`
+  Finding: `At 2ffd14ce, seed 42, hierarchy depth 1, two library children, fixed 2-bit ports, two inputs and outputs, max depth 1, flop probability 0, both aggregate probabilities 1, and non-ANSI headers, Icarus rejects all eight flat named bindings to the two instantiated child definitions. Library generation assigns aggregate layouts before the final design-level instantiated-module guard. This leaf repairs the blocker before checking either aggregate spelling through hierarchy. Preserve the seeded construction draws and the published non-instantiated projection contract.`
+  Verification: `2026-12-05. Eight CLI/config/MCP cases agree on exact SV and eight direct declarations. Both header styles preserve two dimensions and indexed aliases. Scalar, struct, disabled and parameterized cases have zero direct declarations and keep the prior bytes. Icarus compares both spellings over 512 four-state vectors plus 128 binary vectors, and rejects reversing the outer range in the pass-through witness. Verilator, both Yosys plans and Icarus accept all 16 direct-form operations. Eight dual-simulator runs compare 512 defined output tokens at 64 vectors per run with zero masks. Verilator builds use one worker. The hierarchy repair keeps all three canonical signatures, restores semantic signatures for two flat children, and compiles the typedef and direct forms. The former eight missing-port errors also reproduce with the struct projection and the repaired struct design elaborates. The one grouped source equals the three ordered split sources and CLI output, and both file layouts elaborate in Icarus. The six canonical RTL exports match their baseline. Pinned all-target checking, formatting, Clippy, mdBook build and doctests, and live-document containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7g.5 — emit direct packed array ports`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7g.6`
   Status: `pending`
@@ -1214,7 +1215,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 7.1 | `CAPABILITY-BREADTH-EXPANSION.7g.2` | `done` | Emit a typed enum datapath selection. |
 | 7.2 | `CAPABILITY-BREADTH-EXPANSION.7g.3` | `done` | Emit two-state bit types. |
 | 7.3 | `CAPABILITY-BREADTH-EXPANSION.7g.4` | `done` | Emit fixed-width integer declarations. |
-| 7.4 | `CAPABILITY-BREADTH-EXPANSION.7g.5` | `pending` | Emit direct packed dimensions. |
+| 7.4 | `CAPABILITY-BREADTH-EXPANSION.7g.5` | `done` | Emit direct packed dimensions. |
 | 7.5 | `CAPABILITY-BREADTH-EXPANSION.7g.6` | `pending` | Emit equal-width packed unions. |
 | 7.6 | `CAPABILITY-BREADTH-EXPANSION.7g.7` | `pending` | Gate retained data type forms. |
 | 8 | `CAPABILITY-BREADTH-EXPANSION.7h` | `pending` | No system function appears today. |
@@ -1412,6 +1413,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.5` | Eight CLI/config/MCP cases, legacy child binding reproduction, actual declaration census, split/grouped files, independent Icarus bit-order check and differential runs. | Eight direct declarations, 16 direct tool operations, 640 paired vectors, and 512 unmasked tokens. The reversed range fails. The repaired typedef and direct hierarchies elaborate and retain the original canonical signatures. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.4` | Ten CLI/config/MCP cases, actual native and packed bit counts, Icarus size and signedness checks, and ordinary dual-simulator runs. | 18 native declarations, 28 tool operations, 25 paired four-state stimulus vectors and 1,152 unmasked cross-simulator tokens. All 10 mutated declarations fail their assertions. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.3` | Five CLI/config/MCP pairs. Compare old and selected RTL, independently enumerate Icarus four-state results, and run the ordinary differential harness at 64 vectors per DUT. | 19 declarations, 20 tool checks, 516 four-state vectors, 64 grouped binary vectors, and 832 unmasked cross-simulator output tokens. The aggregate control keeps identical bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.2` | Four CLI/config/MCP pairs, integer assignment control, declaration census, four-state equivalence and tool plans. | All 28 declarations, 16 tool runs and 52 paired samples agree. The untyped assignment fails and the symbolic result control counts zero. |
@@ -1521,6 +1523,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7g.5` | `CAPABILITY-BREADTH-EXPANSION.7g.5 — emit direct packed array ports` | Emits actual packed dimensions on eligible ports and restores legal instantiated library interfaces. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.4` | `CAPABILITY-BREADTH-EXPANSION.7g.4 — emit native integer outputs` | Adds five unsigned native-width output forms, metrics by type and differential width support. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.3` | `CAPABILITY-BREADTH-EXPANSION.7g.3 — emit two-state outputs` | Adds the ordinary output type, actual declaration counts and differential reader support for both header styles. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.2` | `CAPABILITY-BREADTH-EXPANSION.7g.2 — emit enum case results` | Builds literal-valued cases and reports their real enum declarations. |

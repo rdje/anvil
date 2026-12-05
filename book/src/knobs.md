@@ -647,6 +647,31 @@ For a design it sums the declarations across definitions. Change the
 selection to `int` to generate the same output ports with two-state
 conversion.
 
+### Direct packed-array ports
+
+`direct_packed_array_ports` defaults to `false`. A group first needs
+to be selected by `aggregate_prob` and `aggregate_array_prob`. For
+packed arrays of elements wider than one bit, the option puts both
+ranges directly on the port. The dimensions remain `[N-1:0][W-1:0]`,
+where `N` is the group size and `W` is the common element width.
+Group member 0 occupies the low `W` bits of the flattened vector.
+Single-bit packed array groups keep their one-dimensional typedef.
+Packed structs retain field declarations, and instantiated children
+use their planned flat ports.
+
+<!-- book-test: skip — runs the local CLI and writes an RTL sample -->
+```bash
+mkdir -p .cache/scratch
+target/release/anvil --seed 7 --min-inputs 2 --max-inputs 2 --min-width 2 --max-width 2 --min-outputs 2 --max-outputs 2 --max-depth 1 --flop-prob 0 --aggregate-prob 1 --aggregate-array-prob 1 --direct-packed-array-ports --metrics > .cache/scratch/direct-array.sv
+```
+
+The example emits `input logic [1:0][1:0] mod_7_0000_in` and
+`output logic [1:0][1:0] mod_7_0000_out`. The metric
+`num_emitted_direct_packed_array_ports` reports two. Omit
+`--direct-packed-array-ports` to emit the same array widths and
+member bindings through packed typedefs. Add `--non-ansi-ports` to
+place the declarations in the module body.
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks

@@ -736,6 +736,12 @@ sessions.
   aliases distinct ports, so it is not a faithful projection. See
   `book/src/knobs.md` `aggregate_array_prob` and
   `docs/tasks/AGGREGATE-ARRAY-PACKING.md`.
+
+  [Direct packed-array ports](knobs.md#direct-packed-array-ports) put
+  these same dimensions on the port declaration for elements wider
+  than one bit. The indexed aliases and flat bit ordering apply to
+  both spellings. Instantiated library children retain their flat
+  interface after the hierarchy finalizes its bindings.
 - **Unpacked arrays** — `logic [W-1:0] mem [0:D-1]` — are the
   **memory-inference pattern**. Stresses memory-inference
   heuristics in synthesizers (SRAM vs flops, single-port vs

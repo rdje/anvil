@@ -31,19 +31,19 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.61",
+  "schema_version": "1.62",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
     "seed": 42,
     "lane": "dut",
     "knobs": { "…": "the full effective Config" },
-    "run_id": "b5af043af5e2d0c3"
+    "run_id": "4a50c8b5304ce640"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/b5af043af5e2d0c3/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/4a50c8b5304ce640/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -64,7 +64,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.61`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.62`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -265,6 +265,12 @@ to the number of ordinary output declarations in the module or design.
 The map uses keys `byte`, `shortint`, `int`, `longint`, and `integer`.
 It is empty when no output qualifies. [Native integer outputs](knobs.md#native-integer-outputs)
 
+### Direct packed-array ports (schema `1.62`)
+
+`num_emitted_direct_packed_array_ports` counts aggregate input and output
+declarations that spell both packed dimensions on the port. The design
+metric sums definitions. [Direct packed-array ports](knobs.md#direct-packed-array-ports)
+
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
 `coverage_readout` is the **read** half of coverage steering
@@ -405,7 +411,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.61`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.62`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

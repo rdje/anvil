@@ -28544,3 +28544,12 @@ integer. At a parameterized output the original width expression still
 governs elaboration. A grouped design can therefore have packed bit
 outputs in its parameterized children and native integer outputs in
 its concrete-width top.
+
+Direct packed dimensions share the typedef's group order and element width.
+The RTL differential reader multiplies the dimensions and checks width
+arithmetic before building the flat stimulus. For hierarchy seed 42, the
+legacy library route had selected aggregate layouts on instantiated
+children whose parents had planned flat associations. The final design
+scope pass now clears those layouts after determining which children are
+instantiated. This keeps the seeded construction draws and canonical
+module signatures while restoring the parent's legal binding.

@@ -7,9 +7,9 @@
 
 use crate::config::{InstanceConnectionStyle, IntegerOutputType, OutputGenerateForm, SvVersion};
 use crate::ir::{
-    AggregateGroup, AggregateKind, Design, Direction, Flop, ForFoldKind, GateOp, GuardedOp,
-    Instance, InstanceId, InstanceRole, LogicOp, MemKind, Module, Node, NodeId, Port, PortId,
-    PowerExponent, ResetKind, SignedOp,
+    AggregateGroup, AggregateKind, AggregateLayout, Design, Direction, Flop, ForFoldKind, GateOp,
+    GuardedOp, Instance, InstanceId, InstanceRole, LogicOp, MemKind, Module, Node, NodeId, Port,
+    PortId, PowerExponent, ResetKind, SignedOp,
 };
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
@@ -147,6 +147,7 @@ pub(crate) struct InterfaceSyntaxCounts {
     pub(crate) non_ansi_headers: usize,
     pub(crate) two_state_output_ports: usize,
     pub(crate) native_integer_output_ports_by_type: BTreeMap<String, usize>,
+    pub(crate) direct_packed_array_ports: usize,
     pub(crate) named_overrides: usize,
     pub(crate) positional_overrides: usize,
 }
@@ -158,6 +159,13 @@ pub(crate) fn interface_syntax_counts<'a>(
     let mut counts = InterfaceSyntaxCounts::default();
     for m in modules {
         counts.non_ansi_headers += usize::from(emits_non_ansi_header(m, lookup));
+        if let Some(layout) = &m.aggregate_layout {
+            counts.direct_packed_array_ports += aggregate_port_groups(m, layout)
+                .filter(|(group, ports, _)| {
+                    direct_packed_array_bounds(m, &layout.kind, group, ports).is_some()
+                })
+                .count();
+        }
         if m.two_state_outputs || m.integer_output_type != IntegerOutputType::Packed {
             for port in ordinary_output_ports(m) {
                 if let Some(native) = native_output_keyword(m, port) {
@@ -259,11 +267,19 @@ fn emit_module_header(out: &mut String, m: &Module, modules: Option<&BTreeMap<&s
     }
     // Phase 5b: the aggregate ports replace their folded members.
     if let Some(layout) = &m.aggregate_layout {
-        if let Some(g) = &layout.inputs {
-            emit_port(&g.port_name, format_args!("input  {}", g.type_name));
-        }
-        if let Some(g) = &layout.outputs {
-            emit_port(&g.port_name, format_args!("output {}", g.type_name));
+        for (group, ports, direction) in aggregate_port_groups(m, layout) {
+            if let Some((outer, inner)) = direct_packed_array_bounds(m, &layout.kind, group, ports)
+            {
+                emit_port(
+                    &group.port_name,
+                    format_args!("{direction} logic [{outer}:0][{inner}:0]"),
+                );
+            } else {
+                emit_port(
+                    &group.port_name,
+                    format_args!("{direction} {}", group.type_name),
+                );
+            }
         }
     }
     writeln!(out).unwrap();
@@ -315,11 +331,10 @@ fn to_sv_with_modules(
     // wires/assigns; the flat IR body below is byte-identical.
     // `aggregate_layout == None` (default-off) ⇒ byte-identical.
     if let Some(layout) = &m.aggregate_layout {
-        if let Some(g) = &layout.inputs {
-            render_aggregate_typedef(&mut out, g, &m.inputs, &layout.kind);
-        }
-        if let Some(g) = &layout.outputs {
-            render_aggregate_typedef(&mut out, g, &m.outputs, &layout.kind);
+        for (group, ports, _) in aggregate_port_groups(m, layout) {
+            if direct_packed_array_bounds(m, &layout.kind, group, ports).is_none() {
+                render_aggregate_typedef(&mut out, group, ports, &layout.kind);
+            }
         }
     }
     emit_module_header(&mut out, m, modules);
@@ -1891,11 +1906,7 @@ fn render_aggregate_typedef(
         }
         AggregateKind::ArrayPacked => {
             let n = g.fields.len();
-            let w = g.fields.first().map(|(_, pid)| width_of(*pid)).unwrap_or(1);
-            debug_assert!(
-                g.fields.iter().all(|(_, pid)| width_of(*pid) == w),
-                "ArrayPacked requires a uniform-width group"
-            );
+            let w = packed_array_element_width(g, ports);
             // `[N-1:0]` outer dim; `width_decl(w)` is `[W-1:0]` (w>1) or
             // empty (w==1, a 1-bit element).
             writeln!(
@@ -1909,6 +1920,46 @@ fn render_aggregate_typedef(
         }
     }
     writeln!(out).unwrap();
+}
+
+fn aggregate_port_groups<'a>(
+    m: &'a Module,
+    layout: &'a AggregateLayout,
+) -> impl Iterator<Item = (&'a AggregateGroup, &'a [Port], &'static str)> {
+    [
+        (layout.inputs.as_ref(), m.inputs.as_slice(), "input "),
+        (layout.outputs.as_ref(), m.outputs.as_slice(), "output"),
+    ]
+    .into_iter()
+    .filter_map(|(group, ports, direction)| group.map(|group| (group, ports, direction)))
+}
+
+fn packed_array_element_width(group: &AggregateGroup, ports: &[Port]) -> u32 {
+    let width_of = |id| {
+        ports
+            .iter()
+            .find(|port| port.id == id)
+            .map_or(1, |port| port.width)
+    };
+    let width = group.fields.first().map_or(1, |(_, id)| width_of(*id));
+    debug_assert!(
+        group.fields.iter().all(|(_, id)| width_of(*id) == width),
+        "ArrayPacked requires a uniform-width group"
+    );
+    width
+}
+
+fn direct_packed_array_bounds(
+    m: &Module,
+    kind: &AggregateKind,
+    group: &AggregateGroup,
+    ports: &[Port],
+) -> Option<(usize, u32)> {
+    if !m.direct_packed_array_ports || *kind != AggregateKind::ArrayPacked {
+        return None;
+    }
+    let width = packed_array_element_width(group, ports);
+    (width > 1).then(|| (group.fields.len() - 1, width - 1))
 }
 
 /// Boundary accessor for the `idx`-th field (named `field`) of an

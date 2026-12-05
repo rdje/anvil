@@ -954,6 +954,9 @@ The sub-paths have different costs and benefits (full analysis in
 - **Native integer outputs** — `CAPABILITY-BREADTH-EXPANSION.7g.4` adds
   five fixed-width integer declarations for matching ordinary outputs.
   The emitter preserves unsigned port arithmetic and reports each actual type.
+- **Direct packed-array ports** — `CAPABILITY-BREADTH-EXPANSION.7g.5`
+  can put both packed ranges directly on the existing aggregate port,
+  preserving the bit order and width of its typedef form.
 
 **Exit criteria (met):**
 

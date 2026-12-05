@@ -171,6 +171,15 @@ SystemVerilog 2012 syntax in every target mode.
 
 [Native integer widths and values](knobs.md#native-integer-outputs)
 
+## Direct packed-array ports
+
+`--direct-packed-array-ports` can emit a uniform-width aggregate
+as `input logic [N-1:0][W-1:0]` or `output logic [N-1:0][W-1:0]`.
+The outer index picks a group member and the inner index picks a bit
+of that member. Both header styles use SystemVerilog 2012 syntax.
+
+[Packed-array port example](knobs.md#direct-packed-array-ports)
+
 ## Memory forms
 
 The legacy templates use a full-word assignment and a registered read.

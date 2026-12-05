@@ -109,6 +109,9 @@ pub struct Metrics {
     /// Ordinary output declarations by native integer keyword.
     #[serde(default)]
     pub native_integer_output_ports_by_type: BTreeMap<String, usize>,
+    /// Ports whose multidimensional packed ranges are declared directly.
+    #[serde(default)]
+    pub num_emitted_direct_packed_array_ports: usize,
     /// Child declarations with a named parameter override list.
     #[serde(default)]
     pub num_emitted_named_param_overrides: usize,
@@ -656,8 +659,8 @@ pub struct Metrics {
     pub num_packed_aggregate_groups: usize,
 
     /// Of [`Metrics::num_packed_aggregate_groups`], how many belong to an
-    /// `AggregateKind::ArrayPacked` layout (`typedef logic [N-1:0][W-1:0]`,
-    /// the uniform-width projection) rather than `StructPacked`. Because the
+    /// `AggregateKind::ArrayPacked` layout (the uniform-width projection)
+    /// rather than `StructPacked`, across both declaration styles. Because the
     /// kind is a property of the one layout, this is either `0` or equal to
     /// `num_packed_aggregate_groups`. `0` unless `aggregate_array_prob > 0.0`
     /// selected a uniform-width array projection.
@@ -739,6 +742,9 @@ pub struct DesignMetrics {
     /// Native integer output declarations across emitted definitions.
     #[serde(default)]
     pub native_integer_output_ports_by_type: BTreeMap<String, usize>,
+    /// Direct packed-array port declarations across emitted definitions.
+    #[serde(default)]
+    pub num_emitted_direct_packed_array_ports: usize,
     /// Named override declarations across emitted module definitions.
     #[serde(default)]
     pub num_emitted_named_param_overrides: usize,
@@ -1393,6 +1399,7 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,
         num_emitted_two_state_output_ports: interface.two_state_output_ports,
         native_integer_output_ports_by_type: interface.native_integer_output_ports_by_type,
+        num_emitted_direct_packed_array_ports: interface.direct_packed_array_ports,
         num_emitted_named_param_overrides: interface.named_overrides,
         num_emitted_positional_param_overrides: interface.positional_overrides,
         num_emitted_implicit_named_connections: connections.implicit_named,
@@ -1972,6 +1979,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,
         num_emitted_two_state_output_ports: interface.two_state_output_ports,
         native_integer_output_ports_by_type: interface.native_integer_output_ports_by_type,
+        num_emitted_direct_packed_array_ports: interface.direct_packed_array_ports,
         num_emitted_named_param_overrides: interface.named_overrides,
         num_emitted_positional_param_overrides: interface.positional_overrides,
         num_emitted_implicit_named_connections: connections.implicit_named,

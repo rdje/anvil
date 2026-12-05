@@ -776,12 +776,12 @@ pub fn parse_dut_ports(sv: &str, top_name: &str) -> Option<Vec<DutPort>> {
 /// The testbench only ever drives a flat vector, which SystemVerilog lets a
 /// packed port take, so a width is all it needs. It reads:
 ///
-/// - `input logic name` and `input logic [7:0] name`,
+/// - `input logic name`, `input logic [7:0] name` and adjacent packed ranges,
 /// - `output bit name` and `output bit [7:0] name`,
 /// - `output byte unsigned name` and the other native integer output types,
 /// - `input logic [W-1:0] name`, sized from `parameter int W = 32` in the header,
 ///   since the testbench leaves the parameter at its default,
-/// - `input some_t name`, sized by adding up the fields of `typedef struct packed`.
+/// - `input some_t name`, sized from the packed array or struct typedef.
 ///
 /// Non-ANSI headers use the corresponding body declarations in header order.
 ///
@@ -881,14 +881,14 @@ fn read_port(sv: &str, line: &str, params: &[(String, i64)]) -> Result<DutPort, 
     };
     let (width, name) = match rest {
         ["logic" | "bit", name] => (1, *name),
-        ["logic" | "bit", range, name] => {
-            (range_width(range, params).ok_or_else(cannot_read)?, *name)
+        ["logic" | "bit", ranges, name] => {
+            (packed_width(ranges, params).ok_or_else(cannot_read)?, *name)
         }
         [keyword, "unsigned", name] if !is_input => (
             IntegerOutputType::width_for_keyword(keyword).ok_or_else(cannot_read)?,
             *name,
         ),
-        [type_name, name] => (struct_width(sv, type_name)?, *name),
+        [type_name, name] => (aggregate_typedef_width(sv, type_name)?, *name),
         _ => return Err(cannot_read()),
     };
     Ok(DutPort {
@@ -898,11 +898,23 @@ fn read_port(sv: &str, line: &str, params: &[(String, i64)]) -> Result<DutPort, 
     })
 }
 
+/// The flattened width of one or more adjacent packed ranges.
+fn packed_width(ranges: &str, params: &[(String, i64)]) -> Option<u32> {
+    if !ranges.starts_with('[') {
+        return None;
+    }
+    ranges.split_inclusive(']').try_fold(1u32, |width, range| {
+        width.checked_mul(range_width(range, params)?)
+    })
+}
+
 /// The width of `[msb:lsb]`, whose bounds may name a parameter.
 fn range_width(range: &str, params: &[(String, i64)]) -> Option<u32> {
     let inner = range.strip_prefix('[')?.strip_suffix(']')?;
     let (msb, lsb) = inner.split_once(':')?;
-    let width = bound_value(msb, params)? - bound_value(lsb, params)? + 1;
+    let width = bound_value(msb, params)?
+        .checked_sub(bound_value(lsb, params)?)?
+        .checked_add(1)?;
     u32::try_from(width).ok().filter(|width| *width > 0)
 }
 
@@ -917,7 +929,20 @@ fn bound_value(bound: &str, params: &[(String, i64)]) -> Option<i64> {
         None => (bound, 0),
     };
     let value = params.iter().find(|(p, _)| p == name)?.1;
-    Some(value - less)
+    value.checked_sub(less)
+}
+
+fn aggregate_typedef_width(sv: &str, type_name: &str) -> Result<u32, String> {
+    let suffix = format!(" {type_name};");
+    if let Some(ranges) = sv
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("typedef logic "))
+        .find_map(|declaration| declaration.strip_suffix(&suffix))
+    {
+        return packed_width(ranges, &[])
+            .ok_or_else(|| format!("a packed array typedef it cannot size: `{type_name}`"));
+    }
+    struct_width(sv, type_name)
 }
 
 /// The total width of `typedef struct packed { logic ...; } type_name;`.
@@ -1390,6 +1415,23 @@ endmodule\n";
         let widths: Vec<_> = ports.iter().map(|port| port.width).collect();
         assert_eq!(widths, [8, 16, 32, 64, 32]);
         assert!(ports.iter().all(|port| !port.is_input));
+    }
+
+    #[test]
+    fn packed_array_ports_use_the_product_of_their_dimensions() {
+        let sv = "\
+typedef logic [2:0][4:0] array_t;\n\
+module top (\n\
+    input logic [2:0][4:0] a,\n\
+    output array_t q\n\
+);\n\
+endmodule\n";
+        let ports = read_dut_ports(sv, "top").expect("read both packed array forms");
+        assert_eq!(ports[0].width, 15);
+        assert_eq!(ports[1].width, 15);
+        assert!(
+            read_dut_ports(&sv.replace("[2:0][4:0] a", "[65535:0][65535:0] a"), "top").is_err()
+        );
     }
 
     /// A packed struct port is its fields added up, which is all a flat vector needs.

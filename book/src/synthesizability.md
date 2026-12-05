@@ -617,6 +617,12 @@ with signed arithmetic, and a grouped design with both native and
 packed bit outputs. Verilator lint, Icarus compilation and both Yosys
 synthesis paths accept all seven.
 
+For direct packed arrays, Icarus compares the port and typedef spellings
+over 512 four-state vectors plus 128 binary vectors. The check detects a
+reversed outer range in the pass-through example. The RTL harness also
+compares 64 binary samples for each spelling on four DUT shapes. Verilator,
+both Yosys synthesis paths, and Icarus accept the direct declarations.
+
 <!-- book-test: skip — opt-in column requires iverilog + verilator on PATH; runtime is multi-minute even on the per-axis subset; documented in the verification log of DIFFERENTIAL-SIMULATION.3b.2 -->
 ```bash
 # Add the diff-sim column to a tool_matrix run
@@ -639,6 +645,8 @@ For each module in the subset the harness:
    declared in the header or in the body in header order. It reads
    native integer outputs at their intrinsic widths, parameter widths
    at their default and packed structs by adding up their fields.
+   For direct and typedef-backed packed arrays it multiplies the
+   packed dimension widths.
    An unsupported declaration skips the module and is reported as the
    reason.
 2. Drives a deterministic baked stimulus (canonical edge cases —

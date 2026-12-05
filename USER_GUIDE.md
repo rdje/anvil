@@ -454,6 +454,7 @@ separate flag namespace; its flags are tabled under
 | `--no-port-module` | off | Add one empty, portless child to each hierarchy top |
 | `--aggregate-prob`      | 0.0      | Per-module probability of packed-`struct` aggregate emission (Phase 5b) |
 | `--aggregate-array-prob` | 0.0     | Given an aggregate-projected module, the probability a uniform-width group becomes a packed array. Does nothing unless `--aggregate-prob` projects the module first. |
+| `--direct-packed-array-ports` | off | Place both packed ranges on eligible aggregate port declarations, using the existing array bit order |
 | `--memory-prob`         | 0.0      | Per-module probability of an inferrable memory block (Phase 6) |
 | `--memory-form`         | `legacy` | Choose `legacy`, `async-read`, `byte-write`, or `true-dual-port` when generating a memory |
 | `--output-generate-form` | `direct` | Choose `direct`, `if`, or `case` for DUT output assignments |
@@ -2741,6 +2742,7 @@ Schema `1.58` adds FSM state enum counts and declaration provenance.
 Schema `1.59` adds case result enum counts and node-level declaration provenance.
 Schema `1.60` adds actual two-state output declaration counts.
 Schema `1.61` adds native integer output counts by type.
+Schema `1.62` adds direct multidimensional packed-array port counts.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

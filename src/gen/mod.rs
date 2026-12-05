@@ -610,6 +610,9 @@ impl Generator {
             // rather than recomputing this identical walk.
             for module in &mut design.modules {
                 if instantiated.contains(&module.name) {
+                    // Legacy library modules can acquire a layout before their
+                    // eventual role is known. Keep their planned flat binding.
+                    module.aggregate_layout = None;
                     continue;
                 }
                 if self.roll_knob(module, KnobId::AggregateProb, p) {
@@ -838,6 +841,7 @@ impl Generator {
             module.non_ansi_ports = self.cfg.non_ansi_ports;
             module.two_state_outputs = self.cfg.two_state_outputs;
             module.integer_output_type = self.cfg.integer_output_type;
+            module.direct_packed_array_ports = self.cfg.direct_packed_array_ports;
             module.instance_connection_style = self.cfg.instance_connection_style;
             module.instance_arrays = self.cfg.instance_arrays;
             module.gate_primitives = self.cfg.gate_primitives;
@@ -893,6 +897,48 @@ mod tests {
             .find(|module| module.name != design.top && module.name != instance.module)
             .unwrap();
         assert_eq!(unused.clock_domains.len(), 2);
+        crate::ir::validate::validate_design(&design).unwrap();
+    }
+
+    #[test]
+    fn instantiated_library_modules_keep_their_planned_flat_ports() {
+        let cfg = Config {
+            seed: 42,
+            hierarchy_depth: 1,
+            num_leaf_modules: 2,
+            num_child_instances: 2,
+            min_inputs: 2,
+            max_inputs: 2,
+            min_outputs: 2,
+            max_outputs: 2,
+            min_width: 2,
+            max_width: 2,
+            max_depth: 1,
+            flop_prob: 0.0,
+            aggregate_prob: 1.0,
+            aggregate_array_prob: 1.0,
+            direct_packed_array_ports: true,
+            ..Config::default()
+        };
+        let design = Generator::new(cfg).generate_design();
+        let top = design
+            .modules
+            .iter()
+            .find(|module| module.name == design.top)
+            .unwrap();
+        assert_eq!(top.instances.len(), 2);
+        assert_eq!(
+            crate::metrics::compute_design(&design).num_emitted_direct_packed_array_ports,
+            2
+        );
+        for instance in &top.instances {
+            let child = design
+                .modules
+                .iter()
+                .find(|module| module.name == instance.module)
+                .unwrap();
+            assert!(child.aggregate_layout.is_none(), "{}", child.name);
+        }
         crate::ir::validate::validate_design(&design).unwrap();
     }
 

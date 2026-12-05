@@ -2874,6 +2874,10 @@ In code (constructors / generator):
   outputs. The shared type selection checks both the concrete width and
   its parameter binding. The renderer declares each eligible port
   `unsigned`, and the differential reader uses the native width table.
+- `direct_packed_array_ports` renders both ranges of an eligible aggregate
+  port directly. Typedef emission and actual declaration counts follow the
+  same selection. Instantiated library definitions keep their flat ports
+  even when the standalone module generator selected an aggregate layout.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

@@ -643,6 +643,9 @@ struct Cli {
     /// Per-module probability of packed-array aggregate emission.
     #[arg(long)]
     aggregate_array_prob: Option<f64>,
+    /// Declare eligible multidimensional packed-array ports directly.
+    #[arg(long)]
+    direct_packed_array_ports: bool,
     /// Per-module probability of an inferrable memory block (Phase 6).
     #[arg(long)]
     memory_prob: Option<f64>,
@@ -1318,6 +1321,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         no_port_module: cli.no_port_module.then_some(true),
         aggregate_prob: cli.aggregate_prob,
         aggregate_array_prob: cli.aggregate_array_prob,
+        direct_packed_array_ports: cli.direct_packed_array_ports.then_some(true),
         memory_prob: cli.memory_prob,
         memory_form: cli.memory_form,
         output_generate_form: cli.output_generate_form,
