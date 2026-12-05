@@ -455,6 +455,30 @@ outputs, direct array bit order, and independent packed union member
 reads. The ordinary dual-simulator comparison uses binary stimulus
 and defined outputs. [Differential simulation](#differential-simulation)
 
+## System function acceptance
+
+`--system-functions-gate` checks `$bits` and `$clog2` in one
+elaboration-width DUT. It checks `$countones`, `$onehot` and `$onehot0`
+in ordinary DUTs from the Sequential, Shuffled and Interleaved
+constructors. The expected count of each function must agree with the
+metrics and the actual source for the first artifact in each scenario.
+
+<!-- book-test: skip — requires installed Verilator, Yosys and Icarus -->
+```bash
+cargo run --release --bin tool_matrix -- --system-functions-gate --base-seed 0 --out .cache/scratch/system-functions-gate
+```
+
+The report records `system_functions_gate: true`. At base seed zero,
+the first DUT emits two `$bits` and two `$clog2` calls. The other
+three emit 29, 70 and 84 bit queries respectively. All four DUTs must
+pass Verilator, each Yosys plan and Icarus without warnings. A count
+mismatch or an incomplete tool column appears in `coverage_gaps` and
+gives a nonzero exit status.
+
+The gate checks retention, compilation, elaboration and synthesis. The
+[bit query contracts](ir.md#bit-query-contracts) describe the
+four-state simulation check for the emitted operators.
+
 ## Bitwise gate primitives
 
 Use `--gate-primitives` or set `"gate_primitives": true` to render

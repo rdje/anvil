@@ -157,6 +157,10 @@ struct Cli {
     #[arg(long)]
     data_types_gate: bool,
 
+    /// Require retained system function calls and acceptance in all four tool columns.
+    #[arg(long)]
+    system_functions_gate: bool,
+
     /// Require each memory form and its inferred port layout in all three construction strategies.
     #[arg(long)]
     memory_forms_gate: bool,
@@ -1314,6 +1318,7 @@ enum ScenarioSet {
     GuardedArithmetic,
     ExtendedLogic,
     DataTypes,
+    SystemFunctions,
     MemoryForms,
     InstanceArrays,
     GatePrimitives,
@@ -1601,6 +1606,8 @@ struct MatrixReport {
     extended_logic_gate: bool,
     #[serde(default)]
     data_types_gate: bool,
+    #[serde(default)]
+    system_functions_gate: bool,
     memory_forms_gate: bool,
     instance_arrays_gate: bool,
     gate_primitives_gate: bool,
@@ -1820,10 +1827,14 @@ fn main() -> Result<()> {
         !cli.extended_logic_gate || !(cli.skip_verilator || cli.skip_yosys),
         "--extended-logic-gate requires Verilator and Yosys"
     );
-    if cli.data_types_gate {
+    if matches!(
+        scenario_set,
+        ScenarioSet::DataTypes | ScenarioSet::SystemFunctions
+    ) {
         ensure!(
             !(cli.skip_verilator || cli.skip_yosys),
-            "--data-types-gate requires Verilator, both Yosys plans and Icarus"
+            "--{}-gate requires Verilator, both Yosys plans and Icarus",
+            scenario_set_slug(scenario_set)
         );
         cli.iverilog_compile = true;
         cli.yosys_mode = YosysMode::Both;
@@ -1989,9 +2000,22 @@ fn main() -> Result<()> {
             coverage_gaps.push(error.to_string());
         }
     }
-    if scenario_set == ScenarioSet::DataTypes {
-        coverage_gaps.extend(data_type_gaps(cli.base_seed, &scenario_reports, out_dir));
-        coverage_gaps.extend(data_type_tool_gaps(
+    let emission_gaps = match scenario_set {
+        ScenarioSet::DataTypes => Some(emitted_source_count_gaps(
+            &data_type_cases(cli.base_seed),
+            &scenario_reports,
+            out_dir,
+        )),
+        ScenarioSet::SystemFunctions => Some(emitted_source_count_gaps(
+            &system_function_cases(cli.base_seed),
+            &scenario_reports,
+            out_dir,
+        )),
+        _ => None,
+    };
+    if let Some(emission_gaps) = emission_gaps {
+        coverage_gaps.extend(emission_gaps);
+        coverage_gaps.extend(required_clean_tool_gaps(
             &global_tool_summary,
             plan.total_modules,
         ));
@@ -2013,6 +2037,7 @@ fn main() -> Result<()> {
         guarded_arithmetic_gate: cli.guarded_arithmetic_gate,
         extended_logic_gate: cli.extended_logic_gate,
         data_types_gate: cli.data_types_gate,
+        system_functions_gate: cli.system_functions_gate,
         memory_forms_gate: cli.memory_forms_gate,
         instance_arrays_gate: cli.instance_arrays_gate,
         gate_primitives_gate: cli.gate_primitives_gate,
@@ -2281,6 +2306,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(1),
     },
     GateSpec {
+        flag: "--system-functions-gate",
+        enabled: |c| c.system_functions_gate,
+        scenario_set: ScenarioSet::SystemFunctions,
+        unit_floor: UnitFloor::PerScenario(1),
+    },
+    GateSpec {
         flag: "--memory-forms-gate",
         enabled: |c| c.memory_forms_gate,
         scenario_set: ScenarioSet::MemoryForms,
@@ -2456,6 +2487,7 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::GuardedArithmetic => build_guarded_arithmetic_scenarios(base_seed)?,
         ScenarioSet::ExtendedLogic => build_extended_logic_scenarios(base_seed)?,
         ScenarioSet::DataTypes => emission_count_scenarios(data_type_cases(base_seed))?,
+        ScenarioSet::SystemFunctions => emission_count_scenarios(system_function_cases(base_seed))?,
         ScenarioSet::MemoryForms => build_memory_form_scenarios(base_seed)?,
         ScenarioSet::InstanceArrays => emission_count_scenarios(instance_array_cases(base_seed))?,
         ScenarioSet::GatePrimitives => emission_count_scenarios(gate_primitive_cases(base_seed))?,
@@ -4833,6 +4865,96 @@ fn data_type_cases(seed: u64) -> Vec<EmissionCountCase<DataTypeCounts>> {
                 counts: DataTypeCounts {
                     integer_outputs: BTreeMap::from([(keyword.to_owned(), 2)]),
                     ..DataTypeCounts::default()
+                },
+            },
+        ),
+    );
+    cases
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+struct SystemFunctionCounts {
+    bits: usize,
+    clog2: usize,
+    countones: usize,
+    onehot: usize,
+    onehot0: usize,
+}
+
+fn system_function_cases(seed: u64) -> Vec<EmissionCountCase<SystemFunctionCounts>> {
+    let mut cases = vec![EmissionCountCase {
+        name: "elaboration_width_queries",
+        description: "Output width queries and guarded power table widths",
+        config: Config {
+            seed,
+            min_inputs: 2,
+            max_inputs: 2,
+            min_outputs: 2,
+            max_outputs: 2,
+            min_width: 4,
+            max_width: 4,
+            max_depth: 4,
+            flop_prob: 0.0,
+            guarded_arithmetic_prob: 1.0,
+            output_bits_width: true,
+            ..Config::default()
+        },
+        counts: SystemFunctionCounts {
+            bits: 2,
+            clog2: 2,
+            ..SystemFunctionCounts::default()
+        },
+    }];
+    cases.extend(
+        [
+            (
+                "seq_bit_queries",
+                ConstructionStrategy::Sequential,
+                42,
+                15,
+                5,
+                9,
+            ),
+            (
+                "shuf_bit_queries",
+                ConstructionStrategy::Shuffled,
+                43,
+                36,
+                14,
+                20,
+            ),
+            (
+                "interleaved_bit_queries",
+                ConstructionStrategy::Interleaved,
+                42,
+                31,
+                23,
+                30,
+            ),
+        ]
+        .into_iter()
+        .map(
+            |(name, construction_strategy, offset, countones, onehot, onehot0)| EmissionCountCase {
+                name,
+                description: "Population count and one-hot queries in ordinary DUT cones",
+                config: Config {
+                    seed: seed.wrapping_add(offset),
+                    construction_strategy,
+                    min_inputs: 4,
+                    max_inputs: 4,
+                    min_outputs: 8,
+                    max_outputs: 8,
+                    min_width: 1,
+                    max_width: 4,
+                    max_depth: 4,
+                    bit_query_prob: 0.75,
+                    ..Config::default()
+                },
+                counts: SystemFunctionCounts {
+                    countones,
+                    onehot,
+                    onehot0,
+                    ..SystemFunctionCounts::default()
                 },
             },
         ),
@@ -11791,7 +11913,12 @@ fn hierarchy_syntax_gaps(seed: u64, scenarios: &[ScenarioReport]) -> Vec<String>
         .collect()
 }
 
-impl DataTypeCounts {
+trait EmissionCounts: Default + PartialEq + std::fmt::Debug {
+    fn add_metrics(&mut self, metrics: &Metrics);
+    fn add_source(&mut self, source: &str);
+}
+
+impl EmissionCounts for DataTypeCounts {
     fn add_metrics(&mut self, metrics: &Metrics) {
         self.fsm_enums += metrics.num_emitted_fsm_state_enums;
         self.case_enums += metrics.num_emitted_case_result_enums;
@@ -11829,12 +11956,33 @@ impl DataTypeCounts {
     }
 }
 
-fn check_data_type_case(
-    case: &EmissionCountCase<DataTypeCounts>,
+impl EmissionCounts for SystemFunctionCounts {
+    fn add_metrics(&mut self, metrics: &Metrics) {
+        self.bits += metrics.num_emitted_bits_width_queries;
+        self.clog2 += metrics.num_emitted_clog2_width_queries;
+        self.countones += metrics.gates_by_kind.get("countones").copied().unwrap_or(0);
+        self.onehot += metrics.gates_by_kind.get("onehot").copied().unwrap_or(0);
+        self.onehot0 += metrics.gates_by_kind.get("onehot0").copied().unwrap_or(0);
+    }
+
+    fn add_source(&mut self, source: &str) {
+        for line in source.lines() {
+            let code = line.split_once("//").map_or(line, |(code, _)| code);
+            self.bits += code.matches("$bits(").count();
+            self.clog2 += code.matches("$clog2(").count();
+            self.countones += code.matches("$countones(").count();
+            self.onehot += code.matches("$onehot(").count();
+            self.onehot0 += code.matches("$onehot0(").count();
+        }
+    }
+}
+
+fn check_emission_count_case<Counts: EmissionCounts>(
+    case: &EmissionCountCase<Counts>,
     report: &ScenarioReport,
     out_dir: &Path,
 ) -> Result<()> {
-    let mut metrics = DataTypeCounts::default();
+    let mut metrics = Counts::default();
     let files = if let Some(design) = report.designs.first() {
         for module in &design.modules {
             metrics.add_metrics(&module.metrics);
@@ -11850,7 +11998,7 @@ fn check_data_type_case(
         "expected {:?} in first artifact metrics, observed {metrics:?}",
         case.counts
     );
-    let mut source = DataTypeCounts::default();
+    let mut source = Counts::default();
     for file in files {
         let path = Path::new(file);
         ensure!(
@@ -11865,20 +12013,24 @@ fn check_data_type_case(
     }
     ensure!(
         source == metrics,
-        "source declarations {source:?} differ from metrics {metrics:?}"
+        "source counts {source:?} differ from metrics {metrics:?}"
     );
     Ok(())
 }
 
-fn data_type_gaps(seed: u64, scenarios: &[ScenarioReport], out_dir: &Path) -> Vec<String> {
-    data_type_cases(seed)
+fn emitted_source_count_gaps<Counts: EmissionCounts>(
+    cases: &[EmissionCountCase<Counts>],
+    scenarios: &[ScenarioReport],
+    out_dir: &Path,
+) -> Vec<String> {
+    cases
         .iter()
         .filter_map(|case| {
             let result = scenarios
                 .iter()
                 .find(|report| report.name == case.name)
                 .context("missing scenario")
-                .and_then(|report| check_data_type_case(case, report, out_dir));
+                .and_then(|report| check_emission_count_case(case, report, out_dir));
             result
                 .err()
                 .map(|error| format!("{}: {error:#}", case.name))
@@ -11886,7 +12038,7 @@ fn data_type_gaps(seed: u64, scenarios: &[ScenarioReport], out_dir: &Path) -> Ve
         .collect()
 }
 
-fn data_type_tool_gaps(summary: &ToolSummary, expected: usize) -> Vec<String> {
+fn required_clean_tool_gaps(summary: &ToolSummary, expected: usize) -> Vec<String> {
     [
         "verilator",
         "yosys-without-abc",
@@ -12008,6 +12160,7 @@ fn compute_coverage_gaps(
             | ScenarioSet::Defparam
             | ScenarioSet::HierarchySyntax
             | ScenarioSet::DataTypes
+            | ScenarioSet::SystemFunctions
     ) {
         // These corpora check specific elaboration shapes in scenario reports.
         return gaps;
@@ -12449,6 +12602,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::Defparam
         | ScenarioSet::HierarchySyntax
         | ScenarioSet::DataTypes
+        | ScenarioSet::SystemFunctions
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12497,6 +12651,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::Defparam
         | ScenarioSet::HierarchySyntax
         | ScenarioSet::DataTypes
+        | ScenarioSet::SystemFunctions
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13330,6 +13485,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::Defparam
         | ScenarioSet::HierarchySyntax
         | ScenarioSet::DataTypes
+        | ScenarioSet::SystemFunctions
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13493,6 +13649,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::Defparam => "defparam",
         ScenarioSet::HierarchySyntax => "hierarchy-syntax",
         ScenarioSet::DataTypes => "data-types",
+        ScenarioSet::SystemFunctions => "system-functions",
         ScenarioSet::SvVersionSweep => "sv-version-sweep",
         ScenarioSet::FunctionEmitSweep => "function-emit-sweep",
         ScenarioSet::GenerateLoopSweep => "generate-loop-sweep",
@@ -13532,6 +13689,7 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::NoPortModules
         | ScenarioSet::HierarchySyntax
         | ScenarioSet::DataTypes
+        | ScenarioSet::SystemFunctions
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13594,6 +13752,7 @@ mod tests {
             guarded_arithmetic_gate: false,
             extended_logic_gate: false,
             data_types_gate: false,
+            system_functions_gate: false,
             memory_forms_gate: false,
             instance_arrays_gate: false,
             gate_primitives_gate: false,
@@ -13969,9 +14128,42 @@ mod tests {
     }
 
     #[test]
-    fn data_type_gate_requires_clean_acceptance_in_each_tool_column() {
+    fn system_function_gate_matches_source_and_metrics_for_every_case() {
+        let cli = Cli::try_parse_from(["tool_matrix", "--system-functions-gate"]).unwrap();
+        assert_eq!(
+            select_scenario_set(&cli).unwrap(),
+            ScenarioSet::SystemFunctions
+        );
+        let cases = system_function_cases(0);
+        let plan = derive_run_plan(&cli, cases.len());
+        assert_eq!(plan.total_modules, 4);
+        assert!(plan.fail_on_coverage_gap);
+
+        for case in cases {
+            let module = Generator::new(case.config.clone()).generate_module();
+            anvil::ir::validate::validate(&module).unwrap();
+            let sv = anvil::emit::to_sv_versioned(&module, case.config.sv_version);
+            let mut metrics = SystemFunctionCounts::default();
+            metrics.add_metrics(&anvil::metrics::compute(&module));
+            let mut source = SystemFunctionCounts::default();
+            source.add_source(&sv);
+            assert_eq!(metrics, case.counts, "{}", case.name);
+            assert_eq!(source, metrics, "{}", case.name);
+
+            if case.name == "seq_bit_queries" {
+                let mut changed = SystemFunctionCounts::default();
+                changed.add_source(&sv.replacen("$onehot(", "$onehot0(", 1));
+                assert_eq!(changed.onehot, source.onehot - 1);
+                assert_eq!(changed.onehot0, source.onehot0 + 1);
+                assert_ne!(changed, metrics);
+            }
+        }
+    }
+
+    #[test]
+    fn emission_gates_require_clean_acceptance_in_each_tool_column() {
         let mut summary = ToolSummary::default();
-        assert_eq!(data_type_tool_gaps(&summary, 1).len(), 4);
+        assert_eq!(required_clean_tool_gaps(&summary, 1).len(), 4);
         for column in [
             "verilator",
             "yosys-without-abc",
@@ -13987,12 +14179,12 @@ mod tests {
                 },
             );
         }
-        assert!(data_type_tool_gaps(&summary, 1).is_empty());
+        assert!(required_clean_tool_gaps(&summary, 1).is_empty());
         let iverilog = summary.acceptance.get_mut("iverilog-compile").unwrap();
         iverilog.accepted = 0;
         iverilog.warned = 1;
         assert_eq!(
-            data_type_tool_gaps(&summary, 1),
+            required_clean_tool_gaps(&summary, 1),
             ["iverilog-compile accepted 0 DUTs without warnings, expected 1"]
         );
     }

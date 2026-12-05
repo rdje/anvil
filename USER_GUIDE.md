@@ -1366,7 +1366,8 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
 - `--signed-operators-gate` checks all signed operators per strategy.
 - `--guarded-arithmetic-gate` checks all guarded forms per strategy.
 - `--extended-logic-gate` checks eight forms per strategy.
-- `--data-types-gate` checks emitted data types in Verilator, both Yosys plans and Icarus.
+- `--data-types-gate` checks declarations.
+- `--system-functions-gate` checks function calls.
 - `--memory-forms-gate` checks memory forms and inferred ports per strategy.
 - `--instance-arrays-gate` checks clocked, recursive and specialized arrays.
 - `--gate-primitives-gate` checks scalar and vector primitives.

@@ -2889,9 +2889,10 @@ In code (constructors / generator):
 - `GateOp::BitQuery` preserves `$countones`, `$onehot` and `$onehot0`
   through the common scalar picker, binary evaluators and expression
   renderers. Validation checks each natural result width.
-- `tool_matrix --data-types-gate` compares the first artifact's type
-  metrics with its source declarations in every scenario. It requires
-  acceptance without warnings in Verilator, both Yosys plans and Icarus.
+- The data type and system function `tool_matrix` gates compare the
+  first artifact's metrics and source counts against each case's expected
+  counts. Both require warning-free acceptance in Verilator, both Yosys
+  plans and Icarus for every artifact.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

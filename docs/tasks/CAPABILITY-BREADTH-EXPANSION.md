@@ -1094,12 +1094,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7g.7 — gate ordinary data types`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7h`
-  Status: `active`
+  Status: `done`
   Goal: `Elaboration-time and combinational system functions.`
   Acceptance: `$clog2 and $bits at elaboration, with constant arguments where needed, as the probe found; $countones, $onehot and similar as combinational functions.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7h.1`, `CAPABILITY-BREADTH-EXPANSION.7h.2`, `CAPABILITY-BREADTH-EXPANSION.7h.3`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Delivered output and power table width queries and three combinational bit queries. The final gate retains 187 calls across four ordinary DUTs with clean acceptance in all four tool columns. The preceding slices independently check specialization, bit-query widths and four-state results.`
+  Commit: `Closed by CAPABILITY-BREADTH-EXPANSION.7h.3 — gate system functions`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7h.1`
   Status: `done`
@@ -1116,11 +1116,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7h.2 — emit combinational bit queries`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7h.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Gate retained elaboration-time and combinational system functions.`
   Acceptance: `Compare actual source and metrics, require the installed tool columns, and demonstrate a negative coverage control and a book replay.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. The exact mdBook command at base seed zero reports system_functions_gate and zero coverage gaps. Two bits and two clog2 calls survive in the width case. Sequential, Shuffled and Interleaved retain 29, 70 and 84 bit queries respectively. All 187 actual source calls match the first artifact metrics and all 16 Verilator, Yosys and Icarus operations are warning-free. The changed onehot predicate fails the independent source count. Base seed 1 still passes the tools and reports four coverage gaps, including one missing clog2. Both skip flags are refused. The existing data types book replay still accepts all 36 operations through the shared check. The focused gate tests and report contract pass. The first commit attempt caught the guide listing two options on one line. The separate option entries pass exact parity and live-document containment. The gate checks tool acceptance and retained calls. The preceding leaves own the separate semantic witnesses.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7h.3 — gate system functions`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7i`
   Status: `pending`
@@ -1242,7 +1242,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 7.6 | `CAPABILITY-BREADTH-EXPANSION.7g.7` | `done` | Gate retained data type forms. |
 | 8 | `CAPABILITY-BREADTH-EXPANSION.7h.1` | `done` | Use elaboration-time width queries. |
 | 8.1 | `CAPABILITY-BREADTH-EXPANSION.7h.2` | `done` | Emit combinational bit queries. |
-| 8.2 | `CAPABILITY-BREADTH-EXPANSION.7h.3` | `pending` | Gate retained system functions. |
+| 8.2 | `CAPABILITY-BREADTH-EXPANSION.7h.3` | `done` | Four DUTs retain all five functions and pass all four tool columns. |
 | 9 | `CAPABILITY-BREADTH-EXPANSION.7i` | `pending` | No directive appears today. |
 | 10 | `CAPABILITY-BREADTH-EXPANSION.7j` | `pending` | The lanes already write them. |
 | 11 | `CAPABILITY-BREADTH-EXPANSION.7k` | `pending` | Needs the per-tool plan. |
@@ -1437,6 +1437,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7h.3` | Exact mdBook commands for both emission gates, source/metrics comparison, changed predicate, shifted seed and skipped tools. | 187 system function calls, 52 warning-free tool operations across both gates, four shifted-seed gaps and both skip options refused. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7h.2` | Seven CLI/config/MCP cases, independent census, node-driver checks, ordinary differential simulation and exhaustive Icarus vectors. | 484 queries, 28 tool operations, 262,128 four-state checks and 1,536 unmasked binary tokens. The changed one-hot predicate fails. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7h.1` | Six CLI/config/MCP cases, independent token census, original RTL normalization, paired specialized Icarus runs and differential simulation. | 19 $bits and two $clog2 queries, 24 tool operations, 4,356 paired four-state vectors and 768 unmasked binary tokens. Replacing the width query with a fixed value fails the specialization check. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.7` | Run the exact mdBook gate command, verify declared forms against physical RTL, and exercise shifted coverage, skipped tools, changed native keyword and Icarus warning controls. | 28 declarations, 36 accepted tool operations, zero gaps. The shifted seed reports two gaps despite clean tools. Each control detects its intended change. |
@@ -1551,6 +1552,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7h.3` | `CAPABILITY-BREADTH-EXPANSION.7h.3 — gate system functions` | Requires matching retained function counts and warning-free acceptance in all four tool columns. |
 | `CAPABILITY-BREADTH-EXPANSION.7h.2` | `CAPABILITY-BREADTH-EXPANSION.7h.2 — emit combinational bit queries` | Emits appropriately sized population counts and one-hot queries through ordinary combinational cones. |
 | `CAPABILITY-BREADTH-EXPANSION.7h.1` | `CAPABILITY-BREADTH-EXPANSION.7h.1 — emit output width queries` | Sizes forwarding declarations with $bits and reports actual $bits and $clog2 width queries. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.7` | `CAPABILITY-BREADTH-EXPANSION.7g.7 — gate ordinary data types` | Requires retained declaration counts in real sources and clean acceptance in all four tool columns. |

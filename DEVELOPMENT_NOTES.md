@@ -28581,3 +28581,9 @@ fits. The parameterization soundness check excludes bit queries
 because changing the operand width can change the natural count
 width. The SV renderer sizes the count explicitly in inline, function,
 and task contexts.
+
+The system function matrix gate shares the data type gate's first-artifact
+comparison. It counts function names directly in the emitted HDL and uses
+the retained metrics for a separate count. The width-query case covers
+output forwarding and guarded power table widths together. Three bit-query
+cases require the complete set of predicates and counts in each strategy.

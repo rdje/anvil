@@ -929,6 +929,8 @@ The same expression sizes both members of an enabled packed union.
 `CAPABILITY-BREADTH-EXPANSION.7h.2` adds combinational bit queries on
 ordinary cones. The count result has enough bits for every possible
 operand value, and the one-hot predicates return one bit.
+`.7h.3` gates the retained source and metrics for all five system
+functions through Verilator, both Yosys plans and Icarus.
 
 ## Phase 5b — Synthesizable aggregates (done)
 
