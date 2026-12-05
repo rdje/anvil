@@ -28522,3 +28522,8 @@ the default state constants. Icarus required a cast for a conditional
 expression whose two arms were valid enum members. Verilator and Yosys
 accepted that control. The generated decoder assigns through case arms
 and uses the shared type for direct copies.
+
+Enum case results declare one member per distinct arm value, including
+zero for the default. This also covers narrow results with repeated
+arms. Symbolic-width results keep their ordinary declarations because
+an enum member's sized literal must match the type after elaboration.

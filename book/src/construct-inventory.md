@@ -141,6 +141,15 @@ constants. The option uses SystemVerilog 2012 syntax in all target modes.
 
 [Enum state declarations](sequential.md#enum-state-declarations)
 
+## Enum case results
+
+`--enum-case-outputs` builds literal-valued case muxes. A retained dynamic
+case with a concrete result width gets an `enum logic` declaration.
+Each distinct value has one member, including zero for the default arm.
+Both `case` and its `if`-chain projection assign those member names.
+
+[Enum case results](knobs.md#enum-case-results)
+
 ## Memory forms
 
 The legacy templates use a full-word assignment and a registered read.

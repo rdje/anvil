@@ -445,11 +445,37 @@ fn to_sv_with_modules(
     // connections.
     for (idx, node) in m.nodes.iter().enumerate() {
         match node {
-            Node::Gate { op, width, .. } => {
+            Node::Gate {
+                op,
+                operands,
+                width,
+                ..
+            } => {
                 // `STRUCTURED-EMISSION-EXPANSION.10b` — a gate absorbed as a
                 // cone-function interior has no module-level wire (it is a
                 // function-local). Default-off ⇒ never taken.
                 if cone_interior.contains(&(idx as NodeId)) {
+                    continue;
+                }
+                if emits_enum_case_result(m, node) {
+                    let name = names[idx].as_ref().expect("gate name assigned");
+                    let mut values = BTreeSet::from([0]);
+                    values.extend(
+                        operands[1..]
+                            .iter()
+                            .map(|&id| constant_value(m, id).expect("enum case arm is a constant")),
+                    );
+                    writeln!(out, "    enum logic {} {{", width_decl(*width)).unwrap();
+                    for (index, &value) in values.iter().enumerate() {
+                        let comma = if index + 1 == values.len() { "" } else { "," };
+                        writeln!(
+                            out,
+                            "        {} = {width}'h{value:x}{comma}",
+                            enum_case_member(name, value)
+                        )
+                        .unwrap();
+                    }
+                    writeln!(out, "    }} {name};").unwrap();
                     continue;
                 }
                 let decl_kind = if matches!(
@@ -846,6 +872,14 @@ fn to_sv_with_modules(
         if render_static_structured_gate(*op, operands, *width, m, &names).is_some() {
             continue;
         }
+        let enum_result = emits_enum_case_result(m, node);
+        let case_default = || {
+            if enum_result {
+                enum_case_member(name, 0)
+            } else {
+                format!("{width}'h0")
+            }
+        };
         // `CAPABILITY-BREADTH-EXPANSION.4b.1` (decision `0044`) — the IEEE
         // 1800-2017 §12.5.3 qualifier prefix for this gate's `case`/`casez`
         // statement, or `""`. An empty `case_qualifiers` (the default) yields
@@ -862,6 +896,16 @@ fn to_sv_with_modules(
             GateOp::CaseMux => {
                 let sel = node_ref(operands[0], m, &names);
                 let sel_width = m.nodes[operands[0] as usize].width();
+                let result = |id| {
+                    if enum_result {
+                        enum_case_member(
+                            name,
+                            constant_value(m, id).expect("enum case arm is a constant"),
+                        )
+                    } else {
+                        node_ref(id, m, &names)
+                    }
+                };
                 if m.case_mux_if_gates.contains(&(idx as NodeId)) {
                     // `STRUCTURED-EMISSION-EXPANSION.17b` (decision `0028`) — the
                     // eighth surface: re-express the parallel `case` as a
@@ -870,7 +914,7 @@ fn to_sv_with_modules(
                     // same result as the parallel match; the trailing `else`
                     // carries the former `default` value. Behaviour-preserving.
                     for (arm_idx, data_id) in operands[1..].iter().enumerate() {
-                        let data = node_ref(*data_id, m, &names);
+                        let data = result(*data_id);
                         let kw = if arm_idx == 0 { "if" } else { "else if" };
                         writeln!(
                             out,
@@ -879,11 +923,11 @@ fn to_sv_with_modules(
                         )
                         .unwrap();
                     }
-                    writeln!(out, "        else {} = {}'h0;", name, width).unwrap();
+                    writeln!(out, "        else {name} = {};", case_default()).unwrap();
                 } else {
                     writeln!(out, "        {case_qualifier}case ({sel})").unwrap();
                     for (arm_idx, data_id) in operands[1..].iter().enumerate() {
-                        let data = node_ref(*data_id, m, &names);
+                        let data = result(*data_id);
                         writeln!(
                             out,
                             "            {}'d{}: {} = {};",
@@ -958,7 +1002,7 @@ fn to_sv_with_modules(
             && !m.case_mux_if_gates.contains(&(idx as NodeId))
             && !m.casez_mux_if_gates.contains(&(idx as NodeId))
         {
-            writeln!(out, "            default: {} = {}'h0;", name, width).unwrap();
+            writeln!(out, "            default: {name} = {};", case_default()).unwrap();
             writeln!(out, "        endcase").unwrap();
         }
         writeln!(out, "    end").unwrap();
@@ -3064,6 +3108,35 @@ fn render_static_structured_gate(
     )
 }
 
+pub(crate) fn emits_enum_case_result(m: &Module, node: &Node) -> bool {
+    if !m.enum_case_outputs {
+        return false;
+    }
+    let Node::Gate {
+        op: GateOp::CaseMux,
+        operands,
+        width,
+        ..
+    } = node
+    else {
+        return false;
+    };
+    let [selector, arms @ ..] = operands.as_slice() else {
+        return false;
+    };
+    // Enum members use literals sized to the base type. A symbolic
+    // result width can differ at elaboration.
+    !m.param_env
+        .as_ref()
+        .is_some_and(|env| env.design_value == *width)
+        && constant_value(m, *selector).is_none()
+        && arms.iter().all(|&id| constant_value(m, id).is_some())
+}
+
+fn enum_case_member(name: &str, value: u128) -> String {
+    format!("{name}__v_{value:x}")
+}
+
 fn constant_value(m: &Module, id: NodeId) -> Option<u128> {
     match m.nodes.get(id as usize) {
         Some(Node::Constant { value, width }) => Some(value & bitmask(*width)),
@@ -4004,6 +4077,41 @@ mod tests {
         assert!(sv.contains("2'd1: case_mux_0 = b;"));
         assert!(sv.contains("2'd2: case_mux_0 = c;"));
         assert!(sv.contains("default: case_mux_0 = 8'h0;"));
+    }
+
+    #[test]
+    fn enum_case_uses_named_results_in_case_and_if_forms() {
+        let mut m = Module {
+            name: "enum_case".into(),
+            enum_case_outputs: true,
+            ..Module::default()
+        };
+        m.inputs.push(port(0, "sel", 2, Direction::In));
+        m.outputs.push(port(1, "o", 1, Direction::Out));
+        m.nodes.extend([
+            Node::PrimaryInput { port: 0, width: 2 },
+            Node::Constant { width: 1, value: 1 },
+            Node::Constant { width: 1, value: 0 },
+            Node::Gate {
+                op: GateOp::CaseMux,
+                operands: vec![0, 1, 2, 1],
+                width: 1,
+                deps: DepSet::from_port(0),
+            },
+        ]);
+        m.drives.push((1, 3));
+
+        let sv = to_sv(&m);
+        assert_eq!(sv.matches("case_mux_0__v_1 = 1'h1").count(), 1);
+        assert!(sv.contains("2'd2: case_mux_0 = case_mux_0__v_1;"));
+        assert!(sv.contains("default: case_mux_0 = case_mux_0__v_0;"));
+        assert_eq!(crate::metrics::compute(&m).num_emitted_case_result_enums, 1);
+
+        m.case_mux_if_gates.insert(3);
+        let priority = to_sv(&m);
+        assert!(priority.contains("if (sel == 2'd2) case_mux_0 = case_mux_0__v_1;"));
+        assert!(priority.contains("else case_mux_0 = case_mux_0__v_0;"));
+        assert_eq!(crate::metrics::compute(&m).num_emitted_case_result_enums, 1);
     }
 
     #[test]

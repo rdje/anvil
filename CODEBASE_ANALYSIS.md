@@ -2861,6 +2861,11 @@ In code (constructors / generator):
   The emitter reuses sized values from `FsmEncoding`, and the ordinary
   state decode writes enum constants or copies a same-type variable.
   The metrics and FSM provenance read the retained module annotation.
+- `enum_case_outputs` builds literal case arms. A shared emitter predicate
+  selects retained dynamic case results with concrete widths for anonymous
+  enum declarations. Result expressions use the declared member names in
+  both case statements and priority chains. Metrics and `node_drivers`
+  use the same predicate.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

@@ -237,6 +237,8 @@ pub struct Module {
     pub fsms: Vec<Fsm>,
     /// Emit the state and next-state variables of each retained FSM as an enum.
     pub(crate) fsm_state_enum: bool,
+    /// Declare concrete-width, literal-valued case results as enums.
+    pub(crate) enum_case_outputs: bool,
     pub instances: Vec<Instance>,
     /// Render validated width parameter overrides by position.
     pub(crate) positional_param_overrides: bool,

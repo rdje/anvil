@@ -732,6 +732,9 @@ pub struct NodeDrivers {
     /// `ForFold { kind, trip_count, chunk_width }`) are a documented future extension.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub op: Option<String>,
+    /// Present when the gate result is declared as an enum.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub result_declared_as_enum: bool,
     /// The node's bit width ([`Node::width`]).
     pub width: u32,
     /// The node's **immediate** operand drivers, in operand order: one [`NodeRef`] per
@@ -1698,6 +1701,7 @@ fn node_drivers_with(
             node: id as u32,
             kind: node_kind_str(node).to_string(),
             op,
+            result_declared_as_enum: crate::emit::sv::emits_enum_case_result(m, node),
             width: node.width(),
             drivers,
         }

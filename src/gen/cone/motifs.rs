@@ -535,9 +535,22 @@ pub(crate) fn build_case_mux_recursive(
     let sel_width = ceil_log2(n_arms);
     let sel = build_cone(g, m, pool, worklist, sel_width, depth + 1, exclude);
     let sel = dynamic_decision_operand(g, m, pool, sel, sel_width, exclude);
-    let datas: Vec<NodeId> = (0..n_arms)
-        .map(|_| build_cone(g, m, pool, worklist, width, depth + 1, exclude))
-        .collect();
+    let sel = if g.cfg.enum_case_outputs && matches!(m.nodes[sel as usize], Node::Constant { .. }) {
+        pick_terminal_dep_bearing(g, m, pool, sel_width, exclude)
+    } else {
+        sel
+    };
+    let datas: Vec<_> = if g.cfg.enum_case_outputs {
+        let mask = width_mask(width);
+        let start = g.rng.gen_range(0..=mask);
+        (0..n_arms)
+            .map(|arm| make_constant(m, pool, width, start.wrapping_add(u128::from(arm)) & mask))
+            .collect()
+    } else {
+        (0..n_arms)
+            .map(|_| build_cone(g, m, pool, worklist, width, depth + 1, exclude))
+            .collect()
+    };
     let root = make_case_mux(m, pool, sel, &datas, width);
     m.case_mux_built += 1;
     root

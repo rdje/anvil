@@ -321,6 +321,9 @@ struct Cli {
     /// default-to-zero arm.
     #[arg(long)]
     case_mux_prob: Option<f64>,
+    /// Use named enum members as the literal results of generated case muxes.
+    #[arg(long, action = clap::ArgAction::SetTrue)]
+    enum_case_outputs: bool,
     /// Per-emission probability of a combinational `always_comb casez`
     /// block. The block uses wildcard patterns plus an explicit
     /// default-to-zero arm.
@@ -1243,6 +1246,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         max_comparand: cli.max_comparand,
         priority_encoder_prob: cli.priority_encoder_prob,
         case_mux_prob: cli.case_mux_prob,
+        enum_case_outputs: cli.enum_case_outputs.then_some(true),
         casez_mux_prob: cli.casez_mux_prob,
         dynamic_decision_operand_prob: cli.dynamic_decision_operand_prob,
         slice_read_source_prob: cli.slice_read_source_prob,

@@ -560,6 +560,34 @@ target/release/anvil --seed 42 --min-width 1 --max-width 8 --max-depth 4 \
 The [extended logic tool gate](synthesizability.md#extended-logic-acceptance)
 checks that all eight kinds survive in each construction strategy.
 
+### Enum case results
+
+`enum_case_outputs` defaults to `false`. With it enabled, each `CaseMux`
+choice builds literal result arms and a dynamic selector. The existing
+`case_mux_prob` controls how often a cone selects that shape. Each retained,
+concrete-width result declares an enum member for every distinct value.
+Repeated arm values share one member. The zero member covers out-of-range
+selectors and selectors containing X or Z in four-state simulation.
+
+<!-- book-test: skip — runs the local CLI and writes an RTL sample -->
+```bash
+mkdir -p .cache/scratch
+target/release/anvil --seed 42 --min-width 4 --max-width 4 --max-depth 3 \
+  --min-outputs 3 --max-outputs 3 --flop-prob 0 --comb-mux-prob 0 \
+  --case-mux-prob 1 --enum-case-outputs --metrics > .cache/scratch/enum-case.sv
+```
+
+The example emits four enum results. `num_emitted_case_result_enums`
+counts declarations after cleanup, and a design sums them across emitted
+module definitions. `node_drivers` returns `result_declared_as_enum: true`
+for the selected results.
+
+The focused checks covered a parallel case, the matching priority chain,
+one-bit results with repeated values, and a grouped design. All four passed
+Verilator, both Yosys synthesis paths and Icarus. The paired simulations
+matched the equivalent packed-logic declarations for all 52 four-state
+input combinations across the four DUTs.
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks

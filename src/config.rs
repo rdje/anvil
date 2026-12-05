@@ -779,6 +779,9 @@ pub struct Config {
     // `ceil(log2(M))`. This is a syntax-surface motif distinct from
     // the expression-level mux tree.
     pub case_mux_prob: f64,
+    /// Build literal-valued case results and declare eligible results as enums.
+    #[serde(default)]
+    pub enum_case_outputs: bool,
 
     // Casez-mux block: takes one encoded select bus plus M data inputs
     // and emits a procedural `always_comb casez (sel)` block with
@@ -1537,6 +1540,7 @@ impl Default for Config {
             max_comparand: 255,
             priority_encoder_prob: 0.05,
             case_mux_prob: 0.05,
+            enum_case_outputs: false,
             casez_mux_prob: 0.05,
             for_fold_prob: 0.05,
             dynamic_decision_operand_prob: 0.0,
@@ -2194,6 +2198,9 @@ impl Config {
         if let Some(v) = o.case_mux_prob {
             self.case_mux_prob = v;
         }
+        if let Some(v) = o.enum_case_outputs {
+            self.enum_case_outputs = v;
+        }
         if let Some(v) = o.casez_mux_prob {
             self.casez_mux_prob = v;
         }
@@ -2445,6 +2452,7 @@ pub struct Overrides {
     pub max_comparand: Option<u32>,
     pub priority_encoder_prob: Option<f64>,
     pub case_mux_prob: Option<f64>,
+    pub enum_case_outputs: Option<bool>,
     pub casez_mux_prob: Option<f64>,
     pub for_fold_prob: Option<f64>,
     pub dynamic_decision_operand_prob: Option<f64>,
@@ -2792,6 +2800,7 @@ fn knob_group(name: &str) -> &'static str {
         "multi_clock_prob" | "cdc_synchronizer_stages" => return "multi_clock",
         "priority_encoder_prob"
         | "case_mux_prob"
+        | "enum_case_outputs"
         | "casez_mux_prob"
         | "for_fold_prob"
         | "dynamic_decision_operand_prob"
@@ -3097,6 +3106,7 @@ mod tests {
             max_comparand: Some(4243),
             priority_encoder_prob: Some(0.937),
             case_mux_prob: Some(0.937),
+            enum_case_outputs: Some(true),
             casez_mux_prob: Some(0.937),
             for_fold_prob: Some(0.937),
             dynamic_decision_operand_prob: Some(0.937),
@@ -3229,6 +3239,7 @@ mod tests {
         fields.remove("guarded_arithmetic_prob");
         fields.remove("extended_logic_prob");
         fields.remove("fsm_state_enum");
+        fields.remove("enum_case_outputs");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
@@ -3238,6 +3249,7 @@ mod tests {
         assert_eq!(cfg.guarded_arithmetic_prob, 0.0);
         assert_eq!(cfg.extended_logic_prob, 0.0);
         assert!(!cfg.fsm_state_enum);
+        assert!(!cfg.enum_case_outputs);
     }
 
     #[test]

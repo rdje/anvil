@@ -372,6 +372,10 @@ Schema 1.58 adds `num_emitted_fsm_state_enums` to module and design
 metrics. The `fsm_state_enum` option emits one typedef for each retained
 FSM. The design aggregate counts each module definition once.
 
+Schema 1.59 adds `num_emitted_case_result_enums` and `enum_case_outputs`.
+The metric counts declarations for retained dynamic case results with
+concrete widths and literal arms. Design totals sum the definitions.
+
 ### 6.3 `design_metrics` — per-design composition facts
 
 | | |
@@ -629,6 +633,8 @@ always-present `results`, omitted via `skip_serializing_if`):
   (operand order is semantically meaningful; it stays deterministic). `target` is
   `"node:<id>"` (omit for every node); a leaf node is a known-but-empty entry, not an
   error.
+  Schema `1.59` reports `result_declared_as_enum: true` for a declared enum
+  case result. Other nodes omit the field.
 
 - **`node_readers: Vec<NodeReaders>`** (schema `1.22`, `SEMANTIC-INTROSPECTION-EXPANSION.10b.2`)
   — the `node_readers` payload: the **exact transpose of `node_drivers`** — per IR node, its
@@ -833,7 +839,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.58"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.59"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -843,7 +849,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.58"`**.
+This document defines **`schema_version = "1.59"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1104,6 +1110,9 @@ This document defines **`schema_version = "1.58"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.58` → `1.59` (`CAPABILITY-BREADTH-EXPANSION.7g.2`).** Adds the
+  `enum_case_outputs` option, retained case result enum counts and the
+  optional `result_declared_as_enum` field of `node_drivers`.
 - **`1.57` → `1.58` (`CAPABILITY-BREADTH-EXPANSION.7g.1`).** Adds the
   `fsm_state_enum` option, retained enum declaration counts and the
   `state_declared_as_enum` field of FSM provenance.
@@ -1459,5 +1468,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.58"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.59"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

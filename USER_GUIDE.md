@@ -384,6 +384,7 @@ separate flag namespace; its flags are tabled under
 | `--max-comparand`       | 255      | Max constant comparand (clamped to 2^K - 1)           |
 | `--priority-encoder-prob`| 0.05    | Per-emission probability of a priority-encoder block (N 1-bit reqs → log2(N)-bit index)|
 | `--case-mux-prob`      | 0.05     | Per-emission probability of a combinational case block; dynamic selectors emit `always_comb case`, constant selectors lower to `assign` |
+| `--enum-case-outputs` | off | Construct literal-valued case results and declare eligible results as enums |
 | `--casez-mux-prob`     | 0.05     | Per-emission probability of a combinational casez block; dynamic selectors emit `always_comb casez`, constant selectors lower to `assign` |
 | `--for-fold-prob`      | 0.05     | Per-emission probability of a bounded combinational fold; dynamic sources emit `always_comb for`, constant sources lower to `assign` |
 | `--dynamic-decision-operand-prob` | 0.0 | Probability of replacing a constant `case`/`casez` selector or for-fold source with a signal that carries data dependencies. The late repair uses an existing safe source of the same width when available, including local signals in a parent module. |
@@ -2735,6 +2736,7 @@ Schema `1.56` adds implicit named, wildcard and positional port connections,
 including the count of open positional slots.
 Schema `1.57` adds retained extended logic gate counts.
 Schema `1.58` adds FSM state enum counts and declaration provenance.
+Schema `1.59` adds case result enum counts and node-level declaration provenance.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

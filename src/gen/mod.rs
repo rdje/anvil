@@ -839,6 +839,7 @@ impl Generator {
             module.instance_connection_style = self.cfg.instance_connection_style;
             module.instance_arrays = self.cfg.instance_arrays;
             module.gate_primitives = self.cfg.gate_primitives;
+            module.enum_case_outputs = self.cfg.enum_case_outputs;
         }
         if self.cfg.no_port_module && self.cfg.effective_hierarchy_depth_range().is_some() {
             hierarchy::add_no_port_child(&mut design);
