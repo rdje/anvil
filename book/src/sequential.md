@@ -252,8 +252,9 @@ end
 ```
 
 After reset, `a` and `b` are equal; each next state is its current
-state, so equality is preserved forever. ANVIL does **not** extend that
-reasoning to reset-less self-hold, cross-domain self-hold, reset-value
+state, so equality is preserved forever. Resetless flops retain independent
+startup values even when their D cones match. ANVIL does **not** extend that
+reasoning to cross-domain self-hold, reset-value
 mismatches, width mismatches, mutually-recursive registers, retiming, or
 feedback that is only semantically equivalent after additional rewriting.
 

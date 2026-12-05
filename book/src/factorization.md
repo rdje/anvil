@@ -354,6 +354,7 @@ After `drain_flop_worklist` finishes, `generate_leaf_module` runs
 
 The current proof is intentionally conservative:
 
+- both flops have a reset that establishes the initial state
 - same `width`
 - same `reset_kind`
 - same `reset_val`
@@ -374,6 +375,11 @@ have the same width, reset kind, and reset value, and each has
 `D == own Q`, reset makes the Q values equal and the transition relation
 preserves equality forever. This is reset-defined equality, not arbitrary
 state-machine equivalence.
+
+Resetless flops keep independent startup values. For example, two
+resetless registers can have the same D input and start at `0` and `1`.
+They agree after the first capture, but the output can observe either
+value before that edge. The exact pass keeps both registers.
 
 If those match, every consumer of the duplicate Q is rewired to the
 canonical Q, virtual flop deps are remapped, surviving flops are
@@ -411,8 +417,8 @@ refinement (Kanellakis–Smolka):
 1. **Base case.** Bucket flops by `(width, reset_kind, reset_val,
    clock_domain)`; different buckets are never identified. **Resetless
    flops are excluded** — with no reset there is no provable equal initial
-   state, so a state correspondence has no base case (this preserves the
-   resetless-self-hold boundary from section 8).
+   state, so a state correspondence has no base case. Both merge passes
+   preserve independent resetless state.
 2. **Refinement step.** Within a bucket, keep two flops in one class iff
    their D-cones — with **every `FlopQ` endpoint rewritten to its current
    class representative** — are proven equal by the *same* bounded

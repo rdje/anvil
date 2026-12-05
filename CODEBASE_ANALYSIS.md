@@ -103,6 +103,8 @@ child's reset.
 level and clock edge for every generated DUT domain. Leaf and wrapper
 builders declare their controls when they create the ports. A generated
 CDC domain inherits both declarations from the primary domain.
+Exact sequential sharing preserves independent resetless startup state.
+Matching D inputs establish equality only when the flops capture them.
 Metrics count retained falling-edge flops by clock domain and active-high
 asynchronous flops by reset port and reset kind. The focused matrix covers
 the two reset forms and falling-edge flops.

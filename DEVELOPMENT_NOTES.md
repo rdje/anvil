@@ -28070,3 +28070,7 @@ flag changes emitted edges and names without drawing from the RNG.
 The falling-edge count uses settled flop-domain ownership. It counts IR
 flops once per emitted definition, even when synthesis splits a register
 into bits with different enable behavior.
+
+Matching D inputs establish equal captured values only after a clock
+transition. An exact identity proof uses a shared reset value as its base
+case. Resetless register pairs retain their independent startup state.

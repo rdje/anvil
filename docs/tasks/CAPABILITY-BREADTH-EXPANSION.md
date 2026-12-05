@@ -406,11 +406,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.5 — scope resetless flop generation`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.5.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Preserve independent initial values of resetless flops during exact identity.`
   Acceptance: `Reproduce the two-state collapse with two resetless flops of the same width, clock and D input. Keep both flops through merging and compaction, including first-cycle observations. Confirm reset-defined positive and default-generation controls.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Fourteen targeted exact-merge tests pass, including the reset-defined positive controls. The public clock-only IR fixture validates and retains both flops through exact merge and compaction. Both Icarus instances start with unknown outputs and show 01 for the independent initial state chosen by the testbench. They read 11 after the first capture. The old merged clock-only fixture exposes 00 at that same initial sample. All six default generator exports match the baseline exactly (1,138,753 bytes).`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.5.1 — keep resetless flops independent`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.5.2`
   Status: `pending`
@@ -541,7 +541,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.4.3 | `CAPABILITY-BREADTH-EXPANSION.7a.4.3` | `done` | Netlist replay samples first, then advances each clock on its selected edge. |
 | 1.4.4 | `CAPABILITY-BREADTH-EXPANSION.7a.4.4` | `done` | Config, CLI and MCP select falling edges across generated DUT domains. |
 | 1.4.5 | `CAPABILITY-BREADTH-EXPANSION.7a.4.5` | `done` | Schema 1.34 counts retained falling-edge flops and the matrix verifies the form. |
-| 1.5.1 | `CAPABILITY-BREADTH-EXPANSION.7a.5.1` | `pending` | Preserve distinct resetless start values in exact merge. |
+| 1.5.1 | `CAPABILITY-BREADTH-EXPANSION.7a.5.1` | `done` | The exact pass preserves independent resetless startup values. |
 | 1.5.2 | `CAPABILITY-BREADTH-EXPANSION.7a.5.2` | `pending` | Give Icarus and Verilator a common oracle start. |
 | 1.5.3 | `CAPABILITY-BREADTH-EXPANSION.7a.5.3` | `pending` | Bind generated and authored clock-only child interfaces. |
 | 1.5.4 | `CAPABILITY-BREADTH-EXPANSION.7a.5.4` | `pending` | Expose resetless ordinary flop generation. |
@@ -748,6 +748,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.5.1` | Fourteen exact-merge checks, an authored clock-only Icarus fixture and six default RTL comparisons. | The corrected merge preserves the selected independent initial state and both registers capture the same D on the first clock. Default RTL bytes match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.5` | Public IR merge and Icarus before/after-first-clock control. | The baseline merges two independent resetless start values. The repair precedes oracle, hierarchy, configuration and coverage work. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.4.5` | Two focused Rust checks, CLI and MCP metrics, nine matrix units, paired Yosys inference and a 16-sample simulator control. | All four tool columns pass 9/0 with no warnings. Both simulators observe 33 changes on falling edges, and substituting a rising edge trips the check. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.4.4` | Eleven targeted Rust checks, paired CLI artifacts, legacy JSON, three MCP resource reads and downstream lint or elaboration. | Generated clocks follow the selected edge in all tested forms. Original default RTL bytes and hierarchy bindings are preserved. |
@@ -787,6 +788,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.5.1` | `CAPABILITY-BREADTH-EXPANSION.7a.5.1 — keep resetless flops independent` | Exact state sharing requires a reset that establishes equality. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.5` | `CAPABILITY-BREADTH-EXPANSION.7a.5 — scope resetless flop generation` | Records the confirmed startup-state defect and the order for resolving it. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.4.5` | `CAPABILITY-BREADTH-EXPANSION.7a.4.5 — count and gate falling-edge flops` | Adds the metric, completes the clock-edge lane, and hands off to resetless state. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.4.4` | `CAPABILITY-BREADTH-EXPANSION.7a.4.4 — generate falling-edge clocks` | Declares the selected edge for leaf, wrapper and promoted clocks. |

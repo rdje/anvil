@@ -1003,7 +1003,7 @@ pub fn merge_equivalent_gates(m: &mut Module) -> u32 {
 /// This is the first conservative stateful extension of the
 /// NodeId-as-identity doctrine: a flop's identity cannot be decided
 /// at birth because its semantics are not known until the worklist
-/// finishes building `d`. After that point, if two flops have the
+/// finishes building `d`. After that point, if two reset-defined flops have the
 /// same emitted state signature (`width`, reset, and a D-cone with the
 /// same canonical leaf endpoints plus the same currently-proven
 /// functionality), every consumer of the duplicate Q can safely be
@@ -1019,6 +1019,8 @@ pub fn merge_equivalent_gates(m: &mut Module) -> u32 {
 ///
 /// The merge is intentionally conservative:
 ///
+/// - keeps resetless flops independent, since matching D-cones need
+///   a clock transition before they establish equal state;
 /// - compares D-cones by a leaf-aware proof form: bounded small-support
 ///   semantic signature when available, otherwise a structural
 ///   signature over the already-normalized IR;
@@ -1057,6 +1059,9 @@ pub fn merge_equivalent_flops(m: &mut Module) -> u32 {
         let Some(d) = flop.d else {
             return 0;
         };
+        if flop.reset_kind == ResetKind::None {
+            continue;
+        }
         let sig = FlopSignature {
             width: flop.width,
             clock_domain: m.flop_domain(flop.id),
@@ -1202,7 +1207,7 @@ fn flop_d_signature(
     endpoint_memo: &mut HashMap<NodeId, BTreeSet<LeafEndpoint>>,
     semantic_memo: &mut HashMap<NodeId, Option<SemanticConeProof>>,
 ) -> FlopDSignature {
-    if flop.reset_kind != ResetKind::None && d == flop.q {
+    if d == flop.q {
         return FlopDSignature::ResetDefinedSelfHold;
     }
 
@@ -1266,9 +1271,7 @@ fn reset_kind_discriminant(kind: ResetKind) -> u8 {
 ///    **Resetless flops (`reset_kind = None`) are pinned as singletons**:
 ///    with no reset there is no provable equal initial state, so a
 ///    state correspondence has no base case and bisimulation cannot soundly
-///    fire (this preserves the `reset-defined-self-hold-flop-identity`
-///    boundary — the exact pass keeps resetless self-holds apart via
-///    concrete `FlopQ` endpoint identity, which quotienting would erase).
+///    fire. The exact pass also leaves resetless flops independent.
 /// 2. **Refinement step.** Within a refinable bucket, keep two flops in one
 ///    class iff their D-cones — with every `FlopQ` endpoint rewritten to its
 ///    *current class representative* (the quotient signature) — are proven
@@ -3076,6 +3079,24 @@ mod tests {
         let removed = merge_equivalent_flops(&mut m);
         assert_eq!(removed, 0);
         assert_eq!(m.flops.len(), 2);
+    }
+
+    #[test]
+    fn merge_equivalent_flops_preserves_resetless_startup_state() {
+        let mut m =
+            exact_signature_flop_fixture(IdentityMode::NodeId, FactorizationLevel::Cse, 0, 0);
+        let reset = m.reset.take().unwrap();
+        m.inputs.retain(|port| port.id != reset);
+        for flop in &mut m.flops {
+            flop.reset_kind = ResetKind::None;
+        }
+        validate(&m).unwrap();
+
+        assert_eq!(merge_equivalent_flops(&mut m), 0);
+        compact_node_ids(&mut m);
+        assert_eq!(m.flops.len(), 2);
+        assert_ne!(m.flops[0].q, m.flops[1].q);
+        validate(&m).unwrap();
     }
 
     #[test]
