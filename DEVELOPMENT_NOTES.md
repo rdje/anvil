@@ -28441,3 +28441,8 @@ The instance-array gate compares each scenario's first design with a
 fixed emitted shape and runs the normal acceptance tools on every
 design. The clocked simulator fixture separately checks the generated
 connections and both element registers against a word model.
+
+The streaming manifest closes its array and object after an artifact
+error. The iterator stops at the failed artifact and the writer returns
+the original error after the completed records reach the output.
+Successful runs use the same JSON framing.

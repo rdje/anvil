@@ -56,7 +56,8 @@ const ARRAY_PLACEHOLDER: &str = "__ANVIL_STREAM_ARRAY_PLACEHOLDER__";
 /// * `elements` — an iterator yielding each element lazily as
 ///   `io::Result<Value>`; the caller's closure does the per-element work
 ///   (generate, write the `.sv`, build the metadata) so generation stays
-///   bounded too. An `Err` aborts the write and propagates.
+///   bounded too. An element error ends the array at the completed records.
+///   The error propagates after a successful close and flush.
 ///
 /// The writer is flushed before returning.
 pub fn write_streamed_manifest<W, I>(
@@ -103,8 +104,15 @@ where
     w.write_all(b"[")?;
 
     let mut any = false;
+    let mut element_result = Ok(());
     for elem in elements {
-        let elem = elem?;
+        let elem = match elem {
+            Ok(value) => value,
+            Err(error) => {
+                element_result = Err(error);
+                break;
+            }
+        };
         w.write_all(if any { b",\n" } else { b"\n" })?;
         any = true;
         let pretty = serde_json::to_string_pretty(&elem).map_err(io_err)?;
@@ -121,7 +129,8 @@ where
         w.write_all(b"]")?;
     }
     w.write_all(tail.as_bytes())?;
-    w.flush()
+    w.flush()?;
+    element_result
 }
 
 fn io_err(e: serde_json::Error) -> io::Error {
@@ -204,13 +213,29 @@ mod tests {
         }
     }
 
-    /// An element-producing error aborts the write and propagates.
+    /// An element error returns the original failure and keeps complete JSON.
     #[test]
-    fn propagates_element_error() {
-        let s = scalars();
-        let elems = vec![Ok(module_elem(0)), Err(io::Error::other("boom"))];
-        let mut buf: Vec<u8> = Vec::new();
-        let r = write_streamed_manifest(&mut buf, &s, "modules", elems);
-        assert!(r.is_err());
+    fn propagates_element_error_with_completed_manifest() {
+        let fields = scalars();
+        for array_key in ["modules", "designs"] {
+            for count in [0, 1] {
+                let completed: Vec<Value> = (0..count).map(module_elem).collect();
+                let elements = completed
+                    .iter()
+                    .cloned()
+                    .map(Ok)
+                    .chain(std::iter::once(Err(io::Error::new(
+                        io::ErrorKind::OutOfMemory,
+                        "element failed",
+                    ))))
+                    .chain(std::iter::once_with(|| panic!("read past failed element")));
+                let mut output = Vec::new();
+                let error =
+                    write_streamed_manifest(&mut output, &fields, array_key, elements).unwrap_err();
+                assert_eq!(error.kind(), io::ErrorKind::OutOfMemory);
+                assert_eq!(error.to_string(), "element failed");
+                assert_eq!(output, reference(&fields, array_key, &completed).as_bytes());
+            }
+        }
     }
 }

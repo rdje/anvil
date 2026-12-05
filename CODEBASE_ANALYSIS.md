@@ -420,7 +420,9 @@ src/
 │                     element-by-element (generate → emit `.sv` → build
 │                     one metadata Value → stream → drop), so peak
 │                     metadata memory is O(1) in `--count` rather than
-│                     O(`--count`) (`WORKLOAD-MEMORY-SAFETY.2`). CLI surface covers structure,
+│                     O(`--count`) (`WORKLOAD-MEMORY-SAFETY.2`).
+│                     Artifact errors close the completed manifest
+│                     records before propagating. CLI covers structure,
 │                     sequential motifs, comb-mux / priority-encoder /
 │                     coefficient / constant-shift / const-comparand
 │                     motifs, construction strategy, factorization,
@@ -3004,7 +3006,7 @@ In `ir::validate::validate_design`:
 - `src/gen/module.rs` — inline unit tests covering primary-input width shrinking, the "do not shrink full-width non-slice uses" guard, instance-input binding width preservation, and the orphan-gate consumer audit for instance inputs.
 - `src/emit/sv.rs` — inline unit tests pinning emitter output on hand-built IRs: module header + endmodule + port declarations + passthrough assign, conditional omission of clk/rst_n when zero flops, canonical `always_ff @(posedge clk or negedge rst_n)` header with active-low reset branch, operator and constant rendering, Slice / Concat rendering, scalar-slice emission without illegal `[0:0]` on scalar `logic`, constant-slice folding to legal literals, Mux ternary form, both procedural case surfaces, the procedural bounded `for` surface, explicit unconnected child-output emission (`.port()`), and the exact hierarchy control-port doctrine for comb-only wrappers, direct sequential wrappers, and grandparent wrappers.
 - `src/metrics.rs` — inline unit tests for empty-module, per-kind gate, flop-shape metrics, constant-vs-variable shift-rhs classification, and hierarchy design metrics for reuse, under-instantiation, parent-side composition, direct sibling helper routes, parent-cone helper-instance output support, stateful parent-output helper mixed-support output metrics, budgeted parent-cone helper allocation, unregistered helper child-input mixed-support metrics, registered helper-sourced child-input D cones, direct registered sibling helper routes, stateful parent-composed helper child-input routes, stateful parent-composed helper child-input mixed-support metrics, direct registered sibling mixed-support metrics, bounded recursive tree shape, per-depth branching profiles, and profiled on-demand interface realization.
-- `src/manifest.rs` — inline unit tests (`WORKLOAD-MEMORY-SAFETY.2`): `streamed_matches_reference` and `streamed_matches_reference_for_designs` prove the streamed manifest is byte-identical to `serde_json::to_string_pretty` of the fully-assembled object across element counts (0/1/2/5/17 and nested designs), and `propagates_element_error` proves a per-element error aborts the write.
+- `src/manifest.rs` — inline tests compare successful streaming with ordinary JSON serialization. `propagates_element_error_with_completed_manifest` checks the exact completed prefix and original error for both module and design arrays.
 - `src/microdesign/mod.rs` — inline unit tests. `.2a`:
   `eval_matches_known_values` (operator precedence, shift/bitwise,
   comparisons/logicals→1/0, truncating div/mod toward zero,

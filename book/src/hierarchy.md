@@ -421,6 +421,11 @@ Directory output in hierarchy mode now writes:
 - a `manifest.json` whose top-level payload uses `designs: [...]`
   rather than the old flat `modules: [...]` list.
 
+The streaming manifest records each design after its files finish
+writing. If a later design fails, the writer closes and flushes the
+completed records, then returns the generation or file error.
+The same rule applies to flat module output.
+
 Module names come from one generator-global sequence. That matters for
 `--count N --out DIR`: every leaf, intermediate parent, top parent, and
 later design in the same run gets a fresh `mod_<seed>_<index>` name, so

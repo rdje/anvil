@@ -875,9 +875,24 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.7.2 — gate DUT instance arrays`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.8`
-  Status: `pending`
+  Status: `active`
   Goal: `Allow multiple module definitions in one emitted file.`
   Acceptance: `Group a complete design in stable order and retain the same modules, top and observable behavior through CLI and MCP.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7e.8.1`, `CAPABILITY-BREADTH-EXPANSION.7e.8.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.8.1`
+  Status: `done`
+  Goal: `Preserve the completed records when an output element fails.`
+  Acceptance: `Close and flush the manifest at the completed prefix, return the original element error when that succeeds, and preserve successful manifest bytes and the bounded-memory writer. Verify a real output failure and retry.`
+  Verification: `2026-12-05. On ba114ad5, creating a directory at <out>/mod_42_0001.sv before a seed 42 --count 2 run writes mod_42_0000.sv and returns Is a directory with invalid manifest JSON. The writer returned before closing the array and object. It now writes those delimiters and flushes before returning the original element error. CLI failures on the first flat file, second flat file and second design preserve prefixes of 0, 1 and 1 complete records. Removing each owned blocker and retrying produces the same files and manifest bytes as the uninterrupted baseline. With host process readings available, --max-rss-mb 1 retains exit 99 with an empty valid manifest. Three manifest tests cover both successful shapes, error identity, exact complete prefixes and stopping at the failed element. All-targets, pinned hygiene and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.8.1 — keep failure manifests valid`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.8.2`
+  Status: `pending`
+  Goal: `Package each hierarchical DUT in one opt-in SystemVerilog file.`
+  Acceptance: `Write one stable file per design in directory output, with every manifest module mapped to it. Expose the same file path and RTL through MCP. Compare bytes, top, interfaces and behavior with the ordinary split output and verify multiple design names and retries.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1026,7 +1041,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.05.2 | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | `done` | Emit positional connections in the child's port order. |
 | 5.06 | `CAPABILITY-BREADTH-EXPANSION.7e.7.1` | `done` | Emit instance arrays and expose element identities and counts. |
 | 5.06.1 | `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | `done` | Add the focused generated instance-array gate. |
-| 5.07 | `CAPABILITY-BREADTH-EXPANSION.7e.8` | `pending` | Emit several modules in one file. |
+| 5.07 | `CAPABILITY-BREADTH-EXPANSION.7e.8.1` | `done` | Preserve completed directory manifest records after an output error. |
+| 5.07.1 | `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | `pending` | Emit each complete design in one file and report its path. |
 | 5.08 | `CAPABILITY-BREADTH-EXPANSION.7e.9` | `pending` | Emit gate primitives. |
 | 5.09 | `CAPABILITY-BREADTH-EXPANSION.7e.10` | `pending` | Emit no-port modules. |
 | 5.10 | `CAPABILITY-BREADTH-EXPANSION.7e.11` | `pending` | Emit defparam overrides. |
@@ -1228,6 +1244,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.8.1` | Three real directory write errors and retries, RSS governor control and three manifest tests. | The original errors propagate with complete JSON and only finished records. Successful and retried output match the previous uninterrupted bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | Four generated scenarios, syntax census, acceptance plans, separate coverage control, Icarus and Verilator state reference. | Sixteen acceptance invocations pass. The reference checks 1,024 cycles in each simulator and rejects a reversed input concatenation at cycle 1. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.7.1` | Five CLI/config/MCP pairs, directory manifests, binding maps, syntax census, Verilator lint, both Yosys plans, equivalence and Icarus element states. | Three declarations group seven logical instances. All 21 child bindings and 4,352 outputs agree. Two independently varying state registers agree with their originals over 1,024 cycles. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | Five CLI/config/MCP pairs, independent header-order transform, Yosys binding reports, missing-middle-slot control, Icarus, Verilator lint, both synthesis plans, equivalence and syntax census. | All fourteen child binding maps and 3,584 output samples match. The census sees all 77 slots, including seven empty slots. Removing the middle slot changes the formal for the following binding. |
@@ -1318,6 +1335,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.8.1` | `CAPABILITY-BREADTH-EXPANSION.7e.8.1 — keep failure manifests valid` | Finishes the manifest's completed prefix and preserves the artifact error. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | `CAPABILITY-BREADTH-EXPANSION.7e.7.2 — gate DUT instance arrays` | Requires realized array shapes and adds an independent clocked element replay. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.7.1` | `CAPABILITY-BREADTH-EXPANSION.7e.7.1 — emit DUT instance arrays` | One grouping drives array syntax, element identities and structural metrics. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | `CAPABILITY-BREADTH-EXPANSION.7e.6.3 — emit positional connections` | Preserves child port order and every empty binding slot. Closes the connection-style parent. |

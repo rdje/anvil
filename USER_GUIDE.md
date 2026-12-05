@@ -101,6 +101,10 @@ Each module lands in its own `.sv` file named by seed and index, e.g.
 records the seed, knobs, and per-module summary (port counts, widths,
 node count, flop count).
 
+If emitting a module or design fails, ANVIL finishes the manifest with
+the records it already completed and exits with the artifact error.
+A retry with the same seed and configuration regenerates those files.
+
 When hierarchy is enabled (`--hierarchy-depth 1`), each generated
 design still writes one `.sv` file per module, but `manifest.json`
 switches to a `designs` array. Each design entry records the `top`

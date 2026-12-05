@@ -1678,7 +1678,8 @@ other five remain `active` with a design-first `.1` ADR frontier:
    connections support implicit named, wildcard and positional
    associations. Compatible child instances can emit as arrays.
    The reusable gate checks array counts and includes a state replay.
-   File grouping is next in the
+   Directory-output errors preserve completed manifest records. File
+   grouping is next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay
