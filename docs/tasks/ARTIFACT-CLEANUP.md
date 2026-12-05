@@ -66,14 +66,31 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
   Status: `pending`
   Goal: `Remove remaining generated files from version control and preserve the source contracts.`
   Acceptance: `Audit the tracked tree beyond the three index families. Migrate the generated construct inventory and closure digests with their producer and consumer workflows. TRUST-HARDENING.56 owns migrating the six Insta snapshots because they block its product fix. Preserve authored inputs, concise outcomes and transparent replay limits. Schedule after the product queue unless an output must be regenerated to land a product slice.`
-  Verification: `2026-12-05 partial. CAPABILITY-BREADTH-EXPANSION.7b.5.3 moves the generated construct inventory into ignored repository-local scratch and replaces the versioned report with an authored book chapter. The original report regenerates byte for byte using the saved inputs. Remaining tracked artifacts and closure digests still need an audit. ARTIFACT-CLEANUP.4 owns the old report blobs in the outgoing range.`
+  Verification: `2026-12-05 partial. CAPABILITY-BREADTH-EXPANSION.7b.5.3 moves the generated construct inventory into ignored repository-local scratch and replaces the versioned report with an authored book chapter. The original report regenerates byte for byte using the saved inputs. ARTIFACT-CLEANUP.4a identifies seven generated closure digests still tracked at the publication checkpoint. Migrate their producer, citation checks and authored conclusions before preparing a candidate for publication.`
   Commit: `pending`
 
 - ID: `ARTIFACT-CLEANUP.4`
-  Status: `pending`
+  Status: `blocked`
+  Unblocked-by: `ARTIFACT-CLEANUP.4b`
   Goal: `Check outgoing Git history for generated blobs before publication.`
   Acceptance: `Inspect origin/main and each outgoing commit for generated paths or payloads. Repair unpublished history without dropping authored changes and verify the resulting range. Report any published blobs and coordinate any published history rewrite with the owner before doing it. Complete before any push.`
-  Verification: `Initial scan of origin/main..5b2e3159 found 131 of 171 commits changing at least one of the three generated index families. origin/main itself contains 390 paths in those families. The complete classification and repair are pending. Re-run git log --format=%H origin/main..HEAD -- KNOWLEDGE_MAP.md KNOWLEDGE_MAP-shards docs/TASK_TREE_INDEX.md docs/TASK_TREE_INDEX-shards DEVELOPMENT_NOTES_INDEX.md DEVELOPMENT_NOTES_INDEX-shards, then inspect object paths and the published boundary.`
+  Children: `ARTIFACT-CLEANUP.4a`, `ARTIFACT-CLEANUP.4b`
+  Verification: `2026-12-05. The outgoing audit is complete at the 300-commit checkpoint. The repair awaits an owner decision on the append-only directive in decision 0031 and the newer generated-artifact publication rule.`
+  Commit: `pending`
+
+- ID: `ARTIFACT-CLEANUP.4a`
+  Status: `done`
+  Goal: `Identify the generated blobs that a push would introduce.`
+  Acceptance: `Check the remote boundary, inspect each outgoing tree and distinguish generated versions from authored files at reused paths. Record known active and historical outputs and the publishing blocker.`
+  Verification: `2026-12-05. git ls-remote origin refs/heads/main matches origin/main at cb147a83. git rev-list and git ls-tree cover 300 consecutive commits through 28894b6f and 839 changed paths. Intersection with the outgoing objects identifies 613 generated blobs of 3078 outgoing blobs: 601 from the three index families, seven snapshot blobs, three generated construct report blobs and two closure digest blobs. The construct report path also has three authored versions, independently identified by inspecting headers and changes. The published tip already has 390 generated index paths, six snapshots and five closure digests. The checkpoint tree still has seven generated closure digests. The nine missing Codex trailers in TRUST-HARDENING.63 are reconfirmed with Git's trailer parser. The existing publication history and refs were left intact.`
+  Commit: `ARTIFACT-CLEANUP.4a — audit the publication checkpoint`
+
+- ID: `ARTIFACT-CLEANUP.4b`
+  Status: `blocked`
+  Unblocked-by: `0137`
+  Goal: `Prepare an artifact-free publication range with full provenance.`
+  Acceptance: `Obtain the owner's ruling on the conflict between decision 0031's append-only history rule and the generated-artifact directive. Migrate live closure digests under .3. Apply the ruling to the outgoing range and restore the pending co-author attribution in coordination with TRUST-HARDENING.63. Verify authorship, authored content, resolvable canonical references, artifact absence and the unchanged published boundary. Run the full pre-push gate and monitor hosted CI if publication is authorized.`
+  Verification: `Pending owner ruling. One proposed route is a clean parallel replay based on the verified remote main, with the original local commits preserved and a regular fast-forward push only after validation.`
   Commit: `pending`
 
 ## Current Frontier
@@ -81,11 +98,12 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `ARTIFACT-CLEANUP.3` | `pending` | Schedule after the product queue unless an inherited fixture prevents a product commit. |
-| 2 | `ARTIFACT-CLEANUP.4` | `pending` | Complete the outgoing artifact history audit and repair before any push. |
 
 The tree stays open because the work recurs. A run is due when
 the date in `docs/ARTIFACT_CLEANUP.md` is more than 24 hours old: run
 `python3 scripts/artifact_cleanup.py --apply --record` and commit the record under `ARTIFACT-CLEANUP.1`.
+
+Publication is blocked on the history decision in `.4b`.
 
 ## Decisions
 
@@ -107,6 +125,7 @@ the date in `docs/ARTIFACT_CLEANUP.md` is more than 24 hours old: run
 | `2026-11-06` | `ARTIFACT-CLEANUP.0` | `scripts/check_doctrines.sh`, run by the pre-commit hook. | Registration only; no `src/` change. |
 | `2026-11-06` | `ARTIFACT-CLEANUP.1` | `scripts/artifact_cleanup.py --self-test`, a dry run, then `--apply --record`; `live_doc_inventory.py --classify` and `--axis-liveness`; `check_live_doc_containment.py`; `check_doctrines.sh` via the hook. | 17 of 17 rows. Removed 3,695 logs, 2 incremental trees and 749 dead-process directories, 6,252.8 MiB; kept 78 cited logs and 1 live-pid directory. |
 | `2026-12-02` | `ARTIFACT-CLEANUP.2` | Regenerate all six destinations, verify the three index sets, force-add a control using an alternate Git index, and run `scripts/book_gate.sh`. | All six destinations recreated and ignored. The three index checks passed. The staged artifact was rejected, and the pinned book build and tests passed. |
+| `2026-12-05` | `ARTIFACT-CLEANUP.4a` | Remote ref read, all 300 outgoing trees, outgoing blob intersection, current tracked outputs, authored chapter classification and Git trailer parsing. | 613 generated blobs would be published. Seven generated digests remain tracked. The history repair awaits the owner's ruling. |
 
 ## Commit Log
 
@@ -115,6 +134,7 @@ the date in `docs/ARTIFACT_CLEANUP.md` is more than 24 hours old: run
 | `ARTIFACT-CLEANUP.0` | `ARTIFACT-CLEANUP.0 — register the daily cleanup the record says is due` | Registration only. |
 | `ARTIFACT-CLEANUP.1` | `ARTIFACT-CLEANUP.1 — the first run, and each deletion is proved safe` | The instrument, its catalogue row, the record and its registry entry. |
 | `ARTIFACT-CLEANUP.2` | `ARTIFACT-CLEANUP.2 — regenerate indexes outside Git` | Removes 437 generated paths from the index. The hook and CI prepare their local replacements. |
+| `ARTIFACT-CLEANUP.4a` | `ARTIFACT-CLEANUP.4a — audit the publication checkpoint` | Records the outgoing audit and the specific publication decision. |
 
 ## Changelog
 

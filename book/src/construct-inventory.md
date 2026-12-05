@@ -141,3 +141,8 @@ With the saved scan and probe results in that directory, run
 `python3 scripts/construct_census.py chapter` to re-render them. The 2026
 replay used those saved measurements and reproduced the historical
 report byte for byte.
+
+The December 2026 publication audit identified three generated versions
+of this chapter in the outgoing Git history. The authored chapter became
+the source of the current inventory when the detailed report moved to
+repository-local scratch.
