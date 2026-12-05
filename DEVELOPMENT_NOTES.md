@@ -28107,3 +28107,11 @@ The live mux checks operate at construction boundaries. The exact-fold
 pass can map distinct mux operands to the same signal afterward.
 `TRUST-HARDENING.76` follows the explicit flop enable work and owns the
 settled case.
+
+## 2026-12-05 — Initialize guarded resetless registers in the comparison copy
+
+A guarded flop update in a clock-only block can carry unknown startup
+state through an entire run when its data feeds back. The Icarus copy
+recognizes the one-line `if (en) flop_N <= D;` shape with other resetless
+updates. A synchronous reset block opens with a separate `if (...) begin`
+header, so that block gets its initial state from the bench's reset drive.

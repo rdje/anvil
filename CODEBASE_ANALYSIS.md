@@ -21,7 +21,8 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
   and release timing for active-low and active-high inputs.
   The declared edge controls when each bench drives and samples vectors.
   The Icarus copy starts memories and resetless flops at the same zero
-  values as the Verilator model.
+  values as the Verilator model. The clock-only flop block reader
+  recognizes both unconditional assignments and one-line guarded updates.
 - **RTL/netlist equivalence:** The opt-in `tool_matrix` column reads verdicts from
   `scripts/rtl_netlist_equiv.py`. Its module fallback uses `scripts/rtl_netlist_modules.py`
   to match RTLIL interfaces and construct one miter per module after a whole-design timeout.

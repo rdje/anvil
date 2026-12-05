@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `CAPABILITY-BREADTH-EXPANSION`
-- next_action: `CAPABILITY-BREADTH-EXPANSION.7a.6` — generate a controllable explicit flop enable and verify capture and hold.
+- next_action: `CAPABILITY-BREADTH-EXPANSION.7a.6.2` — represent and emit a one-bit flop enable in authored IR.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.

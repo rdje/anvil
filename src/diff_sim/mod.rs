@@ -425,12 +425,9 @@ pub fn zero_unreset_state(sv: &str) -> String {
     let mut lines = sv.lines();
     while let Some(line) = lines.next() {
         if is_clock_only_block(line) {
-            // The emitter puts plain flop assignments at the start of a
-            // resetless block. A synchronous reset block starts with `if`.
-            let updates = lines.clone().map_while(|line| {
-                let (name, _) = line.trim().split_once(" <= ")?;
-                is_numbered(name, "flop_").then_some(name)
-            });
+            // Resetless blocks start with plain or guarded flop updates.
+            // A synchronous reset block starts with a separate `if (...) begin`.
+            let updates = lines.clone().map_while(resetless_flop_update);
             for name in updates {
                 writeln!(out, "    initial {name} = '0;").unwrap();
             }
@@ -466,6 +463,15 @@ pub fn zero_unreset_state(sv: &str) -> String {
         }
     }
     out
+}
+
+fn resetless_flop_update(line: &str) -> Option<&str> {
+    let (target, _) = line.trim().split_once(" <= ")?;
+    let name = match target.strip_prefix("if (") {
+        Some(guarded) => guarded.rsplit_once(") ")?.1,
+        None => target,
+    };
+    is_numbered(name, "flop_").then_some(name)
 }
 
 fn is_clock_only_block(line: &str) -> bool {
@@ -1234,10 +1240,13 @@ endmodule\n";
 
     #[test]
     fn initializes_only_resetless_flops_in_each_module() {
-        let sv = "module mixed(input logic clk_n, input logic rst_n, input logic d);
+        let sv =
+            "module mixed(input logic clk_n, input logic rst_n, input logic en, input logic d);
     logic flop_0;
     logic flop_1;
     logic flop_2;
+    logic flop_3;
+    logic flop_4;
     always_ff @(negedge clk_n or negedge rst_n) begin
         if (!rst_n) begin
             flop_0 <= 1'b0;
@@ -1249,11 +1258,13 @@ endmodule\n";
         if (!rst_n) begin
             flop_1 <= 1'b0;
         end else begin
-            flop_1 <= d;
+            if (en) flop_1 <= d;
         end
     end
     always_ff @(negedge clk_n) begin
-        flop_2 <= d;
+        if (en) flop_2 <= d;
+        flop_3 <= d;
+        if ((en) == 1'b1) flop_4 <= d;
     end
 endmodule
 module clock_only(input logic clk, input logic d);
@@ -1264,9 +1275,14 @@ module clock_only(input logic clk, input logic d);
 endmodule
 ";
         let text = zero_unreset_state(sv);
-        assert!(text.contains("    initial flop_2 = '0;\n    always_ff @(negedge clk_n)"));
+        assert!(text.contains(concat!(
+            "    initial flop_2 = '0;\n",
+            "    initial flop_3 = '0;\n",
+            "    initial flop_4 = '0;\n",
+            "    always_ff @(negedge clk_n)"
+        )));
         assert!(text.contains("    initial flop_0 = '0;\n    always_ff @(posedge clk)"));
-        assert_eq!(text.matches("initial flop_").count(), 2);
+        assert_eq!(text.matches("initial flop_").count(), 4);
         let original: String = text
             .split_inclusive('\n')
             .filter(|line| !line.trim_start().starts_with("initial "))

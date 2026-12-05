@@ -427,6 +427,19 @@ A falling-edge fixture with this `case` gives eight defined differences
 when the Icarus copy starts unknown. With the shared start, all eight
 samples agree.
 
+A guarded update also retains startup state while the enable is false.
+The comparison recognizes this form in a clock-only register block.
+
+```systemverilog
+always_ff @(negedge clk_n) begin
+    if (en) flop_0 <= flop_0 ^ d;
+end
+```
+
+The Icarus copy initializes `flop_0` before the block. The comparison
+lets synchronous and asynchronous reset set the initial state for flops
+in reset-defined blocks.
+
 ### How many vectors is enough?
 
 Building dominates the cost of this check, so more vectors cost little until the
