@@ -600,6 +600,11 @@ retained below; the "future work" caveat now refers only to
 parameter-aware child selection and parameter-dependent parent
 generation, which remain open-ended post-Phase-5 work.
 
+The DUT IR declares one width parameter per parameterized module. A
+child instance may supply one in-range value for that declaration.
+Validation resolves that value before it checks the connections to
+parameterized ports. An omitted override keeps the template widths.
+
 Goal: emit modules that take `parameter` declarations and are
 reused at multiple widths / depths. Requires:
 

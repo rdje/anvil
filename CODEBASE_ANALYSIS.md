@@ -2895,6 +2895,9 @@ In code (constructors / generator):
 - The DUT emitter uses one region wrapper for replication loops and
   output generate forms. The optional region delimiters preserve the
   original named scopes and assignments.
+- Design validation resolves a child's width override once per instance.
+  The parameter must be declared, unique and within its allowed range
+  before the resolved value governs parameterized connection widths.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

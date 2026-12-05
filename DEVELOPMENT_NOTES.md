@@ -28396,3 +28396,9 @@ The DUT generate wrapper supplies the body indentation and the optional
 region delimiters. The loop labels and output driver selections stay in
 the existing emitters. The census tracks the generate block stack even
 when a module uses implicit regions.
+
+The design validator checked parameterized connection widths using the
+first matching override and let unknown names fall through to the
+child's template width. It now resolves the single declared parameter
+once per instance, rejecting unknown names, repeat bindings and values
+outside the inclusive range before checking the connections.

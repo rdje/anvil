@@ -1763,3 +1763,11 @@ downstream-clean (see `book/src/knobs.md`
 `width_parameterization_prob`, `docs/tasks/PHASE-5-PARAMETERIZATION.md`,
 and the `ROADMAP.md` Phase 5 exit criteria). The next numbered phase is
 **Phase 5b — Synthesizable aggregates**.
+
+Each instance may bind the child's declared width parameter once. A
+Rust-authored design passes `validate_design` only when the name matches
+that declaration and the value lies inside its inclusive range. Validation
+then checks each parameterized port at the resolved width. For example,
+a child with `W = 5` and range `4..=8` can use `#(.W(8))` when the
+parameterized ports have eight-bit connections. If the range is `4..=5`, the same
+override fails even when the connections match eight bits.

@@ -239,6 +239,29 @@ pub enum DesignValidateError {
         instance: String,
         child: String,
     },
+    #[error(
+        "module `{module}` instance `{instance}` overrides unknown child parameter `{parameter}`"
+    )]
+    UnknownChildParameter {
+        module: String,
+        instance: String,
+        parameter: String,
+    },
+    #[error("module `{module}` instance `{instance}` overrides child parameter `{parameter}` more than once")]
+    DuplicateChildParameterBinding {
+        module: String,
+        instance: String,
+        parameter: String,
+    },
+    #[error("module `{module}` instance `{instance}` child parameter `{parameter}` must be in {min}..={max}, got {value}")]
+    ChildParameterOutOfRange {
+        module: String,
+        instance: String,
+        parameter: String,
+        min: u32,
+        max: u32,
+        value: u32,
+    },
     #[error("module `{module}` instance `{instance}` binds unknown child input port {port}")]
     UnknownChildInputPort {
         module: String,
@@ -848,6 +871,44 @@ fn is_one_bit_input(m: &Module, port: PortId) -> bool {
         .is_some_and(|input| input.width == 1 && input.dir == Direction::In)
 }
 
+fn validate_width_parameter_binding(
+    parent: &Module,
+    instance: &Instance,
+    child: &Module,
+) -> Result<Option<u32>, DesignValidateError> {
+    let mut resolved_width = None;
+    for (name, value) in &instance.param_bindings {
+        let env = child
+            .param_env
+            .as_ref()
+            .filter(|env| env.name == *name)
+            .ok_or_else(|| DesignValidateError::UnknownChildParameter {
+                module: parent.name.clone(),
+                instance: instance.name.clone(),
+                parameter: name.clone(),
+            })?;
+        if resolved_width.is_some() {
+            return Err(DesignValidateError::DuplicateChildParameterBinding {
+                module: parent.name.clone(),
+                instance: instance.name.clone(),
+                parameter: name.clone(),
+            });
+        }
+        if !(env.min..=env.max).contains(value) {
+            return Err(DesignValidateError::ChildParameterOutOfRange {
+                module: parent.name.clone(),
+                instance: instance.name.clone(),
+                parameter: name.clone(),
+                min: env.min,
+                max: env.max,
+                value: *value,
+            });
+        }
+        resolved_width = Some(*value);
+    }
+    Ok(resolved_width)
+}
+
 pub fn validate_design(d: &Design) -> Result<(), DesignValidateError> {
     let mut modules = BTreeMap::new();
     for module in &d.modules {
@@ -906,28 +967,16 @@ pub fn validate_design(d: &Design) -> Result<(), DesignValidateError> {
                 });
             };
 
-            // Phase 5: for an instance carrying parameter overrides
-            // (`PHASE-5-PARAMETERIZATION.2.2.3b`), a parameterized
-            // child port's effective width is the *resolved* override
-            // value, not the template `design_value`. Non-parameterized
-            // ports and instances without bindings keep the template
-            // width, so default-off / pre-Phase-5 designs are
-            // unaffected.
+            let width_override = validate_width_parameter_binding(module, instance, child)?;
             let resolved_child_width = |port_id: PortId, is_input: bool, template_w: u32| -> u32 {
-                if let Some(env) = &child.param_env {
-                    if let Some((_, v)) = instance
-                        .param_bindings
-                        .iter()
-                        .find(|(name, _)| *name == env.name)
-                    {
-                        let parameterized = if is_input {
-                            child.parameterized_input_ports.contains(&port_id)
-                        } else {
-                            child.parameterized_output_ports.contains(&port_id)
-                        };
-                        if parameterized {
-                            return *v;
-                        }
+                if let Some(width) = width_override {
+                    let parameterized_ports = if is_input {
+                        &child.parameterized_input_ports
+                    } else {
+                        &child.parameterized_output_ports
+                    };
+                    if parameterized_ports.contains(&port_id) {
+                        return width;
                     }
                 }
                 template_w
@@ -2183,16 +2232,15 @@ mod tests {
         validate(&m).expect("N-copy Concat must validate");
     }
 
-    #[test]
-    fn accepts_valid_depth1_design() {
+    fn depth1_design(child_width: u32, bound_width: u32) -> Design {
         let mut child = empty_module();
-        let (_child_port, child_input_node) = add_input(&mut child, "a", 8);
-        add_output(&mut child, "o", 8, child_input_node);
+        let (_child_port, child_input_node) = add_input(&mut child, "a", child_width);
+        add_output(&mut child, "o", child_width, child_input_node);
         child.name = "child".into();
 
         let mut top = empty_module();
         top.name = "top".into();
-        let (top_input_port, top_input_node) = add_input(&mut top, "u_0__a", 8);
+        let (top_input_port, top_input_node) = add_input(&mut top, "u_0__a", bound_width);
         top.instances.push(Instance {
             id: 0,
             name: "u_0".into(),
@@ -2205,16 +2253,70 @@ mod tests {
         top.nodes.push(Node::InstanceOutput {
             instance: 0,
             port: 1,
-            width: 8,
+            width: bound_width,
         });
         debug_assert_eq!(top_input_port, 0);
-        add_output(&mut top, "u_0__o", 8, instout);
+        add_output(&mut top, "u_0__o", bound_width, instout);
 
-        let design = Design {
+        Design {
             top: top.name.clone(),
             modules: vec![child, top],
-        };
-        validate_design(&design).expect("valid wrapper design must validate");
+        }
+    }
+
+    #[test]
+    fn accepts_valid_depth1_design() {
+        validate_design(&depth1_design(8, 8)).expect("valid wrapper design must validate");
+    }
+
+    #[test]
+    fn validates_instance_width_parameter_bindings() {
+        let mut design = depth1_design(5, 8);
+        let child = &mut design.modules[0];
+        child.param_env = Some(ParamEnv {
+            name: "W".into(),
+            min: 4,
+            max: 8,
+            design_value: 5,
+        });
+        child.parameterized_input_ports.push(0);
+        child.parameterized_output_ports.push(1);
+        design.modules[1].instances[0]
+            .param_bindings
+            .push(("W".into(), 8));
+        validate_design(&design).expect("the override resolves both connected widths to eight");
+
+        design.modules[1].instances[0]
+            .param_bindings
+            .push(("OTHER".into(), 8));
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::UnknownChildParameter { parameter, .. }) if parameter == "OTHER"
+        ));
+        design.modules[1].instances[0].param_bindings[1].0 = "W".into();
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::DuplicateChildParameterBinding { parameter, .. }) if parameter == "W"
+        ));
+        design.modules[1].instances[0].param_bindings.pop();
+        design.modules[0].param_env.as_mut().unwrap().max = 5;
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::ChildParameterOutOfRange {
+                min: 4,
+                max: 5,
+                value: 8,
+                ..
+            })
+        ));
+        let child = &mut design.modules[0];
+        child.param_env = None;
+        child.parameterized_input_ports.clear();
+        child.parameterized_output_ports.clear();
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::UnknownChildParameter { parameter, .. }) if parameter == "W"
+        ));
     }
 
     #[test]
