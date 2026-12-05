@@ -1671,7 +1671,8 @@ other five remain `active` with a design-first `.1` ADR frontier:
    form/strategy cases pass downstream acceptance and retain the expected
    inferred ports. The syntax inventory and the 256-pattern generated
    simulator reference cover all three forms. DUT output assignments can
-   use generate-if or generate-case regions. Inline genvar is next in the
+   use generate-if or generate-case regions. Generated replication loops
+   support inline genvar declarations. Bare generate is next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

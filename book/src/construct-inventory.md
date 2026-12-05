@@ -160,6 +160,12 @@ recorded zero `gen.if_in_region` and zero `gen.case_in_region`.
 
 [Output generate contract and example](ir.md#elaboration-of-output-assignments)
 
+`--inline-genvar` declares the iterator in each selected loop header.
+The syntax census records these headers under `gen.for_inline_genvar`,
+including both headers in a nested loop.
+
+[Inline genvar example](structured-emission.md#inline-genvar-declarations)
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,

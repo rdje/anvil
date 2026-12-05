@@ -831,6 +831,7 @@ impl Generator {
         }
         for module in &mut design.modules {
             module.output_generate_form = self.cfg.output_generate_form;
+            module.inline_genvar = self.cfg.inline_genvar;
         }
         design
     }

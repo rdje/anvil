@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `CAPABILITY-BREADTH-EXPANSION`
-- next_action: `CAPABILITY-BREADTH-EXPANSION.7e.2` — add inline genvar declarations to generated loops.
+- next_action: `CAPABILITY-BREADTH-EXPANSION.7e.3` — add bare generate constructs.
 - in_flight_uncommitted: none.
 - blockers: `ARTIFACT-CLEANUP.4b` awaits the owner's history ruling before publication. `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.

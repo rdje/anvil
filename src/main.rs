@@ -562,6 +562,9 @@ struct Cli {
     /// Per-qualifying-replication probability of the `generate for` emit-projection.
     #[arg(long)]
     generate_loop_emit_prob: Option<f64>,
+    /// Declare genvars inline in emitted generate for headers.
+    #[arg(long)]
+    inline_genvar: bool,
     /// Per-qualifying-gate probability of the `task automatic` emit-projection.
     #[arg(long)]
     task_emit_prob: Option<f64>,
@@ -1224,6 +1227,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         // preset / config value with a spurious `false`).
         function_emit_prob: cli.function_emit_prob,
         generate_loop_emit_prob: cli.generate_loop_emit_prob,
+        inline_genvar: cli.inline_genvar.then_some(true),
         task_emit_prob: cli.task_emit_prob,
         cone_function_emit_prob: cli.cone_function_emit_prob,
         multi_output_task_emit_prob: cli.multi_output_task_emit_prob,

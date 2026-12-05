@@ -785,6 +785,11 @@ checks that all four operations survive in each construction strategy.
   [Structured Emission Surfaces](structured-emission.md) for the full
   walk-through.
 
+- `inline_genvar` (`--inline-genvar`, default `false`) places the iterator
+  declaration in each selected single-level or nested generate loop header.
+  The loop probabilities still select which replications use a loop. See
+  [Inline genvar declarations](structured-emission.md#inline-genvar-declarations).
+
 - `task_emit_prob` (the `--task-emit-prob` CLI flag since
   `KNOB-ERGONOMICS-AND-PRESETS.2b.1`, or `--config` JSON; default `0.0` ⇒
   byte-identical; validated `0.0..=1.0`) — the **third richer-structured

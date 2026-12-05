@@ -781,11 +781,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.1 — emit DUT output generate forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Allow inline genvar declarations.`
   Acceptance: `Render applicable generated loops with an inline genvar. Retain the loop's bound, indexing and selected emission contract, and compare the two spellings through normal tool entry points.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. --inline-genvar and JSON inline_genvar change only the declaration placement for generated replication loops. Flat and three-module hierarchical cases at seed 4 each select the single-level loop and the nested loop in separate runs. All four outputs match across CLI/config/MCP, and removing the option recovers the a8836b6f bytes. In Icarus both flat cases match all 128 vectors, and both hierarchical cases match 1024 vectors. Verilator lint and both Yosys synthesis plans pass, and Yosys proves equivalence for all outputs of all four pairs. The census counts six inline declarations and zero in controls. Explicit false and no selected loops preserve the original spelling, and schema 1.42 echoes the field when enabled. The 41 config tests, six canonical exports, historical census replay, pinned hygiene, all-targets and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.2 — declare genvars inline`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.3`
   Status: `pending`
@@ -957,15 +957,15 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4.6.2 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1` | `done` | The census counts forms per module, and the current book records emitted spellings. |
 | 4.6.2.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2` | `done` | All three CLI-generated modules pass the independent reference in both simulators. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e.1` | `done` | DUT generate-if and generate-case output assignments match direct assignments through the supported entry points. |
-| 5.1 | `CAPABILITY-BREADTH-EXPANSION.7e.2` | `pending` | Emit inline genvar declarations. |
-| 5.2 | `CAPABILITY-BREADTH-EXPANSION.7e.3` | `pending` | Emit bare generate constructs. |
-| 5.3 | `CAPABILITY-BREADTH-EXPANSION.7e.4` | `pending` | Emit positional parameter overrides. |
-| 5.4 | `CAPABILITY-BREADTH-EXPANSION.7e.5` | `pending` | Emit non-ANSI port declarations. |
-| 5.5 | `CAPABILITY-BREADTH-EXPANSION.7e.6` | `pending` | Emit implicit, wildcard and positional connections. |
-| 5.6 | `CAPABILITY-BREADTH-EXPANSION.7e.7` | `pending` | Emit instance arrays. |
-| 5.7 | `CAPABILITY-BREADTH-EXPANSION.7e.8` | `pending` | Emit several modules in one file. |
-| 5.8 | `CAPABILITY-BREADTH-EXPANSION.7e.9` | `pending` | Emit gate primitives. |
-| 5.9 | `CAPABILITY-BREADTH-EXPANSION.7e.10` | `pending` | Emit no-port modules. |
+| 5.01 | `CAPABILITY-BREADTH-EXPANSION.7e.2` | `done` | Both loop spellings preserve RTL behavior in flat and hierarchical DUTs. |
+| 5.02 | `CAPABILITY-BREADTH-EXPANSION.7e.3` | `pending` | Emit bare generate constructs. |
+| 5.03 | `CAPABILITY-BREADTH-EXPANSION.7e.4` | `pending` | Emit positional parameter overrides. |
+| 5.04 | `CAPABILITY-BREADTH-EXPANSION.7e.5` | `pending` | Emit non-ANSI port declarations. |
+| 5.05 | `CAPABILITY-BREADTH-EXPANSION.7e.6` | `pending` | Emit implicit, wildcard and positional connections. |
+| 5.06 | `CAPABILITY-BREADTH-EXPANSION.7e.7` | `pending` | Emit instance arrays. |
+| 5.07 | `CAPABILITY-BREADTH-EXPANSION.7e.8` | `pending` | Emit several modules in one file. |
+| 5.08 | `CAPABILITY-BREADTH-EXPANSION.7e.9` | `pending` | Emit gate primitives. |
+| 5.09 | `CAPABILITY-BREADTH-EXPANSION.7e.10` | `pending` | Emit no-port modules. |
 | 5.10 | `CAPABILITY-BREADTH-EXPANSION.7e.11` | `pending` | Emit defparam overrides. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
@@ -1164,6 +1164,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.2` | Four CLI/config/MCP pairs, Icarus, Verilator lint, both Yosys synthesis plans, equivalence and syntax census. | All four pairs are equivalent. The census finds one inline declaration per selected header and zero in controls. The frontier check exposed that 5.10 sorted before 5.2. Fixed-width suffixes restore the declared order. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.1` | Both selector values, six CLI/config/MCP cases, Icarus traces, flipped selector, Verilator lint, both synthesis plans and Yosys equivalence. | Selected arms return the direct values in every case. The flipped selector differs, and the census sees only the requested generate form. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2` | Three untouched CLI outputs against the same 256-pattern reference in Icarus and Verilator, A-priority control and default authored fixture. | Both simulators agree on timing and final stored data. The changed collision priority fails at pattern 4, and the authored mode still passes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1` | Census self-test, combined legacy RTL, both nine-case generated matrices and historical render. | Distinct legacy modules no longer alias their memory IDs. Each generated matrix contains three occurrences of each form. The historical report matches byte for byte. |
@@ -1244,6 +1245,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.2` | `CAPABILITY-BREADTH-EXPANSION.7e.2 — declare genvars inline` | Moves each selected genvar declaration into its matching loop header. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.1` | `CAPABILITY-BREADTH-EXPANSION.7e.1 — emit DUT output generate forms` | Selects original output assignments in named generate-if and generate-case arms. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2` | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2 — test generated memory behavior` | Runs the emitted forms against the shared independent word model. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1` | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1 — count local memory spellings` | Scopes memory spelling counts to a declaring module and records the measured inventory. |

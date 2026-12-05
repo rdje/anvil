@@ -1500,7 +1500,7 @@ for lab, det, gate, src in [
     ("`defparam`", "kw.defparam", "", "no literal"),
     ("`generate...endgenerate`", "gen.region", "generate_loop_emit_prob, nested_generate_loop_emit_prob; lanes always", "sv.rs; lanes"),
     ("`genvar` declared outside the loop", "kw.genvar", "generate_loop_emit_prob, nested_generate_loop_emit_prob", "sv.rs"),
-    ("`for (genvar i...)` inline", "gen.for_inline_genvar", "", "no literal"),
+    ("`for (genvar i...)` inline", "gen.for_inline_genvar", "inline_genvar with a selected generate loop", "sv.rs replication loop renderers"),
     ("Generate `for`", "gen.for_in_region", "generate_loop_emit_prob", "sv.rs"),
     ("Nested generate `for`", "gen.for_nested", "nested_generate_loop_emit_prob", "sv.rs"),
     ("Generate `if`/`else`", "gen.if_in_region", "output_generate_form = if; companion lanes", "sv.rs emit_output_drives; microdesign and frontend generate-if"),

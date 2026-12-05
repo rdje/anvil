@@ -2477,11 +2477,16 @@ fn render_generate_loop_block(
     let x = node_ref(lane, m, names);
     let lw = m.nodes[lane as usize].width();
     let mut s = String::new();
-    writeln!(s, "    genvar {gi};").unwrap();
+    let declaration = if m.inline_genvar {
+        "genvar "
+    } else {
+        writeln!(s, "    genvar {gi};").unwrap();
+        ""
+    };
     writeln!(s, "    generate").unwrap();
     writeln!(
         s,
-        "        for ({gi} = 0; {gi} < {n}; {gi} = {gi} + 1) begin : {label}"
+        "        for ({declaration}{gi} = 0; {gi} < {n}; {gi} = {gi} + 1) begin : {label}"
     )
     .unwrap();
     if lw == 1 {
@@ -2547,17 +2552,22 @@ fn render_nested_generate_loop_block(
     let lw = m.nodes[lane as usize].width() as usize;
     let outer_stride = b * lw;
     let mut s = String::new();
-    writeln!(s, "    genvar {gi};").unwrap();
-    writeln!(s, "    genvar {gj};").unwrap();
+    let declaration = if m.inline_genvar {
+        "genvar "
+    } else {
+        writeln!(s, "    genvar {gi};").unwrap();
+        writeln!(s, "    genvar {gj};").unwrap();
+        ""
+    };
     writeln!(s, "    generate").unwrap();
     writeln!(
         s,
-        "        for ({gi} = 0; {gi} < {a}; {gi} = {gi} + 1) begin : {outer_label}"
+        "        for ({declaration}{gi} = 0; {gi} < {a}; {gi} = {gi} + 1) begin : {outer_label}"
     )
     .unwrap();
     writeln!(
         s,
-        "            for ({gj} = 0; {gj} < {b}; {gj} = {gj} + 1) begin : {inner_label}"
+        "            for ({declaration}{gj} = 0; {gj} < {b}; {gj} = {gj} + 1) begin : {inner_label}"
     )
     .unwrap();
     if lw == 1 {

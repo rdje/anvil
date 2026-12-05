@@ -1345,6 +1345,33 @@ anvil --seed 4 --config base.json
 Flip `nested_generate_loop_emit_prob` back to `0.0` and the output is byte-identical to the
 default lane. The `--nested-generate-loop-emit-prob` CLI flag sets it directly.
 
+### Inline genvar declarations
+
+Use `--inline-genvar` or set `"inline_genvar": true` in the config to
+declare each iterator in its `for` header. The setting is independent of
+loop selection. In a nested loop, the outer and inner `for` each declare
+their own iterator. Names, bounds, block labels and bit indexing are
+the same as with separate module-scope declarations.
+
+<!-- book-test: skip — a forced-knob example that exercises both nested headers -->
+```bash
+anvil --seed 4 --min-width 4 --max-width 8 --min-inputs 3 --max-inputs 5 \
+  --min-outputs 1 --max-outputs 2 --max-depth 3 --flop-prob 0 --constant-prob 0 \
+  --nested-generate-loop-emit-prob 1 --inline-genvar
+```
+
+The generated block begins with these two headers.
+
+```systemverilog
+    generate
+        for (genvar concat_0__ngi = 0; concat_0__ngi < 2; concat_0__ngi = concat_0__ngi + 1) begin : concat_0__ngen
+            for (genvar concat_0__ngj = 0; concat_0__ngj < 2; concat_0__ngj = concat_0__ngj + 1) begin : concat_0__ngen_inner
+                assign concat_0[concat_0__ngi*2 + concat_0__ngj] = eq_0;
+            end
+        end
+    endgenerate
+```
+
 ## Combining the surfaces
 
 Every section above turns on **one** surface. That is how each was designed,

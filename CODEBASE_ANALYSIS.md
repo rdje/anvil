@@ -2890,6 +2890,8 @@ In code (constructors / generator):
   by name and check all of them against the same independent word model.
 - The DUT emitter can place final output assignments in a generate-if or
   generate-case region. A local constant selects the original drives.
+- The single-level and nested replication emitters can declare genvars
+  in the loop headers. Both spellings use the same bounds and indexing.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

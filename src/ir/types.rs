@@ -179,6 +179,8 @@ pub struct Module {
     pub outputs: Vec<Port>,
     /// Elaboration projection for the output assignments.
     pub(crate) output_generate_form: crate::config::OutputGenerateForm,
+    /// Declare generated loop iterators in their `for` headers.
+    pub(crate) inline_genvar: bool,
     pub clock: Option<PortId>,
     /// Clock inputs whose domains sample on the falling edge. All other
     /// declared clocks use the rising edge.

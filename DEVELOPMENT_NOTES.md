@@ -28372,3 +28372,7 @@ one elaboration region. The number of driven outputs selects the arm, so
 the projection needs no RNG draws. The original drivers stay in the
 selected arm, and a zero assignment in the other arm makes wrong
 elaboration visible during comparison.
+
+`inline_genvar` is a rendering choice shared by the single and nested
+replication loops. Each header retains its iterator name, so the existing
+index expressions and elaborated block paths refer to the same values.
