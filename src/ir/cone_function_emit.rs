@@ -180,10 +180,9 @@ fn compute_use_counts(m: &Module) -> Vec<u32> {
     // and the `Fsm` next-state decode), so a node reachable only from here is a
     // real consumer whose declaration must survive.
     for mem in &m.memories {
-        bump(mem.we);
-        bump(mem.waddr);
-        bump(mem.wdata);
-        bump(mem.raddr);
+        for source in mem.sources() {
+            bump(source);
+        }
     }
     for fsm in &m.fsms {
         bump(fsm.sel);
@@ -492,10 +491,12 @@ mod tests {
             addr_width: 2,
             data_width: 4,
             kind: MemKind::SinglePort,
-            we: 0,
-            waddr: 1,
-            wdata: 3, // <- the would-be cone interior
-            raddr: 1,
+            write_ports: vec![crate::ir::MemoryWritePort {
+                enable: 0,
+                address: 1,
+                data: 3, // <- the would-be cone interior
+            }],
+            read_addresses: vec![1],
         });
 
         assert_eq!(

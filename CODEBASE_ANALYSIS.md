@@ -2855,6 +2855,10 @@ In code (constructors / generator):
 - Canonical module signatures include memory input bindings and FSM
   transition and output tables. Structural dedup keeps distinct state
   definitions in those cases.
+- Memory write ports carry their enable, address and data bindings.
+  Read addresses are ordered by slot, and memory read leaves and proof
+  endpoints carry that slot. Compaction and projection traverse the port
+  sources through the memory record.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

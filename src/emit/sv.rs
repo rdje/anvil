@@ -265,13 +265,15 @@ fn to_sv_with_modules(
             depth - 1
         )
         .unwrap();
-        writeln!(
-            out,
-            "    logic {} {};",
-            width_decl(mem.data_width),
-            memrd_name(mem.id)
-        )
-        .unwrap();
+        for read_port in 0..mem.read_addresses.len() {
+            writeln!(
+                out,
+                "    logic {} {};",
+                width_decl(mem.data_width),
+                memrd_name(mem.id, read_port as u32)
+            )
+            .unwrap();
+        }
     }
     if !m.memories.is_empty() {
         writeln!(out).unwrap();
@@ -920,25 +922,18 @@ fn to_sv_with_modules(
         let clk = port_name(m, clock);
         let edge = clock_edge(m, clock);
         for mem in &m.memories {
-            let we = node_ref(mem.we, m, &names);
-            let waddr = node_ref(mem.waddr, m, &names);
-            let wdata = node_ref(mem.wdata, m, &names);
-            let raddr = node_ref(mem.raddr, m, &names);
             writeln!(out, "    always_ff @({edge} {clk}) begin").unwrap();
-            writeln!(
-                out,
-                "        if ({}) mem_{}[{}] <= {};",
-                we, mem.id, waddr, wdata
-            )
-            .unwrap();
-            writeln!(
-                out,
-                "        {} <= mem_{}[{}];",
-                memrd_name(mem.id),
-                mem.id,
-                raddr
-            )
-            .unwrap();
+            for port in &mem.write_ports {
+                let we = node_ref(port.enable, m, &names);
+                let waddr = node_ref(port.address, m, &names);
+                let wdata = node_ref(port.data, m, &names);
+                writeln!(out, "        if ({we}) mem_{}[{waddr}] <= {wdata};", mem.id).unwrap();
+            }
+            for (read_port, &address) in mem.read_addresses.iter().enumerate() {
+                let raddr = node_ref(address, m, &names);
+                let result = memrd_name(mem.id, read_port as u32);
+                writeln!(out, "        {result} <= mem_{}[{raddr}];", mem.id).unwrap();
+            }
             writeln!(out, "    end").unwrap();
             writeln!(out).unwrap();
         }
@@ -1241,10 +1236,13 @@ fn flop_name(id: u32) -> String {
     format!("flop_{}", id)
 }
 
-/// Phase 6: the registered read-data signal of `Memory` `id`
-/// (the `Node::MemRead` leaf). Stable per memory.
-fn memrd_name(id: crate::ir::MemId) -> String {
-    format!("memrd_{}", id)
+/// Signal name for a memory read port. The first port keeps the legacy name.
+fn memrd_name(id: crate::ir::MemId, read_port: crate::ir::MemReadPortId) -> String {
+    if read_port == 0 {
+        format!("memrd_{id}")
+    } else {
+        format!("memrd_{id}_{read_port}")
+    }
 }
 
 /// Phase 6 (`PHASE-6-ADVANCED-MOTIFS.3`): the registered Moore-output
@@ -1461,7 +1459,7 @@ fn node_ref(id: NodeId, m: &Module, names: &[Option<String>]) -> String {
             .clone(),
         Node::Constant { width, value } => const_literal(*width, *value),
         Node::FlopQ { flop, .. } => flop_name(*flop),
-        Node::MemRead { mem, .. } => memrd_name(*mem),
+        Node::MemRead { mem, read_port, .. } => memrd_name(*mem, *read_port),
         Node::FsmOut { fsm, .. } => fsm_out_name(*fsm),
         Node::InstanceOutput { .. } => names[id as usize]
             .clone()

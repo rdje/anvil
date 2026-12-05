@@ -650,11 +650,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.2b — hash memory and FSM definitions`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Represent memory ports and read endpoints in the IR.`
   Acceptance: `Keep ordered port identities and complete source traversal through validation, compaction, dependencies, emission and signatures. Keep existing single-port and simple-dual-port generated RTL and random draws byte-identical.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Memory carries ordered MemoryWritePort bindings and read addresses. Each MemRead has a read port slot through validation, structural and semantic leaf identities, virtual dependencies and emission. Port sources are traversed in compaction, cone projection and module signatures. Validation rejects absent read slots and malformed port counts. All 19 memory-related Rust tests pass. Across the three construction strategies, 15 default, legacy-memory and hierarchy cases match 04123f9d in emitted RTL and full CLI introspection. Nine real MCP memory_provenance reports match, covering both legacy kinds. The six canonical exports, pinned hygiene, all-targets and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.2 — represent ordered memory ports`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.3`
   Status: `pending`
@@ -792,7 +792,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4 | `CAPABILITY-BREADTH-EXPANSION.7d.1` | `done` | The authored reference establishes timing, collision and inference contracts for all three forms. |
 | 4.0.1 | `CAPABILITY-BREADTH-EXPANSION.7d.2a` | `done` | Memory and FSM sources stay valid after dense node compaction. |
 | 4.0.2 | `CAPABILITY-BREADTH-EXPANSION.7d.2b` | `done` | The structural signatures distinguish state definitions with different bindings or tables. |
-| 4.1 | `CAPABILITY-BREADTH-EXPANSION.7d.2` | `pending` | Generalize the existing IR port representation with byte-stable output. |
+| 4.1 | `CAPABILITY-BREADTH-EXPANSION.7d.2` | `done` | Ordered ports retain legacy RTL, signatures and provenance output. |
 | 4.2 | `CAPABILITY-BREADTH-EXPANSION.7d.3` | `pending` | Implement and validate asynchronous reads. |
 | 4.3 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `pending` | Implement and validate byte-masked writes. |
 | 4.4 | `CAPABILITY-BREADTH-EXPANSION.7d.5` | `pending` | Implement and validate two full ports. |
@@ -996,6 +996,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.2` | Memory-related tests, malformed ports, legacy CLI and MCP comparisons, canonical exports and mdBook. | Fifteen CLI cases and nine MCP provenance cases match the previous commit. Both legacy port shapes keep slot-zero emission. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.2b` | Valid authored hierarchy pairs through public metrics and dedup, identical-definition controls, 19 Rust tests and six canonical exports. | Distinct state definitions keep their own instance targets, and identical definitions still merge. The canonical exports match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.2a` | Standalone API reproduction, pre-fix and post-fix Rust checks, unused outputs, 12 generated controls, six canonical exports and the memory pipeline check. | Both authored forms validate and retain identical RTL through compaction. All generated controls match the prior build. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.1` | Shared authored reference in both simulators, three altered controls, Yosys memory inference, both synthesis plans and Verilator lint. | All 256 defined combinations agree. Each control fails as expected. All three top modules infer one memory with the expected port timing and enable groups. |
@@ -1063,6 +1064,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.2` | `CAPABILITY-BREADTH-EXPANSION.7d.2 — represent ordered memory ports` | Uses first-class write bindings and read slot identities. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.2b` | `CAPABILITY-BREADTH-EXPANSION.7d.2b — hash memory and FSM definitions` | Includes live state configuration in canonical structural signatures. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.2a` | `CAPABILITY-BREADTH-EXPANSION.7d.2a — preserve compacted state inputs` | Keeps retained memory and FSM sources reachable and remaps their node IDs. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.1` | `CAPABILITY-BREADTH-EXPANSION.7d.1 — define memory port contracts` | Records the timing, mask and collision rules and a hand-authored reference. |

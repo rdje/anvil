@@ -649,12 +649,18 @@ sessions.
   **memory-inference pattern**. Stresses memory-inference
   heuristics in synthesizers (SRAM vs flops, single-port vs
   dual-port). **Delivered (Phase 6, 2026-05-18).** Implemented as a
-  first-class `Memory` block (additive, `Default`-empty
-  `Module.memories`) whose registered read enters the gate graph
-  *only* through an opaque `Node::MemRead` leaf — a sibling to
-  `FlopQ` that is never CSE'd or factorized. Each retained memory keeps
-  its `we`, `waddr`, `wdata` and `raddr` source cones through compaction,
-  including when its read output has no consumer.
+  first-class `Memory` block in `Module.memories`. A `MemoryWritePort`
+  holds the enable, address and data node IDs for one write port.
+  `Memory::read_addresses` holds the read address IDs in port order.
+  A registered `Node::MemRead` is an opaque leaf identified by its
+  memory ID and read slot. Each retained memory keeps its port sources
+  through compaction, including when its read output has no consumer.
+
+  A simple-dual-port memory with an eight-bit word can bind one
+  `MemoryWritePort { enable: we, address: waddr, data: wdata }` and
+  set `read_addresses` to `vec![raddr]`. Its output leaf is
+  `Node::MemRead { mem: 0, read_port: 0, width: 8 }` for memory zero.
+  Validation checks the port count, read slot and each source width.
 
   The emitter
   renders the empirically-validated synchronous-write /

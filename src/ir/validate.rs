@@ -181,6 +181,12 @@ pub enum ValidateError {
     },
     #[error("MemRead node {node} references undefined memory {mem}")]
     DanglingMemRead { node: NodeId, mem: crate::ir::MemId },
+    #[error("MemRead node {node} references undefined read port {read_port} of memory {mem}")]
+    UndefinedMemoryReadPort {
+        node: NodeId,
+        mem: crate::ir::MemId,
+        read_port: crate::ir::MemReadPortId,
+    },
     #[error("MemRead node {node} width {got} != memory {mem} data_width {expected}")]
     MemReadWidthMismatch {
         node: NodeId,
@@ -458,8 +464,7 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
         }
     }
 
-    // 5b. Phase 6: every Memory is well-formed and every MemRead
-    // resolves to a declared memory at the right width.
+    // 5b. Validate memory port bindings and the read endpoint of each MemRead.
     let node_w = |id: NodeId| -> Option<u32> { m.nodes.get(id as usize).map(|n| n.width()) };
     for (slot, mem) in m.memories.iter().enumerate() {
         if mem.id as usize != slot {
@@ -474,12 +479,24 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
                 reason: "addr_width and data_width must be >= 1",
             });
         }
-        for (field, src, expected) in [
-            ("we", mem.we, 1u32),
-            ("waddr", mem.waddr, mem.addr_width),
-            ("wdata", mem.wdata, mem.data_width),
-            ("raddr", mem.raddr, mem.addr_width),
-        ] {
+        if mem.write_ports.len() != 1 || mem.read_addresses.len() != 1 {
+            return Err(ValidateError::BadMemory {
+                mem: mem.id,
+                reason: "memory kind requires one write port and one read port",
+            });
+        }
+        let writes = mem.write_ports.iter().flat_map(|port| {
+            [
+                ("we", port.enable, 1),
+                ("waddr", port.address, mem.addr_width),
+                ("wdata", port.data, mem.data_width),
+            ]
+        });
+        let reads = mem
+            .read_addresses
+            .iter()
+            .map(|&address| ("raddr", address, mem.addr_width));
+        for (field, src, expected) in writes.chain(reads) {
             let Some(w) = node_w(src) else {
                 return Err(ValidateError::UndefinedMemoryNode {
                     mem: mem.id,
@@ -497,7 +514,9 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
                 });
             }
         }
-        if matches!(mem.kind, crate::ir::MemKind::SinglePort) && mem.raddr != mem.waddr {
+        if matches!(mem.kind, crate::ir::MemKind::SinglePort)
+            && mem.read_addresses[0] != mem.write_ports[0].address
+        {
             return Err(ValidateError::BadMemory {
                 mem: mem.id,
                 reason: "SinglePort memory must share one address (raddr == waddr)",
@@ -505,13 +524,25 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
         }
     }
     for (node_id, node) in m.nodes.iter().enumerate() {
-        if let Node::MemRead { mem, width } = node {
+        if let Node::MemRead {
+            mem,
+            read_port,
+            width,
+        } = node
+        {
             let Some(owner) = m.memories.get(*mem as usize) else {
                 return Err(ValidateError::DanglingMemRead {
                     node: node_id as NodeId,
                     mem: *mem,
                 });
             };
+            if (*read_port as usize) >= owner.read_addresses.len() {
+                return Err(ValidateError::UndefinedMemoryReadPort {
+                    node: node_id as NodeId,
+                    mem: *mem,
+                    read_port: *read_port,
+                });
+            }
             if owner.data_width != *width {
                 return Err(ValidateError::MemReadWidthMismatch {
                     node: node_id as NodeId,

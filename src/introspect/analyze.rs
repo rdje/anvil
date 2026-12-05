@@ -1449,23 +1449,24 @@ fn memory_provenance_with(
     mems.sort_by_key(|mem| mem.id); // deterministic, independent of vec order
 
     let make = |mem: &Memory| -> MemoryProvenance {
-        let port_cone = |label: &str, node: NodeId| {
-            build_cone(m, format!("mem:{}.{}", mem.id, label), Some(node), fmt)
+        let port_cone = |label: &str, node: Option<NodeId>| {
+            build_cone(m, format!("mem:{}.{}", mem.id, label), node, fmt)
         };
         let kind = match mem.kind {
             MemKind::SinglePort => "single_port",
             MemKind::SimpleDualPort => "simple_dual_port",
         };
+        let write = mem.write_ports.first();
         MemoryProvenance {
             mem: mem.id,
             addr_width: mem.addr_width,
             data_width: mem.data_width,
             kind: kind.to_string(),
             single_port: matches!(mem.kind, MemKind::SinglePort),
-            read_addr_support: port_cone("raddr", mem.raddr),
-            write_addr_support: port_cone("waddr", mem.waddr),
-            write_data_support: port_cone("wdata", mem.wdata),
-            write_enable_support: port_cone("we", mem.we),
+            read_addr_support: port_cone("raddr", mem.read_addresses.first().copied()),
+            write_addr_support: port_cone("waddr", write.map(|port| port.address)),
+            write_data_support: port_cone("wdata", write.map(|port| port.data)),
+            write_enable_support: port_cone("we", write.map(|port| port.enable)),
         }
     };
 
@@ -2726,7 +2727,14 @@ fn node_ref_of(m: &Module, id: NodeId, fmt: &dyn Fn(InstanceId, PortId) -> Strin
             (node_kind_str(node), input_port_name(m, *port))
         }
         Some(node @ Node::FlopQ { flop, .. }) => (node_kind_str(node), format!("flop:{flop}")),
-        Some(node @ Node::MemRead { mem, .. }) => (node_kind_str(node), format!("mem:{mem}")),
+        Some(node @ Node::MemRead { mem, read_port, .. }) => {
+            let name = if *read_port == 0 {
+                format!("mem:{mem}")
+            } else {
+                format!("mem:{mem}.{read_port}")
+            };
+            (node_kind_str(node), name)
+        }
         Some(node @ Node::FsmOut { fsm, .. }) => (node_kind_str(node), format!("fsm:{fsm}")),
         Some(node @ Node::InstanceOutput { instance, port, .. }) => {
             (node_kind_str(node), fmt(*instance, *port))
@@ -3333,7 +3341,11 @@ mod tests {
         m.inputs.push(port(0, "a", 8, Direction::In));
         m.outputs.push(port(1, "y", 8, Direction::Out));
         m.nodes.push(Node::PrimaryInput { port: 0, width: 8 }); // 0 = a
-        m.nodes.push(Node::MemRead { mem: 0, width: 8 }); // 1 = opaque mem read
+        m.nodes.push(Node::MemRead {
+            mem: 0,
+            read_port: 0,
+            width: 8,
+        }); // 1 = opaque mem read
         m.nodes.push(Node::Gate {
             op: crate::ir::GateOp::Xor,
             operands: vec![0, 1],
@@ -4431,10 +4443,12 @@ mod tests {
             addr_width: 4,
             data_width: 8,
             kind: MemKind::SimpleDualPort,
-            we: 4,    // constant ⇒ empty support
-            waddr: 1, // wa
-            wdata: 5, // wd ^ Q0
-            raddr: 0, // ra
+            write_ports: vec![crate::ir::MemoryWritePort {
+                enable: 4,  // constant ⇒ empty support
+                address: 1, // wa
+                data: 5,    // wd ^ Q0
+            }],
+            read_addresses: vec![0], // ra
         });
         m
     }
@@ -4499,10 +4513,12 @@ mod tests {
             addr_width: 4,
             data_width: 8,
             kind: MemKind::SinglePort,
-            we: 2,
-            waddr: 0, // shared with raddr
-            wdata: 1,
-            raddr: 0, // SAME node as waddr
+            write_ports: vec![crate::ir::MemoryWritePort {
+                enable: 2,
+                address: 0, // shared with raddr
+                data: 1,
+            }],
+            read_addresses: vec![0], // SAME node as waddr
         });
 
         let mp = &module_memory_provenance(&m, None).memory_provenance[0];
@@ -4559,10 +4575,12 @@ mod tests {
             addr_width: 4,
             data_width: 8,
             kind: MemKind::SinglePort,
-            we: 2,
-            waddr: 0,
-            wdata: 1,
-            raddr: 0,
+            write_ports: vec![crate::ir::MemoryWritePort {
+                enable: 2,
+                address: 0,
+                data: 1,
+            }],
+            read_addresses: vec![0],
         };
         // Pushed out of order (1 before 0) to prove ascending-id emission.
         m.memories.push(mk(1));
@@ -4652,10 +4670,12 @@ mod tests {
             addr_width: 4,
             data_width: 8,
             kind: MemKind::SimpleDualPort,
-            we: 2,
-            waddr: 1, // u0.o
-            wdata: 0, // d
-            raddr: 1, // u0.o
+            write_ports: vec![crate::ir::MemoryWritePort {
+                enable: 2,
+                address: 1, // u0.o
+                data: 0,    // d
+            }],
+            read_addresses: vec![1], // u0.o
         });
 
         let design = Design {
@@ -5107,7 +5127,11 @@ mod tests {
         };
         m.outputs.push(port(0, "y", 8, Direction::Out));
         m.nodes.push(Node::Constant { width: 8, value: 5 }); // 0
-        m.nodes.push(Node::MemRead { mem: 2, width: 8 }); // 1
+        m.nodes.push(Node::MemRead {
+            mem: 2,
+            read_port: 0,
+            width: 8,
+        }); // 1
         m.nodes.push(Node::FsmOut { fsm: 4, width: 8 }); // 2
         m.nodes.push(Node::Gate {
             op: crate::ir::GateOp::Add,

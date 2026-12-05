@@ -8,7 +8,7 @@ use super::{
 };
 use crate::config::{Config, ConstructionStrategy};
 use crate::ir::{
-    DepSet, Direction, Fsm, FsmEncoding, GateOp, KnobId, MemKind, Memory, Module,
+    DepSet, Direction, Fsm, FsmEncoding, GateOp, KnobId, MemKind, Memory, MemoryWritePort, Module,
     ModuleInterfaceProfile, Node, NodeId, Port, PortId, ResetKind,
 };
 use rand::seq::SliceRandom;
@@ -231,14 +231,17 @@ fn build_memory_leaf(g: &mut Generator, index: u64) -> Module {
         addr_width,
         data_width,
         kind,
-        we,
-        waddr,
-        wdata,
-        raddr,
+        write_ports: vec![MemoryWritePort {
+            enable: we,
+            address: waddr,
+            data: wdata,
+        }],
+        read_addresses: vec![raddr],
     });
     let rd = m.nodes.len() as NodeId;
     m.nodes.push(Node::MemRead {
         mem: 0,
+        read_port: 0,
         width: data_width,
     });
     m.drives.push((out_id, rd));

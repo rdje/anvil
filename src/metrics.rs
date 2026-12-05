@@ -2632,7 +2632,9 @@ fn node_deps(module: &Module, node_id: NodeId) -> crate::ir::DepSet {
     match &module.nodes[node_id as usize] {
         Node::PrimaryInput { port, .. } => crate::ir::DepSet::from_port(*port),
         Node::FlopQ { flop, .. } => crate::ir::DepSet::from_flop_virtual(*flop),
-        Node::MemRead { mem, .. } => crate::ir::DepSet::from_mem_virtual(*mem),
+        Node::MemRead { mem, read_port, .. } => {
+            crate::ir::DepSet::from_mem_virtual(*mem, *read_port)
+        }
         Node::FsmOut { fsm, .. } => crate::ir::DepSet::from_fsm_virtual(*fsm),
         Node::InstanceOutput { instance, port, .. } => {
             crate::ir::DepSet::from_instance_output_virtual(*instance, *port)
@@ -3581,10 +3583,18 @@ pub(crate) fn canonical_module_signature(module: &Module) -> u64 {
                 h = fnv1a_64_u32(h, wsig(*width));
                 h = fnv1a_64_extend(h, &value.to_le_bytes());
             }
-            Node::MemRead { mem, width } => {
+            Node::MemRead {
+                mem,
+                read_port,
+                width,
+            } => {
                 h = fnv1a_64_u32(h, 6);
                 h = fnv1a_64_u32(h, *mem);
                 h = fnv1a_64_u32(h, wsig(*width));
+                if *read_port != 0 {
+                    h = fnv1a_64_extend(h, b"memory read port");
+                    h = fnv1a_64_u32(h, *read_port);
+                }
             }
             Node::FsmOut { fsm, width } => {
                 h = fnv1a_64_u32(h, 7);
@@ -3695,7 +3705,7 @@ pub(crate) fn canonical_module_signature(module: &Module) -> u64 {
             h = fnv1a_64_u32(h, mem.kind as u32);
             h = fnv1a_64_u32(h, mem.addr_width);
             h = fnv1a_64_u32(h, mem.data_width);
-            for source in [mem.we, mem.waddr, mem.wdata, mem.raddr] {
+            for source in mem.sources() {
                 h = fnv1a_64_u32(h, source);
             }
         }
@@ -5436,10 +5446,12 @@ mod tests {
                 addr_width: 2,
                 data_width: 8,
                 kind: crate::ir::MemKind::SimpleDualPort,
-                we: 0,
-                waddr: 0,
-                wdata: 0,
-                raddr: 0,
+                write_ports: vec![crate::ir::MemoryWritePort {
+                    enable: 0,
+                    address: 0,
+                    data: 0,
+                }],
+                read_addresses: vec![0],
             });
         }
         assert_eq!(compute(&m).num_memories, 2);

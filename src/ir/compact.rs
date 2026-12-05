@@ -186,6 +186,7 @@ enum StructuralNodeShape {
     },
     MemRead {
         mem: crate::ir::MemId,
+        read_port: crate::ir::MemReadPortId,
         width: u32,
     },
     FsmOut {
@@ -234,6 +235,7 @@ enum LeafEndpoint {
     },
     MemRead {
         mem: crate::ir::MemId,
+        read_port: crate::ir::MemReadPortId,
         width: u32,
     },
     FsmOut {
@@ -299,8 +301,13 @@ fn structural_node_sig_id(
             flop: canonical_flop_endpoint(*flop, quotient),
             width: *width,
         }),
-        Node::MemRead { mem, width } => ctx.intern(StructuralNodeShape::MemRead {
+        Node::MemRead {
+            mem,
+            read_port,
+            width,
+        } => ctx.intern(StructuralNodeShape::MemRead {
             mem: *mem,
+            read_port: *read_port,
             width: *width,
         }),
         Node::FsmOut { fsm, width } => ctx.intern(StructuralNodeShape::FsmOut {
@@ -381,8 +388,13 @@ fn collect_leaf_endpoints(
             flop: canonical_flop_endpoint(*flop, quotient),
             width: *width,
         }]),
-        Node::MemRead { mem, width } => BTreeSet::from([LeafEndpoint::MemRead {
+        Node::MemRead {
+            mem,
+            read_port,
+            width,
+        } => BTreeSet::from([LeafEndpoint::MemRead {
             mem: *mem,
+            read_port: *read_port,
             width: *width,
         }]),
         Node::FsmOut { fsm, width } => BTreeSet::from([LeafEndpoint::FsmOut {
@@ -522,9 +534,14 @@ fn evaluate_node_under_assignment(
             let offset = endpoint_offsets[&endpoint];
             (assignment >> offset) & bitmask(*width)
         }
-        Node::MemRead { mem, width } => {
+        Node::MemRead {
+            mem,
+            read_port,
+            width,
+        } => {
             let endpoint = LeafEndpoint::MemRead {
                 mem: *mem,
+                read_port: *read_port,
                 width: *width,
             };
             let offset = endpoint_offsets[&endpoint];
@@ -1594,8 +1611,13 @@ fn build_combined_module(a: &Module, b: &Module) -> Module {
                 port: *port,
                 width: *width,
             },
-            Node::MemRead { mem, width } => Node::MemRead {
+            Node::MemRead {
+                mem,
+                read_port,
+                width,
+            } => Node::MemRead {
                 mem: *mem,
+                read_port: *read_port,
                 width: *width,
             },
             Node::FsmOut { fsm, width } => Node::FsmOut {
@@ -1897,10 +1919,9 @@ pub fn merge_equivalent_fsms(m: &mut Module) -> u32 {
         rewrite_flop_from_partial_map(flop, &fsm_out_node_remap);
     }
     for mem in &mut m.memories {
-        rewrite_node_id_if_mapped(&mut mem.we, &fsm_out_node_remap);
-        rewrite_node_id_if_mapped(&mut mem.waddr, &fsm_out_node_remap);
-        rewrite_node_id_if_mapped(&mut mem.wdata, &fsm_out_node_remap);
-        rewrite_node_id_if_mapped(&mut mem.raddr, &fsm_out_node_remap);
+        for source in mem.sources_mut() {
+            rewrite_node_id_if_mapped(source, &fsm_out_node_remap);
+        }
     }
 
     rebuild_instance_tables(m);
@@ -2379,7 +2400,7 @@ pub fn compact_node_ids(m: &mut Module) -> u32 {
     }
     // Memories and FSMs are retained even without a live read or output.
     for mem in &m.memories {
-        for source in [mem.we, mem.waddr, mem.wdata, mem.raddr] {
+        for source in mem.sources() {
             mark_node(source, &mut reachable, &mut stack);
         }
     }
@@ -2504,7 +2525,7 @@ pub fn compact_node_ids(m: &mut Module) -> u32 {
                 flop: old_flop_to_new[flop as usize],
                 width,
             },
-            Node::MemRead { mem, width } => Node::MemRead { mem, width },
+            node @ Node::MemRead { .. } => node,
             Node::FsmOut { fsm, width } => Node::FsmOut { fsm, width },
             Node::InstanceOutput {
                 instance,
@@ -2548,7 +2569,7 @@ pub fn compact_node_ids(m: &mut Module) -> u32 {
         }
     }
     for mem in &mut m.memories {
-        for source in [&mut mem.we, &mut mem.waddr, &mut mem.wdata, &mut mem.raddr] {
+        for source in mem.sources_mut() {
             *source = remap(*source, &old_to_new);
         }
     }
@@ -4133,7 +4154,7 @@ mod tests {
                 DepSet::from_instance_output_virtual(*instance, *port)
             }
             Node::FlopQ { flop, .. } => DepSet::from_flop_virtual(*flop),
-            Node::MemRead { mem, .. } => DepSet::from_mem_virtual(*mem),
+            Node::MemRead { mem, read_port, .. } => DepSet::from_mem_virtual(*mem, *read_port),
             Node::FsmOut { fsm, .. } => DepSet::from_fsm_virtual(*fsm),
             Node::Gate { deps, .. } => deps.clone(),
         }
@@ -7444,7 +7465,7 @@ mod tests {
     /// the `rdata` output. `wdata` is driven through a gate cone so a
     /// reachability regression would visibly strip it.
     fn memory_leaf(aw: u32, dw: u32, kind: crate::ir::MemKind) -> Module {
-        use crate::ir::{Direction, MemKind, Memory, Port};
+        use crate::ir::{Direction, MemKind, Memory, MemoryWritePort, Port};
         let mut m = Module {
             name: "mem_leaf".into(),
             clock: Some(0),
@@ -7497,14 +7518,17 @@ mod tests {
             addr_width: aw,
             data_width: dw,
             kind,
-            we,
-            waddr,
-            wdata,
-            raddr: waddr_for,
+            write_ports: vec![MemoryWritePort {
+                enable: we,
+                address: waddr,
+                data: wdata,
+            }],
+            read_addresses: vec![waddr_for],
         });
         let rd = m.nodes.len() as NodeId;
         m.nodes.push(Node::MemRead {
             mem: mem_id,
+            read_port: 0,
             width: dw,
         });
         m.drives.push((7, rd));
@@ -7541,13 +7565,40 @@ mod tests {
     }
 
     #[test]
+    fn memory_reads_validate_their_port_slot() {
+        use crate::ir::validate::ValidateError;
+
+        let mut m = memory_leaf(4, 8, crate::ir::MemKind::SimpleDualPort);
+        let read = m.drives[0].1;
+        m.nodes[read as usize] = Node::MemRead {
+            mem: 0,
+            read_port: 1,
+            width: 8,
+        };
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::UndefinedMemoryReadPort {
+                node,
+                mem: 0,
+                read_port: 1,
+            }) if node == read
+        ));
+
+        m.memories[0].write_ports.clear();
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::BadMemory { mem: 0, .. })
+        ));
+    }
+
+    #[test]
     fn memread_keeps_memory_source_cones_through_compaction() {
         let mut m = memory_leaf(4, 8, crate::ir::MemKind::SimpleDualPort);
         // Put a dead node before the write-data gate so its id must change.
-        let address = m.memories[0].raddr as usize;
+        let address = m.memories[0].read_addresses[0] as usize;
         let address_node =
             std::mem::replace(&mut m.nodes[address], Node::Constant { width: 4, value: 0 });
-        m.memories[0].raddr = m.nodes.len() as NodeId;
+        m.memories[0].read_addresses[0] = m.nodes.len() as NodeId;
         m.nodes.push(address_node);
 
         for read_is_used in [true, false] {
@@ -7558,13 +7609,13 @@ mod tests {
             }
             validate(&module).expect("authored memory must validate before compaction");
             let before = crate::emit::to_sv(&module);
-            let old_write_data = module.memories[0].wdata;
+            let old_write_data = module.memories[0].write_ports[0].data;
             assert_eq!(
                 compact_node_ids(&mut module),
                 if read_is_used { 1 } else { 2 }
             );
             validate(&module).expect("memory sources must still resolve after compaction");
-            assert_ne!(module.memories[0].wdata, old_write_data);
+            assert_ne!(module.memories[0].write_ports[0].data, old_write_data);
             assert_eq!(crate::emit::to_sv(&module), before);
         }
     }
@@ -7594,20 +7645,15 @@ mod tests {
         let mut two = memory_leaf(4, 8, crate::ir::MemKind::SimpleDualPort);
         let m1 = two.memories.len() as crate::ir::MemId;
         // a second independent memory reusing the same source nodes
-        let src = &two.memories[0];
-        let (we, wa, wd, ra) = (src.we, src.waddr, src.wdata, src.raddr);
-        two.memories.push(crate::ir::Memory {
-            id: m1,
-            addr_width: 4,
-            data_width: 8,
-            kind: crate::ir::MemKind::SimpleDualPort,
-            we,
-            waddr: wa,
-            wdata: wd,
-            raddr: ra,
-        });
+        let mut second = two.memories[0].clone();
+        second.id = m1;
+        two.memories.push(second);
         let rd1 = two.nodes.len() as NodeId;
-        two.nodes.push(Node::MemRead { mem: m1, width: 8 });
+        two.nodes.push(Node::MemRead {
+            mem: m1,
+            read_port: 0,
+            width: 8,
+        });
         two.outputs.push(crate::ir::Port {
             id: 8,
             name: "rdata1".into(),
@@ -7635,20 +7681,15 @@ mod tests {
         m.factorization_level = FactorizationLevel::EGraph;
 
         let m1 = m.memories.len() as crate::ir::MemId;
-        let src = &m.memories[0];
-        let (we, waddr, wdata, raddr) = (src.we, src.waddr, src.wdata, src.raddr);
-        m.memories.push(crate::ir::Memory {
-            id: m1,
-            addr_width: src.addr_width,
-            data_width: src.data_width,
-            kind: src.kind,
-            we,
-            waddr,
-            wdata,
-            raddr,
-        });
+        let mut second = m.memories[0].clone();
+        second.id = m1;
+        m.memories.push(second);
         let rd1 = m.nodes.len() as NodeId;
-        m.nodes.push(Node::MemRead { mem: m1, width: 8 });
+        m.nodes.push(Node::MemRead {
+            mem: m1,
+            read_port: 0,
+            width: 8,
+        });
         m.outputs.push(crate::ir::Port {
             id: 8,
             name: "rdata1".into(),

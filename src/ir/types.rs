@@ -27,6 +27,8 @@ pub type PortId = u32;
 pub type NodeId = u32;
 pub type FlopId = u32;
 pub type MemId = u32;
+/// Slot of a read port within a memory.
+pub type MemReadPortId = u32;
 /// Phase 6 (`PHASE-6-ADVANCED-MOTIFS.3`): identity of a generated-encoding
 /// FSM block, sibling to [`MemId`]/[`FlopId`].
 pub type FsmId = u32;
@@ -873,28 +875,45 @@ pub enum MemKind {
     SimpleDualPort,
 }
 
-/// A first-class inferrable-memory block (`PHASE-6-ADVANCED-MOTIFS.2`).
-/// Clocked by the module's shared `clk` (single-clock discipline);
-/// emitted as the `.1`-validated synchronous-write / synchronous-read
-/// template Yosys infers as `$mem_v2`. The write/read address and
-/// write-data inputs are real generated cones (`NodeId`s, dependency
-/// tracked + validated); the registered read output is exposed as the
-/// opaque `Node::MemRead` leaf, never folded into the expression graph.
+/// Input bindings of one clocked write port.
+#[derive(Debug, Clone)]
+pub struct MemoryWritePort {
+    /// Write-enable source (width 1).
+    pub enable: NodeId,
+    /// Write address source (width `addr_width`).
+    pub address: NodeId,
+    /// Write data source (width `data_width`).
+    pub data: NodeId,
+}
+
+/// A first-class inferrable memory. The module supplies the write clock.
+/// A [`Node::MemRead`] refers to one slot of the memory's read interface.
 #[derive(Debug, Clone)]
 pub struct Memory {
     pub id: MemId,
     pub addr_width: u32,
     pub data_width: u32,
     pub kind: MemKind,
-    /// Write-enable source (width 1).
-    pub we: NodeId,
-    /// Write address source (width `addr_width`).
-    pub waddr: NodeId,
-    /// Write data source (width `data_width`).
-    pub wdata: NodeId,
-    /// Read address source (width `addr_width`). For `SinglePort`
-    /// this is the same node as `waddr` (one shared address).
-    pub raddr: NodeId,
+    /// Ordered write ports. The memory kind specifies their count.
+    pub write_ports: Vec<MemoryWritePort>,
+    /// Read address source for each read port, in port order.
+    pub read_addresses: Vec<NodeId>,
+}
+
+impl Memory {
+    pub(crate) fn sources(&self) -> impl Iterator<Item = NodeId> + '_ {
+        self.write_ports
+            .iter()
+            .flat_map(|port| [port.enable, port.address, port.data])
+            .chain(self.read_addresses.iter().copied())
+    }
+
+    pub(crate) fn sources_mut(&mut self) -> impl Iterator<Item = &mut NodeId> {
+        self.write_ports
+            .iter_mut()
+            .flat_map(|port| [&mut port.enable, &mut port.address, &mut port.data])
+            .chain(&mut self.read_addresses)
+    }
 }
 
 /// Generated state encoding for an [`Fsm`] (`PHASE-6-ADVANCED-MOTIFS.3`).
@@ -1002,13 +1021,11 @@ pub enum Node {
         flop: FlopId,
         width: u32,
     },
-    /// Registered read output of a `Memory` block
-    /// (`PHASE-6-ADVANCED-MOTIFS.2`). An **opaque leaf**, exactly like
-    /// `FlopQ`: identity-by-instance (the `MemId`), never merged by
-    /// CSE / never an expression — the clock edge breaks the
-    /// combinational path. `width == Memory.data_width`.
+    /// Registered memory read, identified by memory instance and read slot.
+    /// Its width matches `Memory::data_width`.
     MemRead {
         mem: MemId,
+        read_port: MemReadPortId,
         width: u32,
     },
     /// Registered Moore output of an `Fsm` block
@@ -1304,10 +1321,8 @@ impl Flop {
 enum DepAtom {
     Port(PortId),
     FlopVirtual(FlopId),
-    /// Virtual endpoint for a `Memory` block's registered read
-    /// (`Node::MemRead`), keyed by `MemId` so distinct memories'
-    /// reads are distinct leaf endpoints — like `FlopVirtual`.
-    MemVirtual(MemId),
+    /// Virtual endpoint for a registered read of a specific memory port.
+    MemVirtual(MemId, MemReadPortId),
     /// Virtual endpoint for an `Fsm` block's registered Moore output
     /// (`Node::FsmOut`), keyed by `FsmId` so distinct FSMs' outputs
     /// are distinct leaf endpoints — like `FlopVirtual`/`MemVirtual`.
@@ -1348,9 +1363,9 @@ impl DepSet {
 
     /// Virtual dep for a `Memory` block's registered read
     /// (`PHASE-6-ADVANCED-MOTIFS.2`); mirrors [`from_flop_virtual`].
-    pub fn from_mem_virtual(mem: MemId) -> Self {
+    pub fn from_mem_virtual(mem: MemId, read_port: MemReadPortId) -> Self {
         let mut s = BTreeSet::new();
-        s.insert(DepAtom::MemVirtual(mem));
+        s.insert(DepAtom::MemVirtual(mem, read_port));
         Self { set: s }
     }
 

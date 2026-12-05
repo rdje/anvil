@@ -999,7 +999,11 @@ mod tests {
 
         let mut memory = stateful_leaf("memory_a");
         memory.flops.clear();
-        memory.nodes[1] = Node::MemRead { mem: 0, width: 1 };
+        memory.nodes[1] = Node::MemRead {
+            mem: 0,
+            read_port: 0,
+            width: 1,
+        };
         let zero = memory.nodes.len() as u32;
         memory.nodes.push(Node::Constant { width: 1, value: 0 });
         let one = memory.nodes.len() as u32;
@@ -1009,14 +1013,16 @@ mod tests {
             addr_width: 1,
             data_width: 1,
             kind: MemKind::SimpleDualPort,
-            we: one,
-            waddr: 0,
-            wdata: 0,
-            raddr: zero,
+            write_ports: vec![crate::ir::MemoryWritePort {
+                enable: one,
+                address: 0,
+                data: 0,
+            }],
+            read_addresses: vec![zero],
         });
         let mut alternate_address = memory.clone();
         alternate_address.name = "memory_b".into();
-        alternate_address.memories[0].raddr = one;
+        alternate_address.memories[0].read_addresses[0] = one;
 
         let mut fsm = stateful_leaf("fsm_a");
         fsm.flops.clear();

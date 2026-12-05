@@ -93,10 +93,10 @@ end
 assign rdata = memrd_0;
 ```
 
-The generator templates these from a first-class `Memory` block
-whose registered read enters the gate graph only through an opaque
-`Node::MemRead` leaf; it does not construct them from arbitrary
-combinational logic. Yosys infers the emitted template as
+The generator templates these from a first-class `Memory` block with
+ordered write bindings and read addresses. The registered read enters
+the gate graph as an opaque `Node::MemRead` for slot zero. Yosys infers
+the emitted template as
 `$mem_v2` (single-port, or simple-dual-port with an independent
 read port). The stored contents are not reset-defined, so each
 memory stays state-by-instance under the factorization passes.
@@ -170,8 +170,8 @@ Ordinary writes establish defined contents for the reference check.
 Each reference module infers one `$mem_v2` in Yosys 0.68+post before memory
 mapping. Both synthesis plans pass. Icarus and Verilator agree on all 256
 reference patterns, including 16 same-address collisions and 48 simultaneous
-writes to distinct addresses. The first implementation slice will generalize
-the IR port representation while preserving the original emitted forms.
+writes to distinct addresses. The IR now represents ordered read and write
+ports. The two generated forms keep their existing templates.
 
 ## Latches
 

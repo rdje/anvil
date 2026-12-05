@@ -28299,3 +28299,8 @@ outputs have no consumers.
 Structural module dedup now includes memory inputs and FSM tables in
 its signature. An authored read-address change and a change to an FSM
 output table each keep the affected child definition separate.
+
+Memory port bindings are now ordered. A read carries both its owner and
+slot through validation, emission and dependency tracking. The existing
+two forms still emit slot zero and preserve their legacy signatures and
+memory provenance output.
