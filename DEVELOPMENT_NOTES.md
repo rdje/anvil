@@ -28032,3 +28032,8 @@ Netlist proof premises use the reset names on the compared interface.
 Whole-design proof uses the top header and local proof uses each RTLIL
 module's ports. The replay clock picker reads the first clock event in
 each process, so a rising asynchronous reset stays a driven input.
+
+Hierarchy leaf generation defers clock promotion until instance placement
+is known. The planner uses one shared clock and reset when binding each
+child. The data-interface iterator excludes additional domain controls, so
+the exact data profile of a promoted standalone module still holds.

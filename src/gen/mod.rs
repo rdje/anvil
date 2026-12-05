@@ -130,6 +130,10 @@ impl Generator {
     }
 
     pub fn generate_module(&mut self) -> Module {
+        self.generate_module_with_clock_promotion(true)
+    }
+
+    fn generate_module_with_clock_promotion(&mut self, promote_clocks: bool) -> Module {
         let idx = self.reserve_module_index();
         let mut m = module::generate_leaf_module(self, idx);
         // `MULTI-CLOCK-CDC.3b.2` — the single-module path
@@ -139,15 +143,8 @@ impl Generator {
         // passes; here we apply it inline since the single-module
         // flow has no design-level passes to interleave with.
         // Default `multi_clock_prob = 0.0` ⇒ skip ⇒ byte-identical.
-        if self.cfg.multi_clock_prob > 0.0
-            && self.roll_knob(&mut m, KnobId::MultiClockProb, self.cfg.multi_clock_prob)
-        {
-            let _ = multi_clock::promote_to_multi_clock_with_stages(
-                &mut m,
-                self.cfg.cdc_synchronizer_stages,
-            );
-            #[cfg(test)]
-            self.check_module_ir("module clock domains", &m);
+        if promote_clocks {
+            self.maybe_promote_clock_domains(&mut m);
         }
         // `PHASE-5B-AGGREGATES.3` — THE PACKED-AGGREGATE PROJECTION IN THE
         // SINGLE-MODULE LANE, which it never reached before.
@@ -401,20 +398,33 @@ impl Generator {
         &mut self,
         interface_profile: Option<&ModuleInterfaceProfile>,
     ) -> Module {
+        self.generate_profiled_module(interface_profile, true)
+    }
+
+    fn generate_profiled_module(
+        &mut self,
+        interface_profile: Option<&ModuleInterfaceProfile>,
+        promote_clocks: bool,
+    ) -> Module {
         let idx = self.reserve_module_index();
         let mut m =
             module::generate_leaf_module_with_interface_profile(self, idx, interface_profile);
-        // Same single-module-path promotion as `generate_module`
-        // — keep parity per `MULTI-CLOCK-CDC.3b.2`.
-        if self.cfg.multi_clock_prob > 0.0
-            && self.roll_knob(&mut m, KnobId::MultiClockProb, self.cfg.multi_clock_prob)
-        {
-            let _ = multi_clock::promote_to_multi_clock_with_stages(
-                &mut m,
-                self.cfg.cdc_synchronizer_stages,
-            );
+        if promote_clocks {
+            self.maybe_promote_clock_domains(&mut m);
         }
         m
+    }
+
+    fn maybe_promote_clock_domains(&mut self, module: &mut Module) {
+        let probability = self.cfg.multi_clock_prob;
+        if probability > 0.0 && self.roll_knob(module, KnobId::MultiClockProb, probability) {
+            let _ = multi_clock::promote_to_multi_clock_with_stages(
+                module,
+                self.cfg.cdc_synchronizer_stages,
+            );
+            #[cfg(test)]
+            self.check_module_ir("module clock domains", module);
+        }
     }
 
     pub(crate) fn reserve_module_index(&mut self) -> u64 {
@@ -530,19 +540,14 @@ impl Generator {
             .flat_map(|m| m.instances.iter().map(|i| i.module.clone()))
             .collect();
         if self.cfg.multi_clock_prob > 0.0 {
-            let p = self.cfg.multi_clock_prob;
             for module in &mut design.modules {
                 // `PHASE-4-HIERARCHY.4` — SKIP AN INSTANTIATED CHILD, exactly
                 // as the aggregate pass below does and for the identical
                 // reason. `promote_to_multi_clock_with_stages` APPENDS two
                 // input ports (`clk_b` / `rst_n_b`) at `max(port id) + 1`;
-                // they are not `module.clock`/`module.reset`, so
-                // `is_emitted_input_port_in` classifies them as ordinary data
-                // inputs that every parent instance must bind. This pass runs
-                // AFTER the hierarchy planner has fixed each instance's
-                // binding list, so promoting a child left its parents short
-                // exactly those two bindings and the design failed ANVIL's own
-                // `validate_design` with `MissingChildInputBinding`.
+                // the parent must bind those ports. The hierarchy planner
+                // binds one shared clock and reset for each child and has
+                // already fixed its instance lists by this point.
                 //
                 // MEASURED at `CAPABILITY-BREADTH-EXPANSION.5c`: 1 of 96 seeds
                 // (1.0 %) of the campaign's `all-live` profile, which is the
@@ -563,12 +568,7 @@ impl Generator {
                 if instantiated.contains(&module.name) {
                     continue;
                 }
-                if self.roll_knob(module, KnobId::MultiClockProb, p) {
-                    let _ = multi_clock::promote_to_multi_clock_with_stages(
-                        module,
-                        self.cfg.cdc_synchronizer_stages,
-                    );
-                }
+                self.maybe_promote_clock_domains(module);
             }
             #[cfg(test)]
             self.check_design_ir("design clock domains", &design);
@@ -822,80 +822,43 @@ mod tests {
     use super::*;
     use crate::emit;
 
-    /// `PHASE-4-HIERARCHY.4` — the post-binding multi-clock pass must not invalidate
-    /// a hierarchical design.
-    ///
-    /// `promote_to_multi_clock_with_stages` APPENDS two input ports (`clk_b` /
-    /// `rst_n_b`) at `max(port id) + 1`. They are not `module.clock`/`module.reset`,
-    /// so `is_emitted_input_port_in` classifies them as ordinary data inputs that
-    /// every parent instance must bind — and the `generate_design` promotion pass
-    /// runs AFTER the hierarchy planner has fixed those bindings. Promoting an
-    /// instantiated child there left its parents short exactly those two bindings,
-    /// and the design failed ANVIL's own `validate_design` with
-    /// `MissingChildInputBinding`.
-    ///
-    /// Found at `CAPABILITY-BREADTH-EXPANSION.5c` over a 960-artifact campaign, where
-    /// the `all-live` profile aborted. No `tool_matrix` gate covers the combination:
-    /// every repo-owned multi-clock scenario is single-module, and that lane is
-    /// `generate_module`'s.
-    ///
-    /// `0.0 < multi_clock_prob < 1.0` IS LOAD-BEARING AND WAS THE HARD PART. A child
-    /// is also promoted at CONSTRUCTION time, before the planner binds it, which is
-    /// harmless — and at `multi_clock_prob = 1.0` EVERY child is promoted there, so
-    /// the `generate_design` pass no-ops and the defect cannot occur. The first two
-    /// versions of this test used `1.0` and PASSED with the guard deleted, proving
-    /// nothing (`DOCTRINE_ENFORCEMENT.md` §9, caught by actually running the
-    /// delete-the-subject probe rather than assuming). The defect needs a child that
-    /// LOSES the construction roll and WINS the design roll.
-    ///
-    /// DELETE-THE-SUBJECT: remove the `instantiated.contains(..) { continue; }` guard
-    /// from the multi-clock pass in `generate_design` and this fails. Measured at that
-    /// mutation, over seeds 1..=40: **9/40 invalid at p=0.25, 11/40 at 0.35, 13/40 at
-    /// 0.5, 18/40 at 0.75** — monotonic in the knob, which is what identifies the
-    /// cause. A rate, not one seed: the guard precedes the roll and so shifts the
-    /// seeded RNG stream, and a single re-run seed would go green on the shift alone
-    /// — the trap `.5c` recorded after falling into it.
+    /// `PHASE-4-HIERARCHY.4` — the post-binding pass can promote an unused
+    /// library definition. Instantiated children keep their bound interfaces.
     #[test]
     fn multi_clock_promotion_after_binding_never_invalidates_a_design() {
-        let mut any_promotion = false;
-        for seed in 1..=16u64 {
-            let cfg = Config {
-                seed,
-                min_hierarchy_depth: 2,
-                max_hierarchy_depth: 2,
-                min_child_instances_per_module: 2,
-                max_child_instances_per_module: 2,
-                // STRICTLY BETWEEN 0 AND 1 — see the note above; at 1.0 this test is
-                // vacuous, which is how it was written twice before.
-                multi_clock_prob: 0.5,
-                // The promotion pass wants a 1-bit flop-driven output; these are the
-                // knobs the repo-owned `multi_clock_focus_config` scenario uses.
-                flop_prob: 1.0,
-                min_width: 1,
-                max_width: 1,
-                ..Config::default()
-            };
-            let design = Generator::new(cfg).generate_design();
-
-            // NON-VACUITY: promotion must actually have fired, or the assertion below
-            // is checking a design the pass never touched.
-            any_promotion |= design.modules.iter().any(|m| !m.clock_domains.is_empty());
-
-            crate::ir::validate::validate_design(&design).unwrap_or_else(|e| {
-                panic!(
-                    "seed {seed}: multi-clock promotion invalidated the design: {e}\n\
-                     the `generate_design` pass appends clk_b/rst_n_b to a module AFTER \
-                     the hierarchy planner bound its parents' instance inputs, so an \
-                     INSTANTIATED child must not be promoted there (PHASE-4-HIERARCHY.4)"
-                )
-            });
-        }
-        assert!(
-            any_promotion,
-            "multi-clock promotion never fired across the swept seeds, so the \
-             validate_design assertion proved nothing — the vacuity that let the first \
-             two versions of this test pass with the guard deleted"
-        );
+        let cfg = Config {
+            seed: 42,
+            hierarchy_depth: 1,
+            num_leaf_modules: 2,
+            num_child_instances: 1,
+            multi_clock_prob: 1.0,
+            flop_prob: 1.0,
+            min_width: 1,
+            max_width: 1,
+            ..Config::default()
+        };
+        let design = Generator::new(cfg).generate_design();
+        let top = design
+            .modules
+            .iter()
+            .find(|module| module.name == design.top)
+            .unwrap();
+        let [instance] = top.instances.as_slice() else {
+            panic!("the fixture requires one instantiated leaf");
+        };
+        let child = design
+            .modules
+            .iter()
+            .find(|module| module.name == instance.module)
+            .unwrap();
+        assert!(child.clock_domains.is_empty());
+        let unused = design
+            .modules
+            .iter()
+            .find(|module| module.name != design.top && module.name != instance.module)
+            .unwrap();
+        assert_eq!(unused.clock_domains.len(), 2);
+        crate::ir::validate::validate_design(&design).unwrap();
     }
 
     /// `PHASE-5B-AGGREGATES.3` — the packed-aggregate projection reaches the
@@ -1020,6 +983,81 @@ mod tests {
                 "promoted module emit missing domain B always_ff:\n{sv}"
             );
         }
+    }
+
+    #[test]
+    fn multi_clock_promotion_keeps_instantiated_children_single_clock() {
+        use crate::config::HierarchyChildSourceMode::{Library, OnDemand};
+
+        for recursive in [false, true] {
+            for source in [Library, OnDemand] {
+                let mut cfg = Config {
+                    seed: 42,
+                    multi_clock_prob: 1.0,
+                    flop_prob: 1.0,
+                    min_width: 1,
+                    max_width: 1,
+                    hierarchy_child_source_mode: source,
+                    ..Config::default()
+                };
+                if recursive {
+                    cfg.min_hierarchy_depth = 2;
+                    cfg.max_hierarchy_depth = 2;
+                    cfg.min_child_instances_per_module = 2;
+                    cfg.max_child_instances_per_module = 2;
+                } else {
+                    cfg.hierarchy_depth = 1;
+                    cfg.num_child_instances = 2;
+                    if source == Library {
+                        cfg.num_leaf_modules = 2;
+                    }
+                }
+                cfg.validate().unwrap();
+                let design = Generator::new(cfg).generate_design();
+                let children: std::collections::BTreeSet<_> = design
+                    .modules
+                    .iter()
+                    .flat_map(|m| m.instances.iter().map(|instance| instance.module.as_str()))
+                    .collect();
+                assert!(!children.is_empty());
+                for child in design
+                    .modules
+                    .iter()
+                    .filter(|m| children.contains(m.name.as_str()))
+                {
+                    assert!(
+                        child.clock_domains.is_empty(),
+                        "{}: {source:?}, recursive={recursive}",
+                        child.name
+                    );
+                }
+                crate::ir::validate::validate_design(&design).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn profiled_standalone_promotion_keeps_its_data_input_shape() {
+        let cfg = Config {
+            seed: 42,
+            multi_clock_prob: 1.0,
+            flop_prob: 1.0,
+            min_width: 1,
+            max_width: 1,
+            ..Config::default()
+        };
+        let profile = ModuleInterfaceProfile {
+            data_input_widths: vec![1; 3],
+            output_widths: vec![1; 4],
+        };
+        let m = Generator::new(cfg).generate_module_with_interface_profile(Some(&profile));
+        assert_eq!(m.clock_domains.len(), 2);
+        assert_eq!(m.emitted_data_input_ports().count(), 3);
+        let design = Design {
+            top: m.name.clone(),
+            modules: vec![m],
+        };
+        crate::ir::validate::validate_design(&design).unwrap();
     }
 
     /// `MULTI-CLOCK-CDC.3b` — backward-compat: default

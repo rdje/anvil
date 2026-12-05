@@ -96,6 +96,10 @@ polarity before establishing the reset base case. Hierarchical known-bit
 analysis requires a parent reset that asserts at the same level as the
 child's reset.
 
+Clock-domain promotion reserves its extra ports after hierarchy placement
+is known. Standalone and uninstantiated modules can be promoted. The data
+interface excludes the clock and reset ports declared on every domain.
+
 That is the right base for a random by-construction, signoff-grade
 synthesizable RTL generator. In this terminology, Verilator and Yosys
 are validation tools used by this repository to check generated HDL

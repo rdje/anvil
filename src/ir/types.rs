@@ -659,6 +659,10 @@ impl Module {
         self.active_high_reset_ports.contains(&port)
     }
 
+    pub(crate) fn is_declared_clock_port(&self, port: PortId) -> bool {
+        self.clock == Some(port) || self.clock_domains.iter().any(|domain| domain.clk == port)
+    }
+
     pub(crate) fn declared_reset_ports(&self) -> impl Iterator<Item = PortId> + '_ {
         self.reset
             .into_iter()
@@ -798,8 +802,10 @@ impl Module {
         &'a self,
         modules: Option<&'a BTreeMap<&'a str, &'a Module>>,
     ) -> impl Iterator<Item = &'a Port> + 'a {
-        self.emitted_input_ports_in(modules)
-            .filter(move |port| self.clock != Some(port.id) && self.reset != Some(port.id))
+        self.emitted_input_ports_in(modules).filter(move |port| {
+            !self.is_declared_clock_port(port.id)
+                && !self.declared_reset_ports().any(|reset| reset == port.id)
+        })
     }
 
     pub fn emitted_data_input_ports(&self) -> impl Iterator<Item = &Port> {

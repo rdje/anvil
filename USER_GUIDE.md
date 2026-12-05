@@ -873,12 +873,8 @@ most 12 endpoint-support bits and skips candidates whose
 
 Multi-clock CDC has CLI flags (since `KNOB-ERGONOMICS-AND-PRESETS.2b.1`)
 or `--config` JSON. Set `--multi-clock-prob > 0.0` (`multi_clock_prob`)
-to promote eligible modules to K=2 — in a **hierarchical** design the
-post-construction pass skips any module another module instantiates
-(`PHASE-4-HIERARCHY.4`: promotion appends `clk_b`/`rst_n_b` *after* the
-planner has bound each instance, so promoting a child there left its
-parents short those bindings; children are still promoted at
-construction time, and the single-module lane is unaffected) — and set
+to promote eligible standalone and uninstantiated modules to K=2. Each
+instantiated child uses its parent's shared clock and reset. Set
 `--cdc-synchronizer-stages N` (`cdc_synchronizer_stages`) to choose the
 number of destination-domain flops in the generated 1-bit synchronizer
 chain. The default `N = 2`

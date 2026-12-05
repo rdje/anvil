@@ -74,7 +74,7 @@ fn generate_legacy_exact_design(g: &mut Generator) -> Design {
         HierarchyChildSourceMode::Library => {
             let mut modules = Vec::with_capacity(g.cfg.num_leaf_modules as usize + 1);
             for _ in 0..g.cfg.num_leaf_modules {
-                modules.push(g.generate_module());
+                modules.push(g.generate_module_with_clock_promotion(false));
             }
             let instance_plan = plan_child_instance_indices(g, modules.len(), exact_instances);
             (modules, instance_plan)
@@ -83,7 +83,7 @@ fn generate_legacy_exact_design(g: &mut Generator) -> Design {
             let mut modules = Vec::with_capacity(exact_instances + 1);
             for _ in 0..exact_instances {
                 let profile = module::sample_leaf_interface_profile(g);
-                modules.push(g.generate_module_with_interface_profile(Some(&profile)));
+                modules.push(g.generate_profiled_module(Some(&profile), false));
             }
             let instance_plan = (0..exact_instances).collect();
             (modules, instance_plan)
@@ -137,7 +137,7 @@ fn build_recursive_subtree(
             "a zero max remaining depth implies an exact leaf"
         );
         return BuiltSubtree {
-            modules: vec![g.generate_module_with_interface_profile(demanded_profile.as_ref())],
+            modules: vec![g.generate_profiled_module(demanded_profile.as_ref(), parent_depth == 0)],
         };
     }
 
@@ -156,7 +156,9 @@ fn build_recursive_subtree(
         let chosen_depth = g.rng.gen_range(0..=max_remaining_depth);
         if chosen_depth == 0 {
             return BuiltSubtree {
-                modules: vec![g.generate_module_with_interface_profile(demanded_profile.as_ref())],
+                modules: vec![
+                    g.generate_profiled_module(demanded_profile.as_ref(), parent_depth == 0)
+                ],
             };
         }
         return build_recursive_subtree(

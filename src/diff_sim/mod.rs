@@ -185,9 +185,7 @@ pub fn emit_testbench(top: &Module, vectors: &[Vec<u128>]) -> String {
     let testbench_inputs: Vec<_> = top.emitted_input_ports().collect();
     let mut controls = TestbenchControls::default();
     for port in &testbench_inputs {
-        if top.clock == Some(port.id)
-            || top.clock_domains.iter().any(|domain| domain.clk == port.id)
-        {
+        if top.is_declared_clock_port(port.id) {
             controls.clocks.push(&port.name);
         } else if top.declared_reset_ports().any(|reset| reset == port.id) {
             controls
