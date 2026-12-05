@@ -59,7 +59,26 @@ cargo run --release -- --seed 44 --flop-prob 1 --max-depth 4 \
 
 The [construct inventory](construct-inventory.md) records the corpus measured
 before this knob was added. The live `flop_reset_provenance` analysis reports
-the reset kind of each flop in a generated artifact.
+the reset kind of each flop in a generated artifact. The
+`num_sync_reset_flops` metric counts retained synchronous-reset flops. In a
+hierarchical design, each emitted module definition contributes its count
+once.
+
+Run the focused tool matrix to check that each construction strategy can
+produce the form and that the enabled tools accept it. The report requires
+`saw_sync_reset_flops`.
+
+<!-- book-test: skip — requires installed Verilator, Yosys, and Icarus -->
+```bash
+cargo run --release --bin tool_matrix -- --flop-forms-gate --yosys-mode both \
+  --iverilog-compile --out .cache/scratch/flop-forms-gate
+```
+
+On the seed 44 example, Yosys `proc` and `opt` inferred three `$sdff`
+cells and one `$sdffe` cell with synchronous reset. The default reset
+form inferred three `$adff` cells and one `$adffe` cell. Each run split
+one 28-bit logical flop into 15 bits without enable and 13 bits with enable.
+[Yosys register cells](https://yosyshq.readthedocs.io/projects/yosys/en/v0.70/cell/word_reg.html)
 
 The K=1 default is byte-identical to pre-`MULTI-CLOCK-CDC` ANVIL
 (`Module.clock_domains.len() == 0` triggers the synthesised

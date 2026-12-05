@@ -1646,9 +1646,11 @@ other five remain `active` with a design-first `.1` ADR frontier:
    harness `scripts/hunt_sweep.py` + the calibration that sized it, **done**), `.5b` (home
    the five findings calibration produced) and `.5c` (the sweep). It produces **findings**,
    not constructs: each is registered in the tree that owns its subject, never here.
-   Beyond it only `.1` (SV up-opt breadth) remains, deferred-not-retired. Each
-   default-off / proven /
-   API-selectable; the lane stays `active`. Default-off / DUT byte-identical.
+   `.7` owns the accepted 2012 synthesizable additions (decision
+   [`0134`](docs/decisions/0134-what-makes-a-construct-worth-adding.md)). Its
+   first form is opt-in synchronous reset on ordinary DUT flops, with
+   per-artifact counts at schema `1.32` and coverage in `--flop-forms-gate`.
+   The remaining flop forms and newer-language breadth stay in the task tree.
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay
 byte-identical. Recommended first lane: `BUG-HUNT-ORCHESTRATION` (with

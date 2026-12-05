@@ -51,25 +51,10 @@ use crate::metrics::{compute, compute_design, DesignMetrics, Metrics};
 use serde::{Deserialize, Serialize};
 
 /// The schema version this surface emits. Bumped per the policy in
-/// `docs/AGENT_INTROSPECTION_SCHEMA.md` §7 (`MAJOR.MINOR`). `1.30` is the
-/// additive (backward-compatible) MINOR bump that adds the **tenth**
-/// structured-emission metric `num_emitted_nested_generate_loops` — the count of
-/// `{K{x}}` replication gates rendered as a **two-level (nested)** `generate for`
-/// loop (`STRUCTURED-EMISSION-EXPANSION-2.1b.2`, decision `0105`). It is a
-/// `#[serde(default)]` `usize` field on `Metrics`, so a `1.29` consumer that omits
-/// it still deserialises, and it reads `0` under the default knobs
-/// (`nested_generate_loop_emit_prob` defaults to `0.0`). It is deliberately
-/// **separate** from `num_emitted_generate_loops`, the single-level surface: the two
-/// share one candidate pool and are kept disjoint by the pass ordering, so one count
-/// could not carry both without losing which surface fired — and the surfaces are not
-/// separable from the emitted text either, a nested block containing the same
-/// `generate` keyword. The prior `1.29` added the five **motif-presence** metrics
-/// `num_fsms` / `num_mealy_fsms` / `num_memories` / `num_packed_aggregate_groups` /
-/// `num_array_packed_aggregate_groups` (`SEMANTIC-INTROSPECTION-EXPANSION.16`),
-/// closing a hole in decision `0017`'s *queryable via `--introspect`* clause for the
-/// flat lane. MINOR is an integer, so `1.29 → 1.30` (thirty), not a decimal fraction.
-/// See the schema-doc §7 changelog for the full `1.0 → … → 1.29 → 1.30` history.
-pub const SCHEMA_VERSION: &str = "1.31";
+/// `docs/AGENT_INTROSPECTION_SCHEMA.md` §7 (`MAJOR.MINOR`). Version 1.32
+/// adds `num_sync_reset_flops` to module and design metrics. Older metric
+/// documents deserialize with zero when the field is absent.
+pub const SCHEMA_VERSION: &str = "1.32";
 
 /// The `anvil://artifact/<run_id>/<part>` resource-URI scheme, minted in ONE place.
 ///
@@ -538,7 +523,7 @@ mod tests {
         let m = gen.generate_module();
         let doc = module_document(7, &cfg, &m);
 
-        assert_eq!(doc.schema_version, "1.31");
+        assert_eq!(doc.schema_version, "1.32");
         assert_eq!(doc.anvil_version, env!("CARGO_PKG_VERSION"));
         assert_eq!(doc.lane, "dut");
         assert_eq!(doc.request.seed, 7);
@@ -687,7 +672,7 @@ mod tests {
         let analysis = analyze::module_support_cones(&m, None);
         let doc = derived_analysis_document(&base, analysis.clone());
 
-        assert_eq!(doc.schema_version, "1.31");
+        assert_eq!(doc.schema_version, "1.32");
         assert_eq!(doc.lane, base.lane);
         assert_eq!(doc.request.run_id, base.request.run_id); // same content address
         assert_eq!(doc.analysis.query, "output_support");
@@ -730,7 +715,7 @@ mod tests {
         let readout = coverage::module_coverage(&compute(&m));
         let doc = coverage_document(&base, readout.clone());
 
-        assert_eq!(doc.schema_version, "1.31");
+        assert_eq!(doc.schema_version, "1.32");
         assert_eq!(doc.lane, base.lane);
         assert_eq!(doc.request.run_id, base.request.run_id); // same content address
                                                              // The payload IS the embedded readout, byte-for-byte.

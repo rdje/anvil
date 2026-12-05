@@ -282,11 +282,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.1 — generate synchronous resets`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Measure and gate synchronous reset on the settled generated design.`
   Acceptance: `Expose a synchronous-reset flop count through the shared metric, including introspection schema and MCP. Add a tool_matrix scenario requiring the form to survive generation. Compare an enabled and a default design through the downstream tools. Identify the inferred reset cell using Yosys output and verify the reset timing in the oracle's common tool scope.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Schema 1.32 exposes the retained count on module and design metrics. Flat CLI queries give 0 and 3 for seed 44 at probabilities 0 and 1. The hierarchical CLI and MCP report 5 across 3 definitions, equal to the sum of the module metrics. Default base seed 0 gives 3/4/3 synchronous-reset flops in the three gate scenarios. Each is accepted warning-clean by Verilator, Yosys with and without ABC, and Icarus. The focused gate test rejects the zero-probability controls. On seed 44, Yosys 0.68+post proc/opt infers three $adff plus one $adffe in the default form and three $sdff plus one $sdffe in the synchronous form. Each splits flop_2's 28 Q bits into a 15-bit cell and a 13-bit enabled cell. Verilator 5.054 and Icarus verify four timing observations on the generated outputs, including retaining the loaded synchronous state during off-edge reset and applying reset at the following rising edge. Replacing the sync DUT with the async DUT fails that exact Icarus observation. Pinned hygiene and mdBook passed.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.2 — count and gate sync resets`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.3`
   Status: `pending`
@@ -398,7 +398,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1.1 | `CAPABILITY-BREADTH-EXPANSION.7a.1` | `done` | The default-off option reaches synchronous flops through the CLI and MCP. |
-| 1.2 | `CAPABILITY-BREADTH-EXPANSION.7a.2` | `pending` | Count and verify the synchronous reset form in generated designs. |
+| 1.2 | `CAPABILITY-BREADTH-EXPANSION.7a.2` | `done` | Schema 1.32 measures retained flops and the focused gate proves tool acceptance. |
 | 1.3 | `CAPABILITY-BREADTH-EXPANSION.7a.3` | `pending` | Add the declared active-high async reset form. |
 | 1.4 | `CAPABILITY-BREADTH-EXPANSION.7a.4` | `pending` | Add the declared falling-edge clock form. |
 | 1.5 | `CAPABILITY-BREADTH-EXPANSION.7a.5` | `pending` | Define and generate resetless state. |
@@ -604,6 +604,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.2` | Module and design introspection, MCP, paired Yosys inference, three live matrix units and simulator timing with a control. | All four enabled tool columns pass 3/0. Both simulators observe the expected reset timing, and the Icarus control flags a sync DUT that resets off-edge. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.1` | Generator and override checks, legacy CLI byte comparison, public MCP analysis, Icarus and pinned checks. | Default SV stays byte-identical. The positive and mixed cases emit the selected reset mode. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a` | Generator allocation, public reset-kind emission and validation, provenance, clock-domain contract and Rule 5. | Synchronous reset has an existing IR path. The other accepted forms have distinct interface or state obligations. |
 | `2026-06-17` | `CAPABILITY-BREADTH-EXPANSION` | `tree registered (docs-only); no code` | `registered` |
@@ -626,6 +627,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.2` | `CAPABILITY-BREADTH-EXPANSION.7a.2 — count and gate sync resets` | Counts retained flops and gates the form across three strategies. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.1` | `CAPABILITY-BREADTH-EXPANSION.7a.1 — generate synchronous resets` | Adds a default-off probability and reuses the supported reset kind. |
 | `CAPABILITY-BREADTH-EXPANSION.7a` | `CAPABILITY-BREADTH-EXPANSION.7a — scope the accepted flip-flop forms` | Assigns all accepted forms to slices and starts with synchronous reset generation. |
 | `CAPABILITY-BREADTH-EXPANSION` | `USABILITY-LANE-OWNERSHIP.1 — register 7 owner-directed usability/capability lanes + API-first decision 0017` | Tree registered (not yet started); frontier `.1` (SV up-opt design ADR) + `.2` (Mealy FSM design ADR) pending. |

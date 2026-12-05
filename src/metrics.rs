@@ -14,7 +14,9 @@
 //! whether it is doing its job, whether it is redundant with
 //! another knob, or whether a new knob is needed.
 
-use crate::ir::{Design, FlopId, GateOp, InstanceId, InstanceRole, Module, Node, NodeId, PortId};
+use crate::ir::{
+    Design, FlopId, GateOp, InstanceId, InstanceRole, Module, Node, NodeId, PortId, ResetKind,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -35,6 +37,9 @@ pub struct Metrics {
     pub num_flop_q_refs: usize,
     pub num_instance_outputs: usize,
     pub num_flops: usize,
+    /// Retained flops with synchronous reset.
+    #[serde(default)]
+    pub num_sync_reset_flops: usize,
     pub num_instances: usize,
     /// `MULTI-CLOCK-CDC.3b.2` — declared clock domains
     /// (`Module.clock_domains.len()`). `0` for K=1 single-clock
@@ -570,6 +575,9 @@ pub struct Metrics {
 pub struct DesignMetrics {
     /// Design identifier (the top module name).
     pub design: String,
+    /// Synchronous-reset flops across the emitted module definitions.
+    #[serde(default)]
+    pub num_sync_reset_flops: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1053,6 +1061,13 @@ fn static_structured_folds(m: &Module) -> StaticStructuredFolds {
     out
 }
 
+fn count_sync_reset_flops(m: &Module) -> usize {
+    m.flops
+        .iter()
+        .filter(|flop| flop.reset_kind == ResetKind::Sync)
+        .count()
+}
+
 pub fn compute(m: &Module) -> Metrics {
     let cdc_chain_lengths = cdc_synchronizer_chain_stage_lengths(m);
     let mut out = Metrics {
@@ -1061,6 +1076,7 @@ pub fn compute(m: &Module) -> Metrics {
         num_outputs: m.outputs.len(),
         num_nodes: m.nodes.len(),
         num_flops: m.flops.len(),
+        num_sync_reset_flops: count_sync_reset_flops(m),
         num_instances: m.instances.len(),
         // `MULTI-CLOCK-CDC.3b.2` — surface multi-clock + CDC
         // facts into the per-module Metrics so `tool_matrix`'s
@@ -1544,6 +1560,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
 
     let mut out = DesignMetrics {
         design: design.top.clone(),
+        num_sync_reset_flops: design.modules.iter().map(count_sync_reset_flops).sum(),
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,

@@ -135,6 +135,10 @@ struct Cli {
     #[arg(long)]
     signoff_knob_sweep_gate: bool,
 
+    /// Run focused flop-form scenarios and require synchronous-reset coverage.
+    #[arg(long)]
+    flop_forms_gate: bool,
+
     /// Elevate the run to the repo-owned per-version SystemVerilog gate
     /// (`SV-VERSION-TARGETING.2b.2b`): sweep the three IEEE 1800 targets
     /// (2012/2017/2023) over a focused corpus, run Verilator in the
@@ -853,6 +857,7 @@ struct AggregateMetrics {
     total_nodes: usize,
     total_gates: usize,
     total_flops: usize,
+    total_sync_reset_flops: usize,
     total_shared_nodes: usize,
     total_priority_encoder_blocks: u64,
     total_comb_muxes_one_hot: u64,
@@ -996,6 +1001,7 @@ struct CoverageSummary {
     /// which the Moore-only `phase6_fsm` scenario already lights. Mealy is
     /// universally synthesizable, so its gate runs the full multi-tool plan.
     saw_mealy_fsm_design: bool,
+    saw_sync_reset_flops: bool,
     /// `SIGNOFF-AUTOMATION-EXPANSION.2b` — at least one module carried
     /// an `Add`/`Mul` operator gate with a duplicated operand slot
     /// (`num_operator_gates_with_duplicate_operands > 0`). Proves the
@@ -1251,6 +1257,7 @@ enum ScenarioSet {
     /// not by chance (ROADMAP steering gap 3). Each is a depth-1 wrapper
     /// design across all three construction strategies.
     SignoffKnobSweep,
+    FlopForms,
     /// `SV-VERSION-TARGETING.2b.2b` — the repo-owned per-version
     /// acceptance gate. Sweeps the three IEEE 1800 emission targets
     /// (2012/2017/2023) over a focused comb-leaf / seq-leaf / recursive
@@ -1511,6 +1518,7 @@ struct MatrixReport {
     phase4_hierarchy_gate: bool,
     #[serde(default)]
     signoff_knob_sweep_gate: bool,
+    flop_forms_gate: bool,
     /// `SV-VERSION-TARGETING.2b.2b` — whether `--sv-version-gate` drove
     /// this run. When `true`, every scenario carries a non-default
     /// `sv_version` only via the sweep, Verilator ran in the matching
@@ -1828,6 +1836,7 @@ fn main() -> Result<()> {
         phase3_structured_gate: cli.phase3_structured_gate,
         phase4_hierarchy_gate: cli.phase4_hierarchy_gate,
         signoff_knob_sweep_gate: cli.signoff_knob_sweep_gate,
+        flop_forms_gate: cli.flop_forms_gate,
         sv_version_gate: cli.sv_version_gate,
         function_emit_gate: cli.function_emit_gate,
         generate_loop_gate: cli.generate_loop_gate,
@@ -2060,6 +2069,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(SIGNOFF_KNOB_SWEEP_MIN_UNITS_PER_SCENARIO),
     },
     GateSpec {
+        flag: "--flop-forms-gate",
+        enabled: |c| c.flop_forms_gate,
+        scenario_set: ScenarioSet::FlopForms,
+        unit_floor: UnitFloor::PerScenario(1),
+    },
+    GateSpec {
         flag: "--sv-version-gate",
         enabled: |c| c.sv_version_gate,
         scenario_set: ScenarioSet::SvVersionSweep,
@@ -2194,6 +2209,7 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::Phase3Structured => build_phase3_structured_scenarios(base_seed)?,
         ScenarioSet::Phase4Hierarchy => build_phase4_hierarchy_scenarios(base_seed)?,
         ScenarioSet::SignoffKnobSweep => build_signoff_knob_sweep_scenarios(base_seed)?,
+        ScenarioSet::FlopForms => build_flop_forms_scenarios(base_seed)?,
         ScenarioSet::SvVersionSweep => build_sv_version_sweep_scenarios(base_seed)?,
         ScenarioSet::FunctionEmitSweep => build_function_emit_sweep_scenarios(base_seed)?,
         ScenarioSet::GenerateLoopSweep => build_generate_loop_sweep_scenarios(base_seed)?,
@@ -4246,6 +4262,31 @@ fn build_signoff_knob_sweep_scenarios(base_seed: u64) -> Result<Vec<Scenario>> {
     }
 
     Ok(scenarios)
+}
+
+fn build_flop_forms_scenarios(seed: u64) -> Result<Vec<Scenario>> {
+    [
+        ConstructionStrategy::Sequential,
+        ConstructionStrategy::Shuffled,
+        ConstructionStrategy::Interleaved,
+    ]
+    .into_iter()
+    .map(|strategy| {
+        make_scenario(
+            &format!("{}_sync_reset_flops", strategy_slug(strategy)),
+            "Ordinary flop cones with active-low synchronous reset.",
+            Config {
+                seed,
+                construction_strategy: strategy,
+                flop_prob: 1.0,
+                flop_sync_reset_prob: 1.0,
+                max_flops_per_module: 4,
+                max_depth: 4,
+                ..Config::default()
+            },
+        )
+    })
+    .collect()
 }
 
 /// `STRUCTURED-EMISSION-EXPANSION.2b.2b` — the repo-owned combinational
@@ -10034,6 +10075,7 @@ fn merge_coverage(dst: &mut CoverageSummary, src: &CoverageSummary) {
     dst.saw_inferrable_memory_design |= src.saw_inferrable_memory_design;
     dst.saw_fsm_design |= src.saw_fsm_design;
     dst.saw_mealy_fsm_design |= src.saw_mealy_fsm_design;
+    dst.saw_sync_reset_flops |= src.saw_sync_reset_flops;
     dst.saw_operand_duplication |= src.saw_operand_duplication;
     dst.saw_mux_arm_duplication |= src.saw_mux_arm_duplication;
     dst.saw_array_packed_aggregate_design |= src.saw_array_packed_aggregate_design;
@@ -10160,6 +10202,7 @@ fn accumulate_metrics(aggregate: &mut AggregateMetrics, metrics: &Metrics) {
     aggregate.total_nodes += metrics.num_nodes;
     aggregate.total_gates += metrics.num_gates;
     aggregate.total_flops += metrics.num_flops;
+    aggregate.total_sync_reset_flops += metrics.num_sync_reset_flops;
     aggregate.total_shared_nodes += metrics.num_shared_nodes;
     aggregate.total_priority_encoder_blocks += u64::from(metrics.num_priority_encoder_blocks);
     aggregate.total_comb_muxes_one_hot += u64::from(metrics.num_comb_muxes_one_hot);
@@ -10262,6 +10305,7 @@ fn accumulate_tool_summary(
 }
 
 fn accumulate_module_coverage(coverage: &mut CoverageSummary, metrics: &Metrics) {
+    coverage.saw_sync_reset_flops |= metrics.num_sync_reset_flops > 0;
     if metrics.num_flops == 0 {
         coverage.saw_comb_only_module = true;
     } else {
@@ -10373,6 +10417,13 @@ fn compute_coverage_gaps(
         if !coverage.construction_strategies.contains(strategy) {
             gaps.push(format!("missing construction strategy {strategy}"));
         }
+    }
+
+    if scenario_set == ScenarioSet::FlopForms {
+        if !coverage.saw_sync_reset_flops {
+            gaps.push("matrix never retained a flop with synchronous reset".to_string());
+        }
+        return gaps;
     }
 
     // `SIGNOFF-AUTOMATION-EXPANSION.2b` — the focused richer-knob-sweep
@@ -10724,6 +10775,7 @@ fn compute_coverage_gaps(
         // Unreachable: the focused knob-sweep, sv-version, function-emit,
         // generate-loop, task-emit, and cone-function gates return above.
         ScenarioSet::SignoffKnobSweep
+        | ScenarioSet::FlopForms
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -10761,6 +10813,7 @@ fn compute_coverage_gaps(
         // Unreachable: the focused knob-sweep, sv-version, function-emit,
         // generate-loop, task-emit, and cone-function gates return above.
         ScenarioSet::SignoffKnobSweep
+        | ScenarioSet::FlopForms
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11583,6 +11636,7 @@ fn compute_coverage_gaps(
         // Unreachable: the focused knob-sweep, sv-version, function-emit,
         // generate-loop, task-emit, and cone-function gates return above.
         ScenarioSet::SignoffKnobSweep
+        | ScenarioSet::FlopForms
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11730,6 +11784,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::Phase3Structured => "phase3-structured",
         ScenarioSet::Phase4Hierarchy => "phase4-hierarchy",
         ScenarioSet::SignoffKnobSweep => "signoff-knob-sweep",
+        ScenarioSet::FlopForms => "flop-forms",
         ScenarioSet::SvVersionSweep => "sv-version-sweep",
         ScenarioSet::FunctionEmitSweep => "function-emit-sweep",
         ScenarioSet::GenerateLoopSweep => "generate-loop-sweep",
@@ -11758,6 +11813,7 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::Phase2Share
         | ScenarioSet::Phase3Structured
         | ScenarioSet::SignoffKnobSweep
+        | ScenarioSet::FlopForms
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11815,6 +11871,7 @@ mod tests {
             phase3_structured_gate: false,
             phase4_hierarchy_gate: false,
             signoff_knob_sweep_gate: false,
+            flop_forms_gate: false,
             sv_version_gate: false,
             function_emit_gate: false,
             generate_loop_gate: false,
@@ -11852,6 +11909,41 @@ mod tests {
             netlist_equiv_absence: OnceCell::new(),
             divergence: false,
         }
+    }
+
+    #[test]
+    fn flop_forms_gate_requires_retained_sync_reset_flops() {
+        let cli = Cli::try_parse_from(["tool_matrix", "--flop-forms-gate"]).expect("parse gate");
+        let set = select_scenario_set(&cli).expect("select gate");
+        assert_eq!(set, ScenarioSet::FlopForms);
+        let scenarios = build_scenarios(44, set).expect("build scenarios");
+        assert_eq!(scenarios.len(), 3);
+
+        let mut enabled = CoverageSummary::default();
+        let mut disabled = CoverageSummary::default();
+        for scenario in &scenarios {
+            let mut generator = Generator::new(scenario.config.clone());
+            let metrics = anvil::metrics::compute(&generator.generate_module());
+            assert!(metrics.num_sync_reset_flops > 0, "{}", scenario.name);
+            assert_eq!(metrics.num_sync_reset_flops, metrics.num_flops);
+            seed_scenario_coverage(&mut enabled, scenario);
+            accumulate_module_coverage(&mut enabled, &metrics);
+
+            let mut config = scenario.config.clone();
+            config.flop_sync_reset_prob = 0.0;
+            let mut generator = Generator::new(config);
+            let metrics = anvil::metrics::compute(&generator.generate_module());
+            assert!(metrics.num_flops > 0, "{}", scenario.name);
+            assert_eq!(metrics.num_sync_reset_flops, 0);
+            seed_scenario_coverage(&mut disabled, scenario);
+            accumulate_module_coverage(&mut disabled, &metrics);
+        }
+
+        assert!(compute_coverage_gaps(set, &enabled, None).is_empty());
+        assert_eq!(
+            compute_coverage_gaps(set, &disabled, None),
+            ["matrix never retained a flop with synchronous reset"]
+        );
     }
 
     fn temp_test_dir(label: &str) -> PathBuf {
@@ -12060,6 +12152,7 @@ mod tests {
             saw_inferrable_memory_design: true,
             saw_fsm_design: true,
             saw_mealy_fsm_design: true,
+            saw_sync_reset_flops: true,
             saw_operand_duplication: true,
             saw_mux_arm_duplication: true,
             saw_array_packed_aggregate_design: true,

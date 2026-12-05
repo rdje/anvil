@@ -239,6 +239,8 @@ Control flop emission and D-input mux shape.
   (OR-of-masked arms). Default `0.5`.
 - `flop_sync_reset_prob` — per-flop probability of active-low synchronous
   reset for flops produced by the DUT cone builder. Default `0.0`.
+  `num_sync_reset_flops` counts the synchronous-reset flops present after
+  generation and cleanup.
 - `use_async_reset` — reserved field accepted in JSON and MCP configurations
   for compatibility. Use `flop_sync_reset_prob` to select reset timing.
 
