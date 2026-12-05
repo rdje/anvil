@@ -727,7 +727,7 @@ pub(crate) fn input_widths_for(
         Sub | Guarded(_) | Signed(SignedOp::Add | SignedOp::Subtract | SignedOp::Multiply) => {
             vec![out_w, out_w]
         }
-        Not | Signed(SignedOp::Negate) => vec![out_w],
+        Not | Power(_) | Signed(SignedOp::Negate) => vec![out_w],
         Signed(SignedOp::Resize) => vec![out_w.saturating_sub(1).max(1)],
         Mux => vec![1, out_w, out_w],
         CaseMux => {

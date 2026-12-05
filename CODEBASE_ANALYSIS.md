@@ -2834,6 +2834,9 @@ In code (constructors / generator):
 - `GateOp::Guarded` now carries authored division and remainder. The
   bounded evaluators share the zero-to-one divisor rule. Inline and
   procedural rendering share the sized guard, including symbolic widths.
+- `GateOp::Power` carries a square or cube. The emitter shares one
+  elaborated table per width and exponent. Power tables accept widths up
+  to eight bits, including the legal overrides of a symbolic width.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

@@ -3353,6 +3353,7 @@ fn evaluate_semantic_module_node(
                     .copied()
                     .fold(1u128, |acc, v| acc.wrapping_mul(v) & width_mask),
                 GateOp::Guarded(op) => op.evaluate(&operand_values),
+                GateOp::Power(exponent) => exponent.evaluate(operand_values[0], width_mask),
                 GateOp::Signed(signed) => signed.evaluate(
                     &operand_values,
                     module.nodes[operands[0] as usize].width(),
@@ -3726,6 +3727,8 @@ fn gate_op_kind_tag(op: GateOp) -> u32 {
         Signed(crate::ir::SignedOp::Negate) => 31,
         Guarded(crate::ir::GuardedOp::Divide) => 32,
         Guarded(crate::ir::GuardedOp::Remainder) => 33,
+        Power(crate::ir::PowerExponent::Square) => 34,
+        Power(crate::ir::PowerExponent::Cube) => 35,
     }
 }
 
@@ -3766,6 +3769,7 @@ fn gate_kind_name(op: GateOp) -> &'static str {
         Shr => "shr",
         Signed(op) => op.name(),
         Guarded(op) => op.name(),
+        Power(exponent) => exponent.name(),
     }
 }
 

@@ -8,7 +8,7 @@
 use crate::config::SvVersion;
 use crate::ir::{
     AggregateGroup, AggregateKind, Design, Direction, Flop, ForFoldKind, GateOp, GuardedOp,
-    InstanceId, Module, Node, NodeId, Port, PortId, ResetKind, SignedOp,
+    InstanceId, Module, Node, NodeId, Port, PortId, PowerExponent, ResetKind, SignedOp,
 };
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
@@ -234,6 +234,8 @@ fn to_sv_with_modules(
         }
         writeln!(out).unwrap();
     }
+
+    emit_power_tables(&mut out, m);
 
     // Flop register declarations.
     for flop in &m.flops {
@@ -1231,6 +1233,7 @@ fn gate_kind_name(op: GateOp) -> &'static str {
         Shr => "shr",
         Signed(op) => op.name(),
         Guarded(op) => op.name(),
+        Power(exponent) => exponent.name(),
     }
 }
 
@@ -1529,6 +1532,84 @@ fn cast_width(m: &Module, width: u32) -> String {
         .map_or_else(|| width.to_string(), |env| env.name.clone())
 }
 
+fn power_namespace(m: &Module) -> String {
+    let mut prefix = "__anvil_power_".to_owned();
+    while m
+        .inputs
+        .iter()
+        .chain(&m.outputs)
+        .any(|p| p.name.starts_with(&prefix))
+        || m.param_env
+            .as_ref()
+            .is_some_and(|env| env.name.starts_with(&prefix))
+        || m.aggregate_layout.as_ref().is_some_and(|layout| {
+            [layout.inputs.as_ref(), layout.outputs.as_ref()]
+                .into_iter()
+                .flatten()
+                .any(|group| group.port_name.starts_with(&prefix))
+        })
+    {
+        prefix.push('_');
+    }
+    prefix
+}
+
+fn emit_power_tables(out: &mut String, m: &Module) {
+    let mut powers_by_width = BTreeMap::<u32, BTreeSet<PowerExponent>>::new();
+    for node in &m.nodes {
+        if let Node::Gate {
+            op: GateOp::Power(exponent),
+            width,
+            ..
+        } = node
+        {
+            powers_by_width.entry(*width).or_default().insert(*exponent);
+        }
+    }
+    if powers_by_width.is_empty() {
+        return;
+    }
+
+    let prefix = power_namespace(m);
+    for (width, exponents) in powers_by_width {
+        let word_width = cast_width(m, width);
+        let group = format!("{prefix}{width}");
+        let entries = format!("{group}_entries");
+        let table_width = format!("{group}_table_width");
+        let index_width = format!("{group}_index_width");
+        let values = format!("{group}_values");
+        writeln!(out, "    localparam int {entries} = 1 << {word_width};").unwrap();
+        writeln!(
+            out,
+            "    localparam int {table_width} = {word_width} * {entries};"
+        )
+        .unwrap();
+        writeln!(
+            out,
+            "    localparam int {index_width} = $clog2({table_width});"
+        )
+        .unwrap();
+        writeln!(out, "    function automatic logic [{table_width}-1:0] {values}(input logic [1:0] exponent);").unwrap();
+        writeln!(out, "        for (int i = 0; i < {entries}; i++)").unwrap();
+        writeln!(out, "            {values}[i * {word_width} +: {word_width}] = $unsigned({word_width}'(i)) ** exponent;").unwrap();
+        writeln!(out, "    endfunction").unwrap();
+        for exponent in exponents {
+            let exponent = exponent.value();
+            writeln!(out, "    localparam logic [{table_width}-1:0] {group}_table_{exponent} = {values}(2'd{exponent});").unwrap();
+        }
+        writeln!(out).unwrap();
+    }
+}
+
+fn render_power_expr(m: &Module, width: u32, exponent: PowerExponent, base: &str) -> String {
+    let group = format!("{}{width}", power_namespace(m));
+    let table = format!("{group}_table_{}", exponent.value());
+    let index_width = format!("{group}_index_width");
+    let word_width = cast_width(m, width);
+    // Both factors need enough bits to address every entry in the packed table.
+    format!("{table}[{index_width}'({base}) * {index_width}'({word_width}) +: {word_width}]")
+}
+
 fn render_guarded_op(
     op: GuardedOp,
     width: u32,
@@ -1639,6 +1720,7 @@ fn render_gate(
         Shl => format!("{} << {}", a(0), a(1)),
         Shr => format!("{} >> {}", a(0), a(1)),
         Guarded(op) => render_guarded_op(op, width, m, a),
+        Power(exponent) => render_power_expr(m, width, exponent, &a(0)),
         Signed(op) => render_signed_op(op, width, m, a, |i| {
             signed_operand_ref(operands[i], m, || a(i))
         }),
@@ -1739,6 +1821,7 @@ fn render_gate_function_body(op: GateOp, operand_widths: &[u32], width: u32, m: 
         Shl => format!("{} << {}", p(0), p(1)),
         Shr => format!("{} >> {}", p(0), p(1)),
         Guarded(op) => render_guarded_op(op, width, m, p),
+        Power(exponent) => render_power_expr(m, width, exponent, &p(0)),
         Signed(op) => render_signed_op(op, width, m, p, |i| format!("$signed({})", p(i))),
         CaseMux | CasezMux | ForFold { .. } => {
             unreachable!("structured gates are excluded from function-emit candidacy")
@@ -1911,6 +1994,7 @@ fn render_cone_gate_expr(
         Shl => format!("{} << {}", r(0), r(1)),
         Shr => format!("{} >> {}", r(0), r(1)),
         Guarded(op) => render_guarded_op(op, width, m, r),
+        Power(exponent) => render_power_expr(m, width, exponent, &r(0)),
         Signed(op) => render_signed_op(op, width, m, r, |i| {
             signed_operand_ref(operands[i], m, || r(i))
         }),

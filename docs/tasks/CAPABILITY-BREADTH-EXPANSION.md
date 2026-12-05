@@ -578,11 +578,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7c.2 — add guarded division and remainder`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7c.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Land authored constant powers through IR, proofs and elaborated tables.`
   Acceptance: `Validate base widths and exponent bounds and share bounded proof evaluation. Share each elaborated power table across nodes at the same width and exponent. Verify ordinary and projected emission, parameter sizing and full mapping without a residual power cell.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. GateOp::Power and PowerExponent expose authored squares and cubes with a validated width of 1 through 8. Focused tests exercise all 256 eight-bit bases, width and arity errors, and a declared parameter range clamped from 16 to 8. The external Rust probe verifies inline, function, task, cone function, multi-output task, mixed widths and parameter override. At each exponent two same-width gates share one table. A port name that overlaps the usual table namespace remains usable. Icarus and Verilator match every base at four bits in the six fixed forms and every base at the eight-bit override. Selecting the square table for cubes fails the reference. Both Yosys synthesis plans map the override with no power cell left and prove the four-bit inline DUT. The six default export pairs match the established baseline. Pinned hygiene, all-targets and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7c.3 — add bounded square and cube`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7c.4`
   Status: `pending`
@@ -705,7 +705,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 2.6.1 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3a` | `done` | The selection decision points to the authored rulings and generated report. |
 | 3 | `CAPABILITY-BREADTH-EXPANSION.7c.1` | `done` | Guard and power table contract proven on the authored fixture. |
 | 3.1 | `CAPABILITY-BREADTH-EXPANSION.7c.2` | `done` | Authored division and remainder pass the proof, validation and emission checks. |
-| 3.2 | `CAPABILITY-BREADTH-EXPANSION.7c.3` | `pending` | Land bounded power with shared elaborated tables. |
+| 3.2 | `CAPABILITY-BREADTH-EXPANSION.7c.3` | `done` | Authored square and cube share elaborated tables and map completely. |
 | 3.3 | `CAPABILITY-BREADTH-EXPANSION.7c.4` | `pending` | Generate bounded opt-in cases and expose the setting. |
 | 3.4 | `CAPABILITY-BREADTH-EXPANSION.7c.5` | `pending` | Measure and gate the retained operations. |
 | 3.5 | `CAPABILITY-BREADTH-EXPANSION.7c.6` | `pending` | Measure proof costs and document observed syntax. |
@@ -908,6 +908,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.3` | Focused proof and width tests, table sharing and name collision, exported projection checks in both simulators and both Yosys plans, wrong-exponent control and default bytes. | Each width and exponent has one table. Four- and eight-bit results match the reference, and synthesis leaves no power cell. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.2` | Focused width and proof tests, public authored projection replay in both simulators, unguarded control, both Yosys plans, parameter lowering and six canonical exports. | Both simulators match all fixed and parameterized pairs, and both synthesis plans prove the inline fixture. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.1` | Exhaustive four- and eight-bit simulator checks, three failing controls, both synthesis plans, residual power-cell checks, four-bit netlist proof and mdBook. | The divisor guard preserves every nonzero value. Elaborated square and cube tables map completely and match the arithmetic reference. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.3a` | Saved report hash, decision and probe introduction order, pinned mdBook. | The report reproduces unchanged. Decision 0134 predates the probes by 827 seconds and locates the authored rules. |
@@ -967,6 +968,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7c.3` | `CAPABILITY-BREADTH-EXPANSION.7c.3 — add bounded square and cube` | Adds authored power with width validation, proof semantics and shared elaborated tables. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.2` | `CAPABILITY-BREADTH-EXPANSION.7c.2 — add guarded division and remainder` | Shares the divisor guard across IR proofs and emission routes. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.1` | `CAPABILITY-BREADTH-EXPANSION.7c.1 — define guarded arithmetic` | Defines the guard and constant table contract in decision 0136. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3a` | `CAPABILITY-BREADTH-EXPANSION.7b.5.3a — link the construct rulings` | Repairs the inventory locator in decision 0134. |

@@ -25,7 +25,7 @@
 //! parameter-aware identity rule is `.2.3`; the matrix gate is `.2.4`.
 
 use crate::config::Config;
-use crate::ir::{GateOp, Module, Node, ParamEnv};
+use crate::ir::{GateOp, Module, Node, ParamEnv, MAX_POWER_WIDTH};
 
 /// The fixed parameter name used by the first parameterization slice.
 /// A single width parameter per module; multi-parameter modules are
@@ -129,6 +129,23 @@ pub fn annotate_parameterized(module: &mut Module, cfg: &Config) -> bool {
         return false;
     }
 
+    // Power tables have a bounded number of entries at every legal override.
+    let mut max = cfg.max_width.max(design_value);
+    if module.nodes.iter().any(|node| {
+        matches!(
+            node,
+            Node::Gate {
+                op: GateOp::Power(_),
+                ..
+            }
+        )
+    }) {
+        max = max.min(MAX_POWER_WIDTH);
+        if max < design_value {
+            return false;
+        }
+    }
+
     // Every interface port that shares exactly the design width is
     // parameterized together, yielding the canonical
     // `module m #(parameter int W = D) (input [W-1:0] ..., output
@@ -157,8 +174,6 @@ pub fn annotate_parameterized(module: &mut Module, cfg: &Config) -> bool {
         .min_width
         .min(design_value)
         .max(MIN_PARAMETERIZABLE_WIDTH);
-    let max = cfg.max_width.max(design_value);
-
     module.param_env = Some(ParamEnv {
         name: PARAM_NAME.to_string(),
         min,
@@ -219,6 +234,25 @@ mod tests {
         assert!(env.max >= env.design_value);
         assert_eq!(m.parameterized_input_ports, vec![0]);
         assert_eq!(m.parameterized_output_ports, vec![1]);
+    }
+
+    #[test]
+    fn power_limits_the_declared_width_parameter_range() {
+        use crate::ir::{DepSet, PowerExponent};
+
+        let mut m = two_port_module(4, 4);
+        let root = m
+            .intern_gate(
+                GateOp::Power(PowerExponent::Cube),
+                vec![0],
+                4,
+                DepSet::from_port(0),
+            )
+            .0;
+        m.drives[0].1 = root;
+        assert!(annotate_parameterized(&mut m, &cfg_widths()));
+        assert_eq!(m.param_env.as_ref().unwrap().max, MAX_POWER_WIDTH);
+        crate::ir::validate::validate(&m).unwrap();
     }
 
     #[test]

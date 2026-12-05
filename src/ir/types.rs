@@ -1148,6 +1148,35 @@ impl GuardedOp {
     }
 }
 
+pub(crate) const MAX_POWER_WIDTH: u32 = 8;
+
+/// Constant exponents supported by elaborated power tables.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PowerExponent {
+    Square,
+    Cube,
+}
+
+impl PowerExponent {
+    pub(crate) fn value(self) -> u32 {
+        match self {
+            Self::Square => 2,
+            Self::Cube => 3,
+        }
+    }
+
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Square => "square",
+            Self::Cube => "cube",
+        }
+    }
+
+    pub(crate) fn evaluate(self, base: u128, width_mask: u128) -> u128 {
+        base.wrapping_pow(self.value()) & width_mask
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GateOp {
     // Bitwise
@@ -1160,6 +1189,7 @@ pub enum GateOp {
     Sub,
     Mul,
     Guarded(GuardedOp),
+    Power(PowerExponent),
     // Comparison (output is 1-bit)
     Eq,
     Neq,

@@ -22,6 +22,20 @@ pub enum ValidateError {
     ZeroWidthSignedGate { node: NodeId, op: GateOp },
     #[error("guarded gate {op:?} at node {node} requires a positive result width")]
     ZeroWidthGuardedGate { node: NodeId, op: GateOp },
+    #[error("power gate at node {node} requires a result width in 1..={limit}, got {width}")]
+    PowerWidth {
+        node: NodeId,
+        width: u32,
+        limit: u32,
+    },
+    #[error("power gate at node {node} has parameter range {min}..={max} with design width {width}, expected a range within 1..={limit} containing the design width")]
+    PowerParamRange {
+        node: NodeId,
+        min: u32,
+        max: u32,
+        width: u32,
+        limit: u32,
+    },
     #[error(
         "gate {op:?} at node {node}: operand {operand_idx} width {got} != expected {expected}"
     )]
@@ -971,6 +985,7 @@ fn check_gate_shape(
     out_w: u32,
     m: &Module,
 ) -> Result<(), ValidateError> {
+    use crate::ir::MAX_POWER_WIDTH;
     use GateOp::*;
     let w = |i: usize| m.nodes[operands[i] as usize].width();
     let arity_err = |expected: &str| ValidateError::GateArity {
@@ -984,6 +999,30 @@ fn check_gate_shape(
     }
     if matches!(op, Guarded(_)) && out_w == 0 {
         return Err(ValidateError::ZeroWidthGuardedGate { node: id, op });
+    }
+    if matches!(op, Power(_)) {
+        if !(1..=MAX_POWER_WIDTH).contains(&out_w) {
+            return Err(ValidateError::PowerWidth {
+                node: id,
+                width: out_w,
+                limit: MAX_POWER_WIDTH,
+            });
+        }
+        if let Some(env) = &m.param_env {
+            if env.design_value == out_w
+                && (env.min == 0
+                    || !(env.min..=env.max).contains(&out_w)
+                    || env.max > MAX_POWER_WIDTH)
+            {
+                return Err(ValidateError::PowerParamRange {
+                    node: id,
+                    min: env.min,
+                    max: env.max,
+                    width: out_w,
+                    limit: MAX_POWER_WIDTH,
+                });
+            }
+        }
     }
 
     match op {
@@ -1024,7 +1063,7 @@ fn check_gate_shape(
             }
         }
         // Unary operations preserve the operand width.
-        Not | Signed(SignedOp::Negate) => {
+        Not | Power(_) | Signed(SignedOp::Negate) => {
             if operands.len() != 1 {
                 return Err(arity_err("1"));
             }
@@ -1395,6 +1434,42 @@ mod tests {
                 Err(ValidateError::ZeroWidthGuardedGate { .. })
             ));
         }
+    }
+
+    #[test]
+    fn power_requires_one_operand_and_bounded_concrete_or_symbolic_width() {
+        use crate::ir::{ParamEnv, PowerExponent};
+
+        let mut m = empty_module();
+        let (_, word) = add_input(&mut m, "word", 8);
+        let (_, wide) = add_input(&mut m, "wide", 9);
+        let op = GateOp::Power(PowerExponent::Square);
+        assert!(check_gate_shape(2, op, &[word], 8, &m).is_ok());
+        assert!(matches!(
+            check_gate_shape(2, op, &[word, word], 8, &m),
+            Err(ValidateError::GateArity { .. })
+        ));
+        assert!(matches!(
+            check_gate_shape(2, op, &[word], 7, &m),
+            Err(ValidateError::GateOperandWidth { .. })
+        ));
+        assert!(matches!(
+            check_gate_shape(2, op, &[wide], 9, &m),
+            Err(ValidateError::PowerWidth { .. })
+        ));
+
+        m.param_env = Some(ParamEnv {
+            name: "W".into(),
+            min: 2,
+            max: 9,
+            design_value: 8,
+        });
+        assert!(matches!(
+            check_gate_shape(2, op, &[word], 8, &m),
+            Err(ValidateError::PowerParamRange { .. })
+        ));
+        m.param_env.as_mut().unwrap().max = 8;
+        assert!(check_gate_shape(2, op, &[word], 8, &m).is_ok());
     }
 
     fn add_and(m: &mut Module, a: NodeId, b: NodeId, width: u32, deps: DepSet) -> NodeId {

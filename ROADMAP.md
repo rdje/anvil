@@ -1655,9 +1655,9 @@ other five remain `active` with a design-first `.1` ADR frontier:
    strategies. Schema `1.37` reports retained signed gates, and
    `--signed-operators-gate` checks all eight forms within each strategy.
    The signed syntax is documented in the
-   [construct inventory](book/src/construct-inventory.md). Guarded division
-   and remainder are available through the authored IR. Power and opt-in
-   generation are next in the
+   [construct inventory](book/src/construct-inventory.md). Guarded division,
+   remainder and constant powers are available through the authored IR.
+   Opt-in generation is next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

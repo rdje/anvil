@@ -191,11 +191,15 @@ module's width parameter when the gate is parameterized. Bounded gate
 and module proofs use the same divisor semantics. Metrics and IR
 analysis name the operations `guarded_div` and `guarded_rem`.
 
-The planned power form takes one base and has exponent two or three.
-It keeps the low bits at the base width, from one to eight bits. For a four-bit
-base of five, the square is `4'h9` and the cube is `4'hd`. The current
-design evaluates each table entry with `**` during elaboration.
-Selecting an entry from the constant table gives the runtime result.
+`GateOp::Power(PowerExponent::Square)` and
+`GateOp::Power(PowerExponent::Cube)` take one base and keep the low bits
+at the base width, from one to eight bits. For a four-bit base of five,
+the square is `4'h9` and the cube is `4'hd`. The emitter evaluates
+each table entry with `**` during elaboration. Gates with the same width
+and exponent share one table, and the base selects the runtime result.
+A symbolic width uses the same table rule. Its legal override range
+ends at eight bits or below. Metrics and IR analysis name these gates
+`square` and `cube`.
 
 Both Yosys synthesis plans map the four- and eight-bit reference with
 these tables. The four-bit netlists have also passed equivalence
@@ -212,7 +216,7 @@ iverilog -g2012 -DANVIL_GUARDED_ARITHMETIC_TEST -s guarded_arithmetic_contract_t
 vvp "$out/reference.vvp"
 ```
 
-Power IR construction and generator selection land in subsequent slices.
+Generator selection lands in a subsequent slice.
 [IEEE 1800-2023 §§11.4.3 and 11.6.1](https://standards.ieee.org/ieee/1800/7743/)
 
 ### Flop domains and enables

@@ -28254,3 +28254,11 @@ The new guarded operators require equal positive widths at their inputs
 and output. The bounded proofs share the divisor semantics. Inline,
 function and task forms share a renderer, which sizes the guard with
 the module parameter when the result uses that width.
+
+## 2026-12-05 — Share elaborated tables for authored square and cube gates
+
+The power operator carries a fixed exponent and computes the result
+at the base width. Power tables share a constant function per width
+and a constant table per exponent. Their internal names avoid
+collisions with authored interface names. Width parameterization stays
+within the table's eight-bit bound, including the legal override range.

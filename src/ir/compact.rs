@@ -578,6 +578,7 @@ fn evaluate_node_under_assignment(
                     .copied()
                     .fold(1u128, |acc, v| acc.wrapping_mul(v) & width_mask),
                 GateOp::Guarded(op) => op.evaluate(&operand_values),
+                GateOp::Power(exponent) => exponent.evaluate(operand_values[0], width_mask),
                 GateOp::Signed(signed) => signed.evaluate(
                     &operand_values,
                     m.nodes[operands[0] as usize].width(),
@@ -4296,6 +4297,45 @@ mod tests {
         let larger_rhs = push_constant(&mut m, 129, 0);
         let larger = push_raw_gate(&mut m, divide, vec![larger_lhs, larger_rhs], 129);
         assert!(semantic_cone_proof(&m, larger, &mut HashMap::new()).is_none());
+    }
+
+    #[test]
+    fn constant_power_proofs_keep_the_low_result_bits() {
+        use crate::ir::PowerExponent;
+
+        let mut m = Module {
+            factorization_level: FactorizationLevel::EGraph,
+            identity_mode: IdentityMode::NodeId,
+            ..Module::default()
+        };
+        let base = push_primary(&mut m, 0, 8);
+        let square = push_raw_gate(&mut m, GateOp::Power(PowerExponent::Square), vec![base], 8);
+        let cube = push_raw_gate(&mut m, GateOp::Power(PowerExponent::Cube), vec![base], 8);
+        push_output(&mut m, 1, "squared", square);
+        push_output(&mut m, 2, "cubed", cube);
+
+        let proof = |root| {
+            semantic_cone_proof(&m, root, &mut HashMap::new())
+                .unwrap()
+                .outputs
+        };
+        assert_eq!(
+            proof(square),
+            (0..256_u128)
+                .map(|base| (base * base) & 255)
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(
+            proof(cube),
+            (0..256_u128)
+                .map(|base| (base * base * base) & 255)
+                .collect::<Vec<_>>()
+        );
+        let before = checked_output_table(&m);
+        merge_equivalent_gates(&mut m);
+        compact_node_ids(&mut m);
+        assert_ne!(m.drives[0].1, m.drives[1].1);
+        assert_eq!(checked_output_table(&m), before);
     }
 
     fn compare_construction_layer(
