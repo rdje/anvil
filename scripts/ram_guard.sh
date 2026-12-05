@@ -112,6 +112,8 @@ else
   "$@" &
 fi
 cmd_pid=$!
+# The workload keeps its group. Polling commands can stay with the supervisor.
+set +m
 
 aborted=0
 while kill -0 "$cmd_pid" 2>/dev/null; do

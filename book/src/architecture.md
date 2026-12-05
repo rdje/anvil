@@ -163,6 +163,9 @@ Memory can grow during construction of a module or design. Use
 `scripts/ram_guard.sh` to poll the host while the job runs, and size the
 workload for the available headroom between polls. See [Knobs](knobs.md)
 and the "Resource-safe runs" section of `USER_GUIDE.md` for examples.
+The guard launches the workload in its own process group. Its memory checks
+stay with the supervisor, and crossing the threshold stops the workload group
+with guard exit code `99`.
 
 ## Dependency direction
 

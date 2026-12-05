@@ -869,11 +869,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.59 — explain the module replay report`
 
 - ID: `TRUST-HARDENING.60`
-  Status: `pending`
+  Status: `done`
   Goal: `Resolve intermittent job-control warnings from the macOS RAM guard.`
   Acceptance: `A long scripts/ram_guard.sh --threshold 90 census repeatedly reported child setpgid: Operation not permitted. Identify which child operation emits the warning and repair the source while preserving whole-workload cancellation. Cover normal completion and threshold abort under the macOS runner. Scheduled behind the product leaves because the census and its Yosys child had the same dedicated group, and a forced 91% reading stopped both probe processes and returned 99.`
-  Verification: `The live process-group check and isolated forced-abort control passed on 2026-12-03. Short traces with 119 simulated readings and 174 real readings did not reproduce the warning. On 2026-12-04, the .12a capped test run emitted it under gtimeout and a serial Python runner. The cap returned 124 and the process census found no descendants. On 2026-12-05, the .16 guarded Linux runner emitted it once and completed both guest runs with normal shutdown and no QEMU residue. The .72 release gate and .69a validation also emitted it while Cargo was running. The .72 run printed two different child PIDs.`
-  Commit: `pending`
+  Verification: `2026-12-05. The .16, .72 and .69a guards printed child setpgid warnings in flight, with two distinct child PIDs in one .72 run. GNU Bash 5.3 jobs.c emits that wording in its job-control fork path. The old guard left monitor mode enabled during polling. Traces found it enabled for 244 simulated samples and 301 native readings, and group probes measured extra groups for memory_pressure and sleep. The launch-only comparison kept monitor mode off for 240 simulated and 299 native readings. The intermittent kernel error did not recur in those captures. Scope job control to the workload launch so its dedicated group stays intact while polling stays with the supervisor. Both Homebrew and stock Bash preserve a normal exit 23 and stop the owned parent and child on a simulated 91% reading with exit 99. A native run exits 0. Shell syntax, pinned mdBook and live-doc containment pass.`
+  Commit: `TRUST-HARDENING.60 — scope RAM guard job control to launch`
 
 - ID: `TRUST-HARDENING.61`
   Status: `done`
@@ -976,7 +976,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 24.5 | `TRUST-HARDENING.60` | `pending` | Trace the recurring process-group warning before more guarded work. |
+| 24.6 | `TRUST-HARDENING.66` | `pending` | Keep pre-push pin diagnostics on the repository volume. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
@@ -984,7 +984,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 29 | `TRUST-HARDENING.44` | `pending` | Compare strict transcript checks for the remaining control wrappers after product work. |
 | 29.1 | `TRUST-HARDENING.19c` | `pending` | Remove the private retired builder while preserving its compatibility alias. |
 | 29.2 | `TRUST-HARDENING.19d` | `pending` | Remove the unreachable constant-source for-fold fallback. |
-| 29.4 | `TRUST-HARDENING.66` | `pending` | Keep CI pin-check diagnostics on the repository volume before the next push. |
 | 29.5 | `TRUST-HARDENING.67` | `pending` | Correct the stale hunt sandbox comment with locality maintenance. |
 | 29.7 | `TRUST-HARDENING.15c` | `pending` | Add a repeatable advisory check for the locked dependencies. |
 | 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
@@ -1124,6 +1123,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.60` | Bash source reading, real and simulated pressure traces, normal completion and group abort on two Bash versions, and pinned mdBook. | Polling stays with the supervisor and threshold abort returns 99 after stopping both owned processes. The intermittent warning did not recur in the controlled samples. |
 | `2026-12-05` | `TRUST-HARDENING.69b` | Three recipe tests, old and new moved-bundle controls, installed Icarus and Yosys, and pinned checks. | The moved recipes regenerate the original bytes, write tool outputs locally, and clean their per-run scratch. |
 | `2026-12-05` | `TRUST-HARDENING.69a` | Original CLI reproducer, moved and nested CLI fixtures, paired campaign and journal, bundle unit test and pinned checks. | Checkout paths are relative in the reported commands, diagnostics, sandbox and bundle reference. The tools still read the staged artifact. |
 | `2026-12-05` | `TRUST-HARDENING.72` | Exact Rust test, filter-only control, source restoration and pinned mdBook. | The fixture requires an adapter. Only the valid input produces the expected slice, and removing the fallback filter trips its constant guard. |
@@ -1222,6 +1222,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.60` | `TRUST-HARDENING.60 — scope RAM guard job control to launch` | Separates workload group creation from memory polling. |
 | `TRUST-HARDENING.69b` | `TRUST-HARDENING.69b — replay hunt bundles after relocation` | Resolves input, output and temporary paths inside the bundle during replay. |
 | `TRUST-HARDENING.69a` | `TRUST-HARDENING.69a — publish portable hunt report paths` | Normalizes only the reporting projection and preserves the tool arguments used during validation. |
 | `TRUST-HARDENING.72` | `TRUST-HARDENING.72 — exercise the width-adapter filter` | Uses a stale candidate that would win the fallback without its own filter. |
