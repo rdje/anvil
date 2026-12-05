@@ -28436,3 +28436,8 @@ same-width actuals concatenate from the highest instance index down.
 Verilator accepts the descending range under its normal lint settings.
 One grouping iterator drives emission, metrics and the name map, while
 the graph continues to address scalar logical instances.
+
+The instance-array gate compares each scenario's first design with a
+fixed emitted shape and runs the normal acceptance tools on every
+design. The clocked simulator fixture separately checks the generated
+connections and both element registers against a word model.

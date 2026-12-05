@@ -1,6 +1,7 @@
 use anvil::config::{
     ConstructionStrategy, CountRange, FactorizationLevel, HierarchyChildSourceMode, IdentityMode,
-    MemoryForm, SvVersion, STRUCTURED_EMISSION_MAX_PROB, STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
+    InstanceConnectionStyle, MemoryForm, SvVersion, STRUCTURED_EMISSION_MAX_PROB,
+    STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
 };
 // AGENT-INTROSPECTION-MCP.5.1 — the hardened downstream-tool invocations live in
 // the library (`anvil::downstream`) so the agent `validate`/`minimize` tools
@@ -151,6 +152,10 @@ struct Cli {
     /// Require each memory form and its inferred port layout in all three construction strategies.
     #[arg(long)]
     memory_forms_gate: bool,
+
+    /// Require instance arrays in clocked, recursive and specialized DUTs.
+    #[arg(long)]
+    instance_arrays_gate: bool,
 
     /// Elevate the run to the repo-owned per-version SystemVerilog gate
     /// (`SV-VERSION-TARGETING.2b.2b`): sweep the three IEEE 1800 targets
@@ -1282,6 +1287,7 @@ enum ScenarioSet {
     SignedOperators,
     GuardedArithmetic,
     MemoryForms,
+    InstanceArrays,
     /// `SV-VERSION-TARGETING.2b.2b` — the repo-owned per-version
     /// acceptance gate. Sweeps the three IEEE 1800 emission targets
     /// (2012/2017/2023) over a focused comb-leaf / seq-leaf / recursive
@@ -1561,6 +1567,7 @@ struct MatrixReport {
     #[serde(default)]
     guarded_arithmetic_gate: bool,
     memory_forms_gate: bool,
+    instance_arrays_gate: bool,
     /// `SV-VERSION-TARGETING.2b.2b` — whether `--sv-version-gate` drove
     /// this run. When `true`, every scenario carries a non-default
     /// `sv_version` only via the sweep, Verilator ran in the matching
@@ -1767,6 +1774,10 @@ fn main() -> Result<()> {
         !cli.memory_forms_gate || !cli.skip_yosys,
         "--memory-forms-gate requires Yosys memory inference"
     );
+    ensure!(
+        !cli.instance_arrays_gate || !(cli.skip_verilator || cli.skip_yosys),
+        "--instance-arrays-gate requires Verilator and Yosys"
+    );
 
     let plan = derive_run_plan(&cli, scenarios.len());
 
@@ -1881,6 +1892,12 @@ fn main() -> Result<()> {
     if scenario_set == ScenarioSet::MemoryForms {
         coverage_gaps.extend(memory_form_coverage_gaps(&scenario_reports));
     }
+    if scenario_set == ScenarioSet::InstanceArrays {
+        coverage_gaps.extend(instance_array_coverage_gaps(
+            cli.base_seed,
+            &scenario_reports,
+        ));
+    }
     let report = MatrixReport {
         base_seed: cli.base_seed,
         modules_per_scenario: plan.modules_per_scenario,
@@ -1897,6 +1914,7 @@ fn main() -> Result<()> {
         signed_operators_gate: cli.signed_operators_gate,
         guarded_arithmetic_gate: cli.guarded_arithmetic_gate,
         memory_forms_gate: cli.memory_forms_gate,
+        instance_arrays_gate: cli.instance_arrays_gate,
         sv_version_gate: cli.sv_version_gate,
         function_emit_gate: cli.function_emit_gate,
         generate_loop_gate: cli.generate_loop_gate,
@@ -2153,6 +2171,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(1),
     },
     GateSpec {
+        flag: "--instance-arrays-gate",
+        enabled: |c| c.instance_arrays_gate,
+        scenario_set: ScenarioSet::InstanceArrays,
+        unit_floor: UnitFloor::PerScenario(1),
+    },
+    GateSpec {
         flag: "--sv-version-gate",
         enabled: |c| c.sv_version_gate,
         scenario_set: ScenarioSet::SvVersionSweep,
@@ -2291,6 +2315,7 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::SignedOperators => build_signed_operator_scenarios(base_seed)?,
         ScenarioSet::GuardedArithmetic => build_guarded_arithmetic_scenarios(base_seed)?,
         ScenarioSet::MemoryForms => build_memory_form_scenarios(base_seed)?,
+        ScenarioSet::InstanceArrays => build_instance_array_scenarios(base_seed)?,
         ScenarioSet::SvVersionSweep => build_sv_version_sweep_scenarios(base_seed)?,
         ScenarioSet::FunctionEmitSweep => build_function_emit_sweep_scenarios(base_seed)?,
         ScenarioSet::GenerateLoopSweep => build_generate_loop_sweep_scenarios(base_seed)?,
@@ -4487,6 +4512,97 @@ fn build_memory_form_scenarios(seed: u64) -> Result<Vec<Scenario>> {
                 },
             )
         })
+        .collect()
+}
+
+struct InstanceArrayCase {
+    name: &'static str,
+    description: &'static str,
+    config: Config,
+    /// Expected declarations and elements in the first generated design.
+    counts: (usize, usize),
+}
+
+fn instance_array_cases(seed: u64) -> [InstanceArrayCase; 4] {
+    let common = Config {
+        instance_arrays: true,
+        min_inputs: 2,
+        max_inputs: 2,
+        min_outputs: 2,
+        max_outputs: 2,
+        min_width: 4,
+        max_width: 4,
+        max_depth: 3,
+        max_flops_per_module: 1,
+        flop_prob: 1.0,
+        ..Config::default()
+    };
+    let specialized = Config {
+        hierarchy_depth: 1,
+        num_leaf_modules: 1,
+        num_child_instances: 5,
+        width_parameterization_prob: 1.0,
+        positional_param_overrides: true,
+        flop_prob: 0.0,
+        max_width: 8,
+        ..common.clone()
+    };
+    [
+        InstanceArrayCase {
+            name: "instance_array_clocked",
+            description: "Two clocked array elements with wildcard clock and reset bindings.",
+            config: Config {
+                seed,
+                hierarchy_depth: 1,
+                num_leaf_modules: 1,
+                num_child_instances: 4,
+                instance_connection_style: InstanceConnectionStyle::Wildcard,
+                ..common.clone()
+            },
+            counts: (1, 2),
+        },
+        InstanceArrayCase {
+            name: "instance_array_recursive",
+            description: "Recursive array with non-ANSI declarations and positional bindings.",
+            config: Config {
+                seed: seed.wrapping_add(1),
+                min_hierarchy_depth: 2,
+                max_hierarchy_depth: 2,
+                min_child_instances_per_module: 3,
+                max_child_instances_per_module: 3,
+                non_ansi_ports: true,
+                instance_connection_style: InstanceConnectionStyle::Positional,
+                ..common
+            },
+            counts: (1, 2),
+        },
+        InstanceArrayCase {
+            name: "instance_array_specialized",
+            description: "Three array elements with one shared width override.",
+            config: Config {
+                seed: seed.wrapping_add(7),
+                ..specialized.clone()
+            },
+            counts: (1, 3),
+        },
+        InstanceArrayCase {
+            name: "instance_array_incompatible",
+            description: "Children with different width overrides remain scalar.",
+            config: Config {
+                seed: seed.wrapping_add(42),
+                min_outputs: 1,
+                num_child_instances: 3,
+                ..specialized
+            },
+            counts: (0, 0),
+        },
+    ]
+}
+
+fn build_instance_array_scenarios(seed: u64) -> Result<Vec<Scenario>> {
+    instance_array_cases(seed)
+        .into_iter()
+        .map(|case| make_scenario(case.name, case.description, case.config))
         .collect()
 }
 
@@ -10835,12 +10951,42 @@ fn memory_form_coverage_gaps(scenarios: &[ScenarioReport]) -> Vec<String> {
     gaps
 }
 
+fn instance_array_coverage_gaps(seed: u64, scenarios: &[ScenarioReport]) -> Vec<String> {
+    instance_array_cases(seed)
+        .into_iter()
+        .filter_map(|case| {
+            let actual = scenarios
+                .iter()
+                .find(|report| report.name == case.name)
+                .and_then(|report| report.designs.first())
+                .map(|design| {
+                    (
+                        design.metrics.num_emitted_instance_arrays,
+                        design.metrics.num_emitted_instance_array_elements,
+                    )
+                });
+            let (arrays, elements) = case.counts;
+            (actual != Some(case.counts)).then(|| {
+                format!(
+                    "{} must emit {arrays} array declarations and {elements} elements in its first design (observed {actual:?})",
+                    case.name
+                )
+            })
+        })
+        .collect()
+}
+
 fn compute_coverage_gaps(
     scenario_set: ScenarioSet,
     coverage: &CoverageSummary,
     share_sweep: Option<&ShareSweepSummary>,
 ) -> Vec<String> {
     let mut gaps = Vec::new();
+
+    if scenario_set == ScenarioSet::InstanceArrays {
+        // This corpus checks specific elaboration shapes in the design reports.
+        return gaps;
+    }
 
     // `SV-VERSION-TARGETING.2b.2b` — the per-version acceptance gate's
     // sole contract is to prove each targeted IEEE 1800 standard's corpus
@@ -11271,6 +11417,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::SignedOperators
         | ScenarioSet::GuardedArithmetic
         | ScenarioSet::MemoryForms
+        | ScenarioSet::InstanceArrays
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11312,6 +11459,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::SignedOperators
         | ScenarioSet::GuardedArithmetic
         | ScenarioSet::MemoryForms
+        | ScenarioSet::InstanceArrays
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12138,6 +12286,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::SignedOperators
         | ScenarioSet::GuardedArithmetic
         | ScenarioSet::MemoryForms
+        | ScenarioSet::InstanceArrays
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12290,6 +12439,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::SignedOperators => "signed-operators",
         ScenarioSet::GuardedArithmetic => "guarded-arithmetic",
         ScenarioSet::MemoryForms => "memory-forms",
+        ScenarioSet::InstanceArrays => "instance-arrays",
         ScenarioSet::SvVersionSweep => "sv-version-sweep",
         ScenarioSet::FunctionEmitSweep => "function-emit-sweep",
         ScenarioSet::GenerateLoopSweep => "generate-loop-sweep",
@@ -12309,7 +12459,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
 
 fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
     match scenario_set {
-        ScenarioSet::Phase4Hierarchy => "design",
+        ScenarioSet::Phase4Hierarchy | ScenarioSet::InstanceArrays => "design",
         // The knob-sweep, sv-version, function-emit, generate-loop, task-emit,
         // and cone-function sets are mixed or single-module DUTs, like the
         // Default set; report the coarse "module" label and let each
@@ -12383,6 +12533,7 @@ mod tests {
             signed_operators_gate: false,
             guarded_arithmetic_gate: false,
             memory_forms_gate: false,
+            instance_arrays_gate: false,
             sv_version_gate: false,
             function_emit_gate: false,
             generate_loop_gate: false,

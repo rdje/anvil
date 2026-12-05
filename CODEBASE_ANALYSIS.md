@@ -2911,6 +2911,8 @@ In code (constructors / generator):
 - `src/ir/instance_array.rs` groups adjacent children only when the
   child definition, parameter bindings and wired output sets match.
   RTL emission and introspection consume the same grouping.
+- `tool_matrix --instance-arrays-gate` checks declaration and element
+  counts in each scenario's first design, with a scalar width control.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

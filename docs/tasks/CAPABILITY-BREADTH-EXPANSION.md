@@ -853,12 +853,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.6.3 — emit positional connections`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.7`
-  Status: `active`
+  Status: `done`
   Goal: `Allow instance arrays.`
   Acceptance: `Prove eligible arrayed bindings elaborate to the expected child count, input slices, output order and instance-local state.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7e.7.1`, `CAPABILITY-BREADTH-EXPANSION.7e.7.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Optional arrays preserve logical child identities, actuals, and independent state. Counts and names are queryable in schema 1.49, and the focused gate requires three array declarations and seven elements in its reference batch.`
+  Commit: `Closed by CAPABILITY-BREADTH-EXPANSION.7e.7.2 — gate DUT instance arrays`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.7.1`
   Status: `done`
@@ -868,11 +868,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.7.1 — emit DUT instance arrays`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.7.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Add a focused generated instance-array tool_matrix gate.`
   Acceptance: `Require measured arrays in the positive cases and verify expected count and acceptance with the existing downstream plans. Exercise the independent clocked element reference and publish the replay command in the mdBook.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. --instance-arrays-gate checks emitted array counts in the first design of each scenario. Base seed 0 produces one array apiece with 2, 2 and 3 elements for the clocked, recursive and specialized positives. The incompatible-width control produces none. The census counts three declarations independently. All 16 Verilator, Yosys-without-ABC, Yosys-with-ABC and Icarus elaboration invocations pass without warnings. Base seed 1 reports three shape gaps despite clean downstream acceptance. A skipped Verilator request is rejected. The authored seed 0 fixture checks reset, inputs and independent four-bit element state over 1,024 cycles in both Icarus and Verilator. Reversing one concatenation fails the input check at cycle 1. The mdBook gives both simulator commands. Four gate-registry and report tests, all-targets, pinned hygiene, the mdBook gate and live-doc containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.7.2 — gate DUT instance arrays`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.8`
   Status: `pending`
@@ -1025,7 +1025,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.05.1 | `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | `done` | Emit wildcard connections with explicit nonmatches. |
 | 5.05.2 | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | `done` | Emit positional connections in the child's port order. |
 | 5.06 | `CAPABILITY-BREADTH-EXPANSION.7e.7.1` | `done` | Emit instance arrays and expose element identities and counts. |
-| 5.06.1 | `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | `pending` | Add the focused generated instance-array gate. |
+| 5.06.1 | `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | `done` | Add the focused generated instance-array gate. |
 | 5.07 | `CAPABILITY-BREADTH-EXPANSION.7e.8` | `pending` | Emit several modules in one file. |
 | 5.08 | `CAPABILITY-BREADTH-EXPANSION.7e.9` | `pending` | Emit gate primitives. |
 | 5.09 | `CAPABILITY-BREADTH-EXPANSION.7e.10` | `pending` | Emit no-port modules. |
@@ -1228,6 +1228,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | Four generated scenarios, syntax census, acceptance plans, separate coverage control, Icarus and Verilator state reference. | Sixteen acceptance invocations pass. The reference checks 1,024 cycles in each simulator and rejects a reversed input concatenation at cycle 1. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.7.1` | Five CLI/config/MCP pairs, directory manifests, binding maps, syntax census, Verilator lint, both Yosys plans, equivalence and Icarus element states. | Three declarations group seven logical instances. All 21 child bindings and 4,352 outputs agree. Two independently varying state registers agree with their originals over 1,024 cycles. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | Five CLI/config/MCP pairs, independent header-order transform, Yosys binding reports, missing-middle-slot control, Icarus, Verilator lint, both synthesis plans, equivalence and syntax census. | All fourteen child binding maps and 3,584 output samples match. The census sees all 77 slots, including seven empty slots. Removing the middle slot changes the formal for the following binding. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | Four CLI/config/MCP pairs, binding reports, same-name open control, Icarus, Verilator, both Yosys plans, equivalence and syntax census. | Eight wildcard associations preserve all ten child binding maps and all sampled outputs. Omitting the explicit open in the control changes all four bits of that binding. |
@@ -1317,6 +1318,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | `CAPABILITY-BREADTH-EXPANSION.7e.7.2 — gate DUT instance arrays` | Requires realized array shapes and adds an independent clocked element replay. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.7.1` | `CAPABILITY-BREADTH-EXPANSION.7e.7.1 — emit DUT instance arrays` | One grouping drives array syntax, element identities and structural metrics. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | `CAPABILITY-BREADTH-EXPANSION.7e.6.3 — emit positional connections` | Preserves child port order and every empty binding slot. Closes the connection-style parent. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | `CAPABILITY-BREADTH-EXPANSION.7e.6.2 — emit wildcard connections` | Groups same-name bindings and preserves explicit expressions and open ports. |

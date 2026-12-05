@@ -1922,3 +1922,34 @@ Add `--introspect` to see the array and element counts. The parent
 module's `instance_array_elements` maps `u_2` to `u_2[1]` and `u_3`
 to `u_2[0]`. Use the logical names `u_2` and `u_3` in the analysis
 queries. The map supplies the names to use in SystemVerilog.
+
+#### Focused array acceptance and state replay
+
+The `tool_matrix` gate checks the first design in each scenario for
+the expected array and element counts. With base seed 0 it covers
+two clocked elements, two elements in a recursive design with non-ANSI
+headers and positional connections, three elements with a shared width
+override, and a scalar control with different overrides. The focused run
+uses Verilator, both Yosys synthesis plans, and Icarus elaboration.
+
+The authored testbench checks the generated clocked pair against a
+four-bit reference for the two inputs and each element's state over
+1,024 cycles in Icarus and Verilator. It also checks that the two
+states vary independently.
+
+<!-- book-test: skip — builds local binaries and runs external HDL tools -->
+```bash
+mkdir -p .cache/scratch
+out=$(mktemp -d .cache/scratch/instance-arrays-XXXXXX)
+export TMPDIR="$PWD/$out"
+export CARGO_HOME="$PWD/.cache/cargo-home" CARGO_BUILD_JOBS=1
+cargo run --release --bin tool_matrix -- --instance-arrays-gate \
+  --base-seed 0 --yosys-mode both --iverilog-compile --out "$out/matrix"
+iverilog -g2012 -s instance_array_states_tb -o "$out/array-state.vvp" \
+  tests/fixtures/instance_array_states.sv "$out"/matrix/instance_array_clocked/*.sv
+vvp "$out/array-state.vvp"
+verilator --binary --timing -j 1 --top-module instance_array_states_tb \
+  --Mdir "$PWD/$out/obj" tests/fixtures/instance_array_states.sv \
+  "$out"/matrix/instance_array_clocked/*.sv
+"$out/obj/Vinstance_array_states_tb"
+```

@@ -1638,7 +1638,8 @@ that set is exactly the drift this section just paid for.
   [Instance connections](hierarchy.md#instance-connections).
 - `instance_arrays` (`--instance-arrays`, default `false`) groups
   adjacent compatible child instances into descending arrays. See
-  [Instance arrays](hierarchy.md#instance-arrays).
+  [Instance arrays](hierarchy.md#instance-arrays) and the
+  [focused gate](hierarchy.md#focused-array-acceptance-and-state-replay).
 - `aggregate_prob` (Phase 5b, default `0.0`) — per-module probability
   that a finalized **non-instantiated** module's contiguous
   same-direction data ports are folded into one packed-`struct`
