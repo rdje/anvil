@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`, `TRUST-HARDENING.69`, `TRUST-HARDENING.70`, `TRUST-HARDENING.71`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`, `TRUST-HARDENING.69`, `TRUST-HARDENING.70`, `TRUST-HARDENING.71`, `TRUST-HARDENING.72`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -550,7 +550,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.21 — a segfault was reading as a rejection and a hang stalled the sweep, and both have verdicts now`
 
 - ID: `TRUST-HARDENING.22`
-  Status: `active`
+  Status: `done`
   Goal: `Make a negative control able to say it failed for the wrong reason.`
   Children: `TRUST-HARDENING.22a`, `TRUST-HARDENING.22b`
 
@@ -562,11 +562,12 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.22a — verify negative control failure reasons`
 
 - ID: `TRUST-HARDENING.22b`
-  Status: `pending`
+  Status: `done`
   Goal: `Sample older negative controls against their documented failure reasons.`
   Acceptance: `The November 6 strict rerun covered 29 contemporaneous Rust controls in .cache/scratch/reg/verify_controls.py. Select a bounded older sample and retain only supported replays and their scope. Classify no match, baseline failure, compiler failure, named assertion failure and unavailable historical input independently. Run fixtures on the repository volume, including any case that changes TMPDIR.`
-  Verification: `pending`
-  Commit: `pending`
+  Sample: `Reconstruct the two September IR node-order assertions at ceaa4c08 and the three August stale-pool assertions at cafc7119. Re-run the recorded bad Insta baseline at cafc7119 and the exact older registry control G5 at 22218984. Check the explicitly requested compiler diagnostic at c4c78435 with the original source and a fresh offline lock, since that revision has no committed Cargo.lock. Compare source bytes and modes before and after each run. Original shell text that is absent from the records remains unavailable even if a reconstructed check passes its strict expectation.`
+  Verification: `2026-12-05, Rust 1.95.0. Four of five named assertions failed for the intended reason. Both IR node-order edits reached the intended branch after a clean baseline. Removing the shared stale-pool predicate exposed the expected picker and guard assertions, but the test named for tier 2 failed at tier 1. Removing only the tier-2 filter made the archived test pass. The 4-bit valid input outranks the stale 2-bit entry in the adapter's widest-source selection. The fixture still has those widths on main, and .72 owns the repair. Registry G5's exact expression exited 9 without a match. Insta 1.47.2 rejected INSTA_UPDATE=accept on an unedited checkout, so the strict runner refused with exit 3. The July compiler check reproduced E0624 with a fresh offline lock. The old literal shell invocations for the reconstructed checks were unavailable. The first September baseline lacked Insta in the checkout-local cache. Both August and September lockfiles matched, and fetching their locked packages allowed the offline replay. All edited files matched their Git source bytes and modes afterward. No TMPDIR-changing case was selected.`
+  Commit: `TRUST-HARDENING.22b — replay older negative controls`
 
 - ID: `TRUST-HARDENING.23`
   Status: `done`
@@ -951,17 +952,24 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `2026-12-05. The old runner overwrote a%b/z when asked to restore a pending backup for a/b%z and could only restore a relocated fixture from the old checkout path. The default cache had zero outstanding flat backups. New slots use the exact relative path and retain original bytes and mode, with a lock held through each probe. All 70 self-tests pass, including the old name collision, relocation, mismatched subject records and explicit refusal of a legacy copy. Independent public-process checks verify contention during a probe, recovery after interruption, a case alias on the host filesystem, creation of a removed destination and literal whitespace in file names. Three live Cargo probes retain the named and compile verdicts. Bash syntax, pinned mdBook and live-doc containment pass.`
   Commit: `TRUST-HARDENING.71 — bind negative-control backups to their files`
 
+- ID: `TRUST-HARDENING.72`
+  Status: `pending`
+  Goal: `Give the stale-pool width-adapter test a fixture that exercises the fallback it names.`
+  Acceptance: `Found in .22b. The tier-2 test requests width 2 from a 4-bit input and a stale 2-bit constant. Disabling the shared predicate makes tier 1 grab the stale exact-width entry, so the named test fails before the fallback. With tier 1 intact, the widest-source fallback prefers the 4-bit input even if it admits the stale 2-bit entry. Change only the fixture and assertions so neither candidate is width 2 and the stale entry outranks the valid source unless the tier-2 filter works. Re-run the exact test with only that filter removed and verify that the intended branch fails.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 24.2 | `TRUST-HARDENING.22b` | `pending` | Check a bounded sample of older controls. |
+| 24.3 | `TRUST-HARDENING.72` | `pending` | Make the width-adapter test cover its own candidate filter. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
 | 28 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
-| 29 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
+| 29 | `TRUST-HARDENING.44` | `pending` | Compare strict transcript checks for the remaining control wrappers after product work. |
 | 29.1 | `TRUST-HARDENING.19c` | `pending` | Remove the private retired builder while preserving its compatibility alias. |
 | 29.2 | `TRUST-HARDENING.19d` | `pending` | Remove the unreachable constant-source for-fold fallback. |
 | 29.4 | `TRUST-HARDENING.66` | `pending` | Keep CI pin-check diagnostics on the repository volume before the next push. |
@@ -1106,6 +1114,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.22b` | Eight cases over four isolated Git source exports, plus isolated tier-2 control and pinned mdBook. | Four expected named assertions and one wrong assertion. One compiler diagnostic, one no-match and one bad baseline. The tier-2 fixture gap became `.72`. |
 | `2026-12-05` | `TRUST-HARDENING.71` | Old runner fixtures, 70 self-tests, isolated public-process checks, three Cargo probes, shell syntax and pinned mdBook. | Restore requires the recorded subject. The original survives relocation, interruption and concurrent requests. |
 | `2026-12-05` | `TRUST-HARDENING.22a` | Legacy false positive, eight live Cargo probes, 49 self-tests, shell syntax and pinned mdBook. | Strict test mode distinguishes the intended test from a compiler error and a different test. Every probe round-trips bytes and mode. |
 | `2026-12-05` | `TRUST-HARDENING.70` | Focused Rust test, public lane count controls, saved-release byte comparisons, CLI help and pinned hygiene and mdBook. | Counts 0 and 2 fail for both auxiliary lanes. Accepted stdout and manifests and the DUT batch behave as checked. |
@@ -1200,6 +1209,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.22b` | `TRUST-HARDENING.22b — replay older negative controls` | Records the bounded historical sample and assigns the tier-2 fixture repair. |
 | `TRUST-HARDENING.71` | `TRUST-HARDENING.71 — bind negative-control backups to their files` | Verifies the subject identity and makes saved originals portable. |
 | `TRUST-HARDENING.22a` | `TRUST-HARDENING.22a — verify negative control failure reasons` | Adds strict failure expectations and keeps local command transcripts. |
 | `TRUST-HARDENING.70` | `TRUST-HARDENING.70 — enforce single-artifact lane counts` | Reports invalid counts without silently generating fewer artifacts. |

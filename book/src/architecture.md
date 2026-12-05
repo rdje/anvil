@@ -884,6 +884,18 @@ separate backups. A concurrent operation reports that the cache is busy and
 can be retried after the running probe exits. Older flat backups require the
 earlier invocation to identify the original subject before manual recovery.
 
+When replaying an older control, record the source revision, dependency lock
+and provenance of the edit. If the original command has been lost, a
+reconstruction can show that the named assertion still detects the described
+change. Report missing substitutions and baseline failures separately from
+cases that reached the intended assertion or compiler diagnostic.
+
+The August width-adapter fixture shows why the failure line inside the test
+matters too. Removing the shared predicate failed the named tier-2 test at
+its earlier tier-1 assertion. Removing only the tier-2 filter left the test
+passing because its widest source was already the valid input. The historical
+replay and the fixture repair are tracked as `TRUST-HARDENING.22b` and `.72`.
+
 Three layers:
 
 **Unit tests** live inline in each source module under
