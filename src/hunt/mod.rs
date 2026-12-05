@@ -471,10 +471,9 @@ fn mark_executable(path: &Path) {
 /// contract), then re-run the tool that failed against the regenerated
 /// `repro.sv`.
 ///
-/// The failing tool's captured `argv` references the now-deleted sandbox SV
-/// path; we substitute that exact path string with `repro.sv` (a plain
-/// substring replace, which also rewrites the path embedded in a Yosys `-p`
-/// script — temp paths need no double-quote escaping, so they appear verbatim).
+/// The script substitutes `repro.sv` for the sandbox source file. Other
+/// sandbox paths, including tool outputs, become relative to the bundle.
+/// Yosys embeds its input as an escaped path in a `-p` script argument.
 /// A `cross_sim_mismatch` finding has no rejecting tool, so step 2 points the
 /// filer at the recorded `diff_sim` excerpt instead.
 fn repro_script(
@@ -502,18 +501,33 @@ fn repro_script(
     ));
     s.push_str("# 2. Re-run the failing tool against repro.sv.\n");
 
-    let sandbox_sv = Path::new(&repro_validate.sandbox)
-        .join(format!("{}.sv", repro_validate.top))
-        .display()
-        .to_string();
     match first_failing_tool(&repro_validate.tools, divergence) {
         Some(t) => {
-            let cmd = t
-                .argv
+            let sandbox = Path::new(&repro_validate.sandbox);
+            let sandbox_sv = sandbox.join(format!("{}.sv", repro_validate.top));
+            let sv_arg = sandbox_sv.to_string_lossy();
+            let quoted_sv_arg = format!("\"{}\"", escape_for_double_quotes(&sandbox_sv));
+            let mut argv = t.argv.clone();
+            let mut quoted = false;
+            for arg in &mut argv {
+                if quoted {
+                    *arg = arg.replace(&quoted_sv_arg, "\"repro.sv\"");
+                } else if arg.as_str() == sv_arg.as_ref() {
+                    *arg = "repro.sv".to_owned();
+                }
+                quoted = is_yosys_script_option(&t.tool, arg);
+            }
+            let mut prefixes = Vec::new();
+            ReportPaths::add_prefix(&mut prefixes, sandbox, Path::new(""));
+            ReportPaths::rewrite_argv(&prefixes, &t.tool, &mut argv);
+            let cmd = argv
                 .iter()
-                .map(|tok| shell_quote(&tok.replace(&sandbox_sv, "repro.sv")))
+                .map(|tok| shell_quote(tok))
                 .collect::<Vec<_>>()
                 .join(" ");
+            s.push_str("tmp_dir=$(mktemp -d \"$PWD/.repro-tmp.XXXXXX\")\n");
+            s.push_str("trap 'rm -rf -- \"$tmp_dir\"' EXIT\n");
+            s.push_str("export TMPDIR=\"$tmp_dir\" TMP=\"$tmp_dir\" TEMP=\"$tmp_dir\"\n");
             s.push_str(&cmd);
             s.push('\n');
         }
@@ -539,6 +553,10 @@ fn repro_script(
         }
     }
     s
+}
+
+fn is_yosys_script_option(tool: &str, arg: &str) -> bool {
+    tool.starts_with("yosys") && arg == "-p"
 }
 
 /// Convert paths at the hunt reporting boundary. Tool invocations and the
@@ -587,8 +605,8 @@ impl ReportPaths {
         }
     }
 
-    fn normalize_text(&self, text: &mut String, quoted: bool) {
-        for (prefix, replacement) in &self.prefixes {
+    fn rewrite_text(prefixes: &[(String, String)], text: &mut String, quoted: bool) {
+        for (prefix, replacement) in prefixes {
             let (escaped_prefix, escaped_replacement);
             let (prefix, replacement) = if quoted {
                 escaped_prefix = escape_for_double_quotes(Path::new(prefix));
@@ -613,27 +631,32 @@ impl ReportPaths {
         }
     }
 
-    fn normalize_argv(&self, tool: &str, argv: &mut [String]) {
+    fn rewrite_argv(prefixes: &[(String, String)], tool: &str, argv: &mut [String]) {
         let mut quoted = false;
         for arg in argv {
             if quoted {
-                self.normalize_text(arg, true);
-            } else if let Some((prefix, replacement)) = self
-                .prefixes
-                .iter()
-                .find(|(prefix, _)| arg.starts_with(prefix))
+                Self::rewrite_text(prefixes, arg, true);
+            } else if let Some((prefix, replacement)) =
+                prefixes.iter().find(|(prefix, _)| arg.starts_with(prefix))
             {
                 arg.replace_range(..prefix.len(), replacement);
             }
-            // Yosys embeds paths inside its quoted script argument after -p.
-            quoted = tool.starts_with("yosys") && arg == "-p";
+            quoted = is_yosys_script_option(tool, arg);
         }
     }
 
+    fn normalize_text(&self, text: &mut String) {
+        Self::rewrite_text(&self.prefixes, text, false);
+    }
+
     fn normalize_failure(&self, finding: &mut HuntFailure) {
-        self.normalize_argv(&finding.failing_tool, &mut finding.failing_argv);
+        Self::rewrite_argv(
+            &self.prefixes,
+            &finding.failing_tool,
+            &mut finding.failing_argv,
+        );
         if let Some(error) = &mut finding.first_error {
-            self.normalize_text(error, false);
+            self.normalize_text(error);
         }
         if let Some(report) = &mut finding.divergence {
             report.sandbox = self
@@ -642,21 +665,21 @@ impl ReportPaths {
                 .to_string();
             for decision in &mut report.verdicts {
                 if let Some(message) = &mut decision.first_message {
-                    self.normalize_text(message, false);
+                    self.normalize_text(message);
                 }
             }
         }
     }
 
     fn normalize_diff_sim(&self, report: &mut DiffSimReport) {
-        self.normalize_text(&mut report.skip_reason, false);
+        self.normalize_text(&mut report.skip_reason);
         if let Some(excerpt) = &mut report.mismatch_excerpt {
-            self.normalize_text(excerpt, false);
+            self.normalize_text(excerpt);
         }
         if let Some(fault) = &mut report.fault {
-            self.normalize_argv(&fault.tool, &mut fault.argv);
+            Self::rewrite_argv(&self.prefixes, &fault.tool, &mut fault.argv);
             if let Some(error) = &mut fault.error {
-                self.normalize_text(error, false);
+                self.normalize_text(error);
             }
         }
     }
@@ -1577,6 +1600,60 @@ mod tests {
         assert!(!script.contains(&sv_in_sandbox)); // the dead sandbox path is gone
 
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn repro_script_uses_bundle_relative_tool_arguments() {
+        let sandbox = Path::new("checkout \"before\"").join("sandbox");
+        let sv = sandbox.join("dut.sv");
+        let (iverilog_args, _) = crate::downstream::iverilog_module_argv(&sandbox, &sv, "dut");
+        let yosys =
+            crate::downstream::yosys_invocations(crate::downstream::YosysMode::WithoutAbc, &sv);
+        let cases = [
+            (
+                "iverilog-compile",
+                "iverilog",
+                iverilog_args,
+                "'iverilog' '-g2012' '-o' 'dut.iverilog.vvp' 'repro.sv'",
+            ),
+            (
+                "slang",
+                "slang",
+                vec![
+                    sv.display().to_string(),
+                    "-q".to_string(),
+                    "--ast-json".to_string(),
+                    sandbox.join("dut.slang.json").display().to_string(),
+                ],
+                "'slang' 'repro.sv' '-q' '--ast-json' 'dut.slang.json'",
+            ),
+            (
+                "yosys-without-abc",
+                "yosys",
+                vec!["-p".to_string(), yosys[0].1.clone()],
+                "'yosys' '-p' 'read_verilog -sv \"repro.sv\"; synth -noabc; stat'",
+            ),
+        ];
+        for (label, binary, args, expected) in cases {
+            let report = ValidateReport {
+                run_id: "fixture".to_string(),
+                lane: "dut".to_string(),
+                kind: "module".to_string(),
+                top: "dut".to_string(),
+                sandbox: sandbox.display().to_string(),
+                tools: vec![ToolInvocation {
+                    tool: label.to_string(),
+                    argv: std::iter::once(binary.to_owned()).chain(args).collect(),
+                    ..tool_inv(false, Some(1))
+                }],
+                ok: false,
+                declined: None,
+                tools_not_run: Vec::new(),
+            };
+            let script = repro_script(5, &report, "reject", None);
+            assert_eq!(script.lines().last(), Some(expected), "{label}");
+            assert!(script.contains("mktemp -d \"$PWD/.repro-tmp.XXXXXX\""));
+        }
     }
 
     /// A `cross_sim_mismatch` finding has no rejecting tool, so `repro.sh` step 2

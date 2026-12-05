@@ -872,7 +872,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Status: `pending`
   Goal: `Resolve intermittent job-control warnings from the macOS RAM guard.`
   Acceptance: `A long scripts/ram_guard.sh --threshold 90 census repeatedly reported child setpgid: Operation not permitted. Identify which child operation emits the warning and repair the source while preserving whole-workload cancellation. Cover normal completion and threshold abort under the macOS runner. Scheduled behind the product leaves because the census and its Yosys child had the same dedicated group, and a forced 91% reading stopped both probe processes and returned 99.`
-  Verification: `The live process-group check and isolated forced-abort control passed on 2026-12-03. Short traces with 119 simulated readings and 174 real readings did not reproduce the warning. On 2026-12-04, the .12a capped test run emitted it under gtimeout and a serial Python runner. The cap returned 124 and the process census found no descendants. On 2026-12-05, the .16 guarded Linux runner emitted it once and completed both guest runs with normal shutdown and no QEMU residue.`
+  Verification: `The live process-group check and isolated forced-abort control passed on 2026-12-03. Short traces with 119 simulated readings and 174 real readings did not reproduce the warning. On 2026-12-04, the .12a capped test run emitted it under gtimeout and a serial Python runner. The cap returned 124 and the process census found no descendants. On 2026-12-05, the .16 guarded Linux runner emitted it once and completed both guest runs with normal shutdown and no QEMU residue. The .72 release gate and .69a validation also emitted it while Cargo was running. The .72 run printed two different child PIDs.`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.61`
@@ -932,7 +932,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.68 — keep deadlines out of tool disagreements`
 
 - ID: `TRUST-HARDENING.69`
-  Status: `active`
+  Status: `done`
   Goal: `Keep default hunt reports and bundle paths portable across checkouts.`
   Children: `TRUST-HARDENING.69a`, `TRUST-HARDENING.69b`
 
@@ -944,11 +944,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.69a — publish portable hunt report paths`
 
 - ID: `TRUST-HARDENING.69b`
-  Status: `pending`
+  Status: `done`
   Goal: `Replay a moved hunt bundle with bundle-relative tool inputs and outputs.`
   Acceptance: `The current repro.sh replaces the sandbox SV path, but other tool arguments can name output paths in the original sandbox. Check the actual Icarus and Slang argument shapes and the embedded Yosys script. Make those paths resolve inside the relocated bundle, and verify that the recipe regenerates identical RTL and invokes the intended tool with its expected argument order.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. The old moved Icarus and Slang recipes tried writing to the original sandbox. The old Yosys recipe also retained its source path when the checkout name contained quotes. All three fixtures returned exit 59 at the stale path. The repaired moved recipes preserve the intended exit 7 and regenerate byte-identical RTL. Icarus writes its .vvp locally and Slang writes its AST JSON locally. Yosys receives a quoted repro.sv input with the original synthesis options. Each tool sees a temporary directory inside the bundle that is gone after the command exits. Installed Icarus and Yosys also process the moved bundles successfully. Slang was verified with the fixture. All three focused recipe tests pass.`
+  Commit: `TRUST-HARDENING.69b — replay hunt bundles after relocation`
 
 - ID: `TRUST-HARDENING.70`
   Status: `done`
@@ -976,7 +976,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 24.42 | `TRUST-HARDENING.69b` | `pending` | Make the saved replay independent of the original sandbox. |
+| 24.5 | `TRUST-HARDENING.60` | `pending` | Trace the recurring process-group warning before more guarded work. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
@@ -987,7 +987,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 29.4 | `TRUST-HARDENING.66` | `pending` | Keep CI pin-check diagnostics on the repository volume before the next push. |
 | 29.5 | `TRUST-HARDENING.67` | `pending` | Correct the stale hunt sandbox comment with locality maintenance. |
 | 29.7 | `TRUST-HARDENING.15c` | `pending` | Add a repeatable advisory check for the locked dependencies. |
-| 30 | `TRUST-HARDENING.60` | `pending` | Find the source of the intermittent guard warning after product work. |
 | 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
@@ -1125,6 +1124,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.69b` | Three recipe tests, old and new moved-bundle controls, installed Icarus and Yosys, and pinned checks. | The moved recipes regenerate the original bytes, write tool outputs locally, and clean their per-run scratch. |
 | `2026-12-05` | `TRUST-HARDENING.69a` | Original CLI reproducer, moved and nested CLI fixtures, paired campaign and journal, bundle unit test and pinned checks. | Checkout paths are relative in the reported commands, diagnostics, sandbox and bundle reference. The tools still read the staged artifact. |
 | `2026-12-05` | `TRUST-HARDENING.72` | Exact Rust test, filter-only control, source restoration and pinned mdBook. | The fixture requires an adapter. Only the valid input produces the expected slice, and removing the fallback filter trips its constant guard. |
 | `2026-12-05` | `TRUST-HARDENING.22b` | Eight cases over four isolated Git source exports, plus isolated tier-2 control and pinned mdBook. | Four expected named assertions and one wrong assertion. One compiler diagnostic, one no-match and one bad baseline. The tier-2 fixture gap became `.72`. |
@@ -1222,6 +1222,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.69b` | `TRUST-HARDENING.69b — replay hunt bundles after relocation` | Resolves input, output and temporary paths inside the bundle during replay. |
 | `TRUST-HARDENING.69a` | `TRUST-HARDENING.69a — publish portable hunt report paths` | Normalizes only the reporting projection and preserves the tool arguments used during validation. |
 | `TRUST-HARDENING.72` | `TRUST-HARDENING.72 — exercise the width-adapter filter` | Uses a stale candidate that would win the fallback without its own filter. |
 | `TRUST-HARDENING.22b` | `TRUST-HARDENING.22b — replay older negative controls` | Records the bounded historical sample and assigns the tier-2 fixture repair. |

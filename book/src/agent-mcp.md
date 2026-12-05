@@ -1242,6 +1242,11 @@ Resolve a reported `bundle.path` inside the project from the project root,
 including when invoking `hunt` from a subdirectory. The bundle's verdict
 uses the same path conventions as stdout.
 
+After moving a bundle, run its `repro.sh` with ANVIL and the recorded tool on
+`PATH`. The script changes to the bundle directory and reads `repro.sv` there.
+Tool outputs such as Icarus's `.vvp` file or Slang's AST JSON are written beside
+it. The recipe removes its per-run temporary directory when it exits.
+
 Since ANVIL's output is legal by construction, a clean sweep (`n_failures = 0`)
 is the **expected** result — `hunt` is the engine that surfaces the rare
 genuine downstream-tool bug, not a generator of ANVIL failures.
