@@ -665,6 +665,8 @@ sessions.
   continuously from the selected address. Its write port uses the module
   clock. Validation follows local address dependencies so a continuous
   read cannot feed a cycle back into its address.
+  Analysis counts the continuous word selection as one combinational step.
+  It follows the address cone and retains the read's memory-state identity.
 
   The emitter
   renders the empirically-validated synchronous-write /

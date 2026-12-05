@@ -719,11 +719,7 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
 }
 
 fn validate_async_read_paths(m: &Module) -> Result<(), ValidateError> {
-    if !m
-        .memories
-        .iter()
-        .any(|mem| mem.kind == crate::ir::MemKind::AsyncRead)
-    {
+    if !m.has_async_reads() {
         return Ok(());
     }
 
@@ -731,10 +727,7 @@ fn validate_async_read_paths(m: &Module) -> Result<(), ValidateError> {
     let mut finished = vec![false; m.nodes.len()];
     let mut stack = Vec::new();
     for (index, node) in m.nodes.iter().enumerate() {
-        let Node::MemRead { mem, read_port, .. } = node else {
-            continue;
-        };
-        if m.async_read_address(*mem, *read_port).is_none() {
+        if !matches!(node, Node::MemRead { .. }) || m.combinational_operands(node).is_empty() {
             continue;
         }
         let read = index as NodeId;
@@ -754,19 +747,16 @@ fn validate_async_read_paths(m: &Module) -> Result<(), ValidateError> {
             }
             visiting[index] = true;
             stack.push((id, true));
-            match &m.nodes[index] {
-                Node::Gate { operands, .. } => {
-                    stack.extend(operands.iter().map(|&operand| (operand, false)));
-                }
-                Node::MemRead { mem, read_port, .. } => {
-                    if let Some(address) = m.async_read_address(*mem, *read_port) {
-                        stack.push((address, false));
-                    }
-                }
-                Node::FsmOut { fsm, .. } if m.fsms[*fsm as usize].is_mealy() => {
+            let node = &m.nodes[index];
+            stack.extend(
+                m.combinational_operands(node)
+                    .iter()
+                    .map(|&operand| (operand, false)),
+            );
+            if let Node::FsmOut { fsm, .. } = node {
+                if m.fsms[*fsm as usize].is_mealy() {
                     stack.push((m.fsms[*fsm as usize].sel, false));
                 }
-                _ => {}
             }
         }
     }

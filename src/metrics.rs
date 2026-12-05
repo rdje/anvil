@@ -1272,15 +1272,23 @@ pub fn compute(m: &Module) -> Metrics {
     // its gate would be under-counted here without any error, which is what
     // `ir_node_order_outranking_operands_are_constants` and
     // `ir_node_order_metrics_depth_is_order_independent` watch for.
-    let mut depth = vec![0usize; m.nodes.len()];
+    // A continuous memory read contributes a step from its address to its result.
+    let has_async_reads = m.has_async_reads();
+    let mut depth = if has_async_reads {
+        resolve_combinational_depths(m)
+    } else {
+        vec![0; m.nodes.len()]
+    };
     for (idx, node) in m.nodes.iter().enumerate() {
         if let Node::Gate { operands, .. } = node {
-            let max_operand = operands
-                .iter()
-                .map(|o| depth[*o as usize])
-                .max()
-                .unwrap_or(0);
-            depth[idx] = max_operand + 1;
+            if !has_async_reads {
+                let max_operand = operands
+                    .iter()
+                    .map(|o| depth[*o as usize])
+                    .max()
+                    .unwrap_or(0);
+                depth[idx] = max_operand + 1;
+            }
             *out.gate_depth_histogram.entry(depth[idx]).or_insert(0) += 1;
             if depth[idx] > out.max_gate_depth {
                 out.max_gate_depth = depth[idx];
@@ -2607,6 +2615,37 @@ fn node_or_registered_source_reaches_parent_cone_instance_output(
         })
 }
 
+// Continuous memory reads can refer to address gates with larger node IDs.
+// Resolve their inputs in postorder. An active node has provisional depth zero
+// so analysis also terminates if given an invalid cyclic module.
+fn resolve_combinational_depths(module: &Module) -> Vec<usize> {
+    let mut depths = vec![None; module.nodes.len()];
+    let mut stack = Vec::new();
+    for root in 0..module.nodes.len() {
+        stack.push((root, false));
+        while let Some((index, exit)) = stack.pop() {
+            let Some(node) = module.nodes.get(index) else {
+                continue;
+            };
+            let operands = module.combinational_operands(node);
+            if exit {
+                let max_operand = operands
+                    .iter()
+                    .filter_map(|&operand| depths.get(operand as usize).copied().flatten())
+                    .max()
+                    .unwrap_or(0);
+                let is_operation = matches!(node, Node::Gate { .. }) || !operands.is_empty();
+                depths[index] = Some(max_operand + usize::from(is_operation));
+            } else if depths[index].is_none() {
+                depths[index] = Some(0);
+                stack.push((index, true));
+                stack.extend(operands.iter().map(|&operand| (operand as usize, false)));
+            }
+        }
+    }
+    depths.into_iter().map(Option::unwrap_or_default).collect()
+}
+
 fn collect_instance_output_support(
     module: &Module,
     node_id: NodeId,
@@ -2615,15 +2654,19 @@ fn collect_instance_output_support(
     if let Some(existing) = memo.get(&node_id) {
         return existing.clone();
     }
+    memo.insert(node_id, BTreeSet::new());
 
-    let support = match &module.nodes[node_id as usize] {
-        Node::InstanceOutput { instance, port, .. } => BTreeSet::from([(*instance, *port)]),
-        Node::Gate { operands, .. } => operands.iter().fold(BTreeSet::new(), |mut acc, operand| {
-            acc.extend(collect_instance_output_support(module, *operand, memo));
-            acc
-        }),
-        _ => BTreeSet::new(),
-    };
+    let support =
+        match &module.nodes[node_id as usize] {
+            Node::InstanceOutput { instance, port, .. } => BTreeSet::from([(*instance, *port)]),
+            node => module.combinational_operands(node).iter().fold(
+                BTreeSet::new(),
+                |mut acc, operand| {
+                    acc.extend(collect_instance_output_support(module, *operand, memo));
+                    acc
+                },
+            ),
+        };
     memo.insert(node_id, support.clone());
     support
 }
@@ -2632,9 +2675,7 @@ fn node_deps(module: &Module, node_id: NodeId) -> crate::ir::DepSet {
     match &module.nodes[node_id as usize] {
         Node::PrimaryInput { port, .. } => crate::ir::DepSet::from_port(*port),
         Node::FlopQ { flop, .. } => crate::ir::DepSet::from_flop_virtual(*flop),
-        Node::MemRead { mem, read_port, .. } => {
-            crate::ir::DepSet::from_mem_virtual(*mem, *read_port)
-        }
+        Node::MemRead { mem, read_port, .. } => module.memory_read_dependencies(*mem, *read_port),
         Node::FsmOut { fsm, .. } => crate::ir::DepSet::from_fsm_virtual(*fsm),
         Node::InstanceOutput { instance, port, .. } => {
             crate::ir::DepSet::from_instance_output_virtual(*instance, *port)

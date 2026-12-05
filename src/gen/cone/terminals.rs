@@ -873,7 +873,7 @@ pub(crate) fn node_deps(m: &Module, id: NodeId) -> DepSet {
         Node::PrimaryInput { port, .. } => DepSet::from_port(*port),
         Node::Constant { .. } => DepSet::new(),
         Node::FlopQ { flop, .. } => DepSet::from_flop_virtual(*flop),
-        Node::MemRead { mem, read_port, .. } => DepSet::from_mem_virtual(*mem, *read_port),
+        Node::MemRead { mem, read_port, .. } => m.memory_read_dependencies(*mem, *read_port),
         Node::FsmOut { fsm, .. } => DepSet::from_fsm_virtual(*fsm),
         Node::InstanceOutput { instance, port, .. } => {
             DepSet::from_instance_output_virtual(*instance, *port)

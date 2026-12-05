@@ -197,7 +197,13 @@ depends on). Payload key: `results`.
 | `target` | the output port, or `"flop:<id>"` for a flop's data and enable cones |
 | `support_inputs` / `support_flops` / `support_instance_outputs` | the support **leaves**: primary inputs, flop Qs (the cone stops at the register boundary), and child-instance outputs |
 | `cone_nodes` | number of distinct fan-in nodes |
-| `cone_depth` | combinational gate depth |
+| `cone_depth` | number of combinational steps on the deepest path |
+
+For an authored asynchronous memory read, analysis follows the read address
+and counts the word selection as one step. A read of `ra ^ wa` whose result
+feeds a `not` reports support from `ra` and `wa` and depth three. The forward
+path lists `xor`, `async_read` and `not`. A registered memory read remains a
+boundary for the support and path queries.
 
 ### `input_reach` — the dual fan-out
 

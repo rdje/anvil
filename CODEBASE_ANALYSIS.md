@@ -2862,6 +2862,9 @@ In code (constructors / generator):
 - Authored `MemKind::AsyncRead` separates the continuous read from the
   clocked write. Validation checks for cycles along its local address
   dependencies, including a Mealy FSM's selector where present.
+- Continuous memory reads expose their address in support, reach and path
+  queries while retaining the memory-state identity. Gate-depth statistics
+  resolve those address paths in dependency order.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

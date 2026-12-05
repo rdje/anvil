@@ -884,19 +884,18 @@ pub struct InstanceInputBinding {
 /// `depth == path.len() == output_support(target).cone_depth` by construction (the path length
 /// **is** the cone depth). For an output driven directly by a leaf, `path` is empty and `leaf`
 /// is that leaf (`depth = 0`); for an **undriven** target, `path` is empty and `leaf` is `None`
-/// (`depth = 0`). It is **structural gate-depth, NOT a timing critical path** (no delay model).
+/// (`depth = 0`). Depth is structural and uses no delay model.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LongestPath {
     /// The resolved target this path is for: an output **port name**, or `"flop:<id>"` for a
     /// flop `D` cone (the [`SupportCone`] / `output_support` target namespace).
     pub target: String,
-    /// The path's gate-depth: the number of interior `Gate` nodes on it (== `path.len()` ==
-    /// the [`SupportCone::cone_depth`] of the same target). `0` when the driver is itself a leaf
+    /// The number of combinational steps (== `path.len()` ==
+    /// [`SupportCone::cone_depth`] for the same target). `0` when the driver is itself a leaf
     /// or the target is undriven.
     pub depth: usize,
-    /// The interior-gate chain, ordered from the target's driver (root) toward the leaf. Each
-    /// step is a [`PathStep`] (a [`Node::Gate`] with its op). Empty iff the root is itself a
-    /// boundary leaf, or the target is undriven.
+    /// The combinational steps from the target's driver to the leaf.
+    /// Empty when the driver is a boundary leaf or the target is undriven.
     pub path: Vec<PathStep>,
     /// The terminal boundary leaf the path ends at, as a resolved [`NodeRef`] (a primary input
     /// name, a flop `"flop:<id>"`, an instance output `"<instance>.<port>"`, a memory
@@ -906,20 +905,16 @@ pub struct LongestPath {
     pub leaf: Option<NodeRef>,
 }
 
-/// One interior gate on a [`LongestPath`]. Every step is a [`Node::Gate`] by construction (the
-/// path is the interior-gate chain; the terminal non-gate is the separate [`LongestPath::leaf`]),
-/// so `op` is always present and the node kind is implicitly `"gate"` (omitted — the minimal
-/// shape). The `node` id re-addresses the gate (`"node:<id>"`) for a follow-up
-/// [`QUERY_NODE_DRIVERS`] query.
+/// One combinational step on a [`LongestPath`] or [`ReachPath`]. The node ID
+/// addresses the operation for a follow-up [`QUERY_NODE_DRIVERS`] query.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PathStep {
-    /// The interior gate's node id (its index in [`Module::nodes`](Module); re-addressable as
+    /// Index in [`Module::nodes`](Module), re-addressable as
     /// `"node:<id>"`).
     pub node: u32,
-    /// The gate's [`GateOp`] as a stable string (e.g. `"and"`, `"mux"`, `"slice"`) — the
-    /// [`NodeDrivers::op`] vocabulary. Always present (every `PathStep` is a `Gate`).
+    /// The gate's [`GateOp`] as a stable string or `"async_read"` for a continuous memory read.
     pub op: String,
-    /// The gate's bit width ([`Node::width`]).
+    /// The operation's bit width ([`Node::width`]).
     pub width: u32,
 }
 
@@ -998,15 +993,11 @@ pub struct ReachPath {
     /// The start (subject) node id this path is from (its index in [`Module::nodes`](Module);
     /// addressed `"node:<id>"`).
     pub node: u32,
-    /// The path's gate-depth: the number of interior `Gate` nodes on it (== `path.len()`). `0` when
-    /// the node drives a boundary sink with no interior gate between (e.g. a primary input feeding
-    /// an output directly), or when the node reaches no sink (then `sink` is `None`).
+    /// The number of combinational steps (== `path.len()`). A direct boundary sink or an
+    /// unreachable sink gives zero depth.
     pub depth: usize,
-    /// The interior-gate chain, ordered from the start node *forward* toward the sink. Each step is
-    /// a [`PathStep`] (a [`Node::Gate`] with its op; the **same** step type as [`LongestPath`]).
-    /// `path[i+1]` is the chosen reader of `path[i]` (and `path[0]` a reader of `node`, unless
-    /// `node` is itself a `Gate`, in which case it is `path[0]`). Empty iff the node drives a sink
-    /// directly, or reaches no sink.
+    /// The combinational steps from the start node toward the sink. The first
+    /// step is the start operation itself or its first combinational reader.
     pub path: Vec<PathStep>,
     /// The boundary sink the path ends at, in the `output_support`/`longest_path` target namespace:
     /// an output **port name**, or `"flop:<id>"` for a flop `D` sink. `None` iff the node reaches
@@ -1662,21 +1653,22 @@ pub fn design_node_drivers(design: &Design, target: Option<&str>) -> DerivedAnal
 /// one-hop pass over `m.nodes` — no transitive walk / no DFS / no memoization (the
 /// purest projection alongside `flop_reset_provenance`; the `visit` walker is for the
 /// transitive cone queries). Each node maps to a [`NodeDrivers`] whose `drivers` are
-/// its direct operands (a `Gate`'s `operands`, in operand order; empty for a leaf)
-/// resolved through [`node_ref_of`]. Pure: reads `m.nodes` only, no IR/generator change.
+/// its direct combinational operands in order, resolved through [`node_ref_of`].
 fn node_drivers_with(
     m: &Module,
     target: Option<&str>,
     fmt: &dyn Fn(InstanceId, PortId) -> String,
 ) -> DerivedAnalysis {
     let make = |id: usize, node: &Node| -> NodeDrivers {
-        let (op, drivers) = match node {
-            Node::Gate { op, operands, .. } => (
-                Some(gate_op_str(op).to_string()),
-                operands.iter().map(|&o| node_ref_of(m, o, fmt)).collect(),
-            ),
-            _ => (None, Vec::new()),
+        let op = match node {
+            Node::Gate { op, .. } => Some(gate_op_str(op).to_string()),
+            _ => None,
         };
+        let drivers = m
+            .combinational_operands(node)
+            .iter()
+            .map(|&operand| node_ref_of(m, operand, fmt))
+            .collect();
         NodeDrivers {
             node: id as u32,
             kind: node_kind_str(node).to_string(),
@@ -1778,22 +1770,22 @@ pub fn design_node_readers(design: &Design, target: Option<&str>) -> DerivedAnal
 /// `BTreeMap<u32, BTreeSet<u32>>` keeps every node's readers sorted + deduplicated +
 /// deterministic for free (the `x & x` double-operand case collapses to one reader). Pure:
 /// reads `m.nodes` only, no IR/generator change.
+fn combinational_reader_index(m: &Module) -> BTreeMap<NodeId, BTreeSet<NodeId>> {
+    let mut index: BTreeMap<NodeId, BTreeSet<NodeId>> = BTreeMap::new();
+    for (reader, node) in m.nodes.iter().enumerate() {
+        for &operand in m.combinational_operands(node) {
+            index.entry(operand).or_default().insert(reader as NodeId);
+        }
+    }
+    index
+}
+
 fn node_readers_with(
     m: &Module,
     target: Option<&str>,
     fmt: &dyn Fn(InstanceId, PortId) -> String,
 ) -> DerivedAnalysis {
-    // Transpose the operand relation: index[o] = the gate ids that list node o as a direct
-    // operand. The BTreeSet dedups a reader that reads the subject twice (e.g. `x & x`) and
-    // keeps readers ascending + deterministic.
-    let mut index: BTreeMap<u32, BTreeSet<u32>> = BTreeMap::new();
-    for (rid, node) in m.nodes.iter().enumerate() {
-        if let Node::Gate { operands, .. } = node {
-            for &o in operands {
-                index.entry(o).or_default().insert(rid as u32);
-            }
-        }
-    }
+    let index = combinational_reader_index(m);
 
     let make = |id: usize, node: &Node| -> NodeReaders {
         let op = match node {
@@ -2187,37 +2179,35 @@ fn build_longest_path(
     };
     // Pass 2: greedy max-depth descent, deterministic tie-break (smallest operand node id).
     let mut path: Vec<PathStep> = Vec::new();
+    let mut seen = BTreeSet::new();
     let mut cur = root;
     let leaf = loop {
-        match m.nodes.get(cur as usize) {
-            Some(Node::Gate {
-                op,
-                operands,
-                width,
-                ..
-            }) => {
-                path.push(PathStep {
-                    node: cur,
-                    op: gate_op_str(op).to_string(),
-                    width: *width,
-                });
-                // Choose the operand with the greatest gate-depth; on a tie, the
-                // SMALLEST node id — a total order, so the path is unique + byte-stable.
-                let next = operands.iter().copied().max_by(|&a, &b| {
-                    let da = depth_memo.get(&a).copied().unwrap_or(0);
-                    let db = depth_memo.get(&b).copied().unwrap_or(0);
-                    da.cmp(&db).then_with(|| b.cmp(&a))
-                });
-                match next {
-                    Some(n) => cur = n,
-                    // Malformed operand-less gate: terminus, no boundary leaf.
-                    None => break None,
-                }
-            }
-            // A boundary leaf (primary input / flop Q / instance output / mem / fsm /
-            // constant): the path stops here, exactly as `visit` stops the cone.
-            Some(_) => break Some(node_ref_of(m, cur, fmt)),
-            // Defensive: a dangling node id (a well-formed IR never has one).
+        let Some(node) = m.nodes.get(cur as usize) else {
+            break None;
+        };
+        if !seen.insert(cur) {
+            break None;
+        }
+        let Some(op) = combinational_op_name(m, node) else {
+            break Some(node_ref_of(m, cur, fmt));
+        };
+        path.push(PathStep {
+            node: cur,
+            op: op.to_string(),
+            width: node.width(),
+        });
+        let next = m
+            .combinational_operands(node)
+            .iter()
+            .copied()
+            .max_by_key(|&operand| {
+                (
+                    depth_memo.get(&operand).copied().unwrap_or(0),
+                    std::cmp::Reverse(operand),
+                )
+            });
+        match next {
+            Some(n) => cur = n,
             None => break None,
         }
     };
@@ -2229,27 +2219,21 @@ fn build_longest_path(
     }
 }
 
-/// The memoized max **gate-depth** of node `n`: `0` for a leaf, `1 + max(child depths)` for a
-/// [`Node::Gate`] — the **same recurrence** [`visit`] returns as `SupportCone::cone_depth`, with
-/// the leaf-collection side effects dropped. Memoization makes a shared DAG node O(1) on revisit;
-/// the combinational fan-in is a DAG by construction (flops / instances / memories / FSMs break
-/// every cycle — the boundaries `visit` stops at), so the recursion terminates.
+/// The same combinational depth as [`visit`], without collecting leaf support.
 fn node_depth(m: &Module, n: NodeId, memo: &mut HashMap<NodeId, usize>) -> usize {
     if let Some(&d) = memo.get(&n) {
         return d;
     }
-    let depth = match m.nodes.get(n as usize) {
-        Some(Node::Gate { operands, .. }) => {
-            let operands = operands.clone();
-            let mut max_child = 0;
-            for op in operands {
-                max_child = max_child.max(node_depth(m, op, memo));
-            }
-            1 + max_child
-        }
-        // A leaf (or a dangling/operand-less node) has gate-depth 0.
-        _ => 0,
-    };
+    memo.insert(n, 0);
+    let depth = m.nodes.get(n as usize).map_or(0, |node| {
+        let max_child = m
+            .combinational_operands(node)
+            .iter()
+            .map(|&operand| node_depth(m, operand, memo))
+            .max()
+            .unwrap_or(0);
+        max_child + usize::from(combinational_op_name(m, node).is_some())
+    });
     memo.insert(n, depth);
     depth
 }
@@ -2308,16 +2292,7 @@ pub fn design_node_reach(design: &Design, target: Option<&str>) -> DerivedAnalys
 /// the next stage's `Q`. Pure: reads `m.nodes` / `m.outputs` / `m.drives` / `m.flops` only, no
 /// IR/generator change.
 fn node_reach_with(m: &Module, target: Option<&str>) -> DerivedAnalysis {
-    // Transpose the operand relation: index[o] = the gate ids that list node o as a direct
-    // operand (the node_readers_with reader index).
-    let mut index: BTreeMap<u32, BTreeSet<u32>> = BTreeMap::new();
-    for (rid, node) in m.nodes.iter().enumerate() {
-        if let Node::Gate { operands, .. } = node {
-            for &o in operands {
-                index.entry(o).or_default().insert(rid as u32);
-            }
-        }
-    }
+    let index = combinational_reader_index(m);
 
     let make = |id: usize, node: &Node| -> NodeReach {
         // Forward closure of `id` over the reader index (includes `id` itself, so a node that
@@ -2441,16 +2416,7 @@ pub fn design_reach_path(design: &Design, target: Option<&str>) -> DerivedAnalys
 /// memo is shared across all nodes for the `None` (all-nodes) case. Pure: reads `m.nodes` /
 /// `m.outputs` / `m.drives` / `m.flops` only, no IR/generator change.
 fn reach_path_with(m: &Module, target: Option<&str>) -> DerivedAnalysis {
-    // Transpose the operand relation: index[o] = the gate ids that list node o as a direct operand
-    // (the node_reach_with reader index; readers are always gates — only `Gate` has operands).
-    let mut index: BTreeMap<u32, BTreeSet<u32>> = BTreeMap::new();
-    for (rid, node) in m.nodes.iter().enumerate() {
-        if let Node::Gate { operands, .. } = node {
-            for &o in operands {
-                index.entry(o).or_default().insert(rid as u32);
-            }
-        }
-    }
+    let index = combinational_reader_index(m);
     // Sink-aware forward gate-height memo (shared across nodes; the gate reader-graph is a DAG, so
     // the recurrence terminates).
     let mut memo: HashMap<NodeId, usize> = HashMap::new();
@@ -2479,34 +2445,35 @@ fn reach_path_with(m: &Module, target: Option<&str>) -> DerivedAnalysis {
 }
 
 /// Build one [`ReachPath`] for start node `start`: greedily descend the forward (reader) graph from
-/// `start`'s **entry gate** along the maximum-[`gate_reach_height`] reader at each step (ties →
-/// smallest reader node id ⇒ a unique byte-stable path), terminating at the gate that drives the
-/// recorded `sink`. The forward mirror of [`build_longest_path`].
+/// `start`'s entry operation along the reader of maximum [`reach_height`] at
+/// each step. Ties use the smallest reader ID. The path ends at a boundary sink.
 ///
-/// Entry-gate selection: if `start` is a [`Node::Gate`] it is its own entry (when it reaches a
-/// sink); if `start` is a leaf, the entry is its highest-`gate_reach_height` reader gate. A node
-/// that reaches no sink — or one that drives a sink directly with no interior gate (e.g. an input
-/// feeding an output) — yields an empty `path`; the latter still records the direct `sink`.
+/// A combinational start is its own entry when it reaches a sink. A leaf starts
+/// at its deepest reader. A direct leaf-to-sink path has an empty `path` and a
+/// named sink.
 fn build_reach_path(
     m: &Module,
     start: NodeId,
     reader_index: &BTreeMap<u32, BTreeSet<u32>>,
     memo: &mut HashMap<NodeId, usize>,
 ) -> ReachPath {
-    let is_gate = matches!(m.nodes.get(start as usize), Some(Node::Gate { .. }));
-    // The entry gate to descend from, or `None` when there is no interior-gate path forward.
-    let entry: Option<NodeId> = if is_gate {
-        // A gate is its own entry iff it reaches a sink (`gate_reach_height > 0`).
-        (gate_reach_height(m, start, reader_index, memo) > 0).then_some(start)
+    let is_operation = m
+        .nodes
+        .get(start as usize)
+        .and_then(|node| combinational_op_name(m, node))
+        .is_some();
+    // Choose the first combinational operation on a path to a sink.
+    let entry: Option<NodeId> = if is_operation {
+        // The start operation belongs to the path when it reaches a sink.
+        (reach_height(m, start, reader_index, memo) > 0).then_some(start)
     } else {
-        // A leaf's path is downstream gates only: the highest-forward-height reader gate, ties →
-        // smallest reader id (the `build_longest_path` tie-break, transposed).
+        // A leaf begins with its deepest reader. Ties use the smallest reader ID.
         reader_index
             .get(&start)
             .and_then(|rs| {
                 rs.iter()
                     .copied()
-                    .map(|r| (gate_reach_height(m, r, reader_index, memo), r))
+                    .map(|r| (reach_height(m, r, reader_index, memo), r))
                     .filter(|&(h, _)| h > 0)
                     .max_by(|&(ha, ra), &(hb, rb)| ha.cmp(&hb).then_with(|| rb.cmp(&ra)))
             })
@@ -2514,7 +2481,7 @@ fn build_reach_path(
     };
 
     let Some(entry) = entry else {
-        // No interior-gate path. `start` may still drive a sink directly (a leaf-to-output/flop
+        // `start` may still drive a sink directly (a leaf-to-output/flop
         // bind with no gate between); `pick_sink` is `None` when it reaches nothing.
         return ReachPath {
             node: start,
@@ -2524,33 +2491,33 @@ fn build_reach_path(
         };
     };
 
-    // Greedy forward descent from the entry gate.
+    // Greedy forward descent from the entry operation.
     let mut path: Vec<PathStep> = Vec::new();
     let mut cur = entry;
     let sink = loop {
-        let h = gate_reach_height(m, cur, reader_index, memo);
-        match m.nodes.get(cur as usize) {
-            Some(Node::Gate { op, width, .. }) => {
-                path.push(PathStep {
-                    node: cur,
-                    op: gate_op_str(op).to_string(),
-                    width: *width,
-                });
-            }
-            // Defensive: the entry and every chosen reader is a `Gate`; a non-gate is malformed IR.
-            _ => break pick_sink(m, cur),
-        }
+        let h = reach_height(m, cur, reader_index, memo);
+        let Some(node) = m.nodes.get(cur as usize) else {
+            break pick_sink(m, cur);
+        };
+        let Some(op) = combinational_op_name(m, node) else {
+            break pick_sink(m, cur);
+        };
+        path.push(PathStep {
+            node: cur,
+            op: op.to_string(),
+            width: node.width(),
+        });
         if h <= 1 {
-            // Terminal gate: by construction it drives a sink (`cont == 0 ∧ drives_sink`).
+            // The final operation drives a sink.
             break pick_sink(m, cur);
         }
-        // Continue to the reader gate that realizes the remaining height (`h - 1`), ties →
+        // Continue to the reader that realizes the remaining height (`h - 1`), ties →
         // smallest reader node id (a total order ⇒ unique + byte-stable). Such a reader exists
-        // because `gate_reach_height(cur) == h > 1` came from a reader continuation.
+        // because `reach_height(cur) == h > 1` came from a reader continuation.
         let next = reader_index.get(&cur).and_then(|rs| {
             rs.iter()
                 .copied()
-                .filter(|&r| gate_reach_height(m, r, reader_index, memo) == h - 1)
+                .filter(|&r| reach_height(m, r, reader_index, memo) == h - 1)
                 .min()
         });
         match next {
@@ -2567,16 +2534,10 @@ fn build_reach_path(
     }
 }
 
-/// The memoized **sink-aware forward gate-height** of gate `g`: the number of gates on the longest
-/// forward gate-chain from `g` to a gate that drives a boundary sink (inclusive of `g`); `0` ⟺ `g`
-/// reaches no boundary sink (≡ `node_reach(g).fanout_targets == 0`). Recurrence: let `cont` be the
-/// max `gate_reach_height` over `g`'s reader gates; `g`'s height is `1 + cont` when a reader reaches
-/// a sink, else `1` when `g` itself [`drives_sink`], else `0`. (A continuation always wins over the
-/// local sink option — `1 + cont ≥ 2 > 1` — so the descent strictly decreases height.) The gate
-/// reader-graph is a DAG (flops / instances / memories / FSMs are non-`Gate` leaves ⇒ no reader
-/// edge), so the recursion terminates; `g` is always a [`Node::Gate`] (the entry node when a gate,
-/// or a reader, which is always a gate).
-fn gate_reach_height(
+/// Number of steps on the longest path from operation `g` to a boundary sink,
+/// including `g`. Zero means no sink is reachable. Each continuation decreases
+/// the remaining height by one.
+fn reach_height(
     m: &Module,
     g: NodeId,
     reader_index: &BTreeMap<u32, BTreeSet<u32>>,
@@ -2594,7 +2555,7 @@ fn gate_reach_height(
         .unwrap_or_default();
     let mut cont = 0usize;
     for r in readers {
-        cont = cont.max(gate_reach_height(m, r, reader_index, memo));
+        cont = cont.max(reach_height(m, r, reader_index, memo));
     }
     let h = if cont > 0 {
         1 + cont
@@ -2685,6 +2646,14 @@ fn node_kind_str(node: &Node) -> &'static str {
 
 /// The stable string name of a [`GateOp`] (base op name only; the parameterized
 /// variants' params are a documented future extension).
+fn combinational_op_name(m: &Module, node: &Node) -> Option<&'static str> {
+    match node {
+        Node::Gate { op, .. } => Some(gate_op_str(op)),
+        Node::MemRead { .. } if !m.combinational_operands(node).is_empty() => Some("async_read"),
+        _ => None,
+    }
+}
+
 fn gate_op_str(op: &GateOp) -> &'static str {
     match op {
         GateOp::And => "and",
@@ -3084,7 +3053,7 @@ fn build_cone(
     }
 }
 
-/// Memoized post-order fan-in DFS. Returns the combinational gate-depth of
+/// Memoized post-order fan-in DFS. Returns the combinational depth of
 /// node `n`; collects support leaves and the visited-node set as a side
 /// effect. Memoization (`depth_memo`) makes a shared DAG node cost O(1) on
 /// revisit, and leaf inserts are idempotent (`BTreeSet`), so the result is
@@ -3103,7 +3072,9 @@ fn visit(
     if let Some(&d) = depth_memo.get(&n) {
         return d;
     }
-    visited.insert(n);
+    if !visited.insert(n) {
+        return 0;
+    }
     // Defensive: a well-formed IR never references a missing node, but the
     // read-mostly introspection surface must not panic on a malformed one.
     let depth = match m.nodes.get(n as usize) {
@@ -3119,22 +3090,20 @@ fn visit(
             flops.insert(*flop);
             0
         }
-        // Opaque registered leaves (default-off): terminate the cone. A future
-        // query kind surfaces memory/FSM provenance; see the module docs.
-        Some(Node::MemRead { .. }) | Some(Node::FsmOut { .. }) => 0,
+        Some(Node::FsmOut { .. }) => 0,
         // Instance boundary: record the child output, do not recurse.
         Some(Node::InstanceOutput { instance, port, .. }) => {
             insts.insert(fmt(*instance, *port));
             0
         }
-        Some(Node::Gate { operands, .. }) => {
-            let operands = operands.clone();
-            let mut max_child = 0;
-            for op in operands {
-                let d = visit(m, op, inputs, flops, insts, visited, depth_memo, fmt);
-                max_child = max_child.max(d);
-            }
-            1 + max_child
+        Some(node @ (Node::Gate { .. } | Node::MemRead { .. })) => {
+            let max_child = m
+                .combinational_operands(node)
+                .iter()
+                .map(|&operand| visit(m, operand, inputs, flops, insts, visited, depth_memo, fmt))
+                .max()
+                .unwrap_or(0);
+            max_child + usize::from(combinational_op_name(m, node).is_some())
         }
     };
     depth_memo.insert(n, depth);
@@ -4455,6 +4424,88 @@ mod tests {
     /// Each port's support cone is exact (incl. a flop-`Q` support + an empty
     /// constant cone), the structural fields project `Memory`, and the cone
     /// `target`s are `"mem:<id>.<port>"`.
+    #[test]
+    fn async_memory_address_is_part_of_combinational_analysis() {
+        use crate::ir::{validate::validate, DepSet};
+
+        let mut m = dual_port_mem_module();
+        let read = m.nodes.len() as NodeId;
+        m.nodes.push(Node::MemRead {
+            mem: 0,
+            read_port: 0,
+            width: 8,
+        });
+        let address = m.nodes.len() as NodeId;
+        m.nodes.push(Node::Gate {
+            op: GateOp::Xor,
+            operands: vec![0, 1],
+            width: 4,
+            deps: DepSet::union(&[&DepSet::from_port(2), &DepSet::from_port(3)]),
+        });
+        m.memories[0].kind = MemKind::AsyncRead;
+        m.memories[0].read_addresses[0] = address;
+        let deps = m.memory_read_dependencies(0, 0);
+        assert_eq!(
+            deps,
+            DepSet::union(&[
+                &DepSet::from_mem_virtual(0, 0),
+                &DepSet::from_port(2),
+                &DepSet::from_port(3),
+            ])
+        );
+        let output = m.nodes.len() as NodeId;
+        m.nodes.push(Node::Gate {
+            op: GateOp::Not,
+            operands: vec![read],
+            width: 8,
+            deps,
+        });
+        m.outputs.push(port(5, "rdata", 8, Direction::Out));
+        m.drives.push((5, output));
+        validate(&m).unwrap();
+
+        let support = &module_support_cones(&m, Some("rdata")).results[0];
+        assert_eq!(support.support_inputs, ["ra", "wa"]);
+        assert_eq!(support.cone_depth, 3);
+        assert_eq!(crate::metrics::compute(&m).max_gate_depth, 3);
+
+        let drivers = module_node_drivers(&m, Some(&format!("node:{read}")));
+        assert_eq!(drivers.node_drivers[0].drivers[0].node, address);
+        let readers = module_node_readers(&m, Some(&format!("node:{address}")));
+        assert_eq!(readers.node_readers[0].readers[0].node, read);
+        let reach = module_node_reach(&m, Some("node:0"));
+        assert_eq!(reach.node_reach[0].reaches_outputs, ["rdata"]);
+
+        let longest = module_longest_path(&m, Some("rdata"));
+        let longest = &longest.longest_path[0];
+        assert_eq!(longest.depth, 3);
+        assert_eq!(
+            longest
+                .path
+                .iter()
+                .map(|step| step.node)
+                .collect::<Vec<_>>(),
+            [output, read, address]
+        );
+        assert_eq!(longest.path[1].op, "async_read");
+        let forward = module_reach_path(&m, Some("node:0"));
+        let forward = &forward.reach_path[0];
+        assert_eq!(forward.depth, 3);
+        assert_eq!(
+            forward
+                .path
+                .iter()
+                .map(|step| step.node)
+                .collect::<Vec<_>>(),
+            [address, read, output]
+        );
+
+        m.memories[0].kind = MemKind::SimpleDualPort;
+        let registered = module_support_cones(&m, Some("rdata"));
+        assert!(registered.results[0].support_inputs.is_empty());
+        assert_eq!(registered.results[0].cone_depth, 1);
+    }
+
     #[test]
     fn memory_provenance_projects_ports_and_support() {
         let m = dual_port_mem_module();

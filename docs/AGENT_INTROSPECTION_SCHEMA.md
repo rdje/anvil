@@ -431,10 +431,9 @@ always-present `results`, omitted via `skip_serializing_if`):
   (`support_inputs`), flop ids (`support_flops`, a register boundary — the cone
   feeding a flop's `D` is the separate `"flop:<id>"` target), and child-instance
   outputs (`support_instance_outputs`, the cone stops at the instance boundary),
-  plus `cone_nodes` (distinct fan-in nodes) and `cone_depth` (max combinational
-  gate depth). Opaque registered leaves (`MemRead` / `FsmOut`) terminate the cone
-  (counted, listed nowhere — surfacing memory/FSM provenance is a reserved future
-  kind).
+  plus `cone_nodes` (distinct fan-in nodes) and `cone_depth` (maximum number of
+  combinational steps). Registered memory reads and FSM outputs terminate the
+  cone. A continuous memory read contributes one step and follows its address.
 - **`reach_results: Vec<ReachResult>`** (schema `1.5`, `SEMANTIC-INTROSPECTION-EXPANSION.3b.2`)
   — the `input_reach` payload, the **dual fan-out** of `output_support`. A
   `ReachResult` is what one **source** structurally reaches: `target` is the
@@ -502,8 +501,8 @@ always-present `results`, omitted via `skip_serializing_if`):
   `single_port`, and the `SupportCone` of
   each of its four driving ports — `read_addr_support` / `write_addr_support` /
   `write_data_support` / `write_enable_support` (each a full support cone, `target`
-  `"mem:<id>.<port>"`). It is the query that **opens the documented opaque-`MemRead`
-  -leaf boundary**: the five prior queries terminate a support cone at a `MemRead`
+  `"mem:<id>.<port>"`). It is the query that **opens the registered-read
+  boundary**: support cones terminate at a registered `MemRead`
   (counted, listed nowhere); `memory_provenance` instead reports what drives a
   memory's *input* ports — built by the **same** support-cone machinery, without
   recursing *through* the memory's stored contents (a register boundary). For a
@@ -543,7 +542,8 @@ always-present `results`, omitted via `skip_serializing_if`):
   `"mem_read"` / `"fsm_out"` / `"instance_output"` / `"gate"`), `op` (for a `Gate`, its
   `GateOp` as a stable base-op string e.g. `"and"` / `"mux"` / `"slice"`; omitted for a
   leaf), `width`, and `drivers` — the list of its direct operand `NodeRef`s **in operand
-  order** (empty for a leaf). A `NodeRef` is one operand's `node` (id), `kind`, and
+  order**. A continuous memory read lists its current address. A `NodeRef` is
+  one operand's `node` (id), `kind`, and
   `name` (a resolved handle: an input port name / `"flop:<id>"` / `"mem:<id>"` /
   `"fsm:<id>"` / `"<instance>.<port>"`, or `"node:<id>"` for an interior gate /
   constant). It is the **atomic node-level primitive complementing the transitive
@@ -551,7 +551,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   boundary leaves and names neither the interior gates it crossed nor their ops,
   `node_drivers` exposes the node-level fan-in graph one hop at a time **and** surfaces
   each node's `GateOp` — genuinely new information no prior query carries. An agent can
-  re-issue it per operand that is itself a gate, walking the DAG hop by hop. It is a pure
+  re-issue it per operand, walking the DAG hop by hop. It is a pure
   single one-hop pass over `Module.nodes` (no transitive walk) — no IR field, no
   generator change. `node_drivers` carries the same `skip_serializing_if`, so the prior
   seven documents stay byte-identical across the `1.20 → 1.21` bump; a `node_drivers`
@@ -568,17 +568,16 @@ always-present `results`, omitted via `skip_serializing_if`):
   `readers` — the list of nodes that list this node as a **direct operand**, as `NodeRef`s
   in **ascending node-id order** (sorted + deduplicated, unlike `node_drivers`' operand
   order: a node's readers are a set; a reader that reads the subject twice, e.g. `x & x`,
-  appears once). Readers are always gates (only a gate has operands), so each reader's
-  `NodeRef.kind` is `"gate"` and `name` is `"node:<id>"`. Together with `node_drivers` an
+  appears once). A reader is a gate or a continuous memory read. Together with `node_drivers` an
   agent can walk the construction DAG in **either direction** one hop at a time, with the
   provable duality `B ∈ node_drivers(A).drivers` ⇔ `A ∈ node_readers(B).readers`. Only
   node-to-node operand fan-out is reported: a node that drives a module output port or a
-  flop `D` — but is no gate's operand — has an **empty `readers`** (those are not operand
-  edges; use `input_reach` for the cone-level fan-out). It is a pure one-pass transpose of
+  flop `D` and has no node operands consuming it has an **empty `readers`**.
+  Use `input_reach` for the cone-level fan-out. It is a pure one-pass transpose of
   the node-operand relation — no IR field, no generator change. `node_readers` carries the
   same `skip_serializing_if`, so the prior eight documents stay byte-identical across the
   `1.21 → 1.22` bump; a `node_readers` document carries it with `results: []`. `target` is
-  `"node:<id>"` (omit for every node); a node no gate reads is a known-but-empty entry, not
+  `"node:<id>"` (omit for every node); a node with no readers is a known-but-empty entry, not
   an error.
 
 - **`instance_provenance: Vec<InstanceProvenance>`** (schema `1.23`,
@@ -636,17 +635,16 @@ always-present `results`, omitted via `skip_serializing_if`):
   **longest combinational fan-in path** of a target. It is the **witness for `output_support`'s
   scalar `cone_depth`** and the **transitive complement to `node_drivers`**: where `output_support`
   collapses the whole fan-in to its boundary leaves (and reports `cone_depth` only as a number) and
-  `node_drivers` shows a single node's 1-hop operands, `longest_path` returns the ordered chain of
-  interior gates realizing the deepest path. A `LongestPath` is, per resolved target: `target` (an
+  `node_drivers` shows a single node's 1-hop operands, and `longest_path` returns the ordered
+  combinational steps realizing the deepest path. A `LongestPath` is, per resolved target: `target` (an
   output port name, or `"flop:<id>"` — the **same namespace as `output_support`**), `depth` (the
-  gate-depth, `== path.len() == output_support(target).cone_depth`), `path` (the interior-gate chain
-  ordered from the target's driver toward the leaf — one `PathStep { node, op, width }` per gate;
-  every step is a `Gate`, so `op` is always present), and `leaf` (the terminal boundary leaf as a
+  step count, `== path.len() == output_support(target).cone_depth`), `path` (the ordered
+  `PathStep { node, op, width }` records from the driver toward the leaf), and `leaf` (the terminal boundary leaf as a
   `NodeRef` — a primary input / flop `"flop:<id>"` / instance output / `"mem:<id>"` / `"fsm:<id>"` /
   constant; omitted only when the target is **undriven**). The chain is made unique + byte-stable by
-  a deterministic tie-break: at each gate, descend into the operand of maximum gate-depth, ties
-  broken by smallest operand node id. It is **structural gate-depth, NOT a timing critical path**
-  (ANVIL has no delay model). A pure two-pass walk of the existing node graph — no IR field, no
+  a deterministic tie-break that chooses the smallest operand node id when depths match.
+  Gates use their operation names and a continuous read uses `"async_read"`. The depth is
+  structural and uses no delay model. A pure two-pass walk of the existing node graph — no IR field, no
   generator change. `longest_path` carries the same `skip_serializing_if`, so the prior eleven
   documents stay byte-identical across the `1.24 → 1.25` bump; a `longest_path` document carries it
   with `results: []`. `target` is an output port name or `"flop:<id>"` (omit for every output); a
@@ -663,9 +661,9 @@ always-present `results`, omitted via `skip_serializing_if`):
   `NodeReaders`), `reaches_outputs` (the output port names whose driving node is in the node's
   forward closure, sorted), `reaches_flops` (the flop ids whose `D` node is in the closure, sorted),
   and `fanout_targets` (their total). It is computed by a **forward-closure walk** over the reader
-  index (the transpose of operands) — so the **register boundary is automatic** (a flop is not a
-  `Gate` ⇒ no reader edge ⇒ the walk records the flop `D` sink and never crosses into the next
-  stage's `Q`), and the sinks are output ports + flop `D` cones only (symmetric with `input_reach`;
+  index (the transpose of operands), including continuous read addresses. The walk records
+  flop `D` sinks and stops at registered stages. The sinks are output ports and flop `D` cones
+  (symmetric with `input_reach`;
   a node that only feeds a child-instance input reaches nothing — chain `instance_input_bindings` →
   `instance_provenance` to cross the module boundary). Provable consistency:
   `node_reach("node:<PrimaryInput-of-i>").{reaches_outputs, reaches_flops} ==
@@ -677,22 +675,22 @@ always-present `results`, omitted via `skip_serializing_if`):
 
 - **`reach_path: Vec<ReachPath>`** (schema `1.27`,
   `SEMANTIC-INTROSPECTION-EXPANSION.15b.2`) — the `reach_path` payload: per start node, one
-  representative **longest combinational fan-OUT path** — the ordered chain of interior `Gate` nodes
+  representative **longest combinational fan-OUT path** — the ordered combinational steps
   from the node *forward* to a boundary **sink**. It is the **forward-transitive witness**: the
   **forward complement to `longest_path`** (the backward fan-in witness) and the **path-witness for
   `node_reach`** (the forward fan-out *set*) — `node_reach` reports *which* sinks a node reaches,
-  `reach_path` reports the longest gate-chain *to* one of them, exactly as `longest_path` realizes
+  `reach_path` reports the longest chain *to* one of them, exactly as `longest_path` realizes
   `output_support`'s scalar `cone_depth`. A `ReachPath` is, per node: `node` (id, `"node:<id>"`),
-  `depth` (the gate count `== path.len()`), `path` (the ordered interior-gate chain, each a
+  `depth` (the step count `== path.len()`), `path` (the ordered chain, each a
   `PathStep { node, op, width }` — the **same** step type as `longest_path`), and `sink`
   (`Option<String>` — the boundary sink in the `output_support`/`longest_path` target namespace: an
   output port name, or `"flop:<id>"`; `None` iff the node reaches no sink). It is computed by a
-  greedy forward descent over a **sink-aware gate-height memo** along the reader index (the operand
+  greedy forward descent using the greatest remaining depth to a sink along the reader index (the operand
   transpose), ties broken by smallest reader id ⇒ a unique byte-stable path; the **register boundary
   is automatic** (a flop is not a `Gate`). Provable consistency:
   `reach_path(n).sink.is_some() == (node_reach(n).fanout_targets > 0)`, the chosen `sink ∈
-  node_reach(n)`'s sink set, and `depth == path.len()`. It is **structural gate-depth, NOT timing**
-  (the `longest_path` honesty boundary). A pure walk of the existing node graph — no IR field, no
+  node_reach(n)`'s sink set, and `depth == path.len()`. The depth is structural, as in
+  `longest_path`. A pure walk of the existing node graph — no IR field, no
   generator change. `reach_path` carries the same `skip_serializing_if`, so the prior thirteen
   documents stay byte-identical across the `1.26 → 1.27` bump; a `reach_path` document carries it with
   `results: []`. `target` is `"node:<id>"` (omit for every node); a node that reaches no sink is a

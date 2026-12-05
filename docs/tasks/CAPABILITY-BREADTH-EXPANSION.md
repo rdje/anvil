@@ -657,12 +657,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.2 — represent ordered memory ports`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.3`
-  Status: `active`
+  Status: `done`
   Goal: `Support an authored asynchronous read with a clocked write.`
   Acceptance: `Incorporate the asynchronous address into combinational dependency and cycle checks. Verify address changes between write edges, Yosys inference and memory identity.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7d.3.1`, `CAPABILITY-BREADTH-EXPANSION.7d.3.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Both children passed their focused checks. The continuous read responds between write edges, rejects local cycles and exposes the read address and memory state in analysis.`
+  Commit: `See the two child commits.`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.3.1`
   Status: `done`
@@ -672,11 +672,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.3.1 — emit asynchronous memory reads`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.3.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Expose asynchronous read address dependence in analysis.`
   Acceptance: `Reflect current address inputs and timing in dependency sets, support and combinational depth. Keep the memory read's state identity and verify legacy analysis and RTL parity.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. A valid authored read precedes its XOR address in node order and feeds a final NOT. The dependency set retains the two address operands and the memory read endpoint. Support, driver/reader transpose, reach and path queries follow the address, and depth is three. The registered comparison keeps its clock boundary. All 119 introspection and 21 memory-related tests pass. Fifteen legacy CLI cases and nine MCP provenance reports match 59f76ac0 across the three strategies. The six canonical exports, pinned hygiene, all-targets and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.3.2 — trace continuous read addresses`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.4`
   Status: `pending`
@@ -809,7 +809,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4.0.2 | `CAPABILITY-BREADTH-EXPANSION.7d.2b` | `done` | The structural signatures distinguish state definitions with different bindings or tables. |
 | 4.1 | `CAPABILITY-BREADTH-EXPANSION.7d.2` | `done` | Ordered ports retain legacy RTL, signatures and provenance output. |
 | 4.2 | `CAPABILITY-BREADTH-EXPANSION.7d.3.1` | `done` | The authored async read emits and validates with the verified inference shape. |
-| 4.2.1 | `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | `pending` | Account for the read address in dependency and depth reports. |
+| 4.2.1 | `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | `done` | The current read address and memory-state identity appear in dependency and depth reports. |
 | 4.3 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `pending` | Implement and validate byte-masked writes. |
 | 4.4 | `CAPABILITY-BREADTH-EXPANSION.7d.5` | `pending` | Implement and validate two full ports. |
 | 4.5 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `pending` | Expose generation and route each memory control through hierarchy. |
@@ -1012,6 +1012,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | Authored reverse-ID address, registered control, 119 introspection and 21 memory-related tests, CLI and MCP comparisons, six canonical exports, pinned hygiene, all-targets and mdBook. | The address participates in support, adjacency, reach and three-step depth and path analysis. Legacy emissions and reports match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.3.1` | Public authored IR emission, 256-pattern reference in both simulators, Yosys inference, both synthesis plans, clock and cycle checks, and legacy comparisons. | The emitted read follows its address between edges. A local asynchronous feedback cycle is rejected, and registered feedback validates. Legacy cases match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.2` | Memory-related tests, malformed ports, legacy CLI and MCP comparisons, canonical exports and mdBook. | Fifteen CLI cases and nine MCP provenance cases match the previous commit. Both legacy port shapes keep slot-zero emission. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.2b` | Valid authored hierarchy pairs through public metrics and dedup, identical-definition controls, 19 Rust tests and six canonical exports. | Distinct state definitions keep their own instance targets, and identical definitions still merge. The canonical exports match. |
@@ -1081,6 +1082,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | `CAPABILITY-BREADTH-EXPANSION.7d.3.2 — trace continuous read addresses` | Shares the combinational read-address edge across the affected analyses. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.3.1` | `CAPABILITY-BREADTH-EXPANSION.7d.3.1 — emit asynchronous memory reads` | Adds the authored continuous read and validates local address dependencies. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.2` | `CAPABILITY-BREADTH-EXPANSION.7d.2 — represent ordered memory ports` | Uses first-class write bindings and read slot identities. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.2b` | `CAPABILITY-BREADTH-EXPANSION.7d.2b — hash memory and FSM definitions` | Includes live state configuration in canonical structural signatures. |

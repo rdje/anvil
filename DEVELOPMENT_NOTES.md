@@ -28309,3 +28309,9 @@ An authored asynchronous memory keeps the write clock and emits an
 independent continuous read. The validator follows the read address through
 local combinational logic and rejects cycles. The real emitted form matches
 the reference simulator and Yosys inference checks.
+
+A continuous memory read depends on the stored words and its current
+address. Analysis keeps the memory's virtual state endpoint and walks the
+address as a combinational operand. It counts the read as one structural
+step. Address nodes can follow the read in IR order, so the module metrics
+compute depth in dependency order for modules with continuous reads.

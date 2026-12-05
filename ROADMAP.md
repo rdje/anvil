@@ -1662,7 +1662,8 @@ other five remain `active` with a design-first `.1` ADR frontier:
    within each strategy. The book records the bounded proof costs and the
    emitted syntax. The extended memory contracts have an authored reference
    and verified generic inference. Authored asynchronous reads emit through
-   the ordered memory IR. Their address analysis is next in the
+   the ordered memory IR and account for current addresses in analysis.
+   Authored byte-masked writes are next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

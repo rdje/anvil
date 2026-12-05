@@ -4154,7 +4154,7 @@ mod tests {
                 DepSet::from_instance_output_virtual(*instance, *port)
             }
             Node::FlopQ { flop, .. } => DepSet::from_flop_virtual(*flop),
-            Node::MemRead { mem, read_port, .. } => DepSet::from_mem_virtual(*mem, *read_port),
+            Node::MemRead { mem, read_port, .. } => m.memory_read_dependencies(*mem, *read_port),
             Node::FsmOut { fsm, .. } => DepSet::from_fsm_virtual(*fsm),
             Node::Gate { deps, .. } => deps.clone(),
         }

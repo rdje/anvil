@@ -721,17 +721,64 @@ impl Module {
         !self.memories.is_empty()
     }
 
-    pub(crate) fn async_read_address(
-        &self,
-        mem: MemId,
-        read_port: MemReadPortId,
-    ) -> Option<NodeId> {
+    fn async_read_address(&self, mem: MemId, read_port: MemReadPortId) -> Option<&NodeId> {
         let memory = self.memories.get(mem as usize)?;
         if memory.kind == MemKind::AsyncRead {
-            memory.read_addresses.get(read_port as usize).copied()
+            memory.read_addresses.get(read_port as usize)
         } else {
             None
         }
+    }
+
+    /// Direct operands of a gate or continuous memory read.
+    pub(crate) fn combinational_operands<'a>(&'a self, node: &'a Node) -> &'a [NodeId] {
+        match node {
+            Node::Gate { operands, .. } => operands,
+            Node::MemRead { mem, read_port, .. } => self
+                .async_read_address(*mem, *read_port)
+                .map_or(&[], std::slice::from_ref),
+            _ => &[],
+        }
+    }
+
+    pub(crate) fn has_async_reads(&self) -> bool {
+        self.memories
+            .iter()
+            .any(|mem| mem.kind == MemKind::AsyncRead)
+    }
+
+    /// A read keeps its stored-state dependency and, when continuous, its address support.
+    pub(crate) fn memory_read_dependencies(&self, mem: MemId, read_port: MemReadPortId) -> DepSet {
+        let mut deps = DepSet::from_mem_virtual(mem, read_port);
+        let Some(&address) = self.async_read_address(mem, read_port) else {
+            return deps;
+        };
+        let mut seen = BTreeSet::new();
+        let mut stack = vec![address];
+        while let Some(node_id) = stack.pop() {
+            if !seen.insert(node_id) {
+                continue;
+            }
+            let Some(node) = self.nodes.get(node_id as usize) else {
+                continue;
+            };
+            let leaf = match node {
+                Node::PrimaryInput { port, .. } => Some(DepAtom::Port(*port)),
+                Node::FlopQ { flop, .. } => Some(DepAtom::FlopVirtual(*flop)),
+                Node::MemRead { mem, read_port, .. } => Some(DepAtom::MemVirtual(*mem, *read_port)),
+                Node::FsmOut { fsm, .. } => Some(DepAtom::FsmVirtual(*fsm)),
+                Node::InstanceOutput { instance, port, .. } => {
+                    Some(DepAtom::InstanceOutputVirtual {
+                        instance: *instance,
+                        port: *port,
+                    })
+                }
+                Node::Constant { .. } | Node::Gate { .. } => None,
+            };
+            deps.set.extend(leaf);
+            stack.extend_from_slice(self.combinational_operands(node));
+        }
+        deps
     }
 
     /// Phase 6 (`PHASE-6-ADVANCED-MOTIFS.3`): an `Fsm` is local
