@@ -862,18 +862,30 @@ fn to_sv_with_modules(
                 .expect("child module exists in design");
             // Phase 5: when this instance carries parameter overrides
             // (`PHASE-5-PARAMETERIZATION.2.2.3b`), emit a
-            // `#(.NAME(value), …)` override list. Empty bindings (every
+            // named or positional override list. Empty bindings (every
             // pre-Phase-5 / default-off instance) emit no `#(...)`, so
             // emission is byte-identical to before.
             if instance.param_bindings.is_empty() {
                 writeln!(out, "    {} {} (", child.name, instance.name).unwrap();
             } else {
-                let overrides = instance
-                    .param_bindings
-                    .iter()
-                    .map(|(name, value)| format!(".{name}({value})"))
-                    .collect::<Vec<_>>()
-                    .join(", ");
+                let overrides = match instance.param_bindings.as_slice() {
+                    // This IR declares one width parameter. Its name must
+                    // match before the binding can occupy that slot.
+                    [(name, value)]
+                        if m.positional_param_overrides
+                            && child
+                                .param_env
+                                .as_ref()
+                                .is_some_and(|env| &env.name == name) =>
+                    {
+                        value.to_string()
+                    }
+                    bindings => bindings
+                        .iter()
+                        .map(|(name, value)| format!(".{name}({value})"))
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                };
                 writeln!(
                     out,
                     "    {} #({}) {} (",
@@ -3882,12 +3894,16 @@ mod tests {
 
     #[test]
     fn instance_with_param_bindings_emits_parameter_override_list() {
-        // PHASE-5-PARAMETERIZATION.2.2.3a: an instance carrying
-        // `param_bindings` emits `child #(.W(v), …) inst (`; an
-        // instance with empty bindings emits no `#(` (byte-identical
-        // to pre-Phase-5).
         let mut child = Module {
             name: "child".into(),
+            param_env: Some(crate::ir::ParamEnv {
+                name: "W".into(),
+                min: 4,
+                max: 8,
+                design_value: 8,
+            }),
+            parameterized_input_ports: vec![0],
+            parameterized_output_ports: vec![1],
             ..Module::default()
         };
         child.inputs.push(port(0, "a", 8, Direction::In));
@@ -3899,11 +3915,11 @@ mod tests {
             name: "top".into(),
             ..Module::default()
         };
-        top.inputs.push(port(0, "u_0__a", 8, Direction::In));
+        top.inputs.push(port(0, "u_0__a", 6, Direction::In));
         top.inputs.push(port(2, "u_1__a", 8, Direction::In));
-        top.outputs.push(port(1, "u_0__o", 8, Direction::Out));
+        top.outputs.push(port(1, "u_0__o", 6, Direction::Out));
         top.outputs.push(port(3, "u_1__o", 8, Direction::Out));
-        top.nodes.push(Node::PrimaryInput { port: 0, width: 8 });
+        top.nodes.push(Node::PrimaryInput { port: 0, width: 6 });
         top.nodes.push(Node::PrimaryInput { port: 2, width: 8 });
         // Instance 0: parameter override present.
         top.instances.push(crate::ir::Instance {
@@ -3912,7 +3928,7 @@ mod tests {
             module: "child".into(),
             role: crate::ir::InstanceRole::PlannedChild,
             inputs: vec![(0, 0)],
-            param_bindings: vec![("W".to_string(), 8)],
+            param_bindings: vec![("W".to_string(), 6)],
         });
         // Instance 1: no overrides — must stay byte-identical form.
         top.instances.push(crate::ir::Instance {
@@ -3926,7 +3942,7 @@ mod tests {
         top.nodes.push(Node::InstanceOutput {
             instance: 0,
             port: 1,
-            width: 8,
+            width: 6,
         });
         top.nodes.push(Node::InstanceOutput {
             instance: 1,
@@ -3936,19 +3952,22 @@ mod tests {
         top.drives.push((1, 2));
         top.drives.push((3, 3));
 
-        let design = Design {
+        let mut design = Design {
             top: "top".into(),
             modules: vec![child, top],
         };
+        crate::ir::validate::validate_design(&design).unwrap();
         let sv = to_sv_design(&design);
         assert!(
-            sv.contains("child #(.W(8)) u_0 ("),
-            "instance with param_bindings must emit `#(.W(8))`:\n{sv}"
+            sv.contains("child #(.W(6)) u_0 ("),
+            "instance with param_bindings must emit `#(.W(6))`:\n{sv}"
         );
         assert!(
             sv.contains("child u_1 ("),
             "instance with empty param_bindings must be byte-identical (no `#(`):\n{sv}"
         );
+        design.modules[1].positional_param_overrides = true;
+        assert_eq!(to_sv_design(&design), sv.replace("#(.W(6))", "#(6)"));
     }
 
     // ===================================================================

@@ -232,6 +232,8 @@ pub struct Module {
     /// never participates in CSE/factorization.
     pub fsms: Vec<Fsm>,
     pub instances: Vec<Instance>,
+    /// Render validated width parameter overrides by position.
+    pub(crate) positional_param_overrides: bool,
     /// (output_port_id, driving_node_id)
     pub drives: Vec<(PortId, NodeId)>,
     /// Construction-time AST-instance table: `(op, operands, width) →
@@ -922,8 +924,8 @@ pub struct Instance {
     /// `(parameter_name, resolved_value)`. Empty for every
     /// non-parameterized instance (default-off / pre-Phase-5), in
     /// which case emission is byte-identical to before. When
-    /// non-empty, the emitter renders a `#(.NAME(value), …)` override
-    /// list on the instantiation. Populated by
+    /// non-empty, the emitter renders a named `#(.NAME(value))` or
+    /// positional `#(value)` override for the declared parameter. Populated by
     /// `PHASE-5-PARAMETERIZATION.2.2.3b` when the instantiated child
     /// carries a `ParamEnv`.
     pub param_bindings: Vec<(String, u32)>,

@@ -1769,5 +1769,25 @@ Rust-authored design passes `validate_design` only when the name matches
 that declaration and the value lies inside its inclusive range. Validation
 then checks each parameterized port at the resolved width. For example,
 a child with `W = 5` and range `4..=8` can use `#(.W(8))` when the
-parameterized ports have eight-bit connections. If the range is `4..=5`, the same
-override fails even when the connections match eight bits.
+parameterized ports have eight-bit connections. If the range is
+`4..=5`, the same override fails even when the connections match eight bits.
+
+### Positional width overrides
+
+Use `--positional-param-overrides` or set `"positional_param_overrides": true`
+in the config to render an existing width override as `#(value)`. Each
+parameterized DUT child declares one width parameter. The override uses
+that declaration's first slot and keeps the resolved port widths.
+Instances without an override retain the plain instance header.
+
+```bash
+anvil --seed 42 --width-parameterization-prob 1 --min-width 4 --max-width 8 \
+  --min-inputs 2 --max-inputs 2 --min-outputs 1 --max-outputs 2 --max-depth 3 \
+  --flop-prob 0 --hierarchy-depth 1 --num-leaf-modules 1 --num-child-instances 3 \
+  --positional-param-overrides
+```
+
+This example instantiates the same child three times. Its headers use
+`mod_42_0000 #(5) u_0`, `mod_42_0000 #(7) u_1`, and
+`mod_42_0000 #(8) u_2`. With the default named spelling those overrides
+are `#(.W(5))`, `#(.W(7))`, and `#(.W(8))`.

@@ -988,6 +988,10 @@ pub struct Config {
     #[serde(default = "default_width_parameterization_prob")]
     pub width_parameterization_prob: f64,
 
+    /// Render child width overrides using the declared positional slot.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub positional_param_overrides: bool,
+
     /// Phase 5b (synthesizable aggregates). Probability that a
     /// finalized, non-parameterized module with an eligible
     /// same-direction data-port group is given a packed-aggregate
@@ -1527,6 +1531,7 @@ impl Default for Config {
             bisimulation_flop_merge: false,
             hierarchy_sequential_module_dedup: false,
             width_parameterization_prob: default_width_parameterization_prob(),
+            positional_param_overrides: false,
             aggregate_prob: default_aggregate_prob(),
             aggregate_array_prob: default_aggregate_array_prob(),
             soft_union_slice_prob: default_soft_union_slice_prob(),
@@ -2246,6 +2251,9 @@ impl Config {
         if let Some(v) = o.width_parameterization_prob {
             self.width_parameterization_prob = v;
         }
+        if let Some(v) = o.positional_param_overrides {
+            self.positional_param_overrides = v;
+        }
         if let Some(v) = o.aggregate_prob {
             self.aggregate_prob = v;
         }
@@ -2387,6 +2395,7 @@ pub struct Overrides {
     pub priority_case_prob: Option<f64>,
     pub soft_union_slice_prob: Option<f64>,
     pub width_parameterization_prob: Option<f64>,
+    pub positional_param_overrides: Option<bool>,
     pub aggregate_prob: Option<f64>,
     pub aggregate_array_prob: Option<f64>,
     pub memory_prob: Option<f64>,
@@ -3028,6 +3037,7 @@ mod tests {
             priority_case_prob: Some(0.937),
             soft_union_slice_prob: Some(0.937),
             width_parameterization_prob: Some(0.937),
+            positional_param_overrides: Some(true),
             aggregate_prob: Some(0.937),
             aggregate_array_prob: Some(0.937),
             memory_prob: Some(0.937),

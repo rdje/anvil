@@ -1673,7 +1673,8 @@ other five remain `active` with a design-first `.1` ADR frontier:
    simulator reference cover all three forms. DUT output assignments can
    use generate-if or generate-case regions. Generated replication loops
    support inline genvar declarations. Loops and output forms can use
-   implicit regions. Positional parameter overrides are next in the
+   implicit regions. Validated width overrides can use positional spelling.
+   Non-ANSI port declarations are next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

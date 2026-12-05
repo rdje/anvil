@@ -795,12 +795,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.3 — emit bare generate constructs`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.4`
-  Status: `active`
+  Status: `done`
   Goal: `Allow positional parameter overrides.`
   Acceptance: `Use declaration order, retain parameter values and compare actual widths with the named override form.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7e.4.1`, `CAPABILITY-BREADTH-EXPANSION.7e.4.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Unknown, duplicate and out-of-range overrides now fail validation. Positional emission then places the existing width value in the declaration's first slot. Real depth-one and depth-two pairs have matching elaborated interfaces and behavior.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.4.2 — emit positional width overrides`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.4.1`
   Status: `done`
@@ -810,11 +810,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.4.1 — validate parameter bindings`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.4.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Render the existing width parameter override in its positional slot.`
   Acceptance: `Expose the positional spelling through CLI, config and MCP. Confirm that named and positional instances resolve to the same widths and behavior, including different specializations of one child definition.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. The positional flag changes only the seven named overrides in two seed 42 designs, with three at depth one and four at depth two. CLI, config and MCP emit the same bytes. Yosys elaboration reports identical port declarations, connected widths and parameter values for all three and six resolved child interfaces respectively. One child definition at depth one specializes at 5, 7 and 8 bits on the corresponding instances. Icarus matches 1024 vectors per pair, Verilator lint and both Yosys synthesis plans pass, and Yosys proves every output equivalent. The census switches all seven named bindings to positional. Explicit false and no width bindings preserve their controls. The 41 config tests, emitter test with a 6-bit override and 8-bit default, six canonical exports, historical census replay, documented command, pinned hygiene, all-targets and mdBook pass. Schema 1.44 echoes the field when enabled.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.4.2 — emit positional width overrides`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.5`
   Status: `pending`
@@ -975,7 +975,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.01 | `CAPABILITY-BREADTH-EXPANSION.7e.2` | `done` | Both loop spellings preserve RTL behavior in flat and hierarchical DUTs. |
 | 5.02 | `CAPABILITY-BREADTH-EXPANSION.7e.3` | `done` | Bare generate forms preserve behavior, named scopes and nesting counts. |
 | 5.03 | `CAPABILITY-BREADTH-EXPANSION.7e.4.1` | `done` | Reject invalid width parameter overrides before checking port widths. |
-| 5.03.1 | `CAPABILITY-BREADTH-EXPANSION.7e.4.2` | `pending` | Emit positional parameter overrides for validated bindings. |
+| 5.03.1 | `CAPABILITY-BREADTH-EXPANSION.7e.4.2` | `done` | The two spellings elaborate the same child widths and values. |
 | 5.04 | `CAPABILITY-BREADTH-EXPANSION.7e.5` | `pending` | Emit non-ANSI port declarations. |
 | 5.05 | `CAPABILITY-BREADTH-EXPANSION.7e.6` | `pending` | Emit implicit, wildcard and positional connections. |
 | 5.06 | `CAPABILITY-BREADTH-EXPANSION.7e.7` | `pending` | Emit instance arrays. |
@@ -1180,6 +1180,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.4.2` | Two CLI/config/MCP pairs, Yosys interface reports, Icarus, Verilator lint, both synthesis plans, equivalence and syntax census. | All seven width overrides retain their values and all nine interfaces match between the two spellings. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.4.1` | External validator and Verilator controls, 35 validator tests, six parameterized hierarchy controls and six canonical exports. | Four invalid bindings now receive typed errors. All valid controls retain their original RTL bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.3` | Six CLI/config/MCP pairs, Icarus hierarchical iterator checks, Verilator lint, both Yosys plans, equivalence and region census. | All six pairs are equivalent, with 17 matching labels and two matching nested scopes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.2` | Four CLI/config/MCP pairs, Icarus, Verilator lint, both Yosys synthesis plans, equivalence and syntax census. | All four pairs are equivalent. The census finds one inline declaration per selected header and zero in controls. The frontier check exposed that 5.10 sorted before 5.2. Fixed-width suffixes restore the declared order. |
@@ -1263,6 +1264,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.4.2` | `CAPABILITY-BREADTH-EXPANSION.7e.4.2 — emit positional width overrides` | Selects the declared first slot for an existing width override. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.4.1` | `CAPABILITY-BREADTH-EXPANSION.7e.4.1 — validate parameter bindings` | Resolves the width override once per child instance and checks the declared contract. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.3` | `CAPABILITY-BREADTH-EXPANSION.7e.3 — emit bare generate constructs` | Selects implicit regions around existing DUT generate forms and counts their scopes. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.2` | `CAPABILITY-BREADTH-EXPANSION.7e.2 — declare genvars inline` | Moves each selected genvar declaration into its matching loop header. |

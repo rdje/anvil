@@ -171,6 +171,10 @@ implicit regions. The census records each form under `gen.*_bare_no_region`.
 Its nested-loop and named-block counts follow the same scopes for both
 spellings.
 
+`--positional-param-overrides` emits `#(value)` for the existing width
+overrides. The census records those instances under `inst.param_positional`
+and the default named spelling under `inst.param_named`.
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,

@@ -2898,6 +2898,8 @@ In code (constructors / generator):
 - Design validation resolves a child's width override once per instance.
   The parameter must be declared, unique and within its allowed range
   before the resolved value governs parameterized connection widths.
+- Positional override emission uses that declaration's first slot and
+  keeps the same width binding as named override emission.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

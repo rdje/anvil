@@ -604,6 +604,7 @@ The DUT IR declares one width parameter per parameterized module. A
 child instance may supply one in-range value for that declaration.
 Validation resolves that value before it checks the connections to
 parameterized ports. An omitted override keeps the template widths.
+The named and positional emitters consume the same resolved value.
 
 Goal: emit modules that take `parameter` declarations and are
 reused at multiple widths / depths. Requires:

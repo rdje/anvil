@@ -1624,6 +1624,9 @@ that set is exactly the drift this section just paid for.
   probability that a finalized width-homogeneous leaf is emitted with
   a width `parameter` and instantiated with per-instance `#(.W(v))`
   overrides. Default-off is byte-identical.
+- `positional_param_overrides` (`--positional-param-overrides`, default
+  `false`) places each existing child width override in its declared
+  positional slot. See [Positional width overrides](hierarchy.md#positional-width-overrides).
 - `aggregate_prob` (Phase 5b, default `0.0`) — per-module probability
   that a finalized **non-instantiated** module's contiguous
   same-direction data ports are folded into one packed-`struct`

@@ -28402,3 +28402,8 @@ first matching override and let unknown names fall through to the
 child's template width. It now resolves the single declared parameter
 once per instance, rejecting unknown names, repeat bindings and values
 outside the inclusive range before checking the connections.
+
+Positional spelling uses the same validated width binding as the named
+form. The emitter checks the binding against the child's declared width
+parameter before placing it in the first slot. The generator and the
+hierarchy IR keep their existing values and connections.
