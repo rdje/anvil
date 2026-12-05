@@ -31,19 +31,19 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.66",
+  "schema_version": "1.67",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
     "seed": 42,
     "lane": "dut",
     "knobs": { "…": "the full effective Config" },
-    "run_id": "37031d0dbb47309b"
+    "run_id": "bfe79569def48924"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/37031d0dbb47309b/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/bfe79569def48924/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -64,7 +64,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.66`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.67`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -298,6 +298,13 @@ invocations in the physical HDL, including both written arms of a
 generate construct. Design metrics sum module definitions.
 [Output assignment macros](knobs.md#output-assignment-macros)
 
+### Module compilation directives (schema `1.67`)
+
+`num_emitted_module_directive_blocks` counts one block per wrapped
+module definition. The design metric includes every wrapped definition,
+including a portless child.
+[Module compilation directives](knobs.md#module-compilation-directives)
+
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
 `coverage_readout` is the **read** half of coverage steering
@@ -438,7 +445,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.66`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.67`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

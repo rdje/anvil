@@ -1596,9 +1596,12 @@ for lab, det, gate, src in [
 
 # --- preprocessor
 OUTPUT_ASSIGNMENT_DIRECTIVES = {"define", "ifdef", "ifndef", "else", "elsif", "endif", "undef"}
+MODULE_COMPILATION_DIRECTIVES = {"default_nettype", "timescale", "resetall", "line", "celldefine", "endcelldefine"}
 for d in "define ifdef ifndef else elsif endif include default_nettype timescale resetall undef undefineall pragma line celldefine endcelldefine unconnected_drive nounconnected_drive begin_keywords end_keywords".split():
     if d in OUTPUT_ASSIGNMENT_DIRECTIVES:
         fam("Preprocessor", f"`` `{d} ``", f"pp.`{d}", "output_assignment_macros", "sv.rs scopes output assignment macros around each driven module")
+    elif d in MODULE_COMPILATION_DIRECTIVES:
+        fam("Preprocessor", f"`` `{d} ``", f"pp.`{d}", "module_compilation_directives", "sv.rs wraps each module definition in a directive block")
     else:
         fam("Preprocessor", f"`` `{d} ``", f"pp.`{d}", "", "no literal in any emitter")
 fam("Preprocessor", "any macro use `` `NAME ``", "pp.ANY", "output_assignment_macros", "sv.rs emit_output_assignments expands a keyword alias")

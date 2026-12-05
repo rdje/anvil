@@ -412,6 +412,11 @@ Schema 1.66 adds `output_assignment_macros` and
 output assignment keyword invocations, including both written arms
 of a generate if or case. Design metrics sum module definitions.
 
+Schema 1.67 adds `module_compilation_directives` and
+`num_emitted_module_directive_blocks`. The metric counts one emitted
+directive block per wrapped definition, including a portless child.
+Design metrics sum module definitions.
+
 ### 6.3 `design_metrics` — per-design composition facts
 
 | | |
@@ -875,7 +880,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.66"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.67"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -885,7 +890,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.66"`**.
+This document defines **`schema_version = "1.67"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1146,6 +1151,8 @@ This document defines **`schema_version = "1.66"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.66` → `1.67` (`CAPABILITY-BREADTH-EXPANSION.7i.2`).** Adds the
+  `module_compilation_directives` setting and emitted block counts.
 - **`1.65` → `1.66` (`CAPABILITY-BREADTH-EXPANSION.7i.1`).** Adds the
   `output_assignment_macros` setting and retained macro invocation counts.
 - **`1.64` → `1.65` (`CAPABILITY-BREADTH-EXPANSION.7h.2`).** Adds the
@@ -1518,5 +1525,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.66"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.67"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

@@ -293,6 +293,14 @@ the physical backtick tokens. The module metric counts the output
 assignment invocations, while the preprocessor expands their aliases
 into `assign`. [Output assignment macros](knobs.md#output-assignment-macros)
 
+## Compilation directives
+
+`--module-compilation-directives` emits a time scale, a logical source
+location, a closed cell region, and paired compiler state and net type
+directives for each DUT definition. The census counts each raw directive.
+The metric counts each wrapped definition once.
+[Module compilation directives](knobs.md#module-compilation-directives)
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,

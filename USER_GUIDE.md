@@ -464,6 +464,7 @@ separate flag namespace; its flags are tabled under
 | `--packed-union-output-drives` | off | Drive each DUT output through two equal-width views of an internal packed union |
 | `--output-bits-width` | off | Derive each output forwarding declaration's width from an elaboration-time `$bits` query |
 | `--output-assignment-macros` | off | Expand the `assign` keyword of DUT output drives through local macros |
+| `--module-compilation-directives` | off | Wrap each DUT definition in compilation directives |
 | `--fsm-prob`            | 0.0      | Per-module probability of a generated-encoding FSM block (Phase 6) |
 | `--fsm-mealy-prob`      | 0.0      | Per-FSM probability the FSM output is Mealy (depends on the current input too), not Moore; only effective with `--fsm-prob > 0` (decision `0024`) |
 | `--fsm-state-enum` | off | Declare the state and next-state variables of generated FSMs with a typed enum |
@@ -2754,6 +2755,7 @@ Schema `1.63` adds counts for packed unions on DUT output drives.
 Schema `1.64` adds counts for elaboration-time `$bits` and `$clog2` width queries.
 Schema `1.65` adds retained combinational bit query counts.
 Schema `1.66` adds output assignment macro invocation counts.
+Schema `1.67` adds module compilation directive block counts.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

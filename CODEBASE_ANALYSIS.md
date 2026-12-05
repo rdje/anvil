@@ -2896,6 +2896,9 @@ In code (constructors / generator):
 - `output_assignment_macros` changes the emitted assignment keyword in
   ordinary DUT output drives. Each module scopes its own macro
   definitions, and the metric counts actual invocations in each arm.
+- `module_compilation_directives` wraps each DUT definition with a
+  deterministic compiler state boundary, including the portless child
+  inserted after the other emission options are set.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

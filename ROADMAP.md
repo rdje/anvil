@@ -933,8 +933,9 @@ operand value, and the one-hot predicates return one bit.
 functions through Verilator, both Yosys plans and Icarus.
 
 `CAPABILITY-BREADTH-EXPANSION.7i.1` adds local preprocessor macros for
-DUT output assignments. The remaining `.7i` leaves cover compilation
-directives, attributes, portable includes and a combined gate.
+DUT output assignments. `.7i.2` adds compilation directive blocks to
+generated module definitions. The remaining `.7i` leaves cover
+attributes, portable includes and a combined gate.
 
 ## Phase 5b — Synthesizable aggregates (done)
 

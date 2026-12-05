@@ -837,6 +837,7 @@ impl Generator {
             module.packed_union_output_drives = self.cfg.packed_union_output_drives;
             module.output_bits_width = self.cfg.output_bits_width;
             module.output_assignment_macros = self.cfg.output_assignment_macros;
+            module.module_compilation_directives = self.cfg.module_compilation_directives;
             module.inline_genvar = self.cfg.inline_genvar;
             module.bare_generate = self.cfg.bare_generate;
             module.positional_param_overrides = self.cfg.positional_param_overrides;
@@ -863,6 +864,33 @@ impl Generator {
 mod tests {
     use super::*;
     use crate::emit;
+
+    #[test]
+    fn module_directives_cover_every_generated_definition() {
+        let config = Config {
+            seed: 42,
+            hierarchy_depth: 1,
+            num_leaf_modules: 2,
+            num_child_instances: 2,
+            no_port_module: true,
+            module_compilation_directives: true,
+            ..Config::default()
+        };
+        let design = Generator::new(config).generate_design();
+        crate::ir::validate::validate_design(&design).unwrap();
+        assert!(design.modules.iter().any(|module| module.omit_port_list));
+        for module in &design.modules {
+            let source = emit::to_sv_in_design(module, &design);
+            assert!(source.contains(&format!("`line 1 \"{}.sv\" 0\n", module.name)));
+            assert!(
+                source.ends_with("endmodule\n`endcelldefine\n`resetall\n`default_nettype wire\n")
+            );
+        }
+        assert_eq!(
+            crate::metrics::compute_design(&design).num_emitted_module_directive_blocks,
+            design.modules.len()
+        );
+    }
 
     /// `PHASE-4-HIERARCHY.4` — the post-binding pass can promote an unused
     /// library definition. Instantiated children keep their bound interfaces.

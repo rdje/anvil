@@ -1138,11 +1138,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7i.1 — emit output assignment macros`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7i.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Emit compilation directives around generated DUT modules.`
   Acceptance: `Exercise default net type, time scale, resetall, logical source locations and cell boundaries while preserving generated DUT behavior. Check the compilation-unit boundaries in split and grouped output.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Five CLI/config/MCP cases match exact sources and metrics. The emitted sources recover the disabled RTL byte for byte after removing only their wrappers. The independent census finds 64 directives in eight blocks, including four definitions in the grouped case. The ordered split files rejoin to the same bytes. All 24 Verilator, Yosys and Icarus checks pass without warnings. The exact mdBook command compiles. Icarus reports 1ns/1ps inside the DUT, the same default 1s/1s in a following unannotated module as in a standalone control, and 10ns/1ns when the following module requests it. A new implicit wire is legal again after the wrapper. Removing the DUT time scale changes the observed time scale. An injected implicit wire inside the wrapper fails under none, reports mod_42_0000.sv:14 and compiles under wire. Paired Icarus runs match 65,536 four-state inputs. The first grouped check found the synthesized portless child lacked the option because it is inserted after module settings are assigned. It now inherits the top's setting, and the focused generation regression test requires all four definitions to be wrapped. The six canonical RTL exports match their baseline.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7i.2 — emit module directives`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7i.3`
   Status: `pending`
@@ -1287,7 +1287,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 8.1 | `CAPABILITY-BREADTH-EXPANSION.7h.2` | `done` | Emit combinational bit queries. |
 | 8.2 | `CAPABILITY-BREADTH-EXPANSION.7h.3` | `done` | Four DUTs retain all five functions and pass all four tool columns. |
 | 9.1 | `CAPABILITY-BREADTH-EXPANSION.7i.1` | `done` | All three expansion forms recover the original assignment tokens. |
-| 9.2 | `CAPABILITY-BREADTH-EXPANSION.7i.2` | `pending` | Emit compilation directives. |
+| 9.2 | `CAPABILITY-BREADTH-EXPANSION.7i.2` | `done` | All generated definitions retain balanced directives and portable logical locations. |
 | 9.3 | `CAPABILITY-BREADTH-EXPANSION.7i.3` | `pending` | Emit synthesis attributes. |
 | 9.4 | `CAPABILITY-BREADTH-EXPANSION.7i.4` | `pending` | Bundle a portable include. |
 | 9.5 | `CAPABILITY-BREADTH-EXPANSION.7i.5` | `pending` | Gate retained directives, macros and attributes. |
@@ -1485,6 +1485,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.2` | CLI/config/MCP, directive census, grouped/split recovery, scope and diagnostic controls, and paired Icarus simulation. | Eight wrapped definitions, 64 directives, 24 clean tool operations and 65,536 matched four-state vectors. The removed time scale and injected implicit-wire controls detect their intended changes. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.1` | CLI/config/MCP parity, token census, actual preprocessing, macro scope and missing-keyword controls, and downstream acceptance. | 32 invocations across five cases, six exact preprocessing comparisons, 24 clean tool operations and six unchanged canonical RTL exports. The missing keyword causes a compile failure. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7h.3` | Exact mdBook commands for both emission gates, source/metrics comparison, changed predicate, shifted seed and skipped tools. | 187 system function calls, 52 warning-free tool operations across both gates, four shifted-seed gaps and both skip options refused. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7h.2` | Seven CLI/config/MCP cases, independent census, node-driver checks, ordinary differential simulation and exhaustive Icarus vectors. | 484 queries, 28 tool operations, 262,128 four-state checks and 1,536 unmasked binary tokens. The changed one-hot predicate fails. |
@@ -1601,6 +1602,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7i.2` | `CAPABILITY-BREADTH-EXPANSION.7i.2 — emit module directives` | Wraps all generated module definitions, including portless children, in compilation directives. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.1` | `CAPABILITY-BREADTH-EXPANSION.7i.1 — emit output assignment macros` | Uses locally defined and undefined macro aliases for ordinary output assignments. |
 | `CAPABILITY-BREADTH-EXPANSION.7h.3` | `CAPABILITY-BREADTH-EXPANSION.7h.3 — gate system functions` | Requires matching retained function counts and warning-free acceptance in all four tool columns. |
 | `CAPABILITY-BREADTH-EXPANSION.7h.2` | `CAPABILITY-BREADTH-EXPANSION.7h.2 — emit combinational bit queries` | Emits appropriately sized population counts and one-hot queries through ordinary combinational cones. |

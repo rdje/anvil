@@ -74,6 +74,7 @@ pub(super) fn add_no_port_child(design: &mut Design) {
         .expect("generated design contains its top");
     let top = &mut design.modules[top_index];
     let name = format!("{}_no_ports", top.name);
+    let module_compilation_directives = top.module_compilation_directives;
     top.instances.push(Instance {
         id: top.instances.len() as InstanceId,
         name: "u_no_ports".into(),
@@ -87,6 +88,7 @@ pub(super) fn add_no_port_child(design: &mut Design) {
         Module {
             name,
             omit_port_list: true,
+            module_compilation_directives,
             ..Module::default()
         },
     );

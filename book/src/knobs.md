@@ -771,6 +771,33 @@ iverilog -g2012 -E -o .cache/scratch/output-macros-expanded.sv \
   .cache/scratch/output-macros.sv
 ```
 
+### Module compilation directives
+
+Set `--module-compilation-directives` or
+`"module_compilation_directives": true` to wrap every generated DUT
+definition. The wrapper begins with `` `resetall ``, disables implicit
+nets with `` `default_nettype none ``, sets a `1ns/1ps` time scale, and
+marks the definition with `` `celldefine ``. The `` `line `` directive
+gives diagnostics a repository-relative logical `<module>.sv` name.
+
+After the module, `` `endcelldefine `` closes the cell region and
+`` `resetall `` restores compiler defaults. `` `default_nettype wire ``
+explicitly restores the default net type. When sharing a compilation
+unit, place any custom directives for following RTL after the generated
+definitions. Split and grouped DUTs use the same per-definition wrapper.
+`num_emitted_module_directive_blocks` counts the wrapped definitions.
+
+<!-- book-test: skip — runs the local CLI and Icarus -->
+```bash
+mkdir -p .cache/scratch
+target/release/anvil --seed 42 --min-inputs 2 --max-inputs 2 \
+  --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 \
+  --max-depth 2 --flop-prob 0 --module-compilation-directives \
+  > .cache/scratch/module-directives.sv
+iverilog -g2012 -s mod_42_0000 -o .cache/scratch/module-directives.vvp \
+  .cache/scratch/module-directives.sv
+```
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks
