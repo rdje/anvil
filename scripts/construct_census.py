@@ -4,16 +4,17 @@
 `CAPABILITY-BREADTH-EXPANSION.6a`. A census of the construct space, so that deciding what to add next
 starts from a measurement rather than a list from memory. It generates a fresh corpus from the current
 binary across every campaign profile and both non-DUT lanes, tokenizes it, and gives each construct a
-status. `chapter` writes the result to book/src/construct-inventory.md.
+status. `chapter` renders the census report under .cache/scratch/construct-census/.
 
     python3 scripts/construct_census.py selftest   # no corpus needed
-    python3 scripts/construct_census.py all        # builds, generates, sweeps, scans, writes the chapter
+    python3 scripts/construct_census.py all        # builds, generates, sweeps, scans, probes, renders
+    python3 scripts/construct_census.py scan-files file.sv [other.sv ...]   # token counts for selected files
 
-Commands `generate`, `sweep`, `scan` and `chapter` run one stage. A stage regenerates what it reads: a corpus
-left over from an older binary would report stale numbers as current.
+The `generate` and `sweep` stages replace their own inputs to the census. The `scan`, `probe` and
+`chapter` stages consume results already on disk.
 
-NOT A GATE: it builds and shells out. Scratch goes under .cache/scratch/construct-census/. It spawns anvil
-sequentially at nice 15 and never runs a downstream tool.
+Generation runs ANVIL sequentially at nice 15. The probe stage runs downstream tools.
+`scan-files` reads only the named SystemVerilog sources and prints JSON.
 
 Method. Every .sv is reduced to a token stream AFTER a comment-stripping pass (// and /* */,
 string-aware). Keywords are matched as whole identifier tokens, so a wire called `and_0`,
@@ -49,7 +50,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import hunt_sweep  # noqa: E402
 
 HERE = ROOT / ".cache" / "scratch" / "construct-census"
-CHAPTER = ROOT / "book" / "src" / "construct-inventory.md"
+CHAPTER = HERE / "construct-inventory.md"
 BIN = ROOT / "target/release/anvil"
 CFG_DIR = HERE / "configs"
 LRM_ANNEX_B = ROOT / ".cache/local-references/sv/2023/section-Annex_B-normative-keywords.md"
@@ -1183,6 +1184,17 @@ def gate_variants_from_ir():
 # ------------------------------------------------------------------------------------------------
 # Scan
 # ------------------------------------------------------------------------------------------------
+def scan_files(paths: list[str]) -> int:
+    if not paths:
+        raise SystemExit("scan-files expects at least one SystemVerilog source")
+    occurrences = collections.Counter()
+    for path in paths:
+        source = pathlib.Path(path).read_text()
+        occurrences.update(analyze(strip_comments(source)))
+    print(json.dumps({"files": len(paths), "occurrences": occurrences}, sort_keys=True))
+    return 0
+
+
 def scan_artifact(d: pathlib.Path):
     """Analyze one artifact dir: returns (Counter over the whole design, file count, stripped bytes, raw bytes)."""
     tot: collections.Counter = collections.Counter()
@@ -1331,7 +1343,7 @@ fam("Data types", "`int` as a data signal or port", "type.int_data_signal", "", 
 fam("Data types", "`longint`", "kw.longint", "", "no literal")
 fam("Data types", "`integer`", "kw.integer", "", "no literal")
 fam("Data types", "`time` / `real` / `realtime` / `shortreal`", "kw.time kw.real kw.realtime kw.shortreal", "", "non-goal: book/src/synthesizability.md:39")
-fam("Data types", "`signed` / `unsigned` keyword", "kw.signed kw.unsigned", "", "no literal; IR widths are unsigned `u32` with no signedness field")
+fam("Data types", "`signed` / `unsigned` keyword", "kw.signed kw.unsigned", "signed_arithmetic_prob", "sv.rs inline negation declares a signed input wire")
 fam("Data types", "`enum`", "kw.enum", "", "no literal; PHASE-5B-AGGREGATES decisions: enums deferred; CAPABILITY-BREADTH.1 candidate")
 fam("Data types", "`typedef` (any)", "kw.typedef", "aggregate_prob / aggregate_array_prob", "sv.rs:1294,:1311")
 fam("Data types", "`typedef` at compilation-unit scope", "scope.typedef_at_compilation_unit", "aggregate_prob / aggregate_array_prob", "sv.rs:121-130, emitted before `module`")
@@ -1359,7 +1371,7 @@ fam("Data types", "Sized based literal `N'h`", "lit.based_h", "always", "sv.rs c
 fam("Data types", "Sized based literal `N'd`", "lit.based_d", "case_mux arms", "sv.rs case arm label")
 fam("Data types", "Sized based literal `N'b` with `?`", "lit.contains_wildcard_q", "casez_mux_prob", "sv.rs render_casez_pattern")
 fam("Data types", "Octal literal `N'o`", "lit.based_o", "", "no literal")
-fam("Data types", "Signed literal `N'sh`", "lit.based_signed", "", "no literal")
+fam("Data types", "Signed literal `N'sh`", "lit.based_signed", "signed_arithmetic_prob", "sv.rs signed_operand_ref")
 fam("Data types", "Unsized based `'h1`", "lit.based_unsized", "", "no literal")
 fam("Data types", "`x` or `z` in a literal", "lit.contains_x lit.contains_z", "", "const_literal prints hex digits of a u128, so never x/z")
 fam("Data types", "`_` digit separator", "lit.underscore_digit_sep", "", "no literal")
@@ -1368,21 +1380,21 @@ fam("Data types", "Implicit net (undeclared)", "type.implicit_net_NOT_DETECTED",
 
 # --- operators
 for lab, det, gate, src in [
-    ("`+` binary (n-ary chain)", "expr.binary_+ op.+", "gate_arith_weight", "sv.rs render_gate Add"),
-    ("`-` binary", "expr.binary_- op.-", "gate_arith_weight", "sv.rs render_gate Sub"),
-    ("`*`", "expr.binary_* op.*", "gate_arith_weight, coefficient_prob", "sv.rs render_gate Mul"),
+    ("`+` binary (n-ary chain)", "expr.binary_+ op.+", "gate_arith_weight; signed_arithmetic_prob", "sv.rs render_gate Add and render_signed_op Add"),
+    ("`-` binary", "expr.binary_- op.-", "gate_arith_weight; signed_arithmetic_prob", "sv.rs render_gate Sub and render_signed_op Subtract"),
+    ("`*`", "expr.binary_* op.*", "gate_arith_weight, coefficient_prob; signed_arithmetic_prob", "sv.rs render_gate Mul and render_signed_op Multiply"),
     ("`/`", "op./", "microdesign lane const-exprs only", "microdesign BinOp::Div; no GateOp"),
     ("`%`", "op.%", "microdesign lane const-exprs only", "microdesign BinOp::Mod; no GateOp"),
     ("`**`", "op.**", "", "no GateOp, no BinOp"),
-    ("Unary `-`", "expr.unary_-", "microdesign enum UnOp::Neg", "no GateOp"),
+    ("Unary `-`", "expr.unary_-", "signed_arithmetic_prob; microdesign enum UnOp::Neg", "sv.rs signed negation"),
     ("Unary `+`", "expr.unary_+", "", "no literal"),
     ("`<<`", "op.<<", "gate_shift_weight", "sv.rs Shl"),
     ("`>>`", "op.>>", "gate_shift_weight", "sv.rs Shr"),
-    ("`<<<`", "op.<<<", "", "no GateOp"),
-    ("`>>>`", "op.>>>", "", "no GateOp; no signed type to give it meaning"),
+    ("`<<<`", "op.<<<", "signed_arithmetic_prob", "sv.rs render_signed_op ShiftLeft"),
+    ("`>>>`", "op.>>>", "signed_arithmetic_prob", "sv.rs render_signed_op ShiftRight"),
     ("`==`", "op.==", "gate_compare_weight", "sv.rs Eq"),
     ("`!=`", "op.!=", "gate_compare_weight", "sv.rs Neq"),
-    ("`<`", "op.<", "gate_compare_weight", "sv.rs Lt"),
+    ("`<`", "op.<", "gate_compare_weight; signed_arithmetic_prob", "sv.rs Lt and render_signed_op LessThan"),
     ("`>`", "op.>", "gate_compare_weight", "sv.rs Gt"),
     ("`<=` as compare", "expr.less_equal", "gate_compare_weight", "sv.rs Le"),
     ("`>=`", "op.>=", "gate_compare_weight", "sv.rs Ge"),
@@ -1420,7 +1432,7 @@ for lab, det, gate, src in [
     ("Constant bit-select `x[i]`", "select.bit_const", "gate_struct_weight", "sv.rs Slice"),
     ("Dynamic index `x[y]`", "select.bit_or_array_dynamic", "memory_prob (`mem_N[addr]`); generate-loop `name[gi]`; for-fold index", "sv.rs memory block"),
     ("Member access `s.f`", "expr.member_or_hier_access", "aggregate_prob; soft_union overlay (`x__u.w`)", "sv.rs aggregate_field_accessor, sv.rs:627"),
-    ("Cast `T'(x)` / `N'(x)`", "expr.cast_tick", "", "no literal"),
+    ("Cast `T'(x)` / `N'(x)`", "expr.cast_tick", "signed_arithmetic_prob", "sv.rs render_signed_op Resize"),
 ]:
     fam("Operators", lab, det, gate, src)
 
@@ -1574,7 +1586,10 @@ for lab, det, src in [
 
 # --- system functions
 for d in "clog2 bits signed unsigned size left right low high increment dimensions unpacked_dimensions countones countbits onehot onehot0 isunknown past rose fell stable sampled typename cast".split():
-    fam("System functions", f"`${d}`", f"sys.${d}", "", "no literal in any emitter")
+    if d in ("signed", "unsigned"):
+        fam("System functions", f"`${d}`", f"sys.${d}", "signed_arithmetic_prob", "sv.rs signed_operand_ref and render_signed_op")
+    else:
+        fam("System functions", f"`${d}`", f"sys.${d}", "", "no literal in any emitter")
 for lab, det in [("`$display` / `$finish` / `$stop` / `$monitor` / `$random` / `$error` / `$fatal` / `$info` / `$warning`",
                   "sys.$display sys.$finish sys.$stop sys.$monitor sys.$random sys.$error sys.$fatal sys.$info sys.$warning")]:
     fam("System functions", lab, det, "", "non-goal; the harness-private diff-sim testbench uses `$display`, never an artifact")
@@ -2113,7 +2128,7 @@ def status_word(status: str) -> str:
 
 
 def chapter() -> int:
-    """Write the book chapter from results.json. Everything measured in it comes from there."""
+    """Render the census report from the saved scan and probe results."""
     data = json.loads(RESULTS.read_text())
     rows = data["family_rows"]
     assert rows, "no rows to write"
@@ -2272,6 +2287,8 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "all"
     if cmd in ("selftest", "--self-test"):
         return selftest()
+    if cmd == "scan-files":
+        return scan_files(sys.argv[2:])
     if cmd == "chapter":
         return chapter()
     if cmd == "probe":

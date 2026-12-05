@@ -66,7 +66,7 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
   Status: `pending`
   Goal: `Remove remaining generated files from version control and preserve the source contracts.`
   Acceptance: `Audit the tracked tree beyond the three index families. Migrate the generated construct inventory and closure digests with their producer and consumer workflows. TRUST-HARDENING.56 owns migrating the six Insta snapshots because they block its product fix. Preserve authored inputs, concise outcomes and transparent replay limits. Schedule after the product queue unless an output must be regenerated to land a product slice.`
-  Verification: `pending`
+  Verification: `2026-12-05 partial. CAPABILITY-BREADTH-EXPANSION.7b.5.3 moves the generated construct inventory into ignored repository-local scratch and replaces the versioned report with an authored book chapter. The original report regenerates byte for byte using the saved inputs. Remaining tracked artifacts and closure digests still need an audit. ARTIFACT-CLEANUP.4 owns the old report blobs in the outgoing range.`
   Commit: `pending`
 
 - ID: `ARTIFACT-CLEANUP.4`

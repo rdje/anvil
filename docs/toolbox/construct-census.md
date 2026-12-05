@@ -6,9 +6,10 @@ which carries this instrument's one-line summary and its invocation.
 ## What it pinpoints
 
 **which SystemVerilog constructs ANVIL emits, per construct, and what turns each one on.** Deciding what
-to add next used to start from a list someone remembered. This starts from a measurement, and it found
-things nobody had listed: every signed type, every system function, every preprocessor directive and every
-attribute are absent, while a packed-array typedef is reachable and no campaign profile ever produces it.
+to add next used to start from a list someone remembered. The November 2026 sample observed zero
+signed types, system functions, directives and attributes. A separate knob sweep found that packed-array
+typedefs were reachable outside the sampled profiles. The current book records an additional
+[signed scalar sample](../../book/src/construct-inventory.md#measure-the-emitted-syntax).
 
 **It reads tokens, not text.** Comments are stripped, then a maximal-munch tokenizer runs, so a wire named
 `and_0` can never count as `and`, and the reserved-word list is checked against IEEE 1800-2023 Annex B from
@@ -17,8 +18,8 @@ the local LRM cache. Contextual forms, such as reduction against binary `&`, are
 **A zero cannot be a dead detector.** `selftest` needs no corpus, and proves all 238 detectors fire on a
 fixture and that identifiers and comments do not trigger them.
 
-**A stage regenerates what it reads.** A corpus left from an older binary would report stale numbers as
-current, so `generate` and `sweep` clear their own output first.
+**Generation replaces the corpus and knob sweep.** `scan` reads the saved sources.
+`probe` uses the saved census, and `chapter` reads the saved scan and probe results.
 
 **`probe` asks every tool about what the corpus lacks.** `scripts/construct_probes.py` holds a small source for
 each such row, with its LRM clause. Each goes through Verilator in three language modes, Yosys in both plans and
@@ -29,12 +30,15 @@ not fire its own row's detector, a row with neither a probe nor a stated waiver,
 
 ```bash
 python3 scripts/construct_census.py selftest   # no corpus needed
-python3 scripts/construct_census.py all        # builds, generates, sweeps, scans, writes the chapter
+python3 scripts/construct_census.py all        # builds, generates, sweeps, scans, probes, renders
+python3 scripts/construct_census.py chapter    # renders the report from saved results
+python3 scripts/construct_census.py scan-files .cache/scratch/signed-operators/*/*.sv
 ```
 
-The output is `book/src/construct-inventory.md`, which is generated: edit the tool, not the chapter.
-Stage commands are `generate`, `sweep`, `scan`, `probe` and `chapter`. Scratch goes under
-`.cache/scratch/construct-census/`.
+The generated report goes to `.cache/scratch/construct-census/construct-inventory.md`.
+The mdBook chapter is maintained as authored documentation.
+`scan-files` prints grouped token counts for the explicit source paths. It leaves the
+saved census and probe results in place.
 
 **NOT a gate:** it builds and shells out, and it asserts its denominators rather than checking the book. A
 check that keeps the chapter true is `CAPABILITY-BREADTH-EXPANSION.6e`.

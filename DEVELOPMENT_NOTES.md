@@ -28229,3 +28229,12 @@ strategy's retained graphs. Mixed widths give the picker opportunities
 for one-bit comparisons and wider arithmetic. The gate runs at least
 two modules per strategy and names each missing operation in its
 scenario.
+
+## 2026-12-05 — Measure the current signed syntax
+
+The census can count selected source files using the same tokenizer as
+the full corpus run. The signed gate's reports prove retained operation
+coverage, and the lexical sample records the emitted casts, literals and
+operators. The full historical tables regenerate in ignored storage
+from their saved measurements. The mdBook chapter now carries the
+authored inventory and reproduction commands.

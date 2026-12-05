@@ -1654,7 +1654,9 @@ other five remain `active` with a design-first `.1` ADR frontier:
    Signed scalar generation is opt-in across all three construction
    strategies. Schema `1.37` reports retained signed gates, and
    `--signed-operators-gate` checks all eight forms within each strategy.
-   The signed construct inventory and later additions are tracked in the
+   The signed syntax is documented in the
+   [construct inventory](book/src/construct-inventory.md). Guarded divide,
+   modulo and power are next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

@@ -1,0 +1,90 @@
+# What ANVIL Emits, Construct by Construct
+
+Ordinary DUT generation uses unsigned arithmetic by default. Set
+`signed_arithmetic_prob` to exercise signed expressions in the Sequential,
+Shuffled and Interleaved construction strategies. The knob applies at
+scalar gate decisions. A value of `0.65` can place ordinary and signed
+expressions in the same cone.
+
+## Signed scalar forms
+
+| Retained gate | Emitted expression |
+| --- | --- |
+| `signed_resize` | `$unsigned(N'($signed(a)))` extends or narrows to the chosen width. |
+| `signed_lt` | `$signed(a) < $signed(b)` compares equal-width operands and returns one bit. |
+| `ashl` | `$unsigned($signed(a) <<< amount)` shifts left and fills with zero. |
+| `ashr` | `$unsigned($signed(a) >>> amount)` shifts right and fills from the sign bit. |
+| `signed_add` | `$unsigned($signed(a) + $signed(b))` retains the result-width bits. |
+| `signed_sub` | `$unsigned($signed(a) - $signed(b))` retains the result-width bits. |
+| `signed_mul` | `$unsigned($signed(a) * $signed(b))` retains the result-width bits. |
+| `signed_neg` | Inline emission applies unary `-` to a signed operand wire and returns the fixed-width bits. |
+
+The shift amount is unsigned. A direct signed literal can appear as
+`4'shf`, which represents `-1` at four bits. A five-bit signed cast
+extends that value to `5'h1f`. An unsigned consumer reads the result's
+ordinary bit pattern. Generated resize widens by one bit. Authored
+resize accepts both extension and narrowing.
+
+```systemverilog
+wire signed [3:0] signed_input = $signed(a);
+assign negated = $unsigned(-signed_input);
+assign widened = $unsigned(5'($signed(a)));
+assign shifted = $unsigned($signed(a) >>> amount);
+```
+
+[Signed operand widths and casts](architecture.md#signed-scalar-expressions-in-the-ir)
+
+## Measure the emitted syntax
+
+On 2026-12-05, the tokenizer counted these spellings in an ordinary DUT
+at seed 42 and in the six modules from each signed matrix run.
+
+| Syntax | Default DUT | Signed gate at seed 0 | Signed gate at seed 42 |
+| --- | ---: | ---: | ---: |
+| `signed` keyword | 0 | 60 | 43 |
+| `unsigned` keyword | 0 | 0 | 0 |
+| `$signed` | 0 | 590 | 520 |
+| `$unsigned` | 0 | 473 | 413 |
+| Sized casts | 0 | 59 | 55 |
+| Signed based literals | 0 | 172 | 160 |
+| `<<<` | 0 | 60 | 42 |
+| `>>>` | 0 | 69 | 62 |
+| Unary `-` | 0 | 60 | 43 |
+
+The two signed runs retain 505 and 441 signed IR gates respectively.
+An operator can emit several counted tokens. Use `num_signed_gates`
+and `gates_by_kind` for counts of retained operations. The tool matrix
+requires all eight operations in each strategy and records downstream
+acceptance per module.
+
+<!-- book-test: skip — builds local binaries and runs external HDL tools -->
+```bash
+mkdir -p .cache/scratch
+out=$(mktemp -d .cache/scratch/signed-inventory-XXXXXX)
+export TMPDIR="$PWD/$out"
+cargo run --release --bin anvil -- --seed 42 > "$out/default.sv"
+cargo run --release --bin tool_matrix -- --signed-operators-gate \
+  --base-seed 42 --yosys-mode both --iverilog-compile --out "$out/signed"
+python3 scripts/construct_census.py scan-files "$out/default.sv"
+python3 scripts/construct_census.py scan-files "$out"/signed/*/*.sv
+```
+
+[Signed scalar acceptance](synthesizability.md#signed-scalar-acceptance)
+
+## Historical construct census
+
+The November 2026 census sampled 20 seeds of each of 11 DUT profiles,
+plus 80 artifacts from the microdesign and frontend lanes. Its 271
+construct rows included 48 emitted by default, 44 behind a knob, three
+reachable outside those profiles, nine specific to the companion
+lanes and 167 absent from the sample. It predates the new ordinary
+flop reset, edge and enable options and signed scalar generation.
+Coverage for an individual spelling depends on the selected profiles
+and seeds.
+
+The full tables, including the tool verdicts and project rulings,
+are rendered in `.cache/scratch/construct-census/construct-inventory.md`.
+With the saved scan and probe results in that directory, run
+`python3 scripts/construct_census.py chapter` to re-render them. The 2026
+replay used those saved measurements and reproduced the historical
+report byte for byte.

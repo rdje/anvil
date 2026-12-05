@@ -477,12 +477,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.6.4 — count and gate flop enables`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b`
-  Status: `active`
+  Status: `done`
   Goal: `Signed arithmetic: signed types, $signed, arithmetic shifts, signed literals, unary minus and casts.`
   Acceptance: `The IR has no signedness, so this starts with a design: what a signed node is, how widths and extension work, and a by-construction argument for mixed expressions. Interacts with interval analysis in src/gen/cone/semantic.rs, which assumes unsigned. Evidence at CAPABILITY-PROPOSALS.22.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7b.1`, `CAPABILITY-BREADTH-EXPANSION.7b.2`, `CAPABILITY-BREADTH-EXPANSION.7b.3`, `CAPABILITY-BREADTH-EXPANSION.7b.4`, `CAPABILITY-BREADTH-EXPANSION.7b.5`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Decision 0135 defines widths and interpretation. All eight authored forms emit and evaluate with the signed contract. The default-off generator setting works in all three strategies, and schema 1.37 counts the retained forms. The focused downstream matrix covers all eight per strategy and the book inventories the observed syntax. The children carry the bit-level, default-byte, metric and simulator checks.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7b.5.3 — publish signed syntax inventory`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.1`
   Status: `done`
@@ -513,12 +513,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7b.4 — generate signed expressions`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.5`
-  Status: `active`
+  Status: `done`
   Goal: `Measure retained signed forms and exercise them in the focused tool gate.`
   Acceptance: `Report retained forms in CLI and MCP metrics, gate each strategy on real signed behavior, and run paired simulation and synthesis checks. Update the inventory and book examples against measured emission.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7b.5.1`, `CAPABILITY-BREADTH-EXPANSION.7b.5.2a`, `CAPABILITY-BREADTH-EXPANSION.7b.5.2`, `CAPABILITY-BREADTH-EXPANSION.7b.5.3`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. CLI and MCP agree on retained counts, the signed gate verifies each strategy, and the census documents the spellings observed in the real modules. The full historical report regenerates in ignored storage from its saved measurements, and the mdBook chapter is authored.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7b.5.3 — publish signed syntax inventory`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.5.1`
   Status: `done`
@@ -542,11 +542,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7b.5.2 — gate signed operators`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.5.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Measure signed syntax and document its current inventory.`
   Acceptance: `Measure signed expressions using the construct census and the focused gate artifacts. Keep the regenerated inventory in ignored repository-local storage under the generated-artifact policy. Preserve the historical census and make the current signed forms and runnable examples visible in the authored book.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. construct_census.py scan-files measures explicit SystemVerilog sources with the existing tokenizer. All 238 detectors pass their self-test. A default DUT produces none of the signed spellings. The six-module gates at seeds 0 and 42 contain 590/520 $signed calls, 473/413 $unsigned calls, 172/160 signed literals, 60/42 left shifts and 69/62 right shifts. Independent text counts match the tokenizer and the documented seed 42 command reproduces the JSON totals. The historical 271-row report regenerates byte for byte from the saved results.json and probes.json under .cache/scratch/construct-census. The pre-existing 300-artifact corpus remains in place. The authored chapter gives the current signed forms and commands. The pinned mdBook builds and tests with the report absent. An isolated Git-index control rejects the generated destination. ARTIFACT-CLEANUP.3 and .4 own the remaining artifact and outgoing-history work.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7b.5.3 — publish signed syntax inventory`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7c`
   Status: `pending`
@@ -651,7 +651,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 2.4 | `CAPABILITY-BREADTH-EXPANSION.7b.5.1` | `done` | CLI and MCP report retained signed gates and shifts. |
 | 2.4.1 | `CAPABILITY-BREADTH-EXPANSION.7b.5.2a` | `done` | Interleaved preserves the result width of a rejected signed comparison. |
 | 2.5 | `CAPABILITY-BREADTH-EXPANSION.7b.5.2` | `done` | All eight forms survive per strategy and pass the downstream plans. |
-| 2.6 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3` | `pending` | Publish an authored inventory update from the measurements. |
+| 2.6 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3` | `done` | The authored book reflects the signed corpus and the detailed generated report lives in ignored storage. |
 | 3 | `CAPABILITY-BREADTH-EXPANSION.7c` | `pending` | Published bugs, with a guard needed. |
 | 4 | `CAPABILITY-BREADTH-EXPANSION.7d` | `pending` | A distinct inference path. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
@@ -852,6 +852,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.3` | Tokenizer self-test, default and signed corpus recount, independent source counts, book command replay and historical report regeneration. | The two signed matrices contain 505 and 441 retained signed gates. The 271-row historical report reproduces byte for byte in ignored storage. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.2` | Per-strategy positive and missing-form controls, two seeded matrices, Yosys lowering and equivalence. | Each matrix passes 6 of 6 in all four columns and retains all eight operations per strategy. Both Yosys plans prove the repaired module. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.2a` | Pass-boundary IR checks, frame delivery, independent sign reference in both simulators and the original RTL as a control, both Yosys plans and default exports. | Interleaved signed self-comparisons deliver one-bit zero. Both simulators pass 1024 comparisons. The original RTL fails on the sign reference. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.1` | Signed and ordinary shift counts, legacy decoding, CLI and MCP parity and independent RTL enumeration, canonical exports and mdBook. | Default, flat and hierarchy counts are 0, 4 and 18. A child reused four times contributes its definition once. |
@@ -907,6 +908,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7b.5.3` | `CAPABILITY-BREADTH-EXPANSION.7b.5.3 — publish signed syntax inventory` | Keeps the report out of Git and documents the default and signed measurements. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.5.2` | `CAPABILITY-BREADTH-EXPANSION.7b.5.2 — gate signed operators` | Requires retained signed operations in each strategy. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.5.2a` | `CAPABILITY-BREADTH-EXPANSION.7b.5.2a — preserve comparison width` | Returns the one-bit result at Interleaved frame delivery. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.5.1` | `CAPABILITY-BREADTH-EXPANSION.7b.5.1 — count retained signed gates` | Exposes schema 1.37 counts and classifies signed shift amounts. |

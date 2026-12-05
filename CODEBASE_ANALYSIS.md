@@ -2825,6 +2825,9 @@ In code (constructors / generator):
   signed comparison of a node with itself.
 - `tool_matrix --signed-operators-gate` requires all eight retained
   signed operator forms separately per construction strategy.
+- `scripts/construct_census.py scan-files` measures token occurrences
+  for selected RTL. The full census renderer writes its report under
+  `.cache/scratch/construct-census/`.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its
