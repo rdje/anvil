@@ -122,6 +122,34 @@ python3 scripts/construct_census.py scan-files "$out"/guarded/*/*.sv
 
 [Guarded arithmetic acceptance and proof size](synthesizability.md#guarded-arithmetic-acceptance)
 
+## Memory forms
+
+The legacy templates use a full-word assignment and a registered read.
+`--memory-form` selects three additional spellings when a memory is generated.
+
+| Form | Emitted spelling |
+| --- | --- |
+| `async-read` | `assign memrd_0 = mem_0[raddr];` selects the word continuously. |
+| `byte-write` | `if (we && byte_en[0]) mem_0[waddr][7:0] <= wdata[7:0];` gates the least significant byte. Each subsequent lane has its own enable and slice. |
+| `true-dual-port` | `if (we_a && !(we_b && addr_a == addr_b))` guards A's write. B uses `if (we_b)`. `memrd_0` and `memrd_0_1` capture the two registered reads. |
+
+The syntax census counted three of each form in the nine generated
+modules at seed 0, and the same counts at seed 42. Each case uses a 24-bit
+word. A `mem_0` identifier belongs to its module even when several
+module definitions share a file.
+
+<!-- book-test: skip — builds local binaries and runs external HDL tools -->
+```bash
+mkdir -p .cache/scratch
+out=$(mktemp -d .cache/scratch/memory-inventory-XXXXXX)
+export TMPDIR="$PWD/$out"
+cargo run --release --bin tool_matrix -- --memory-forms-gate \
+  --base-seed 42 --yosys-mode both --iverilog-compile --out "$out/matrix"
+python3 scripts/construct_census.py scan-files "$out"/matrix/*/*.sv
+```
+
+[Generated memory acceptance](synthesizability.md#generated-memory-acceptance)
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,
@@ -129,7 +157,8 @@ plus 80 artifacts from the microdesign and frontend lanes. Its 271
 construct rows included 48 emitted by default, 44 behind a knob, three
 reachable outside those profiles, nine specific to the companion
 lanes and 167 absent from the sample. It predates the new ordinary
-flop reset, edge and enable options and signed and guarded arithmetic.
+flop reset, edge and enable options, signed and guarded arithmetic,
+and the three explicit memory forms.
 Coverage for an individual spelling depends on the selected profiles
 and seeds.
 

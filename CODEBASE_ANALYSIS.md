@@ -2884,6 +2884,8 @@ In code (constructors / generator):
   Each unit must retain exactly one block of the selected form.
 - The gate runs `memory -nomap` on each emitted leaf and checks inferred
   port counts, clock bindings, transparency and byte-enable grouping.
+- The syntax census counts memory forms per local declaration, including
+  when several modules share one file and reuse a memory identifier.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

@@ -744,9 +744,24 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2 — verify inferred memory ports`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.7.3`
-  Status: `pending`
+  Status: `active`
   Goal: `Verify generated behavior and record the syntax inventory.`
   Acceptance: `Exercise generated clocked and continuous read timing, byte masks and dual writes against an independent simulator reference. Tie the current syntax inventory and book examples to emitted forms.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1`, `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1`
+  Status: `done`
+  Goal: `Count memory spellings per module in the current syntax census.`
+  Acceptance: `Concatenate the legacy memory files from seeds 0 and 1, each with a local mem_0 and one write. At 2e71c64b the census incorrectly records one dual-write form. Keep each memory identity local, detect the three explicit forms, and preserve the saved historical report.`
+  Verification: `2026-12-05. Scanning the combined legacy pair now reports two memory modules and zero dual-write detections. Every other count matches 2e71c64b. The census self-test guards both the repeated identifier case and all three spellings. Current scans count three asynchronous reads, three byte-write forms and three dual-write forms in the nine emitted files at each of seeds 0 and 42. The historical chapter renders byte-for-byte identically from the saved data. mdBook and live-doc checks pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1 — count local memory spellings`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2`
+  Status: `pending`
+  Goal: `Verify all three generated forms against an independent behavioral reference.`
+  Acceptance: `Generate three compatible modules through the CLI and run their defined behavior in Icarus and Verilator. Document the rerun and close the memory lane with the current syntax inventory.`
   Verification: `pending`
   Commit: `pending`
 
@@ -861,7 +876,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4.6 | `CAPABILITY-BREADTH-EXPANSION.7d.7.1` | `done` | Schema 1.40 reports each retained form and counts reused definitions once. |
 | 4.6.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1` | `done` | All nine form/strategy cases meet retention and downstream acceptance at two seeds. |
 | 4.6.1.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2` | `done` | All generated cases infer the expected ports and independent byte enables. |
-| 4.6.2 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3` | `pending` | Verify generated behavior and record the emitted spelling. |
+| 4.6.2 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1` | `done` | The census counts forms per module, and the current book records emitted spellings. |
+| 4.6.2.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2` | `pending` | Verify the generated modules against the independent behavior reference. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
@@ -1060,6 +1076,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1` | Census self-test, combined legacy RTL, both nine-case generated matrices and historical render. | Distinct legacy modules no longer alias their memory IDs. Each generated matrix contains three occurrences of each form. The historical report matches byte for byte. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2` | Yosys inference on both nine-case matrices, transparent read and aliased byte controls, disabled-tool control and checkpoint resume. | Every inferred form matches its timing and port counts. All byte-masked memories retain three groups and resume regenerates the inference record. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1` | Nine cases at seeds 0 and 42, retention controls, matrix flag registry, Verilator, both Yosys modes and Icarus. | Each module retained the specified form. All 72 tool invocations were accepted without warnings. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.1` | Eight CLI and MCP metrics cases, independent emitted counts, fourfold reuse, older reports, memory tests and canonical comparisons. | The three new counters match the emitted memory forms at both levels. One reused definition contributes one block and older reports default to zero. |
@@ -1137,6 +1154,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1` | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1 — count local memory spellings` | Scopes memory spelling counts to a declaring module and records the measured inventory. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2` | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2 — verify inferred memory ports` | Uses actual Yosys cell data to check the selected memory form. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1` | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1 — gate generated memory forms` | Covers three generated memory forms under each construction strategy and requires their retention. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.7.1` | `CAPABILITY-BREADTH-EXPANSION.7d.7.1 — count retained memory forms` | Publishes the three retained block counts at module and design level in schema 1.40. |

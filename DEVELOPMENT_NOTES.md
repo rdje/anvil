@@ -28355,3 +28355,9 @@ The memory matrix also reads Yosys's inferred memory cell before mapping.
 This checks its clocks, registered read transparency and byte-enable
 groups independently of the IR counters. Resume reruns inference on
 the retained RTL and replaces the previous JSON for that module.
+
+The syntax census used to count whole-word assignments to `mem_0` across
+an entire file. Concatenating two legacy single-write modules therefore
+looked like a dual-write memory. The detector now scopes the identifier
+to its declaring module. A historical report rendered from saved
+measurements still reproduces byte for byte.

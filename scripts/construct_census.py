@@ -513,13 +513,6 @@ def analyze(text: str) -> collections.Counter:
         lhs = re.findall(r"(?:^|; |\) |else )([A-Za-z_]\w*)(?: \[ [^\]]* \])? <=", body_)
         if any(not re.match(r"(mem_|memrd_)", x) for x in lhs) and "rst" not in body_:
             c["seq.flop_no_reset"] += 1
-    if re.search(r"\bassign [^;]*\bmem_\d+ \[", norm):
-        c["seq.mem_async_read"] += 1
-    if re.search(r"\bmem_\d+ \[ [^\]]* \] \[", norm):
-        c["seq.mem_partial_write"] += 1
-    for mid in set(re.findall(r"\bmem_(\d+) \[ 0 :", norm)):
-        if len(re.findall(rf"\bmem_{mid} \[ [^\]]* \] <=", norm)) > 1:
-            c["seq.mem_two_write_ports"] += 1
     for clk in re.findall(r"always_ff @ \( (?:pos|neg)edge ([A-Za-z_]\w*)", norm):
         if not clk.startswith("clk"):
             c["seq.clock_not_a_clk_port"] += 1
@@ -556,8 +549,16 @@ def analyze(text: str) -> collections.Counter:
             c["seq.cdc_stages_2" if stages == 2 else ("seq.cdc_stages_3plus" if stages > 2 else "seq.cdc_stages_1")] += 1
         if re.search(r"<= \d+'h[1-9a-f][0-9a-f]* ;", body):
             c["seq.nonzero_reset_or_literal_nba"] += 1
-        if re.search(r"\bmem_\d+ \[ 0 :", body):
+        memory_ids = set(re.findall(r"\bmem_(\d+) \[ 0 :", body))
+        if memory_ids:
             c["seq.memory_module"] += 1
+        for mid in memory_ids:
+            if re.search(rf"\bassign [^;]*\bmem_{mid} \[", body):
+                c["seq.mem_async_read"] += 1
+            if re.search(rf"\bmem_{mid} \[ [^\]]* \] \[ [^\]]* \] <=", body):
+                c["seq.mem_partial_write"] += 1
+            if len(re.findall(rf"\bmem_{mid} \[ [^\]]* \] <=", body)) > 1:
+                c["seq.mem_two_write_ports"] += 1
         for mm in re.finditer(r"always_ff @ \( posedge \S+ \) begin if \( [^;]*? \) (mem_\d+) \[ (.*?) \] <= [^;]*; (memrd_\d+) <= \1 \[ (.*?) \] ;", body):
             c["seq.memory_block"] += 1
             c["seq.memory_single_port" if mm.group(2) == mm.group(4) else "seq.memory_simple_dual_port"] += 1
@@ -924,6 +925,17 @@ def selftest() -> int:
     e = analyze("module m; logic [7:0] mem_0 [0:3]; always_ff @(posedge k) begin if (w) mem_0[a] <= d; memrd_0 <= mem_0[a]; end "
                 "always_ff @(posedge k) begin if (w) mem_0[a] <= d; memrd_0 <= mem_0[b]; end endmodule")
     assert e["seq.memory_single_port"] == 1 and e["seq.memory_simple_dual_port"] == 1, dict(e)
+    # A memory identifier is local to its module.
+    single_body = "logic [15:0] mem_0 [0:3]; always_ff @(posedge k) if (w) mem_0[a] <= d;"
+    separate = analyze(f"module first; {single_body} endmodule module second; {single_body} endmodule")
+    assert separate["seq.memory_module"] == 2 and separate["seq.mem_two_write_ports"] == 0, dict(separate)
+    explicit = analyze(
+        f"module continuous_read; {single_body} assign q = mem_0[b]; endmodule "
+        "module byte_write; logic [15:0] mem_0 [0:3]; "
+        "always_ff @(posedge k) if (w) mem_0[a][7:0] <= d; endmodule "
+        f"module full_ports; {single_body} always_ff @(posedge k) if (w) mem_0[b] <= e; endmodule"
+    )
+    assert [explicit[key] for key in ("seq.mem_async_read", "seq.mem_partial_write", "seq.mem_two_write_ports")] == [1, 1, 1], dict(explicit)
     # FSM encodings.
     for txt, key in [
         ("0,1,2", "fsm.encoding_binary"),
@@ -1548,7 +1560,7 @@ for lab, det, gate, src in [
     ("Memory array (unpacked) + registered read", "seq.memory_module", "memory_prob", "sv.rs:260,:980-996"),
     ("RAM: single port", "seq.memory_single_port", "memory_prob", "types.rs MemKind::SinglePort"),
     ("RAM: simple dual port", "seq.memory_simple_dual_port", "memory_prob", "types.rs MemKind::SimpleDualPort"),
-    ("RAM: true dual port / partial write / async read", "seq.mem_two_write_ports seq.mem_partial_write seq.mem_async_read", "", "MemKind has two variants; the template is fixed"),
+    ("RAM: true dual port / partial write / async read", "seq.mem_two_write_ports seq.mem_partial_write seq.mem_async_read", "memory_prob and memory_form", "sv.rs ordered port bindings and continuous read or byte write emission"),
     ("Multi-clock module", "seq.multi_clock_module", "multi_clock_prob (needs a 1-bit flop-driven output)", "gen/multi_clock.rs; book/src/sequential.md:306-367"),
     ("CDC 2-flop synchronizer", "seq.cdc_stages_2", "multi_clock_prob, cdc_synchronizer_stages=2", "gen/multi_clock.rs"),
     ("CDC N-flop synchronizer", "seq.cdc_stages_3plus", "multi_clock_prob, cdc_synchronizer_stages>=3", "gen/multi_clock.rs"),
