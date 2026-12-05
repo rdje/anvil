@@ -1036,12 +1036,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7f.2 — gate extended logic operators`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7g`
-  Status: `active`
+  Status: `done`
   Goal: `Data types: enum, FSM states as enum, two-state types, packed multi-dim, union packed.`
   Acceptance: `Keep enum assignments legal by construction, since Icarus demanded a cast on a ternary that the others took. This overrides the roadmap note that enums add no stress value, so correct that note. Two-state types change what a value can be, so decide how they meet 4-state tools and differential simulation.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7g.1`, `CAPABILITY-BREADTH-EXPANSION.7g.2`, `CAPABILITY-BREADTH-EXPANSION.7g.3`, `CAPABILITY-BREADTH-EXPANSION.7g.4`, `CAPABILITY-BREADTH-EXPANSION.7g.5`, `CAPABILITY-BREADTH-EXPANSION.7g.6`, `CAPABILITY-BREADTH-EXPANSION.7g.7`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Delivered FSM and case enums, packed bit and native integer outputs, direct packed-array ports and equal-width packed output unions. Each emission slice has its own tool and semantic checks. The final gate retains 28 declarations in nine cases, agrees with physical source, and records warning-free acceptance in all four columns. The mdBook records the independent Icarus checks and the scope of binary differential simulation.`
+  Commit: `Closed by CAPABILITY-BREADTH-EXPANSION.7g.7 — gate ordinary data types`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7g.1`
   Status: `done`
@@ -1087,11 +1087,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7g.6 — emit packed output unions`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7g.7`
-  Status: `pending`
+  Status: `done`
   Goal: `Gate the accepted data type forms through the downstream tools.`
   Acceptance: `Require actual retained forms, per-tool criteria, negative coverage controls and a book replay. Record four-state semantic limits beside the executable checks.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. The executable mdBook command at base seed zero passes all 36 operations on nine cases, with zero warnings and gaps in Verilator, Yosys without ABC, Yosys with ABC and Icarus compilation. The first artifacts' 28 declarations agree with both expected metrics and independent source counts, including the grouped source. The gate refuses both skip options. Base seed 1 still passes the tools and fails coverage with six case enums instead of four and one direct array port instead of two. The focused tests detect replacing integer with int and make a warned Icarus column fail. The first commit check caught a missing report flag. The report contract test and release replay pass with data_types_gate recorded. Pinned all-target checking, formatting, Clippy, mdBook build and doctests, and live-document containment pass. Four-state witnesses remain documented beside the binary and acceptance scope.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7g.7 — gate ordinary data types`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7h`
   Status: `pending`
@@ -1217,7 +1217,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 7.3 | `CAPABILITY-BREADTH-EXPANSION.7g.4` | `done` | Emit fixed-width integer declarations. |
 | 7.4 | `CAPABILITY-BREADTH-EXPANSION.7g.5` | `done` | Emit direct packed dimensions. |
 | 7.5 | `CAPABILITY-BREADTH-EXPANSION.7g.6` | `done` | Emit equal-width packed unions. |
-| 7.6 | `CAPABILITY-BREADTH-EXPANSION.7g.7` | `pending` | Gate retained data type forms. |
+| 7.6 | `CAPABILITY-BREADTH-EXPANSION.7g.7` | `done` | Gate retained data type forms. |
 | 8 | `CAPABILITY-BREADTH-EXPANSION.7h` | `pending` | No system function appears today. |
 | 9 | `CAPABILITY-BREADTH-EXPANSION.7i` | `pending` | No directive appears today. |
 | 10 | `CAPABILITY-BREADTH-EXPANSION.7j` | `pending` | The lanes already write them. |
@@ -1413,6 +1413,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.7` | Run the exact mdBook gate command, verify declared forms against physical RTL, and exercise shifted coverage, skipped tools, changed native keyword and Icarus warning controls. | 28 declarations, 36 accepted tool operations, zero gaps. The shifted seed reports two gaps despite clean tools. Each control detects its intended change. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.6` | Six CLI/config/MCP cases, one-writer census, independent member reads, unequal-width and changed-writer controls, and dual-simulator runs. | 19 declared unions, 24 tool operations, 4,612 four-state vectors and 768 unmasked binary tokens. Both changed-union controls fail. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.5` | Eight CLI/config/MCP cases, legacy child binding reproduction, actual declaration census, split/grouped files, independent Icarus bit-order check and differential runs. | Eight direct declarations, 16 direct tool operations, 640 paired vectors, and 512 unmasked tokens. The reversed range fails. The repaired typedef and direct hierarchies elaborate and retain the original canonical signatures. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.4` | Ten CLI/config/MCP cases, actual native and packed bit counts, Icarus size and signedness checks, and ordinary dual-simulator runs. | 18 native declarations, 28 tool operations, 25 paired four-state stimulus vectors and 1,152 unmasked cross-simulator tokens. All 10 mutated declarations fail their assertions. |
@@ -1524,6 +1525,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7g.7` | `CAPABILITY-BREADTH-EXPANSION.7g.7 — gate ordinary data types` | Requires retained declaration counts in real sources and clean acceptance in all four tool columns. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.6` | `CAPABILITY-BREADTH-EXPANSION.7g.6 — emit packed output unions` | Emits one equal-width packed union in each original output drive and counts the declarations. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.5` | `CAPABILITY-BREADTH-EXPANSION.7g.5 — emit direct packed array ports` | Emits actual packed dimensions on eligible ports and restores legal instantiated library interfaces. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.4` | `CAPABILITY-BREADTH-EXPANSION.7g.4 — emit native integer outputs` | Adds five unsigned native-width output forms, metrics by type and differential width support. |

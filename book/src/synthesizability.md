@@ -429,6 +429,32 @@ yosys -p "read_verilog -sv $out/matrix/seq_extended_logic/mod_42_0000.sv; \
 
 [Extended logic contracts and four-state witness](ir.md#extended-logic-contracts)
 
+## Data type declaration acceptance
+
+`--data-types-gate` generates nine DUT cases. The gate covers FSM state
+and case result enums, packed `bit` outputs, the five native integer
+outputs, and direct packed-array ports with packed output unions in a
+grouped design. The first artifact in each scenario must match its
+expected declaration counts in both the metrics and the emitted source.
+
+<!-- book-test: skip — requires installed Verilator, Yosys and Icarus -->
+```bash
+cargo run --release --bin tool_matrix -- --data-types-gate --base-seed 0 --out .cache/scratch/data-types-gate
+```
+
+The gate enables both Yosys synthesis plans and Icarus compilation.
+Each artifact must be accepted without warnings in Verilator, both
+Yosys plans and Icarus. The report records `data_types_gate: true`, and
+its `coverage_gaps` lists any missing
+or altered count and any incomplete tool column. The base seed zero
+run has nine accepted artifacts per column and 28 declarations.
+
+This gate checks compilation, elaboration and synthesis. The focused
+Icarus checks exercise the X/Z domains of `bit` and native integer
+outputs, direct array bit order, and independent packed union member
+reads. The ordinary dual-simulator comparison uses binary stimulus
+and defined outputs. [Differential simulation](#differential-simulation)
+
 ## Bitwise gate primitives
 
 Use `--gate-primitives` or set `"gate_primitives": true` to render

@@ -2882,6 +2882,9 @@ In code (constructors / generator):
   assignment in one ordinary packed union of the output width.
   The emitter writes the unsigned member and reads the signed view at
   the same width. Generated output regions declare it in the chosen arm.
+- `tool_matrix --data-types-gate` compares the first artifact's type
+  metrics with its source declarations in every scenario. It requires
+  acceptance without warnings in Verilator, both Yosys plans and Icarus.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

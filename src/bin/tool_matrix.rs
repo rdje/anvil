@@ -1,6 +1,6 @@
 use anvil::config::{
     ConstructionStrategy, CountRange, FactorizationLevel, HierarchyChildSourceMode, IdentityMode,
-    InstanceConnectionStyle, MemoryForm, OutputGenerateForm, SvVersion,
+    InstanceConnectionStyle, IntegerOutputType, MemoryForm, OutputGenerateForm, SvVersion,
     STRUCTURED_EMISSION_MAX_PROB, STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
 };
 // AGENT-INTROSPECTION-MCP.5.1 — the hardened downstream-tool invocations live in
@@ -152,6 +152,10 @@ struct Cli {
     /// Require every extended logic operation in each construction strategy.
     #[arg(long)]
     extended_logic_gate: bool,
+
+    /// Require retained data type declarations and acceptance in all four tool columns.
+    #[arg(long)]
+    data_types_gate: bool,
 
     /// Require each memory form and its inferred port layout in all three construction strategies.
     #[arg(long)]
@@ -1309,6 +1313,7 @@ enum ScenarioSet {
     SignedOperators,
     GuardedArithmetic,
     ExtendedLogic,
+    DataTypes,
     MemoryForms,
     InstanceArrays,
     GatePrimitives,
@@ -1594,6 +1599,8 @@ struct MatrixReport {
     #[serde(default)]
     guarded_arithmetic_gate: bool,
     extended_logic_gate: bool,
+    #[serde(default)]
+    data_types_gate: bool,
     memory_forms_gate: bool,
     instance_arrays_gate: bool,
     gate_primitives_gate: bool,
@@ -1791,7 +1798,7 @@ struct PreparedDesign {
 }
 
 fn main() -> Result<()> {
-    let cli = Cli::parse();
+    let mut cli = Cli::parse();
     if cli.modules_per_scenario == 0 {
         bail!("--modules-per-scenario must be >= 1");
     }
@@ -1813,6 +1820,14 @@ fn main() -> Result<()> {
         !cli.extended_logic_gate || !(cli.skip_verilator || cli.skip_yosys),
         "--extended-logic-gate requires Verilator and Yosys"
     );
+    if cli.data_types_gate {
+        ensure!(
+            !(cli.skip_verilator || cli.skip_yosys),
+            "--data-types-gate requires Verilator, both Yosys plans and Icarus"
+        );
+        cli.iverilog_compile = true;
+        cli.yosys_mode = YosysMode::Both;
+    }
     ensure!(
         !cli.instance_arrays_gate || !(cli.skip_verilator || cli.skip_yosys),
         "--instance-arrays-gate requires Verilator and Yosys"
@@ -1974,6 +1989,13 @@ fn main() -> Result<()> {
             coverage_gaps.push(error.to_string());
         }
     }
+    if scenario_set == ScenarioSet::DataTypes {
+        coverage_gaps.extend(data_type_gaps(cli.base_seed, &scenario_reports, out_dir));
+        coverage_gaps.extend(data_type_tool_gaps(
+            &global_tool_summary,
+            plan.total_modules,
+        ));
+    }
     let report = MatrixReport {
         base_seed: cli.base_seed,
         modules_per_scenario: plan.modules_per_scenario,
@@ -1990,6 +2012,7 @@ fn main() -> Result<()> {
         signed_operators_gate: cli.signed_operators_gate,
         guarded_arithmetic_gate: cli.guarded_arithmetic_gate,
         extended_logic_gate: cli.extended_logic_gate,
+        data_types_gate: cli.data_types_gate,
         memory_forms_gate: cli.memory_forms_gate,
         instance_arrays_gate: cli.instance_arrays_gate,
         gate_primitives_gate: cli.gate_primitives_gate,
@@ -2252,6 +2275,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(2),
     },
     GateSpec {
+        flag: "--data-types-gate",
+        enabled: |c| c.data_types_gate,
+        scenario_set: ScenarioSet::DataTypes,
+        unit_floor: UnitFloor::PerScenario(1),
+    },
+    GateSpec {
         flag: "--memory-forms-gate",
         enabled: |c| c.memory_forms_gate,
         scenario_set: ScenarioSet::MemoryForms,
@@ -2426,6 +2455,7 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::SignedOperators => build_signed_operator_scenarios(base_seed)?,
         ScenarioSet::GuardedArithmetic => build_guarded_arithmetic_scenarios(base_seed)?,
         ScenarioSet::ExtendedLogic => build_extended_logic_scenarios(base_seed)?,
+        ScenarioSet::DataTypes => emission_count_scenarios(data_type_cases(base_seed))?,
         ScenarioSet::MemoryForms => build_memory_form_scenarios(base_seed)?,
         ScenarioSet::InstanceArrays => emission_count_scenarios(instance_array_cases(base_seed))?,
         ScenarioSet::GatePrimitives => emission_count_scenarios(gate_primitive_cases(base_seed))?,
@@ -4663,6 +4693,151 @@ struct EmissionCountCase<Counts = (usize, usize)> {
     config: Config,
     /// Expected counts in the first artifact.
     counts: Counts,
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+struct DataTypeCounts {
+    fsm_enums: usize,
+    case_enums: usize,
+    bit_outputs: usize,
+    integer_outputs: BTreeMap<String, usize>,
+    direct_arrays: usize,
+    output_unions: usize,
+}
+
+fn data_type_cases(seed: u64) -> Vec<EmissionCountCase<DataTypeCounts>> {
+    let comb = Config {
+        min_inputs: 2,
+        max_inputs: 2,
+        min_outputs: 2,
+        max_outputs: 2,
+        min_width: 2,
+        max_width: 2,
+        max_depth: 1,
+        flop_prob: 0.0,
+        ..Config::default()
+    };
+    let mut cases = vec![
+        EmissionCountCase {
+            name: "data_type_fsm_state_enum",
+            description: "Typed state and next state for an ordinary FSM",
+            config: Config {
+                seed: seed.wrapping_add(42),
+                min_width: 4,
+                max_width: 8,
+                fsm_prob: 1.0,
+                fsm_state_enum: true,
+                ..Config::default()
+            },
+            counts: DataTypeCounts {
+                fsm_enums: 1,
+                ..DataTypeCounts::default()
+            },
+        },
+        EmissionCountCase {
+            name: "data_type_case_result_enum",
+            description: "Literal-valued case results declared as enums",
+            config: Config {
+                seed: seed.wrapping_add(42),
+                min_width: 4,
+                max_width: 4,
+                min_outputs: 3,
+                max_outputs: 3,
+                max_depth: 3,
+                flop_prob: 0.0,
+                comb_mux_prob: 0.0,
+                case_mux_prob: 1.0,
+                enum_case_outputs: true,
+                ..Config::default()
+            },
+            counts: DataTypeCounts {
+                case_enums: 4,
+                ..DataTypeCounts::default()
+            },
+        },
+        EmissionCountCase {
+            name: "data_type_bit_outputs",
+            description: "Parameterized two-state outputs declared in the body",
+            config: Config {
+                seed: seed.wrapping_add(42),
+                non_ansi_ports: true,
+                width_parameterization_prob: 1.0,
+                two_state_outputs: true,
+                ..comb.clone()
+            },
+            counts: DataTypeCounts {
+                bit_outputs: 3,
+                ..DataTypeCounts::default()
+            },
+        },
+        EmissionCountCase {
+            name: "data_type_grouped_arrays_and_unions",
+            description: "Direct packed-array ports and packed output unions in one hierarchy file",
+            config: Config {
+                seed: seed.wrapping_add(42),
+                hierarchy_depth: 1,
+                num_leaf_modules: 2,
+                num_child_instances: 2,
+                no_port_module: true,
+                group_design_modules: true,
+                aggregate_prob: 1.0,
+                aggregate_array_prob: 1.0,
+                direct_packed_array_ports: true,
+                output_generate_form: OutputGenerateForm::Case,
+                packed_union_output_drives: true,
+                ..comb.clone()
+            },
+            counts: DataTypeCounts {
+                direct_arrays: 2,
+                output_unions: 8,
+                ..DataTypeCounts::default()
+            },
+        },
+    ];
+    cases.extend(
+        [
+            ("data_type_byte", "byte", IntegerOutputType::Byte, 8),
+            (
+                "data_type_shortint",
+                "shortint",
+                IntegerOutputType::Shortint,
+                16,
+            ),
+            ("data_type_int", "int", IntegerOutputType::Int, 32),
+            (
+                "data_type_longint",
+                "longint",
+                IntegerOutputType::Longint,
+                64,
+            ),
+            (
+                "data_type_integer",
+                "integer",
+                IntegerOutputType::Integer,
+                32,
+            ),
+        ]
+        .into_iter()
+        .map(
+            |(name, keyword, integer_output_type, width)| EmissionCountCase {
+                name,
+                description:
+                    "Native integer output with its fixed width and explicit unsigned signing",
+                config: Config {
+                    seed,
+                    min_width: width,
+                    max_width: width,
+                    integer_output_type,
+                    ..comb.clone()
+                },
+                counts: DataTypeCounts {
+                    integer_outputs: BTreeMap::from([(keyword.to_owned(), 2)]),
+                    ..DataTypeCounts::default()
+                },
+            },
+        ),
+    );
+    cases
 }
 
 fn instance_array_cases(seed: u64) -> [EmissionCountCase; 4] {
@@ -11616,6 +11791,118 @@ fn hierarchy_syntax_gaps(seed: u64, scenarios: &[ScenarioReport]) -> Vec<String>
         .collect()
 }
 
+impl DataTypeCounts {
+    fn add_metrics(&mut self, metrics: &Metrics) {
+        self.fsm_enums += metrics.num_emitted_fsm_state_enums;
+        self.case_enums += metrics.num_emitted_case_result_enums;
+        self.bit_outputs += metrics.num_emitted_two_state_output_ports;
+        self.direct_arrays += metrics.num_emitted_direct_packed_array_ports;
+        self.output_unions += metrics.num_emitted_packed_output_unions;
+        for (keyword, count) in &metrics.native_integer_output_ports_by_type {
+            *self.integer_outputs.entry(keyword.clone()).or_default() += count;
+        }
+    }
+
+    fn add_source(&mut self, source: &str) {
+        for line in source.lines() {
+            let mut words = line.split_whitespace();
+            match (words.next(), words.next(), words.next()) {
+                (Some("typedef"), Some("enum"), Some("logic")) => self.fsm_enums += 1,
+                (Some("enum"), Some("logic"), _) => self.case_enums += 1,
+                (Some("output"), Some("bit"), _) => self.bit_outputs += 1,
+                (Some("input" | "output"), Some("logic"), Some(ranges))
+                    if ranges.contains("][") =>
+                {
+                    self.direct_arrays += 1;
+                }
+                (
+                    Some("output"),
+                    Some(keyword @ ("byte" | "shortint" | "int" | "longint" | "integer")),
+                    Some("unsigned"),
+                ) => {
+                    *self.integer_outputs.entry(keyword.to_owned()).or_default() += 1;
+                }
+                (Some("union"), Some("packed"), Some("{")) => self.output_unions += 1,
+                _ => {}
+            }
+        }
+    }
+}
+
+fn check_data_type_case(
+    case: &EmissionCountCase<DataTypeCounts>,
+    report: &ScenarioReport,
+    out_dir: &Path,
+) -> Result<()> {
+    let mut metrics = DataTypeCounts::default();
+    let files = if let Some(design) = report.designs.first() {
+        for module in &design.modules {
+            metrics.add_metrics(&module.metrics);
+        }
+        design.files.as_slice()
+    } else {
+        let module = report.modules.first().context("missing module report")?;
+        metrics.add_metrics(&module.metrics);
+        std::slice::from_ref(&module.file)
+    };
+    ensure!(
+        metrics == case.counts,
+        "expected {:?} in first artifact metrics, observed {metrics:?}",
+        case.counts
+    );
+    let mut source = DataTypeCounts::default();
+    for file in files {
+        let path = Path::new(file);
+        ensure!(
+            path.components()
+                .all(|part| matches!(part, std::path::Component::Normal(_))),
+            "expected a scenario-relative SystemVerilog file, observed {file}"
+        );
+        let path = out_dir.join(case.name).join(path);
+        source.add_source(
+            &fs::read_to_string(&path).with_context(|| format!("read {}", path.display()))?,
+        );
+    }
+    ensure!(
+        source == metrics,
+        "source declarations {source:?} differ from metrics {metrics:?}"
+    );
+    Ok(())
+}
+
+fn data_type_gaps(seed: u64, scenarios: &[ScenarioReport], out_dir: &Path) -> Vec<String> {
+    data_type_cases(seed)
+        .iter()
+        .filter_map(|case| {
+            let result = scenarios
+                .iter()
+                .find(|report| report.name == case.name)
+                .context("missing scenario")
+                .and_then(|report| check_data_type_case(case, report, out_dir));
+            result
+                .err()
+                .map(|error| format!("{}: {error:#}", case.name))
+        })
+        .collect()
+}
+
+fn data_type_tool_gaps(summary: &ToolSummary, expected: usize) -> Vec<String> {
+    [
+        "verilator",
+        "yosys-without-abc",
+        "yosys-with-abc",
+        "iverilog-compile",
+    ]
+    .into_iter()
+    .filter_map(|column| {
+        let accepted = summary.acceptance.get(column).map_or(0, |row| row.accepted);
+        (accepted != expected).then(|| {
+            format!("{column} accepted {accepted} DUTs without warnings, expected {expected}")
+        })
+    })
+    .collect()
+}
+
 fn check_grouped_hierarchy_sources(scenarios: &[ScenarioReport], out_dir: &Path) -> Result<()> {
     let split = scenarios
         .iter()
@@ -11720,6 +12007,7 @@ fn compute_coverage_gaps(
             | ScenarioSet::NoPortModules
             | ScenarioSet::Defparam
             | ScenarioSet::HierarchySyntax
+            | ScenarioSet::DataTypes
     ) {
         // These corpora check specific elaboration shapes in scenario reports.
         return gaps;
@@ -12160,6 +12448,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::NoPortModules
         | ScenarioSet::Defparam
         | ScenarioSet::HierarchySyntax
+        | ScenarioSet::DataTypes
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12207,6 +12496,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::NoPortModules
         | ScenarioSet::Defparam
         | ScenarioSet::HierarchySyntax
+        | ScenarioSet::DataTypes
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13039,6 +13329,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::NoPortModules
         | ScenarioSet::Defparam
         | ScenarioSet::HierarchySyntax
+        | ScenarioSet::DataTypes
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13200,6 +13491,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::NoPortModules => "no-port-modules",
         ScenarioSet::Defparam => "defparam",
         ScenarioSet::HierarchySyntax => "hierarchy-syntax",
+        ScenarioSet::DataTypes => "data-types",
         ScenarioSet::SvVersionSweep => "sv-version-sweep",
         ScenarioSet::FunctionEmitSweep => "function-emit-sweep",
         ScenarioSet::GenerateLoopSweep => "generate-loop-sweep",
@@ -13238,6 +13530,7 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::GatePrimitives
         | ScenarioSet::NoPortModules
         | ScenarioSet::HierarchySyntax
+        | ScenarioSet::DataTypes
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13299,6 +13592,7 @@ mod tests {
             signed_operators_gate: false,
             guarded_arithmetic_gate: false,
             extended_logic_gate: false,
+            data_types_gate: false,
             memory_forms_gate: false,
             instance_arrays_gate: false,
             gate_primitives_gate: false,
@@ -13628,6 +13922,78 @@ mod tests {
                 8
             );
         }
+    }
+
+    #[test]
+    fn data_type_gate_matches_source_and_metrics_for_every_case() {
+        let cli = Cli::try_parse_from(["tool_matrix", "--data-types-gate"]).unwrap();
+        let set = select_scenario_set(&cli).unwrap();
+        assert_eq!(set, ScenarioSet::DataTypes);
+        let cases = data_type_cases(0);
+        let plan = derive_run_plan(&cli, cases.len());
+        assert_eq!(plan.total_modules, 9);
+        assert!(plan.fail_on_coverage_gap);
+
+        for case in cases {
+            let mut generator = Generator::new(case.config.clone());
+            let mut metrics = DataTypeCounts::default();
+            let sv = if case.config.effective_hierarchy_depth_range().is_some() {
+                let design = generator.generate_design();
+                anvil::ir::validate::validate_design(&design).unwrap();
+                for (_, summary) in anvil::metrics::compute_design_modules(&design) {
+                    metrics.add_metrics(&summary);
+                }
+                anvil::emit::to_sv_design_versioned(&design, case.config.sv_version)
+            } else {
+                let module = generator.generate_module();
+                anvil::ir::validate::validate(&module).unwrap();
+                metrics.add_metrics(&anvil::metrics::compute(&module));
+                anvil::emit::to_sv_versioned(&module, case.config.sv_version)
+            };
+            let mut actual = DataTypeCounts::default();
+            actual.add_source(&sv);
+            assert_eq!(metrics, case.counts, "{}", case.name);
+            assert_eq!(actual, metrics, "{}", case.name);
+
+            if case.name == "data_type_integer" {
+                let mut changed = DataTypeCounts::default();
+                changed.add_source(&sv.replace("output integer unsigned", "output int unsigned"));
+                assert_eq!(
+                    changed.integer_outputs,
+                    BTreeMap::from([("int".to_owned(), 2)])
+                );
+                assert_ne!(changed, metrics);
+            }
+        }
+    }
+
+    #[test]
+    fn data_type_gate_requires_clean_acceptance_in_each_tool_column() {
+        let mut summary = ToolSummary::default();
+        assert_eq!(data_type_tool_gaps(&summary, 1).len(), 4);
+        for column in [
+            "verilator",
+            "yosys-without-abc",
+            "yosys-with-abc",
+            "iverilog-compile",
+        ] {
+            summary.acceptance.insert(
+                column,
+                AcceptanceCounts {
+                    accepted: 1,
+                    completed: 1,
+                    ..AcceptanceCounts::default()
+                },
+            );
+        }
+        assert!(data_type_tool_gaps(&summary, 1).is_empty());
+        let iverilog = summary.acceptance.get_mut("iverilog-compile").unwrap();
+        iverilog.accepted = 0;
+        iverilog.warned = 1;
+        assert_eq!(
+            data_type_tool_gaps(&summary, 1),
+            ["iverilog-compile accepted 0 DUTs without warnings, expected 1"]
+        );
     }
 
     fn temp_test_dir(label: &str) -> PathBuf {

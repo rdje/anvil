@@ -960,6 +960,9 @@ The sub-paths have different costs and benefits (full analysis in
 - **Packed output unions** — `CAPABILITY-BREADTH-EXPANSION.7g.6`
   uses a single writer and two equal-width member views on each
   selected DUT output drive.
+- **Data type acceptance gate** — `CAPABILITY-BREADTH-EXPANSION.7g.7`
+  checks the emitted declaration counts and all four acceptance columns
+  for nine ordinary DUT scenarios.
 
 **Exit criteria (met):**
 

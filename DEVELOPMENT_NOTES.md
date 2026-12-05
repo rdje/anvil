@@ -28560,3 +28560,9 @@ member, and the original output reads the signed member at the same width.
 The output-generate renderer places the union in the selected original
 drive branch. This gives one writer even when the other branch assigns
 zero and keeps the original parameter specialization behavior.
+
+The data types gate checks each scenario against an expected declaration
+count and reads its physical source for an independent count. Yosys's
+ordinary matrix default runs one synthesis plan, so this gate selects
+both plans and enables Icarus compilation. The accepted totals make a
+tool skip or a warning visible even when the remaining tools succeed.
