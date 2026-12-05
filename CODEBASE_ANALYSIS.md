@@ -99,9 +99,10 @@ polarity before establishing the reset base case. Hierarchical known-bit
 analysis requires a parent reset that asserts at the same level as the
 child's reset.
 
-`active_high_reset` selects the assertion level for every generated DUT
-domain. Leaf and wrapper builders declare their controls when they create
-the ports. A generated CDC domain inherits the primary reset polarity.
+`active_high_reset` and `falling_edge_clock` select the reset assertion
+level and clock edge for every generated DUT domain. Leaf and wrapper
+builders declare their controls when they create the ports. A generated
+CDC domain inherits both declarations from the primary domain.
 Metrics count retained active-high asynchronous flops by their declared
 domain and reset kind. The focused flop-form matrix covers both reset forms.
 Authored IR can declare falling-edge clock ports. The flop, FSM and memory

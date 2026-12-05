@@ -32,7 +32,7 @@ Generated modules with state use **one or more declared clock domains**.
   of `clk_X`/`rst_n_X` input ports + N `ClockDomain` entries on
   `Module.clock_domains`; every flop carries a `domain` tag in
   `Module.flop_domains` (defaulting to 0 — the K=1 special
-  case). With the default reset settings, the emitter generates one
+  case). With the default clock and reset settings, the emitter generates one
   `always_ff @(posedge clk_X or negedge rst_n_X)` block per used domain.
   Every supported cross-domain signal is wrapped by-construction in a
   synchronizer chain. The default chain is the original 2-flop
@@ -67,7 +67,7 @@ once.
 By default, the DUT uses active-low reset. Use `--active-high-reset` to
 declare `rst` and, on a two-domain DUT, `rst_b` as active-high reset inputs.
 The choice applies across the hierarchy, including FSM state registers and
-the CDC synchronizer. Synchronous reset still takes effect on the rising
+the CDC synchronizer. Synchronous reset takes effect on the active
 clock edge. An asynchronous flop uses `always_ff @(posedge clk or posedge rst)`
 and `if (rst)`. Memory blocks keep their clocked behavior with a shared reset
 port on the module interface.
@@ -83,6 +83,24 @@ echo includes the new field, which changes the generated artifact's run ID.
 Differential simulation and netlist checking support both assertion levels.
 See [differential simulator timing](synthesizability.md#differential-simulation)
 and [netlist proof premises](synthesizability.md#does-synthesis-preserve-behaviour).
+
+Use `--falling-edge-clock` to generate a DUT that samples the falling edge
+of `clk_n`. The option applies to flops, FSM state, clocked memory blocks,
+and the clock passed through hierarchy wrappers. A promoted CDC domain uses
+`clk_n_b`. For example, an asynchronous flop combines the falling clock and
+the default active-low reset as `always_ff @(negedge clk_n or negedge rst_n)`.
+With `--active-high-reset`, the reset event becomes `posedge rst`.
+
+```bash
+cargo run --release -- --seed 44 --flop-prob 1 --max-depth 4 \
+  --max-flops-per-module 4 --falling-edge-clock
+```
+
+In the full JSON configuration for the CLI or MCP, set
+`falling_edge_clock: true`. Configurations that omit the key keep their
+rising-edge RTL. The effective Config echo includes the field, so its
+addition changes the run ID. The [differential bench](synthesizability.md#differential-simulation)
+and [netlist replay](synthesizability.md#what-a-replay-says) follow the selected edge.
 
 `num_active_high_async_reset_flops` counts retained asynchronous flops whose
 declared reset port asserts high. Schema `1.33` reports the count through CLI
@@ -345,9 +363,9 @@ In this K=1 shape, every flop uses `clk` (posedge) and `rst_n`
 For K=N multi-clock modules, each flop's domain tag selects one of the
 declared clock and reset pairs. All flops sharing a reset port use the
 same assertion level. All flops sharing a clock use its declared edge.
-The Rust IR accepts [falling-edge clock declarations](ir.md), and the
-differential bench follows the declared edge. Generated DUTs still use
-rising-edge clocks.
+The Rust IR accepts [falling-edge clock declarations](ir.md). Generated
+DUTs use rising edges by default and can use falling edges with
+`--falling-edge-clock`.
 
 (Flop names are `flop_<id>` per Rule 12; the D-driving wire is a
 gate named `<kind>_<N>` — `add_3` above stands in for whatever op
@@ -376,9 +394,9 @@ slice). When the per-module Bernoulli roll fires, the
 `Generator::generate_design` paths apply the
 `multi_clock::promote_to_multi_clock` post-construction pass:
 
-1. Allocates `clk_b` and `rst_n_b` (or `rst_b` for active-high reset) and pushes two
-   `ClockDomain` entries (named `"a"` and `"b"`) onto
-   `Module.clock_domains`.
+1. Allocates `clk_b` and `rst_n_b` by default, with `clk_n_b` for a falling
+   clock and `rst_b` for active-high reset. Pushes two `ClockDomain` entries
+   (named `"a"` and `"b"`) onto `Module.clock_domains`.
 2. Picks the first 1-bit output port directly driven by a
    flop's Q (declines cleanly on multi-bit outputs — those need
    handshake or async FIFO, deferred to a follow-up tree per

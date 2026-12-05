@@ -185,13 +185,13 @@ pub struct PromotionOutcome {
 /// `MULTI-CLOCK-CDC.3b` — promote a single-clock module to K=2
 /// multi-clock by:
 ///
-/// 1. **Allocating two new ports** for the secondary domain
-///    (`clk_b` + `rst_n_b`), registered as
-///    `Direction::In` in the IR.
+/// 1. **Allocating two new ports** for the secondary domain,
+///    clock and reset, registered as `Direction::In` in the IR.
+///    They inherit the edge and assertion level of the primary domain.
 /// 2. **Pushing two `ClockDomain` entries** into
 ///    `Module.clock_domains`: domain 0 = the existing
 ///    `Module.clock`/`reset` (named `"a"`); domain 1 = the new
-///    `clk_b`/`rst_n_b` (named `"b"`). Index 0 still maps to
+///    secondary clock/reset pair (named `"b"`). Index 0 still maps to
 ///    the original single-domain semantics — every existing
 ///    flop stays in domain 0 by default
 ///    (`Module.flop_domains` is empty initially; the
@@ -298,10 +298,11 @@ pub fn promote_to_multi_clock_with_stages(
         .unwrap_or(0);
     let clk_b_id = next_port_id;
     let reset_b_id = next_port_id + 1;
+    let falling_edge = module.clock_uses_falling_edge(clk_a);
     let active_high = module.reset_is_active_high(reset_a);
     module.inputs.push(Port {
         id: clk_b_id,
-        name: "clk_b".to_string(),
+        name: format!("{}_b", super::generated_clock_name(falling_edge)),
         width: 1,
         dir: Direction::In,
     });
@@ -311,6 +312,9 @@ pub fn promote_to_multi_clock_with_stages(
         width: 1,
         dir: Direction::In,
     });
+    if falling_edge {
+        module.falling_edge_clock_ports.insert(clk_b_id);
+    }
     if active_high {
         module.active_high_reset_ports.insert(reset_b_id);
     }

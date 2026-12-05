@@ -89,11 +89,11 @@ resource URIs (`sv`, `introspection`, and `manifest` for the non-DUT lanes).
 { "name": "generate", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "run_id": "ea3b4ce402f282f8", "lane": "dut", "kind": "module",
+{ "run_id": "e54e7b80f6f6d06f", "lane": "dut", "kind": "module",
   "top": "mod_42_0000",
   "resources": {
-    "sv": "anvil://artifact/ea3b4ce402f282f8/sv",
-    "introspection": "anvil://artifact/ea3b4ce402f282f8/introspection" } }
+    "sv": "anvil://artifact/e54e7b80f6f6d06f/sv",
+    "introspection": "anvil://artifact/e54e7b80f6f6d06f/introspection" } }
 ```
 
 ### `introspect`
@@ -110,9 +110,9 @@ Schemas](api-introspection.md).
 ```json
 { "schema_version": "1.33", "anvil_version": "0.1.0", "lane": "dut",
   "request": { "seed": 42, "lane": "dut", "knobs": { "…": "Config" },
-               "run_id": "ea3b4ce402f282f8" },
+               "run_id": "e54e7b80f6f6d06f" },
   "artifact": { "kind": "module", "top": "mod_42_0000",
-                "sv": { "uri": "anvil://artifact/ea3b4ce402f282f8/sv",
+                "sv": { "uri": "anvil://artifact/e54e7b80f6f6d06f/sv",
                         "bytes": 80383 } },
   "introspection": { "module_metrics": { "…": "Metrics" },
                      "coverage_readout": { "…": "achieved coverage readout" } },

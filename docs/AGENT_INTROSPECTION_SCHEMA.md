@@ -229,7 +229,8 @@ sequential bounds (`max_flops_per_module`, `min/max_mux_arms`,
 module dedup (`hierarchy_module_dedup`, `hierarchy_semantic_module_dedup`);
 Phase 5 (`width_parameterization_prob`); Phase 5b (`aggregate_prob`,
 `aggregate_array_prob`); Phase 6 (`memory_prob`, `fsm_prob`); multi-clock
-(`multi_clock_prob`, `cdc_synchronizer_stages`); clocking (`use_async_reset`);
+(`multi_clock_prob`, `cdc_synchronizer_stages`); clocking
+(`use_async_reset`, `active_high_reset`, `falling_edge_clock`);
 construction (`construction_strategy`, `graph_first_pool_size`); identity /
 factorization (`identity_mode`, `factorization_level`,
 `operand_duplication_rate`, `mux_arm_duplication_rate`, `max_ast_instances`).

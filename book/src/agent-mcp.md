@@ -54,12 +54,12 @@ cargo run --release -- --seed 42 --introspect
     "seed": 42,
     "lane": "dut",
     "knobs": { "...": "the full effective Config" },
-    "run_id": "ea3b4ce402f282f8"
+    "run_id": "e54e7b80f6f6d06f"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/ea3b4ce402f282f8/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/e54e7b80f6f6d06f/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },

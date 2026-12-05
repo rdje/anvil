@@ -764,6 +764,9 @@ pub struct Config {
     /// Use active-high reset ports throughout each generated DUT.
     #[serde(default)]
     pub active_high_reset: bool,
+    /// Use falling-edge clock ports throughout each generated DUT.
+    #[serde(default)]
+    pub falling_edge_clock: bool,
     pub flop_mux_encoding_prob: f64,
     pub comb_mux_prob: f64,
     pub comb_mux_encoding_prob: f64,
@@ -1432,6 +1435,7 @@ impl Default for Config {
             flop_qfeedback_prob: 0.5,
             flop_sync_reset_prob: 0.0,
             active_high_reset: false,
+            falling_edge_clock: false,
             flop_mux_encoding_prob: 0.5,
             comb_mux_prob: 0.1,
             comb_mux_encoding_prob: 0.5,
@@ -1944,6 +1948,9 @@ impl Config {
         if let Some(v) = o.active_high_reset {
             self.active_high_reset = v;
         }
+        if let Some(v) = o.falling_edge_clock {
+            self.falling_edge_clock = v;
+        }
         if let Some(v) = o.flop_mux_encoding_prob {
             self.flop_mux_encoding_prob = v;
         }
@@ -2202,6 +2209,7 @@ pub struct Overrides {
     pub flop_qfeedback_prob: Option<f64>,
     pub flop_sync_reset_prob: Option<f64>,
     pub active_high_reset: Option<bool>,
+    pub falling_edge_clock: Option<bool>,
     pub flop_mux_encoding_prob: Option<f64>,
     pub min_gate_arity: Option<u32>,
     pub max_gate_arity: Option<u32>,
@@ -2548,7 +2556,7 @@ fn knob_group(name: &str) -> &'static str {
         "share_prob" | "terminal_reuse_prob" | "constant_prob" | "library_prob" => {
             return "sharing"
         }
-        "use_async_reset" | "active_high_reset" => return "sequential",
+        "use_async_reset" | "active_high_reset" | "falling_edge_clock" => return "sequential",
         "construction_strategy" | "graph_first_pool_size" => return "construction",
         "sv_version" => return "sv_version",
         "identity_mode" | "factorization_level" | "bisimulation_flop_merge" => return "identity",
@@ -2832,6 +2840,7 @@ mod tests {
             flop_qfeedback_prob: Some(0.937),
             flop_sync_reset_prob: Some(0.937),
             active_high_reset: Some(true),
+            falling_edge_clock: Some(true),
             flop_mux_encoding_prob: Some(0.937),
             min_gate_arity: Some(4243),
             max_gate_arity: Some(4243),
@@ -2968,9 +2977,12 @@ mod tests {
     #[test]
     fn a_config_missing_a_field_still_parses() {
         let mut json = serde_json::to_value(Config::default()).expect("Config serializes");
-        json.as_object_mut().expect("object").remove("fsm_prob");
+        let fields = json.as_object_mut().expect("object");
+        fields.remove("fsm_prob");
+        fields.remove("falling_edge_clock");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
+        assert!(!cfg.falling_edge_clock);
     }
 
     #[test]

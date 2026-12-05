@@ -259,7 +259,8 @@ domain-B ports after leaf construction and uses them only through
 **Rule:** Every generated stateful module is fully synchronous to one or more
 declared clock/reset domains. The K=1 default uses the module's
 single `clk` (posedge) and single `rst_n` (async, active-low).
-`active_high_reset` selects the active-high `rst` port. The
+`active_high_reset` selects the active-high `rst` port, and
+`falling_edge_clock` selects the falling-edge `clk_n` port. The
 K=N multi-clock path declares N clock and reset pairs and
 tags every flop with a domain index. Each flop gets its clock edge and
 reset polarity from that domain's declared input ports.
@@ -458,7 +459,8 @@ within a module.
 
 | Pattern             | Meaning                                                                    |
 |---------------------|----------------------------------------------------------------------------|
-| `clk`               | Clock input (emitted when module carries sequential state locally or through descendants) |
+| `clk`               | Rising-edge clock input (emitted when a module carries sequential state locally or through descendants) |
+| `clk_n`             | Falling-edge clock when `falling_edge_clock` is enabled. A promoted CDC domain uses `clk_n_b`. |
 | `rst_n`             | Active-low reset, asynchronous by default (same visibility rule as `clk`)  |
 | `rst`               | Active-high reset when `active_high_reset` is enabled (same visibility rule as `clk`) |
 | `i_N`               | Primary data input, `N` counts from 0                                      |

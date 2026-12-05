@@ -22,6 +22,14 @@ use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 
+fn generated_clock_name(falling_edge: bool) -> &'static str {
+    if falling_edge {
+        "clk_n"
+    } else {
+        "clk"
+    }
+}
+
 fn generated_reset_name(active_high: bool) -> &'static str {
     if active_high {
         "rst"
@@ -1045,38 +1053,54 @@ mod tests {
     }
 
     #[test]
-    fn active_high_generation_uses_the_declared_domain_reset_ports() {
-        let cfg = Config {
-            seed: 42,
-            active_high_reset: true,
-            multi_clock_prob: 1.0,
-            flop_prob: 1.0,
-            min_width: 1,
-            max_width: 1,
-            ..Config::default()
-        };
-        let module = Generator::new(cfg.clone()).generate_module();
-        crate::ir::validate::validate(&module).unwrap();
-        assert_eq!(module.clock_domains.len(), 2);
-        for (domain, name) in module.clock_domains.iter().zip(["rst", "rst_b"]) {
-            assert!(module.reset_is_active_high(domain.rst_n));
-            assert_eq!(module.input_port(domain.rst_n).unwrap().name, name);
-        }
-        let sv = emit::to_sv(&module);
-        assert!(sv.contains("@(posedge clk or posedge rst)"));
-        assert!(sv.contains("@(posedge clk_b or posedge rst_b)"));
+    fn generated_domains_use_the_declared_clock_and_reset_ports() {
+        for (falling_edge_clock, edge, clocks) in [
+            (false, "posedge", ["clk", "clk_b"]),
+            (true, "negedge", ["clk_n", "clk_n_b"]),
+        ] {
+            let cfg = Config {
+                seed: 42,
+                active_high_reset: true,
+                falling_edge_clock,
+                multi_clock_prob: 1.0,
+                flop_prob: 1.0,
+                min_width: 1,
+                max_width: 1,
+                ..Config::default()
+            };
+            let module = Generator::new(cfg.clone()).generate_module();
+            crate::ir::validate::validate(&module).unwrap();
+            assert_eq!(module.clock_domains.len(), 2);
+            let sv = emit::to_sv(&module);
+            for (domain, (clock, reset)) in module
+                .clock_domains
+                .iter()
+                .zip(clocks.into_iter().zip(["rst", "rst_b"]))
+            {
+                assert_eq!(
+                    module.clock_uses_falling_edge(domain.clk),
+                    falling_edge_clock
+                );
+                assert!(module.reset_is_active_high(domain.rst_n));
+                assert_eq!(module.input_port(domain.clk).unwrap().name, clock);
+                assert_eq!(module.input_port(domain.rst_n).unwrap().name, reset);
+                assert!(sv.contains(&format!("@({edge} {clock} or posedge {reset})")));
+            }
 
-        let design = Generator::new(Config {
-            hierarchy_depth: 1,
-            num_leaf_modules: 2,
-            num_child_instances: 2,
-            ..cfg
-        })
-        .generate_design();
-        crate::ir::validate::validate_design(&design).unwrap();
-        let sv = emit::to_sv_design(&design);
-        assert!(sv.contains(".rst(rst)"));
-        assert!(!sv.contains("rst_n"));
+            let design = Generator::new(Config {
+                hierarchy_depth: 1,
+                num_leaf_modules: 2,
+                num_child_instances: 2,
+                ..cfg
+            })
+            .generate_design();
+            crate::ir::validate::validate_design(&design).unwrap();
+            let sv = emit::to_sv_design(&design);
+            let clock = clocks[0];
+            assert!(sv.contains(&format!(".{clock}({clock})")));
+            assert!(sv.contains(".rst(rst)"));
+            assert!(!sv.contains("rst_n"));
+        }
     }
 
     #[test]

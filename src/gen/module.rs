@@ -1,12 +1,12 @@
 //! Leaf-module generation: N inputs, M outputs, internal cones with
-//! optional flops. A shared rising-edge clock and declared reset.
+//! optional flops. A shared clock and reset with declared polarity.
 
 use super::{
     cone::{self, FlopWorklist},
     pool::SignalPool,
     Generator,
 };
-use crate::config::ConstructionStrategy;
+use crate::config::{Config, ConstructionStrategy};
 use crate::ir::{
     DepSet, Direction, Fsm, FsmEncoding, GateOp, KnobId, MemKind, Memory, Module,
     ModuleInterfaceProfile, Node, NodeId, Port, PortId,
@@ -15,26 +15,29 @@ use rand::seq::SliceRandom;
 use rand::Rng;
 use tracing::{debug, info, instrument};
 
-fn add_leaf_control_ports(module: &mut Module, active_high_reset: bool) {
+fn add_leaf_control_ports(module: &mut Module, config: &Config) {
     let clock = 0;
     let reset = 1;
     module.inputs.extend([
         Port {
             id: clock,
-            name: "clk".into(),
+            name: super::generated_clock_name(config.falling_edge_clock).into(),
             width: 1,
             dir: Direction::In,
         },
         Port {
             id: reset,
-            name: super::generated_reset_name(active_high_reset).into(),
+            name: super::generated_reset_name(config.active_high_reset).into(),
             width: 1,
             dir: Direction::In,
         },
     ]);
     module.clock = Some(clock);
     module.reset = Some(reset);
-    if active_high_reset {
+    if config.falling_edge_clock {
+        module.falling_edge_clock_ports.insert(clock);
+    }
+    if config.active_high_reset {
         module.active_high_reset_ports.insert(reset);
     }
 }
@@ -168,7 +171,7 @@ fn build_memory_leaf(g: &mut Generator, index: u64) -> Module {
 
     // Keep the shared control interface on memory modules. The memory
     // block itself uses only the clock.
-    add_leaf_control_ports(&mut m, g.cfg.active_high_reset);
+    add_leaf_control_ports(&mut m, &g.cfg);
     m.inputs.push(Port {
         id: 2,
         name: "we".into(),
@@ -275,7 +278,7 @@ fn build_fsm_block(g: &mut Generator, index: u64) -> Module {
     let ow_hi = g.cfg.max_width.max(ow_lo);
     let out_width: u32 = g.rng.gen_range(ow_lo..=ow_hi);
 
-    add_leaf_control_ports(&mut m, g.cfg.active_high_reset);
+    add_leaf_control_ports(&mut m, &g.cfg);
     m.inputs.push(Port {
         id: 2,
         name: "sel".into(),
@@ -465,7 +468,7 @@ fn build_leaf_module_dispatch(
     // Reserve port ID 0 for the clock and 1 for reset. They are shared by every
     // flop in the module. Whether they appear in the emitted SV depends on
     // whether any flops are generated (decided post-hoc by the emitter).
-    add_leaf_control_ports(&mut m, g.cfg.active_high_reset);
+    add_leaf_control_ports(&mut m, &g.cfg);
 
     // Primary data inputs: port ids 2..2+n_in.
     for (i, w) in planned_profile

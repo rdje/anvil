@@ -245,6 +245,10 @@ Control flop emission and D-input mux shape.
   Default `false` preserves active-low `rst_n` and `rst_n_b`. Set
   `--active-high-reset` or set `active_high_reset: true` in the CLI or MCP
   configuration. This option sets assertion polarity for both reset kinds.
+- `falling_edge_clock` — use falling-edge clock inputs for the entire DUT.
+  Default `false` keeps rising-edge `clk` and `clk_b`. Set
+  `--falling-edge-clock` or set `falling_edge_clock: true` in the CLI or MCP
+  configuration to use `clk_n` and `clk_n_b`.
 - `use_async_reset` — reserved field accepted in JSON and MCP configurations
   for compatibility. Use `flop_sync_reset_prob` to select reset timing.
 
@@ -1398,6 +1402,7 @@ Config {
     flop_qfeedback_prob: 0.5,
     flop_sync_reset_prob: 0.0,
     active_high_reset: false,
+    falling_edge_clock: false,
     flop_mux_encoding_prob: 0.5,
     use_async_reset: true,
     // Sharing

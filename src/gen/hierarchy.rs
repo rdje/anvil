@@ -358,13 +358,17 @@ fn generate_parent_module(
     let needs_control_ports = any_sequential_child || parent_state_possible;
     let mut next_port_id: PortId = 0;
 
+    let clock_name = super::generated_clock_name(g.cfg.falling_edge_clock);
     let shared_clock =
-        needs_control_ports.then(|| add_top_input(&mut top, &mut next_port_id, "clk", 1));
+        needs_control_ports.then(|| add_top_input(&mut top, &mut next_port_id, clock_name, 1));
     let reset_name = super::generated_reset_name(g.cfg.active_high_reset);
     let shared_reset =
         needs_control_ports.then(|| add_top_input(&mut top, &mut next_port_id, reset_name, 1));
     top.clock = shared_clock.map(|(port_id, _)| port_id);
     top.reset = shared_reset.map(|(port_id, _)| port_id);
+    if g.cfg.falling_edge_clock {
+        top.falling_edge_clock_ports.extend(top.clock);
+    }
     if g.cfg.active_high_reset {
         top.active_high_reset_ports.extend(top.reset);
     }
@@ -419,7 +423,7 @@ fn generate_parent_module(
                 shared_reset.expect("sequential children require a shared reset");
             debug_assert_eq!(
                 top.input_port(clk_port).map(|port| port.name.as_str()),
-                Some("clk")
+                Some(clock_name)
             );
             debug_assert_eq!(
                 top.input_port(rst_port).map(|port| port.name.as_str()),

@@ -28061,3 +28061,8 @@ clocks to their active levels in one simulation time step and returns them
 to their inactive levels together. Otherwise a falling domain can see a
 rising domain's newly registered value in the same model step, advancing
 the observed crossing by one step.
+
+Generated clock declarations are selected before construction of the
+cones or instance bindings. Wrappers share their declared clock port by
+ID, and CDC promotion copies its edge into the secondary domain. The
+flag changes emitted edges and names without drawing from the RNG.
