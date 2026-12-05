@@ -606,6 +606,9 @@ Validation resolves that value before it checks the connections to
 parameterized ports. An omitted override keeps the template widths.
 The named and positional emitters consume the same resolved value.
 
+The port declaration style is a rendering choice. Non-ANSI declarations
+use the same symbolic or concrete widths and the same emitted port order.
+
 Goal: emit modules that take `parameter` declarations and are
 reused at multiple widths / depths. Requires:
 

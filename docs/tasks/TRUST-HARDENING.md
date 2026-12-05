@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`, `TRUST-HARDENING.69`, `TRUST-HARDENING.70`, `TRUST-HARDENING.71`, `TRUST-HARDENING.72`, `TRUST-HARDENING.73`, `TRUST-HARDENING.74`, `TRUST-HARDENING.75`, `TRUST-HARDENING.76`, `TRUST-HARDENING.77`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`, `TRUST-HARDENING.69`, `TRUST-HARDENING.70`, `TRUST-HARDENING.71`, `TRUST-HARDENING.72`, `TRUST-HARDENING.73`, `TRUST-HARDENING.74`, `TRUST-HARDENING.75`, `TRUST-HARDENING.76`, `TRUST-HARDENING.77`, `TRUST-HARDENING.78`, `TRUST-HARDENING.79`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -1035,6 +1035,13 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `Opened 2026-12-05 during .76.3. On 260 defined samples, o_2 is zero at 62a6da30 and one after the mux cleanup. In both runs the trace selects a replacement for a folded literal root. Yosys reset-defined induction confirms both constants, with successful induction at depths 2 and 3. Applying the maintained known-bit analysis to the byte-matched candidate gives zero known bits on o_2. The default-rate mux fix exposes the same existing inability to rule out a sequentially constant repair candidate. This reduces useful output activity while structural validation and per-bit repair both accept the artifact.`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.79`
+  Status: `deferred`
+  Goal: `Handle a closed standard-output consumer without panicking.`
+  Acceptance: `Use a subprocess pipe with the read end closed before reading the generated artifact. Route broken-pipe writes through a conventional CLI exit and preserve ordinary output bytes and non-pipe write errors. Cover the DUT and companion stdout paths. Schedule after the active hierarchy feature slices.`
+  Verification: `2026-12-05, reproduced at 673b67ab. Launch anvil --seed 42 with Python subprocess stdout and stderr pipes, close the stdout reader immediately, read stderr and wait. The process panics in stdio with Broken pipe and exits 101. The DUT stdout path in src/main.rs uses print! rather than handling the write error, so an early-exiting consumer makes generation report a Rust panic.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -1046,6 +1053,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 24.91 | `TRUST-HARDENING.76.2` | `done` | State sharing preserves separate mux branches at the default rate. |
 | 24.92 | `TRUST-HARDENING.76.3` | `done` | Default-rate literal branches fold before output repair and liveness. |
 | 24.93 | `TRUST-HARDENING.78` | `deferred` | Follow the product slices with a repair check for sequentially constant candidates. |
+| 24.94 | `TRUST-HARDENING.79` | `deferred` | Handle early stdout closure after the active hierarchy slices. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |

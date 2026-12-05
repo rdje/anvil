@@ -429,6 +429,7 @@ separate flag namespace; its flags are tabled under
 | `--priority-case-prob`  | 0.0      | Per-qualifying-gate probability of the `priority` qualifier — asserts FULL only, first-match semantics. Rolled **after** `--unique-case-prob`, and skipped for a gate `unique` already claimed (decision `0044`) |
 | `--width-parameterization-prob` | 0.0 | Per-module probability of width parameterization (Phase 5) |
 | `--positional-param-overrides` | off | Emit a child's width override as `#(value)` |
+| `--non-ansi-ports` | off | List port names in the module header and declare them in the body |
 | `--aggregate-prob`      | 0.0      | Per-module probability of packed-`struct` aggregate emission (Phase 5b) |
 | `--aggregate-array-prob` | 0.0     | Given an aggregate-projected module, the probability a uniform-width group becomes a packed array. Does nothing unless `--aggregate-prob` projects the module first. |
 | `--memory-prob`         | 0.0      | Per-module probability of an inferrable memory block (Phase 6) |

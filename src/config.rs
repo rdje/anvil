@@ -992,6 +992,10 @@ pub struct Config {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub positional_param_overrides: bool,
 
+    /// Put DUT port names in the header and their declarations in the body.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub non_ansi_ports: bool,
+
     /// Phase 5b (synthesizable aggregates). Probability that a
     /// finalized, non-parameterized module with an eligible
     /// same-direction data-port group is given a packed-aggregate
@@ -1532,6 +1536,7 @@ impl Default for Config {
             hierarchy_sequential_module_dedup: false,
             width_parameterization_prob: default_width_parameterization_prob(),
             positional_param_overrides: false,
+            non_ansi_ports: false,
             aggregate_prob: default_aggregate_prob(),
             aggregate_array_prob: default_aggregate_array_prob(),
             soft_union_slice_prob: default_soft_union_slice_prob(),
@@ -2254,6 +2259,9 @@ impl Config {
         if let Some(v) = o.positional_param_overrides {
             self.positional_param_overrides = v;
         }
+        if let Some(v) = o.non_ansi_ports {
+            self.non_ansi_ports = v;
+        }
         if let Some(v) = o.aggregate_prob {
             self.aggregate_prob = v;
         }
@@ -2396,6 +2404,7 @@ pub struct Overrides {
     pub soft_union_slice_prob: Option<f64>,
     pub width_parameterization_prob: Option<f64>,
     pub positional_param_overrides: Option<bool>,
+    pub non_ansi_ports: Option<bool>,
     pub aggregate_prob: Option<f64>,
     pub aggregate_array_prob: Option<f64>,
     pub memory_prob: Option<f64>,
@@ -3038,6 +3047,7 @@ mod tests {
             soft_union_slice_prob: Some(0.937),
             width_parameterization_prob: Some(0.937),
             positional_param_overrides: Some(true),
+            non_ansi_ports: Some(true),
             aggregate_prob: Some(0.937),
             aggregate_array_prob: Some(0.937),
             memory_prob: Some(0.937),

@@ -2900,6 +2900,8 @@ In code (constructors / generator):
   before the resolved value governs parameterized connection widths.
 - Positional override emission uses that declaration's first slot and
   keeps the same width binding as named override emission.
+- The DUT emitter uses one port order and one type calculation for both
+  ANSI and non-ANSI module declarations.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

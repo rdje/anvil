@@ -175,6 +175,10 @@ spellings.
 overrides. The census records those instances under `inst.param_positional`
 and the default named spelling under `inst.param_named`.
 
+`--non-ansi-ports` puts names in the header and declarations in the
+body. The census records `hdr.non_ansi_ports` and counts aggregate port
+types in either declaration style.
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,

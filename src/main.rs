@@ -604,6 +604,9 @@ struct Cli {
     /// Emit child width parameter overrides in the declared positional slot.
     #[arg(long)]
     positional_param_overrides: bool,
+    /// Separate DUT port names in the header from declarations in the body.
+    #[arg(long)]
+    non_ansi_ports: bool,
     /// Per-module probability of packed-struct aggregate emission (Phase 5b).
     #[arg(long)]
     aggregate_prob: Option<f64>,
@@ -1247,6 +1250,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         soft_union_slice_prob: cli.soft_union_slice_prob,
         width_parameterization_prob: cli.width_parameterization_prob,
         positional_param_overrides: cli.positional_param_overrides.then_some(true),
+        non_ansi_ports: cli.non_ansi_ports.then_some(true),
         aggregate_prob: cli.aggregate_prob,
         aggregate_array_prob: cli.aggregate_array_prob,
         memory_prob: cli.memory_prob,

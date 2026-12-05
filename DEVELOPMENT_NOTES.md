@@ -28407,3 +28407,8 @@ Positional spelling uses the same validated width binding as the named
 form. The emitter checks the binding against the child's declared width
 parameter before placing it in the first slot. The generator and the
 hierarchy IR keep their existing values and connections.
+
+Non-ANSI emission uses the existing port iteration, so scalar ports,
+control ports, and projected aggregates keep their order and types.
+The syntax census reads the leading body declarations when the header
+contains names only. A typed function argument does not count as a port.

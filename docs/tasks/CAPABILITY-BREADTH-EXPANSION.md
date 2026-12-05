@@ -817,11 +817,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.4.2 — emit positional width overrides`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.5`
-  Status: `pending`
+  Status: `done`
   Goal: `Allow non-ANSI ports.`
   Acceptance: `Separate the port list and declarations while preserving order, direction, width and binding. Prove ordinary instantiation still reaches every port.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. --non-ansi-ports moves exactly the existing declarations into the module body and leaves names in the same header order. Five seed 42 CLI/config/MCP pairs cover flat, clocked, width-parameterized hierarchy with positional overrides, packed structs and packed arrays. The DUT text compares exactly with the corresponding declaration-only transform. Yosys reports identical directions and widths across eight elaborated module interfaces including specialized children. A testbench uses positional associations for every top-level port, with 256 Icarus samples per flat pair and 1024 for the hierarchy. Verilator lint and both Yosys plans pass, and Yosys proves the paired outputs equivalent. The census switches six headers to non-ANSI and retains both aggregate counts after reading the body declarations. The control confirms a typed function argument does not count as a port. Explicit false preserves the ANSI control. The 41 config tests, six canonical exports, historical census replay, pinned hygiene, all-targets and mdBook pass. Schema 1.45 echoes the field when enabled.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.5 — emit non-ANSI ports`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.6`
   Status: `pending`
@@ -976,7 +976,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.02 | `CAPABILITY-BREADTH-EXPANSION.7e.3` | `done` | Bare generate forms preserve behavior, named scopes and nesting counts. |
 | 5.03 | `CAPABILITY-BREADTH-EXPANSION.7e.4.1` | `done` | Reject invalid width parameter overrides before checking port widths. |
 | 5.03.1 | `CAPABILITY-BREADTH-EXPANSION.7e.4.2` | `done` | The two spellings elaborate the same child widths and values. |
-| 5.04 | `CAPABILITY-BREADTH-EXPANSION.7e.5` | `pending` | Emit non-ANSI port declarations. |
+| 5.04 | `CAPABILITY-BREADTH-EXPANSION.7e.5` | `done` | Non-ANSI declarations preserve port order, types and bindings. |
 | 5.05 | `CAPABILITY-BREADTH-EXPANSION.7e.6` | `pending` | Emit implicit, wildcard and positional connections. |
 | 5.06 | `CAPABILITY-BREADTH-EXPANSION.7e.7` | `pending` | Emit instance arrays. |
 | 5.07 | `CAPABILITY-BREADTH-EXPANSION.7e.8` | `pending` | Emit several modules in one file. |
@@ -1180,6 +1180,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.5` | Five CLI/config/MCP pairs, positional Icarus testbench, Yosys interface reports, Verilator lint, both synthesis plans, equivalence and port census. | All eight elaborated interfaces and all sampled outputs agree. The two aggregate pairs preserve their type counts. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.4.2` | Two CLI/config/MCP pairs, Yosys interface reports, Icarus, Verilator lint, both synthesis plans, equivalence and syntax census. | All seven width overrides retain their values and all nine interfaces match between the two spellings. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.4.1` | External validator and Verilator controls, 35 validator tests, six parameterized hierarchy controls and six canonical exports. | Four invalid bindings now receive typed errors. All valid controls retain their original RTL bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.3` | Six CLI/config/MCP pairs, Icarus hierarchical iterator checks, Verilator lint, both Yosys plans, equivalence and region census. | All six pairs are equivalent, with 17 matching labels and two matching nested scopes. |
@@ -1264,6 +1265,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.5` | `CAPABILITY-BREADTH-EXPANSION.7e.5 — emit non-ANSI ports` | Uses the same emitted ports and types with separate body declarations. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.4.2` | `CAPABILITY-BREADTH-EXPANSION.7e.4.2 — emit positional width overrides` | Selects the declared first slot for an existing width override. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.4.1` | `CAPABILITY-BREADTH-EXPANSION.7e.4.1 — validate parameter bindings` | Resolves the width override once per child instance and checks the declared contract. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.3` | `CAPABILITY-BREADTH-EXPANSION.7e.3 — emit bare generate constructs` | Selects implicit regions around existing DUT generate forms and counts their scopes. |

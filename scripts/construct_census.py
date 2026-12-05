@@ -574,7 +574,8 @@ def analyze(text: str) -> collections.Counter:
                     break
 
         # Header form.
-        hdr = body.split(";", 1)[0].strip()
+        header, _, body_declarations = body.partition(";")
+        hdr = header.strip()
         if hdr.startswith("# ("):
             c["hdr.parameter_port_list"] += 1
             depth = 0
@@ -586,13 +587,21 @@ def analyze(text: str) -> collections.Counter:
                     if depth == 0:
                         hdr = hdr[idx + 1 :].strip()
                         break
+        port_declarations = hdr
         if hdr in ("", "( )"):
             c["hdr.no_port_list"] += 1
         elif re.match(r"\( (?:input|output|inout)\b", hdr):
             c["hdr.ansi_ports"] += 1
         else:
             c["hdr.non_ansi_ports"] += 1
-        if re.search(r"\b(?:input|output)\b [A-Za-z_]\w*_t\b", hdr):
+            declarations = []
+            for statement in body_declarations.split(";"):
+                declaration = statement.strip()
+                if not re.match(r"(?:input|output|inout)\b", declaration):
+                    break
+                declarations.append(declaration)
+            port_declarations = "; ".join(declarations)
+        if re.search(r"\b(?:input|output)\b [A-Za-z_]\w*_t\b", port_declarations):
             c["hdr.aggregate_port"] += 1
 
     # ---- instances ----------------------------------------------------------------------------
@@ -896,6 +905,15 @@ def selftest() -> int:
     # `endfunction ` / `endtask ` must not read as a non-automatic function or task.
     na = analyze("module m; function automatic logic f(input logic a); f = a; endfunction task automatic t(output logic o); o = 1; endtask wire w; endmodule")
     assert na["sub.function_nonautomatic"] == 0 and na["sub.task_nonautomatic"] == 0, dict(na)
+    # Moving an aggregate port declaration into the body preserves its type.
+    for form, header in (
+        ("ansi_ports", "(input aggregate_t a);"),
+        ("non_ansi_ports", "(a); input aggregate_t a;"),
+    ):
+        counts = analyze(f"typedef logic [3:0] aggregate_t; module m {header} endmodule")
+        assert counts[f"hdr.{form}"] == 1 and counts["hdr.aggregate_port"] == 1, dict(counts)
+    argument = analyze("module m(a); input logic a; function void f(input aggregate_t x); endfunction endmodule")
+    assert argument["hdr.aggregate_port"] == 0, dict(argument)
     # Optional generate delimiters affect the region counters, not block scope.
     constructs = (
         "for (genvar i = 0; i < 2; i++) begin : outer "
@@ -1524,7 +1542,7 @@ for lab, det, gate, src in [
     ("`alias`", "kw.alias", "", "no literal"),
     ("`config` / `library`", "kw.config kw.library", "", "no literal"),
     ("Port style ANSI", "hdr.ansi_ports", "always when a module has ports", "sv.rs port list"),
-    ("Port style non-ANSI", "hdr.non_ansi_ports", "", "no literal"),
+    ("Port style non-ANSI", "hdr.non_ansi_ports", "non_ansi_ports", "sv.rs port emission"),
     ("No-port module `module m;` or `m #(...);`", "hdr.no_port_list", "lanes", "frontend child stubs; microdesign module"),
     ("Connection: named `.a(b)`", "inst.conn_named", "hierarchy knobs", "sv.rs"),
     ("Connection: named empty `.a()`", "inst.conn_named_unconnected", "hierarchy knobs", "sv.rs"),

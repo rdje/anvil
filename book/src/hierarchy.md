@@ -1791,3 +1791,24 @@ This example instantiates the same child three times. Its headers use
 `mod_42_0000 #(5) u_0`, `mod_42_0000 #(7) u_1`, and
 `mod_42_0000 #(8) u_2`. With the default named spelling those overrides
 are `#(.W(5))`, `#(.W(7))`, and `#(.W(8))`.
+
+### Non-ANSI module ports
+
+Use `--non-ansi-ports` or set `"non_ansi_ports": true` in the config.
+Names stay in their emitted order in the header. Each port's direction
+and type move into a separate declaration before the module logic.
+Width parameters, packed aggregate types, and clock and reset ports
+use the same definitions as in the default ANSI style.
+
+For example, the ANSI header `module dut (input logic [7:0] a, output logic [7:0] y);`
+has this non-ANSI spelling.
+
+```systemverilog
+module dut (a, y);
+    input logic [7:0] a;
+    output logic [7:0] y;
+```
+
+The same instance bindings refer to the same ports in both spellings.
+For a generated example with a symbolic width, add `--non-ansi-ports`
+to the positional width override command above.

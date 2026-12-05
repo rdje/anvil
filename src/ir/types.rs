@@ -177,6 +177,8 @@ pub struct Module {
     pub name: String,
     pub inputs: Vec<Port>,
     pub outputs: Vec<Port>,
+    /// Emit port declarations in the module body.
+    pub(crate) non_ansi_ports: bool,
     /// Elaboration projection for the output assignments.
     pub(crate) output_generate_form: crate::config::OutputGenerateForm,
     /// Declare generated loop iterators in their `for` headers.

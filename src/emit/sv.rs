@@ -12,7 +12,7 @@ use crate::ir::{
 };
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
-use std::fmt::Write;
+use std::fmt::{Arguments, Write};
 use tracing::{debug, info, instrument};
 
 #[instrument(level = "info", skip(m), fields(module = %m.name))]
@@ -143,6 +143,19 @@ fn to_sv_with_modules(
     }
 
     let mut first = true;
+    let mut port_declarations = String::new();
+    let mut emit_port = |name: &str, declaration: Arguments<'_>| {
+        if !first {
+            writeln!(out, ",").unwrap();
+        }
+        first = false;
+        if m.non_ansi_ports {
+            write!(out, "    {name}").unwrap();
+            writeln!(port_declarations, "    {declaration} {name};").unwrap();
+        } else {
+            write!(out, "    {declaration} {name}").unwrap();
+        }
+    };
 
     // Phase 5b: ports that were folded into a packed aggregate are
     // skipped in the flat port list and replaced by one aggregate
@@ -155,55 +168,32 @@ fn to_sv_with_modules(
         if agg_in_ids.contains(&p.id) {
             continue;
         }
-        if !first {
-            writeln!(out, ",").unwrap();
-        }
-        first = false;
-        write!(
-            out,
-            "    input  logic {} {}",
-            param_width_decl(m, p),
-            p.name
-        )
-        .unwrap();
+        emit_port(
+            &p.name,
+            format_args!("input  logic {}", param_width_decl(m, p)),
+        );
     }
     for p in &m.outputs {
         if agg_out_ids.contains(&p.id) {
             continue;
         }
-        if !first {
-            writeln!(out, ",").unwrap();
-        }
-        first = false;
-        write!(
-            out,
-            "    output logic {} {}",
-            param_width_decl(m, p),
-            p.name
-        )
-        .unwrap();
+        emit_port(
+            &p.name,
+            format_args!("output logic {}", param_width_decl(m, p)),
+        );
     }
     // Phase 5b: the aggregate ports replace their folded members.
     if let Some(layout) = &m.aggregate_layout {
         if let Some(g) = &layout.inputs {
-            if !first {
-                writeln!(out, ",").unwrap();
-            }
-            first = false;
-            write!(out, "    input  {} {}", g.type_name, g.port_name).unwrap();
+            emit_port(&g.port_name, format_args!("input  {}", g.type_name));
         }
         if let Some(g) = &layout.outputs {
-            if !first {
-                writeln!(out, ",").unwrap();
-            }
-            // No `first = false` here: the output aggregate port is
-            // always the last port, so nothing reads `first` after it
-            // (a trailing assignment would be a dead store).
-            write!(out, "    output {} {}", g.type_name, g.port_name).unwrap();
+            emit_port(&g.port_name, format_args!("output {}", g.type_name));
         }
     }
     writeln!(out).unwrap();
     writeln!(out, ");").unwrap();
+    out.push_str(&port_declarations);
     writeln!(out).unwrap();
 
     // Phase 5b: boundary alias declarations. Input fields alias to
