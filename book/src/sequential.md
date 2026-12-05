@@ -367,6 +367,11 @@ slice). When the per-module Bernoulli roll fires, the
    D=src_q → stage0 → ... → synced_q.
 4. Rewires the chosen output's drive to the synced Q.
 
+The legacy depth-one planner can currently promote a leaf before binding it
+into a parent. In a one-bit seed 42 control, the parent routed `clk_b` from
+an adder. The corrective slice keeps promotion on standalone modules and
+uninstantiated hierarchy definitions.
+
 The result is a K=2 module whose B-domain output is synchronized from
 the A-domain source flop. Both Verilator and Yosys accept the emitted SV
 without configuration (`int_multi_clock_2flop_sync` and
