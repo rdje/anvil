@@ -876,8 +876,9 @@ most 12 endpoint-support bits and skips candidates whose
 Multi-clock CDC has CLI flags (since `KNOB-ERGONOMICS-AND-PRESETS.2b.1`)
 or `--config` JSON. Set `--multi-clock-prob > 0.0` (`multi_clock_prob`)
 to promote eligible standalone and uninstantiated modules to K=2. Each
-instantiated child uses its parent's shared clock and reset. Set
-`--cdc-synchronizer-stages N` (`cdc_synchronizer_stages`) to choose the
+stateful child uses its parent's shared clock and binds a reset when its
+interface declares one. Set `--cdc-synchronizer-stages N`
+(`cdc_synchronizer_stages`) to choose the
 number of destination-domain flops in the generated 1-bit synchronizer
 chain. The default `N = 2`
 is the original 2-flop synchronizer; `N >= 3` exercises the N-flop

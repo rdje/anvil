@@ -390,12 +390,10 @@ When a module carries no sequential state anywhere, the `clk` and
 `rst_n` ports are omitted from the port list. This avoids spurious
 "unused input" lint warnings on pure comb-only modules.
 
-For hierarchy, the rule is inductive:
-
-- a sequential leaf emits `clk` / `rst_n`;
-- a pure comb-only module does not; and
-- a wrapper emits `clk` / `rst_n` iff it carries sequential
-  descendants through instantiated children.
+Hierarchy wrappers expose the shared clock for their stateful children.
+A wrapper whose children have clock-only state can forward just the clock.
+Children with a reset declaration and configured parent-local state use a
+shared reset.
 
 ### Multi-clock and CDC
 
@@ -423,7 +421,7 @@ slice). When the per-module Bernoulli roll fires, the
    D=src_q → stage0 → ... → synced_q.
 4. Rewires the chosen output's drive to the synced Q.
 
-The hierarchy planner binds each child to a shared clock and reset. It
+The hierarchy planner binds each stateful child to its declared controls. It
 defers clock promotion until the design knows which definitions are
 instantiated. An eligible top or standalone module can still gain a second
 domain. Its clock and reset ports leave the data interface widths intact.

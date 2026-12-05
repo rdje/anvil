@@ -91,8 +91,8 @@ The current top planner is intentionally narrow but no longer a pure
 pass-through shell:
 
 - if the instantiated children carry sequential state, the wrapper gets
-  shared `clk` and `rst_n` inputs;
-- every child emitted input becomes a wrapper input (prefixed with the
+  a shared clock and the reset required by any child that declares one;
+- each emitted child data input becomes a wrapper input (prefixed with the
   instance name), unless a later sibling input is routed from an
   earlier sibling instance output;
 - every instantiated child output is still available as a real
@@ -155,12 +155,12 @@ pass-through shell:
   site (`.port()`) instead of being forced into fake top-level
   pass-throughs.
 
-The control-port rule is deliberate and inductive:
-
-- pure comb-only modules do **not** emit `clk` / `rst_n`;
-- sequential leaves do emit `clk` / `rst_n`; and
-- once a parent carries local state or sequential descendants, `clk` /
-  `rst_n` stay visible all the way up the instantiated ancestor chain.
+The clock follows sequential state up the instantiated ancestor chain.
+The reset follows the children that declare one and the parent's own
+reset-defined state. A clock-only child receives its clock and data ports
+through the same binding rule used by parent-cone helpers. For example,
+a leaf that captures `d` on `clk` can share `clk` with a sibling that
+uses `rst_n`. The parent binds `rst_n` to the sibling's reset port.
 
 So the current hierarchy slice is **real** but also **honest**: parent
 modules are real parent-side composition layers over child outputs,

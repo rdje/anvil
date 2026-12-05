@@ -116,6 +116,9 @@ emitters use the declaration, and sequential identity compares clock edge.
 Clock-domain promotion reserves its extra ports after hierarchy placement
 is known. Standalone and uninstantiated modules can be promoted. The data
 interface excludes the clock and reset ports declared on every domain.
+Shared hierarchy bindings use each child's declared controls. A clock-only
+child uses the parent clock, and a child with a reset also uses the shared
+reset. This applies to planned children and parent-cone helpers.
 
 That is the right base for a random by-construction, signoff-grade
 synthesizable RTL generator. In this terminology, Verilator and Yosys

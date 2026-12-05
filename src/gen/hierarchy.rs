@@ -348,22 +348,27 @@ fn generate_parent_module(
         ..Module::default()
     };
 
-    let any_sequential_child = instance_plan
-        .iter()
-        .any(|&child_idx| library[child_idx].carries_sequential_state_in(Some(&modules_by_name)));
+    let mut any_sequential_child = false;
+    let mut any_child_with_reset = false;
+    for &child_idx in instance_plan {
+        let child = &library[child_idx];
+        if child.carries_sequential_state_in(Some(&modules_by_name)) {
+            any_sequential_child = true;
+            any_child_with_reset |= child.reset.is_some();
+        }
+    }
     let parent_state_possible = g.cfg.max_flops_per_module > 0
         && (g.cfg.hierarchy_parent_flop_prob > 0.0
             || g.cfg.hierarchy_registered_sibling_route_prob > 0.0
             || g.cfg.hierarchy_registered_child_input_cone_prob > 0.0);
-    let needs_control_ports = any_sequential_child || parent_state_possible;
     let mut next_port_id: PortId = 0;
 
     let clock_name = super::generated_clock_name(g.cfg.falling_edge_clock);
-    let shared_clock =
-        needs_control_ports.then(|| add_top_input(&mut top, &mut next_port_id, clock_name, 1));
+    let shared_clock = (any_sequential_child || parent_state_possible)
+        .then(|| add_top_input(&mut top, &mut next_port_id, clock_name, 1));
     let reset_name = super::generated_reset_name(g.cfg.active_high_reset);
-    let shared_reset =
-        needs_control_ports.then(|| add_top_input(&mut top, &mut next_port_id, reset_name, 1));
+    let shared_reset = (any_child_with_reset || parent_state_possible)
+        .then(|| add_top_input(&mut top, &mut next_port_id, reset_name, 1));
     top.clock = shared_clock.map(|(port_id, _)| port_id);
     top.reset = shared_reset.map(|(port_id, _)| port_id);
     if g.cfg.falling_edge_clock {
@@ -416,22 +421,13 @@ fn generate_parent_module(
         });
         let pv = param_binding.as_ref().map(|(_, v)| *v);
 
-        if child.carries_sequential_state_in(Some(&modules_by_name)) {
-            let (clk_port, clk_node) =
-                shared_clock.expect("sequential children require shared clk");
-            let (rst_port, rst_node) =
-                shared_reset.expect("sequential children require a shared reset");
-            debug_assert_eq!(
-                top.input_port(clk_port).map(|port| port.name.as_str()),
-                Some(clock_name)
-            );
-            debug_assert_eq!(
-                top.input_port(rst_port).map(|port| port.name.as_str()),
-                Some(reset_name)
-            );
-            input_bindings.push((child.clock.expect("leaf clock id"), clk_node));
-            input_bindings.push((child.reset.expect("leaf reset id"), rst_node));
-        }
+        bind_child_controls(
+            child,
+            &modules_by_name,
+            shared_clock,
+            shared_reset,
+            &mut input_bindings,
+        );
 
         let mut binding_ctx = ChildInputBindingContext {
             top: &mut top,
@@ -843,6 +839,24 @@ struct ChildInputBindingContext<'a> {
     parent_cone_instances_inserted: &'a mut u32,
 }
 
+fn bind_child_controls(
+    child: &Module,
+    modules: &BTreeMap<&str, &Module>,
+    shared_clock: Option<(PortId, NodeId)>,
+    shared_reset: Option<(PortId, NodeId)>,
+    bindings: &mut Vec<(PortId, NodeId)>,
+) {
+    if !child.carries_sequential_state_in(Some(modules)) {
+        return;
+    }
+    let (_, clock_node) = shared_clock.expect("sequential children require a shared clock");
+    bindings.push((child.clock.expect("child clock id"), clock_node));
+    if let Some(reset) = child.reset {
+        let (_, reset_node) = shared_reset.expect("children with resets require a shared reset");
+        bindings.push((reset, reset_node));
+    }
+}
+
 /// Whether this input decides if a memory below does anything: its write enable or an address.
 ///
 /// A parent's routes for a child input draw on its own logic, and 19 of 27 memories in
@@ -1004,23 +1018,17 @@ fn maybe_add_parent_cone_instance_source(
         .emitted_data_input_ports_in(Some(ctx.modules_by_name))
         .cloned()
         .collect();
-    let child_clock = child.clock;
-    let child_reset = child.reset;
-    let child_is_sequential = child.carries_sequential_state_in(Some(ctx.modules_by_name));
     let instance_id = ctx.top.instances.len() as InstanceId;
     let instance_name = format!("pc_{}", instance_id);
     let mut input_bindings = Vec::new();
 
-    if child_is_sequential {
-        let (_, clk_node) = ctx
-            .shared_clock
-            .expect("parent-cone instance of sequential child requires shared clk");
-        let (_, rst_node) = ctx
-            .shared_reset
-            .expect("parent-cone instance of sequential child requires a shared reset");
-        input_bindings.push((child_clock.expect("child clock id"), clk_node));
-        input_bindings.push((child_reset.expect("child reset id"), rst_node));
-    }
+    bind_child_controls(
+        child,
+        ctx.modules_by_name,
+        ctx.shared_clock,
+        ctx.shared_reset,
+        &mut input_bindings,
+    );
 
     for child_input in child_data_inputs {
         let node_id = bind_parent_cone_instance_input(
@@ -2025,6 +2033,68 @@ mod tests {
             Some("rst_n")
         );
         assert_eq!(top.inputs.len(), 3, "clk + rst_n + one child data input");
+    }
+
+    #[test]
+    fn wrapper_binds_clock_only_children_and_helpers() {
+        let mut clock_only = sequential_leaf("clock_only");
+        let reset = clock_only.reset.take().unwrap();
+        clock_only.inputs.retain(|port| port.id != reset);
+        clock_only.flops[0].reset_kind = ResetKind::None;
+        crate::ir::compact::compact_node_ids(&mut clock_only);
+
+        let profile = ModuleInterfaceProfile {
+            data_input_widths: vec![8],
+            output_widths: vec![8],
+        };
+        for with_reset in [false, true] {
+            let mut library = vec![clock_only.clone()];
+            if with_reset {
+                library.push(sequential_leaf("with_reset"));
+            }
+            let plan: Vec<_> = (0..library.len()).collect();
+            let mut g = Generator::new(Config {
+                seed: 7,
+                hierarchy_depth: 1,
+                hierarchy_child_input_cone_prob: 1.0,
+                hierarchy_parent_cone_instance_prob: 1.0,
+                max_parent_cone_instances_per_module: 1,
+                ..Config::default()
+            });
+            let top = generate_parent_module(&mut g, 1, &library, &[], &plan, Some(&profile));
+            assert_eq!(top.reset.is_some(), with_reset);
+            assert_eq!(top.instances.len(), library.len() + 1);
+            assert!(top
+                .instances
+                .iter()
+                .any(|i| i.role == InstanceRole::ParentCone));
+            let clock = top.clock.unwrap();
+            for instance in &top.instances {
+                let child = library.iter().find(|m| m.name == instance.module).unwrap();
+                assert_eq!(instance.inputs.len(), child.inputs.len());
+                let (_, binding) = instance
+                    .inputs
+                    .iter()
+                    .find(|(pin, _)| Some(*pin) == child.clock)
+                    .unwrap();
+                assert!(
+                    matches!(top.nodes[*binding as usize], Node::PrimaryInput { port, width: 1 } if port == clock)
+                );
+            }
+
+            let instance_count = top.instances.len();
+            let design_top = top.name.clone();
+            library.push(top);
+            let design = Design {
+                top: design_top,
+                modules: library,
+            };
+            crate::ir::validate::validate_design(&design).unwrap();
+            let sv = crate::emit::to_sv_design(&design);
+            assert_eq!(sv.matches(".clk(clk)").count(), instance_count);
+            assert_eq!(sv.contains(".rst_n(rst_n)"), with_reset);
+            assert_eq!(sv.contains("rst_n"), with_reset);
+        }
     }
 
     #[test]

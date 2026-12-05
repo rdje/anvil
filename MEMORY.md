@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `CAPABILITY-BREADTH-EXPANSION`
-- next_action: `CAPABILITY-BREADTH-EXPANSION.7a.5.3` — bind clock-only child interfaces through hierarchy.
+- next_action: `CAPABILITY-BREADTH-EXPANSION.7a.5.4` — expose generated resetless ordinary flops through Config, CLI and MCP.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`. `.19c` awaits a decision on the exported Rust builder.

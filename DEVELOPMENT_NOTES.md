@@ -28079,3 +28079,7 @@ Differential simulation places the initial value for a resetless register
 in the Icarus copy, within the module that updates it. The emitter's
 unconditional flop block identifies those registers. Synchronous-reset
 blocks start with their reset condition and receive the normal reset drive.
+
+Hierarchy planning reserves the clock and reset independently. The same
+control binder handles planned and helper instances, so a clock-only leaf
+keeps its data interface shape and passes only the clock up the hierarchy.

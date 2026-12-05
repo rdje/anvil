@@ -420,11 +420,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.5.2 — align resetless simulator starts`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.5.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Bind resetless clock-only children and preserve reset-aware hierarchy.`
   Acceptance: `Exercise required control roles through direct and helper child bindings. Preserve reset bindings for reset-defined state and the memory interface. Confirm a hierarchy with clock-only authored children emits and validates without a reset port, and retain legacy hierarchy RTL.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. The clock-only child regression panics at leaf reset id on 0b064617. The corrected planner validates and emits a clock-only wrapper with one planned child and one helper, and a mixed wrapper with two planned children and one helper. Clock bindings reach each instance and reset binds only to the reset-defined child. The reset-defined wrapper control also passes. Six default RTL files retain 1,138,753 baseline bytes. A CLI seed 44 memory hierarchy retains its three source files and manifest byte for byte, binds two child resets, and passes Yosys hierarchy/proc/check.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.5.3 — bind clock-only children`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.5.4`
   Status: `pending`
@@ -543,7 +543,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.4.5 | `CAPABILITY-BREADTH-EXPANSION.7a.4.5` | `done` | Schema 1.34 counts retained falling-edge flops and the matrix verifies the form. |
 | 1.5.1 | `CAPABILITY-BREADTH-EXPANSION.7a.5.1` | `done` | The exact pass preserves independent resetless startup values. |
 | 1.5.2 | `CAPABILITY-BREADTH-EXPANSION.7a.5.2` | `done` | The Icarus copy and Verilator model share resetless startup values. |
-| 1.5.3 | `CAPABILITY-BREADTH-EXPANSION.7a.5.3` | `pending` | Bind generated and authored clock-only child interfaces. |
+| 1.5.3 | `CAPABILITY-BREADTH-EXPANSION.7a.5.3` | `done` | Planned and helper children use the shared clock and any declared reset. |
 | 1.5.4 | `CAPABILITY-BREADTH-EXPANSION.7a.5.4` | `pending` | Expose resetless ordinary flop generation. |
 | 1.5.5 | `CAPABILITY-BREADTH-EXPANSION.7a.5.5` | `pending` | Count retained resetless flops and prove tool acceptance. |
 | 1.6 | `CAPABILITY-BREADTH-EXPANSION.7a.6` | `pending` | Generate an explicit enabled flop. |
@@ -748,6 +748,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.5.3` | Clock-only and mixed hierarchy regressions, default RTL comparisons, and a real memory hierarchy check. | The baseline child-binding panic clears. Default outputs and both memory reset bindings are preserved. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.5.2` | Three Rust checks, paired public simulator runs, and four unaffected benchmark pairs. | The original comparison differs on all eight defined samples. Shared initial values produce eight matching samples, and the original emitted RTL is preserved. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.5.1` | Fourteen exact-merge checks, an authored clock-only Icarus fixture and six default RTL comparisons. | The corrected merge preserves the selected independent initial state and both registers capture the same D on the first clock. Default RTL bytes match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.5` | Public IR merge and Icarus before/after-first-clock control. | The baseline merges two independent resetless start values. The repair precedes oracle, hierarchy, configuration and coverage work. |
@@ -789,6 +790,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.5.3` | `CAPABILITY-BREADTH-EXPANSION.7a.5.3 — bind clock-only children` | Shares clock and reset binding logic across planned and helper children. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.5.2` | `CAPABILITY-BREADTH-EXPANSION.7a.5.2 — align resetless simulator starts` | Applies shared zero-start comparison to resetless flops. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.5.1` | `CAPABILITY-BREADTH-EXPANSION.7a.5.1 — keep resetless flops independent` | Exact state sharing requires a reset that establishes equality. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.5` | `CAPABILITY-BREADTH-EXPANSION.7a.5 — scope resetless flop generation` | Records the confirmed startup-state defect and the order for resolving it. |
