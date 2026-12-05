@@ -150,6 +150,16 @@ python3 scripts/construct_census.py scan-files "$out"/matrix/*/*.sv
 
 [Generated memory acceptance](synthesizability.md#generated-memory-acceptance)
 
+## Generate regions for DUT outputs
+
+`--output-generate-form if` emits a named `generate if` with an `else` arm.
+`--output-generate-form case` emits a named case item and a default arm.
+The current census found five regions of the selected type in a pair of
+flat modules and a three-module hierarchy at seed 42. The direct controls
+recorded zero `gen.if_in_region` and zero `gen.case_in_region`.
+
+[Output generate contract and example](ir.md#elaboration-of-output-assignments)
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,

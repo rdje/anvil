@@ -58,6 +58,26 @@ impl MemoryForm {
     }
 }
 
+/// Elaboration form used for the DUT's output assignments.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
+#[serde(rename_all = "kebab-case")]
+#[clap(rename_all = "kebab-case")]
+pub enum OutputGenerateForm {
+    /// Drive outputs at module scope.
+    #[default]
+    Direct,
+    /// Select the drivers in a generate-if region.
+    If,
+    /// Select the drivers in a generate-case region.
+    Case,
+}
+
+impl OutputGenerateForm {
+    fn is_direct(&self) -> bool {
+        *self == Self::Direct
+    }
+}
+
 /// Inclusive integer range used for hierarchy-planning bounds.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CountRange {
@@ -1281,6 +1301,10 @@ pub struct Config {
     #[serde(default, skip_serializing_if = "MemoryForm::is_legacy")]
     pub memory_form: MemoryForm,
 
+    /// Elaboration form for the output assignments of each emitted DUT module.
+    #[serde(default, skip_serializing_if = "OutputGenerateForm::is_direct")]
+    pub output_generate_form: OutputGenerateForm,
+
     /// Phase 6 (advanced motifs). Probability that the free-standing
     /// single-module lane builds a rules-first generated-encoding FSM
     /// block (`crate::gen::module::build_fsm_block`) instead of an
@@ -1511,6 +1535,7 @@ impl Default for Config {
             priority_case_prob: default_priority_case_prob(),
             memory_prob: default_memory_prob(),
             memory_form: MemoryForm::default(),
+            output_generate_form: OutputGenerateForm::default(),
             fsm_prob: default_fsm_prob(),
             fsm_mealy_prob: default_fsm_mealy_prob(),
             multi_clock_prob: default_multi_clock_prob(),
@@ -2217,6 +2242,9 @@ impl Config {
         if let Some(v) = o.memory_form {
             self.memory_form = v;
         }
+        if let Some(v) = o.output_generate_form {
+            self.output_generate_form = v;
+        }
         if let Some(v) = o.fsm_prob {
             self.fsm_prob = v;
         }
@@ -2345,6 +2373,7 @@ pub struct Overrides {
     pub aggregate_array_prob: Option<f64>,
     pub memory_prob: Option<f64>,
     pub memory_form: Option<MemoryForm>,
+    pub output_generate_form: Option<OutputGenerateForm>,
     pub fsm_prob: Option<f64>,
     pub fsm_mealy_prob: Option<f64>,
     pub multi_clock_prob: Option<f64>,
@@ -2983,6 +3012,7 @@ mod tests {
             aggregate_array_prob: Some(0.937),
             memory_prob: Some(0.937),
             memory_form: Some(MemoryForm::AsyncRead),
+            output_generate_form: Some(OutputGenerateForm::If),
             fsm_prob: Some(0.937),
             fsm_mealy_prob: Some(0.937),
             multi_clock_prob: Some(0.937),

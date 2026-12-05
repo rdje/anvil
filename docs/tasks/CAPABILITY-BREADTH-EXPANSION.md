@@ -766,9 +766,87 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2 — test generated memory behavior`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e`
-  Status: `pending`
+  Status: `active`
   Goal: `Hierarchy and elaboration forms.`
   Acceptance: `Generate if and case in the DUT lane, inline genvar, bare generate, positional override, non-ANSI ports, implicit, wildcard and positional connections, instance arrays, several modules in one file, gate primitives, no-port modules, defparam. Each is one opt-in surface. Most are renderings, so build them to feed CAPABILITY-PROPOSALS.1.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7e.1`, `CAPABILITY-BREADTH-EXPANSION.7e.2`, `CAPABILITY-BREADTH-EXPANSION.7e.3`, `CAPABILITY-BREADTH-EXPANSION.7e.4`, `CAPABILITY-BREADTH-EXPANSION.7e.5`, `CAPABILITY-BREADTH-EXPANSION.7e.6`, `CAPABILITY-BREADTH-EXPANSION.7e.7`, `CAPABILITY-BREADTH-EXPANSION.7e.8`, `CAPABILITY-BREADTH-EXPANSION.7e.9`, `CAPABILITY-BREADTH-EXPANSION.7e.10`, `CAPABILITY-BREADTH-EXPANSION.7e.11`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.1`
+  Status: `done`
+  Goal: `Emit DUT output assignments inside generate-if and generate-case regions.`
+  Acceptance: `Expose direct, if and case output forms through CLI, config and MCP. A local constant selects the original output drivers in either branch, with a different unused branch. Preserve default seeded output, both selected branch values and hierarchical bindings. Verify the emitted syntax, simulator parity with direct assignments and downstream acceptance.`
+  Verification: `2026-12-05. --output-generate-form selects direct, if or case through CLI, config and MCP. A local constant derived from the driven output count selects the original assignments. The unit test covers both values. Six cases agree across CLI/config/MCP and match direct assignments in Icarus, with 8 and 256 vectors for the flat cases and 16 for a three-module hierarchy per form. Verilator lint and both Yosys synthesis plans pass, and Yosys proves all six direct-control pairs equivalent. Flipping the selector in the one-output case emits zero-valued results that Icarus distinguishes from the direct control. The census finds five regions of each selected form and zero in direct controls. Legacy RTL, six canonical exports, 41 config tests, pinned hygiene, all-targets and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.1 — emit DUT output generate forms`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.2`
+  Status: `pending`
+  Goal: `Allow inline genvar declarations.`
+  Acceptance: `Render applicable generated loops with an inline genvar. Retain the loop's bound, indexing and selected emission contract, and compare the two spellings through normal tool entry points.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.3`
+  Status: `pending`
+  Goal: `Allow bare generate constructs.`
+  Acceptance: `Emit selected generate constructs with implicit generate regions where the language allows them and verify nested scopes and elaborated behavior.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.4`
+  Status: `pending`
+  Goal: `Allow positional parameter overrides.`
+  Acceptance: `Use declaration order, retain parameter values and compare actual widths with the named override form.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.5`
+  Status: `pending`
+  Goal: `Allow non-ANSI ports.`
+  Acceptance: `Separate the port list and declarations while preserving order, direction, width and binding. Prove ordinary instantiation still reaches every port.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.6`
+  Status: `pending`
+  Goal: `Allow implicit, wildcard and positional connections.`
+  Acceptance: `Expose each selectable association form with legal names and defined handling of open ports. Verify equivalent bindings across generated hierarchy.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.7`
+  Status: `pending`
+  Goal: `Allow instance arrays.`
+  Acceptance: `Prove eligible arrayed bindings elaborate to the expected child count, input slices, output order and instance-local state.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.8`
+  Status: `pending`
+  Goal: `Allow multiple module definitions in one emitted file.`
+  Acceptance: `Group a complete design in stable order and retain the same modules, top and observable behavior through CLI and MCP.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.9`
+  Status: `pending`
+  Goal: `Allow gate primitives.`
+  Acceptance: `Emit supported primitives with legal scalar terminals or lane splits and verify the corresponding Boolean truth tables.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.10`
+  Status: `pending`
+  Goal: `Allow no-port modules.`
+  Acceptance: `Define how a no-port module participates in a normal DUT artifact and verify its selected spelling and elaboration.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.11`
+  Status: `pending`
+  Goal: `Allow defparam overrides.`
+  Acceptance: `Emit a valid instance path and parameter binding and compare elaborated values with direct overrides through the supported tool plans.`
   Verification: `pending`
   Commit: `pending`
 
@@ -878,7 +956,17 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4.6.1.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2` | `done` | All generated cases infer the expected ports and independent byte enables. |
 | 4.6.2 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1` | `done` | The census counts forms per module, and the current book records emitted spellings. |
 | 4.6.2.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2` | `done` | All three CLI-generated modules pass the independent reference in both simulators. |
-| 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
+| 5 | `CAPABILITY-BREADTH-EXPANSION.7e.1` | `done` | DUT generate-if and generate-case output assignments match direct assignments through the supported entry points. |
+| 5.1 | `CAPABILITY-BREADTH-EXPANSION.7e.2` | `pending` | Emit inline genvar declarations. |
+| 5.2 | `CAPABILITY-BREADTH-EXPANSION.7e.3` | `pending` | Emit bare generate constructs. |
+| 5.3 | `CAPABILITY-BREADTH-EXPANSION.7e.4` | `pending` | Emit positional parameter overrides. |
+| 5.4 | `CAPABILITY-BREADTH-EXPANSION.7e.5` | `pending` | Emit non-ANSI port declarations. |
+| 5.5 | `CAPABILITY-BREADTH-EXPANSION.7e.6` | `pending` | Emit implicit, wildcard and positional connections. |
+| 5.6 | `CAPABILITY-BREADTH-EXPANSION.7e.7` | `pending` | Emit instance arrays. |
+| 5.7 | `CAPABILITY-BREADTH-EXPANSION.7e.8` | `pending` | Emit several modules in one file. |
+| 5.8 | `CAPABILITY-BREADTH-EXPANSION.7e.9` | `pending` | Emit gate primitives. |
+| 5.9 | `CAPABILITY-BREADTH-EXPANSION.7e.10` | `pending` | Emit no-port modules. |
+| 5.10 | `CAPABILITY-BREADTH-EXPANSION.7e.11` | `pending` | Emit defparam overrides. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
 | 8 | `CAPABILITY-BREADTH-EXPANSION.7h` | `pending` | No system function appears today. |
@@ -1076,6 +1164,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.1` | Both selector values, six CLI/config/MCP cases, Icarus traces, flipped selector, Verilator lint, both synthesis plans and Yosys equivalence. | Selected arms return the direct values in every case. The flipped selector differs, and the census sees only the requested generate form. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2` | Three untouched CLI outputs against the same 256-pattern reference in Icarus and Verilator, A-priority control and default authored fixture. | Both simulators agree on timing and final stored data. The changed collision priority fails at pattern 4, and the authored mode still passes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1` | Census self-test, combined legacy RTL, both nine-case generated matrices and historical render. | Distinct legacy modules no longer alias their memory IDs. Each generated matrix contains three occurrences of each form. The historical report matches byte for byte. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2` | Yosys inference on both nine-case matrices, transparent read and aliased byte controls, disabled-tool control and checkpoint resume. | Every inferred form matches its timing and port counts. All byte-masked memories retain three groups and resume regenerates the inference record. |
@@ -1155,6 +1244,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.1` | `CAPABILITY-BREADTH-EXPANSION.7e.1 — emit DUT output generate forms` | Selects original output assignments in named generate-if and generate-case arms. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2` | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2 — test generated memory behavior` | Runs the emitted forms against the shared independent word model. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1` | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.1 — count local memory spellings` | Scopes memory spelling counts to a declaring module and records the measured inventory. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2` | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2 — verify inferred memory ports` | Uses actual Yosys cell data to check the selected memory form. |

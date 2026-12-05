@@ -28366,3 +28366,9 @@ The memory reference now binds all three generated DUTs by named ports.
 The generated reset input is tied inactive. This lets the same model
 check timing and data across initialization, 256 control patterns and
 a final read of every address, using the original CLI-emitted files.
+
+The output generate form projects the final continuous assignments into
+one elaboration region. The number of driven outputs selects the arm, so
+the projection needs no RNG draws. The original drivers stay in the
+selected arm, and a zero assignment in the other arm makes wrong
+elaboration visible during comparison.

@@ -541,6 +541,41 @@ glance — a module header full of `and_0…and_12; mux_0…mux_3;
 flop_0…flop_9` tells you the shape of the logic without further
 inspection.
 
+### Elaboration of output assignments
+
+`--output-generate-form if` uses named `if` and `else` generate arms.
+`--output-generate-form case` uses a `case` generate with a `1'b1` arm
+and a default arm. The module declares `ANVIL_OUTPUT_SELECT` as a local
+constant. An even number of driven outputs selects the true arm, and an
+odd number selects the other arm. The selected arm uses the original IR
+drivers. The unselected arm assigns zero.
+
+For example, one driven output selects the default case arm.
+
+```systemverilog
+localparam logic ANVIL_OUTPUT_SELECT = 1'b0;
+generate
+    case (ANVIL_OUTPUT_SELECT)
+        1'b1: begin : g_outputs_true
+            assign result = '0;
+        end
+        default: begin : g_outputs_false
+            assign result = result_node;
+        end
+    endcase
+endgenerate
+```
+
+Both forms apply to leaf and hierarchical DUT modules. Connection bindings
+and internal logic retain their module scope. The `direct` form drives
+outputs at module scope.
+
+At seed 42, both forms passed the same Icarus input vectors as their
+direct controls for one-output and two-output flat modules and a
+three-module design. Verilator lint and both Yosys synthesis plans passed
+all six comparisons. Yosys proved each elaborated result equivalent to
+its direct control.
+
 ## Extensions beyond the core scalar IR
 
 The core IR is deliberately minimal — typed scalar vectors plus

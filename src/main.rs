@@ -1,6 +1,6 @@
 use anvil::config::{
     ConstructionStrategy, CountRange, FactorizationLevel, HierarchyChildSourceMode, IdentityMode,
-    MemoryForm, SvVersion,
+    MemoryForm, OutputGenerateForm, SvVersion,
 };
 use anvil::downstream::{AcceptanceTool, ValidateOptions, YosysMode};
 use anvil::umbrella::{ArtifactLane, FrontendLane, MicrodesignLane};
@@ -607,6 +607,9 @@ struct Cli {
     /// Form to emit when --memory-prob selects a memory leaf.
     #[arg(long, value_enum)]
     memory_form: Option<MemoryForm>,
+    /// Emit DUT output assignments directly or in a generate-if or generate-case region.
+    #[arg(long, value_enum)]
+    output_generate_form: Option<OutputGenerateForm>,
     /// Per-module probability of a generated-encoding FSM block (Phase 6).
     #[arg(long)]
     fsm_prob: Option<f64>,
@@ -1236,6 +1239,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         aggregate_array_prob: cli.aggregate_array_prob,
         memory_prob: cli.memory_prob,
         memory_form: cli.memory_form,
+        output_generate_form: cli.output_generate_form,
         fsm_prob: cli.fsm_prob,
         fsm_mealy_prob: cli.fsm_mealy_prob,
         multi_clock_prob: cli.multi_clock_prob,

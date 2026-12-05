@@ -177,6 +177,8 @@ pub struct Module {
     pub name: String,
     pub inputs: Vec<Port>,
     pub outputs: Vec<Port>,
+    /// Elaboration projection for the output assignments.
+    pub(crate) output_generate_form: crate::config::OutputGenerateForm,
     pub clock: Option<PortId>,
     /// Clock inputs whose domains sample on the falling edge. All other
     /// declared clocks use the rising edge.

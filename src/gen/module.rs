@@ -396,6 +396,7 @@ pub(super) fn generate_leaf_module_with_interface_profile(
     interface_profile: Option<&ModuleInterfaceProfile>,
 ) -> Module {
     let mut m = build_leaf_module_dispatch(g, index, interface_profile);
+    m.output_generate_form = g.cfg.output_generate_form;
     g.drain_pending_rolls(&mut m);
     m
 }

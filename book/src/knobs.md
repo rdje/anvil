@@ -1679,6 +1679,10 @@ that set is exactly the drift this section just paid for.
   addresses, write enables and byte masks are exposed through parents.
   [Per-form metrics](api-introspection.md#retained-memory-forms-schema-140)
   report the retained blocks.
+- `output_generate_form` (`--output-generate-form`, default `direct`) renders
+  the DUT output assignments at module scope or selects them in a
+  `generate if` or `generate case` region. The selector comes from the
+  number of driven outputs. See [the emitter contract](ir.md#elaboration-of-output-assignments).
 - `fsm_prob` (Phase 6, default `0.0`) — per-module probability that
   the single-module lane builds a rules-first **generated-encoding
   Moore FSM** block (encoding-derived `localparam` state constants

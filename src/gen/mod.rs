@@ -829,6 +829,9 @@ impl Generator {
             #[cfg(test)]
             self.check_design_ir("design case qualifiers", &design);
         }
+        for module in &mut design.modules {
+            module.output_generate_form = self.cfg.output_generate_form;
+        }
         design
     }
 }

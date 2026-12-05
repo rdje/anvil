@@ -5,7 +5,7 @@
 //! specified in the IR. Generated flops use active-low asynchronous reset.
 //! A memory's block has the clock and no reset.
 
-use crate::config::SvVersion;
+use crate::config::{OutputGenerateForm, SvVersion};
 use crate::ir::{
     AggregateGroup, AggregateKind, Design, Direction, Flop, ForFoldKind, GateOp, GuardedOp,
     InstanceId, MemKind, Module, Node, NodeId, Port, PortId, PowerExponent, ResetKind, SignedOp,
@@ -1101,12 +1101,7 @@ fn to_sv_with_modules(
         }
     }
 
-    // Output port assigns.
-    for (port_id, node_id) in &m.drives {
-        let out_port = m.outputs.iter().find(|p| p.id == *port_id).unwrap();
-        let rhs = node_ref(*node_id, m, &names);
-        writeln!(out, "    assign {} = {};", out_port.name, rhs).unwrap();
-    }
+    emit_output_drives(&mut out, m, &names);
 
     // Phase 5b: drive each grouped output's internal `logic` onto the
     // aggregate port field at the boundary. No-op when default-off.
@@ -1128,6 +1123,71 @@ fn to_sv_with_modules(
 
     writeln!(out, "endmodule").unwrap();
     out
+}
+
+fn emit_output_drives(out: &mut String, m: &Module, names: &[Option<String>]) {
+    let form = m.output_generate_form;
+    if form == OutputGenerateForm::Direct {
+        emit_output_assignments(out, m, names, "    ", true);
+        return;
+    }
+    if m.drives.is_empty() {
+        return;
+    }
+
+    // Both selector values occur across ordinary modules. The selected arm
+    // uses the original IR bindings, regardless of which region is chosen.
+    let selected = m.drives.len().is_multiple_of(2);
+    writeln!(
+        out,
+        "    localparam logic ANVIL_OUTPUT_SELECT = 1'b{};",
+        u8::from(selected)
+    )
+    .unwrap();
+    writeln!(out, "    generate").unwrap();
+    match form {
+        OutputGenerateForm::If => {
+            writeln!(
+                out,
+                "        if (ANVIL_OUTPUT_SELECT) begin : g_outputs_true"
+            )
+            .unwrap();
+            emit_output_assignments(out, m, names, "            ", selected);
+            writeln!(out, "        end else begin : g_outputs_false").unwrap();
+            emit_output_assignments(out, m, names, "            ", !selected);
+            writeln!(out, "        end").unwrap();
+        }
+        OutputGenerateForm::Case => {
+            writeln!(out, "        case (ANVIL_OUTPUT_SELECT)").unwrap();
+            writeln!(out, "            1'b1: begin : g_outputs_true").unwrap();
+            emit_output_assignments(out, m, names, "                ", selected);
+            writeln!(out, "            end").unwrap();
+            writeln!(out, "            default: begin : g_outputs_false").unwrap();
+            emit_output_assignments(out, m, names, "                ", !selected);
+            writeln!(out, "            end").unwrap();
+            writeln!(out, "        endcase").unwrap();
+        }
+        OutputGenerateForm::Direct => unreachable!(),
+    }
+    writeln!(out, "    endgenerate").unwrap();
+}
+
+fn emit_output_assignments(
+    out: &mut String,
+    m: &Module,
+    names: &[Option<String>],
+    indent: &str,
+    use_original_drives: bool,
+) {
+    for (port_id, node_id) in &m.drives {
+        let out_port = m.outputs.iter().find(|port| port.id == *port_id).unwrap();
+        let rhs = if use_original_drives {
+            node_ref(*node_id, m, names)
+        } else {
+            "'0".into()
+        };
+        writeln!(out, "{indent}assign {} = {rhs};", out_port.name).unwrap();
+    }
 }
 
 fn clock_edge(m: &Module, clock: crate::ir::PortId) -> &'static str {
@@ -2721,6 +2781,31 @@ mod tests {
         child.nodes.push(Node::PrimaryInput { port: 0, width: 8 });
         child.drives.push((1, 0));
         child
+    }
+
+    #[test]
+    fn output_generate_forms_select_the_original_driver_in_both_arms() {
+        for (form, region) in [
+            (OutputGenerateForm::If, "if (ANVIL_OUTPUT_SELECT)"),
+            (OutputGenerateForm::Case, "case (ANVIL_OUTPUT_SELECT)"),
+        ] {
+            let mut module = comb_child("dut");
+            module.output_generate_form = form;
+            for selected in [false, true] {
+                if selected {
+                    module.outputs.push(port(2, "second", 8, Direction::Out));
+                    module.drives.push((2, 0));
+                }
+                let sv = to_sv(&module);
+                assert!(sv.contains(region));
+                assert!(sv.contains(&format!("ANVIL_OUTPUT_SELECT = 1'b{};", u8::from(selected))));
+                let (_, branches) = sv.split_once("g_outputs_true").unwrap();
+                let (yes, no) = branches.split_once("g_outputs_false").unwrap();
+                let (chosen, other) = if selected { (yes, no) } else { (no, yes) };
+                assert!(chosen.contains("assign o = a;"));
+                assert!(other.contains("assign o = '0;"));
+            }
+        }
     }
 
     fn seq_child(name: &str) -> Module {

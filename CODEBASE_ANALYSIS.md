@@ -2888,6 +2888,8 @@ In code (constructors / generator):
   when several modules share one file and reuse a memory identifier.
 - The memory behavior fixture can bind the three CLI-generated modules
   by name and check all of them against the same independent word model.
+- The DUT emitter can place final output assignments in a generate-if or
+  generate-case region. A local constant selects the original drives.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its
