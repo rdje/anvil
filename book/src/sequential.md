@@ -64,9 +64,8 @@ the reset kind of each flop in a generated artifact. The
 hierarchical design, each emitted module definition contributes its count
 once.
 
-Active-high reset is the next flop form. Its task slices cover the declared
-reset port, emitted reset logic, simulator stimulus, and generation controls.
-The current generator uses active-low reset for both supported reset kinds.
+The Rust IR also accepts [active-high reset declarations](ir.md). The DUT
+generator currently selects active-low reset for both supported reset kinds.
 
 Run the focused tool matrix to check that each construction strategy can
 produce the form and that the enabled tools accept it. The report requires
@@ -320,9 +319,8 @@ module mod_42_0007 (
 In this K=1 shape, every flop uses `clk` (posedge) and `rst_n`
 (async, active-low). Reset value is chosen per flop, biased toward 0.
 For K=N multi-clock modules, each flop's domain tag selects one of the
-declared `(clk_X, rst_n_X)` pairs. There is no per-flop reset polarity
-choice or mixed-edge flop choice — see "Synchronous-design discipline"
-above.
+declared clock and reset pairs. All flops sharing a reset port use the
+same assertion level. The clock edge is rising for all flops.
 
 (Flop names are `flop_<id>` per Rule 12; the D-driving wire is a
 gate named `<kind>_<N>` — `add_3` above stands in for whatever op

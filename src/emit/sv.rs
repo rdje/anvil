@@ -935,12 +935,14 @@ fn to_sv_with_modules(
 
     // Phase 6 (PHASE-6-ADVANCED-MOTIFS.3.2a): generated-encoding Moore
     // FSM blocks — the `.3.1`-probed-clean template (encoding-derived
-    // `localparam` state constants + an async-low-reset state register
+    // `localparam` state constants + an asynchronous-reset state register
     // + an `always_comb` next-state `case` selected by `sel` + an
     // `always_comb` Moore output `case`). Empty `m.fsms` → nothing.
     if !m.fsms.is_empty() {
         let clk = port_name(m, m.clock.expect("fsm requires a clock"));
-        let rst = port_name(m, m.reset.expect("fsm requires a reset"));
+        let reset = m.reset.expect("fsm requires a reset");
+        let rst = port_name(m, reset);
+        let (reset_edge, negate_reset) = reset_edge_and_negation(m, reset);
         for fsm in &m.fsms {
             let sw = fsm.encoding.state_width(fsm.num_states);
             let st = fsm_state_name(fsm.id);
@@ -985,14 +987,18 @@ fn to_sv_with_modules(
             writeln!(out, "        endcase").unwrap();
             writeln!(out, "    end").unwrap();
 
-            // State register (async-low reset to state 0).
+            // State register (asynchronous reset to state 0).
             writeln!(
                 out,
-                "    always_ff @(posedge {} or negedge {}) begin",
-                clk, rst
+                "    always_ff @(posedge {clk} or {reset_edge} {rst}) begin"
             )
             .unwrap();
-            writeln!(out, "        if (!{}) {} <= {};", rst, st, sname(0)).unwrap();
+            writeln!(
+                out,
+                "        if ({negate_reset}{rst}) {st} <= {};",
+                sname(0)
+            )
+            .unwrap();
             writeln!(out, "        else {} <= {};", st, nx).unwrap();
             writeln!(out, "    end").unwrap();
 
@@ -1075,6 +1081,14 @@ fn to_sv_with_modules(
     out
 }
 
+fn reset_edge_and_negation(m: &Module, reset: crate::ir::PortId) -> (&'static str, &'static str) {
+    if m.reset_is_active_high(reset) {
+        ("posedge", "")
+    } else {
+        ("negedge", "!")
+    }
+}
+
 fn emit_flop_groups(out: &mut String, m: &Module, names: &[Option<String>]) {
     if !m.has_local_flops() {
         return;
@@ -1085,7 +1099,10 @@ fn emit_flop_groups(out: &mut String, m: &Module, names: &[Option<String>]) {
             continue;
         };
         let clk = port_name(m, clock);
-        let rst = reset.map(|port| port_name(m, port));
+        let rst = reset.map(|port| {
+            let (edge, negate) = reset_edge_and_negation(m, port);
+            (port_name(m, port), edge, negate)
+        });
         let mut async_flops = Vec::<&Flop>::new();
         let mut sync_flops = Vec::new();
         let mut resetless_flops = Vec::new();
@@ -1107,23 +1124,23 @@ fn emit_flop_groups(out: &mut String, m: &Module, names: &[Option<String>]) {
             if flops.is_empty() {
                 continue;
             }
-            let reset_name = match kind {
+            let reset_signal = match kind {
                 ResetKind::None => None,
                 ResetKind::Async | ResetKind::Sync => {
-                    let Some(reset_name) = rst.as_deref() else {
+                    let Some(reset_signal) = &rst else {
                         continue;
                     };
-                    Some(reset_name)
+                    Some(reset_signal)
                 }
             };
             write!(out, "    always_ff @(posedge {clk}").unwrap();
-            if let (ResetKind::Async, Some(rst)) = (kind, reset_name) {
-                write!(out, " or negedge {rst}").unwrap();
+            if let (ResetKind::Async, Some((rst, edge, _))) = (kind, reset_signal) {
+                write!(out, " or {edge} {rst}").unwrap();
             }
             writeln!(out, ") begin").unwrap();
 
-            let indent = if let Some(rst) = reset_name {
-                writeln!(out, "        if (!{rst}) begin").unwrap();
+            let indent = if let Some((rst, _, negate)) = reset_signal {
+                writeln!(out, "        if ({negate}{rst}) begin").unwrap();
                 for flop in &flops {
                     writeln!(
                         out,
@@ -1144,7 +1161,7 @@ fn emit_flop_groups(out: &mut String, m: &Module, names: &[Option<String>]) {
                 let d_ref = node_ref(d_id, m, names);
                 writeln!(out, "{indent}{} <= {d_ref};", flop_name(flop.id)).unwrap();
             }
-            if reset_name.is_some() {
+            if reset_signal.is_some() {
                 writeln!(out, "        end").unwrap();
             }
             writeln!(out, "    end").unwrap();
@@ -3640,6 +3657,17 @@ mod tests {
             sv.contains("flop_1 <= i_b;"),
             "flop 1 active-clock assignment missing"
         );
+
+        m.inputs[3].name = "reset_b".into();
+        m.active_high_reset_ports.insert(3);
+        crate::ir::validate::validate(&m).expect("mixed domain reset polarities must validate");
+        let sv = to_sv(&m);
+        assert!(sv.contains("@(posedge clk_a or negedge rst_n_a) begin\n        if (!rst_n_a)"));
+        assert!(sv.contains("@(posedge clk_b or posedge reset_b) begin\n        if (reset_b)"));
+        m.flops[1].reset_kind = ResetKind::Sync;
+        let sv = to_sv(&m);
+        assert!(sv.contains("@(posedge clk_b) begin\n        if (reset_b)"));
+        assert!(!sv.contains("or posedge reset_b"));
     }
 
     #[test]

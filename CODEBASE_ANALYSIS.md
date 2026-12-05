@@ -84,6 +84,13 @@ The current architecture is well matched to ANVIL's direction:
 - explicit knob/control plumbing in `config.rs`; and
 - a deliberately dumb SV emitter in `emit/sv.rs`.
 
+The IR stores reset polarity by input port. Flop blocks and FSMs use that
+declaration, and the validator checks the role, direction and width of
+each marked input. Sequential module comparison checks reset bindings and
+polarity before establishing the reset base case. Hierarchical known-bit
+analysis requires a parent reset that asserts at the same level as the
+child's reset.
+
 That is the right base for a random by-construction, signoff-grade
 synthesizable RTL generator. In this terminology, Verilator and Yosys
 are validation tools used by this repository to check generated HDL

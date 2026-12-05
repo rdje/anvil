@@ -991,6 +991,32 @@ mod tests {
     }
 
     #[test]
+    fn module_dedup_keeps_distinct_reset_behavior() {
+        let low = delay2_leaf("leaf_a", false);
+        let mut high = delay2_leaf("leaf_b", false);
+        high.active_high_reset_ports.insert(high.reset.unwrap());
+        let mut sync = low.clone();
+        sync.name = "leaf_sync".into();
+        sync.flops[0].reset_kind = crate::ir::ResetKind::Sync;
+        let mut reset_one = low.clone();
+        reset_one.name = "leaf_reset_one".into();
+        reset_one.flops[0].reset_val = 1;
+        let mut design = Design {
+            top: "top".into(),
+            modules: vec![
+                low,
+                high,
+                sync,
+                reset_one,
+                stateful_delay_top("leaf_a", "leaf_b"),
+            ],
+        };
+
+        assert_eq!(dedup_modules(&mut design), 0);
+        assert_eq!(dedup_sequential_modules(&mut design), 0);
+    }
+
+    #[test]
     fn sequential_proof_metric_counts_then_collapses_pair() {
         use crate::metrics::compute_design;
         let leaf_a = delay2_leaf("leaf_a", false);

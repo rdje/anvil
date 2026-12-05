@@ -3533,6 +3533,35 @@ pub(crate) fn canonical_module_signature(module: &Module) -> u64 {
             h = fnv1a_64_u32(h, *node_id);
         }
     }
+    // Keep established signatures for the implicit active-low asynchronous
+    // form with zero reset values. Other forms carry their control details.
+    if !module.clock_domains.is_empty()
+        || !module.active_high_reset_ports.is_empty()
+        || module
+            .flops
+            .iter()
+            .any(|flop| flop.reset_kind != ResetKind::Async || flop.reset_val != 0)
+    {
+        h = fnv1a_64_extend(h, b"sequential controls");
+        h = fnv1a_64_u64(h, module.clock.map_or(u64::MAX, u64::from));
+        h = fnv1a_64_u64(h, module.reset.map_or(u64::MAX, u64::from));
+        h = fnv1a_64_u64(h, module.clock_domains.len() as u64);
+        for domain in &module.clock_domains {
+            h = fnv1a_64_u32(h, domain.clk);
+            h = fnv1a_64_u32(h, domain.rst_n);
+        }
+        h = fnv1a_64_u64(h, module.active_high_reset_ports.len() as u64);
+        for &port in &module.active_high_reset_ports {
+            h = fnv1a_64_u32(h, port);
+        }
+        for flop in &module.flops {
+            h = fnv1a_64_u32(h, module.flop_domain(flop.id));
+            h = fnv1a_64_u32(h, flop.reset_kind as u32);
+            if flop.reset_kind != ResetKind::None {
+                h = fnv1a_64_extend(h, &flop.reset_val.to_le_bytes());
+            }
+        }
+    }
     h
 }
 

@@ -24,6 +24,7 @@ pub struct Module {
     pub outputs: Vec<Port>,
     pub clock:   Option<PortId>,
     pub reset:   Option<PortId>,
+    pub active_high_reset_ports: BTreeSet<PortId>,
     pub nodes:   Vec<Node>,                // arena of internal signals
     pub flops:   Vec<Flop>,
     pub instances: Vec<Instance>,
@@ -139,7 +140,8 @@ pub struct Flop {
 }
 ```
 
-The emitter groups caller-built flops by clock domain and reset kind.
+The emitter groups caller-built flops by clock domain and reset kind. The
+table uses the default active-low reset input, `rst_n`.
 
 | Reset kind | `always_ff` event | Behavior |
 | --- | --- | --- |
@@ -147,12 +149,22 @@ The emitter groups caller-built flops by clock domain and reset kind.
 | `Sync` | `posedge clk` | Check `rst_n` on the rising clock edge. |
 | `None` | `posedge clk` | Sample the D input on each rising clock edge. |
 
+To declare an active-high reset, insert its `PortId` into
+`Module.active_high_reset_ports`. Declare the reset as `Module.reset` for
+the implicit domain or use the existing `ClockDomain.rst_n` field for an
+explicit domain. The input name is independent of the declaration. For
+example, a port named `reset` declared active-high emits
+`always_ff @(posedge clk or posedge reset)` and `if (reset)` for an
+asynchronous flop. A synchronous flop uses `posedge clk` and the same
+condition. FSMs use the polarity of `Module.reset` for their state register.
+
 A module with only resetless flops can set `Module.clock` and leave
 `Module.reset` unset when it uses one implicit domain.
 
 Run `anvil::ir::validate::validate` on a caller-built module before emission.
 It checks each flop's domain index and requires a one-bit clock input for
 that domain. `Async` and `Sync` flops also require a one-bit reset input.
+Each active-high declaration must name a declared one-bit reset input.
 `validate_design` applies the same checks to each module in a hierarchy.
 
 The hierarchy slice is intentionally narrow, but it is no longer just

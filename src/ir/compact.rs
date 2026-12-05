@@ -1633,7 +1633,8 @@ fn build_combined_module(a: &Module, b: &Module) -> Module {
 ///
 /// 1. **Interface base case.** Identical input & output ports by
 ///    `(PortId, width)` (so an instance rewrite preserves every parent-side
-///    binding). Both modules must be [`sequential_leaf_eligible`], and the
+///    binding), matching clock and reset bindings, and the same reset
+///    polarity. Both modules must be [`sequential_leaf_eligible`], and the
 ///    combined flop count within [`N_BISIM_MODULE_FLOPS`].
 /// 2. **State correspondence.** Materialize the combined module (A's and B's
 ///    primary inputs unified by `(PortId, width)`) and run the coarsest stable
@@ -1656,7 +1657,12 @@ pub(crate) fn modules_sequentially_equivalent(a: &Module, b: &Module) -> bool {
     if a.flops.len() + b.flops.len() > N_BISIM_MODULE_FLOPS {
         return false;
     }
-    if module_port_key(a) != module_port_key(b) {
+    if module_port_key(a) != module_port_key(b) || a.clock != b.clock || a.reset != b.reset {
+        return false;
+    }
+    if a.reset
+        .is_some_and(|port| a.reset_is_active_high(port) != b.reset_is_active_high(port))
+    {
         return false;
     }
 
@@ -3389,6 +3395,17 @@ mod tests {
             !modules_sequentially_equivalent(&a, &c),
             "one-cycle and two-cycle delays differ for some input sequence"
         );
+    }
+
+    #[test]
+    fn modules_sequentially_equivalent_compares_reset_polarity() {
+        let mut a = delay2_leaf("delay_a", false, ResetKind::Async);
+        let mut b = delay2_leaf("delay_b", true, ResetKind::Async);
+        a.active_high_reset_ports.insert(a.reset.unwrap());
+        assert!(!modules_sequentially_equivalent(&a, &b));
+        assert!(!modules_sequentially_equivalent(&b, &a));
+        b.active_high_reset_ports.insert(b.reset.unwrap());
+        assert!(modules_sequentially_equivalent(&a, &b));
     }
 
     #[test]
@@ -5271,10 +5288,26 @@ mod tests {
         // child's own view: nothing about it is fixed, since its input is free.
         assert!(!is_constant(&child, low, &flop_facts(&child)));
         let rows = [
-            ("masked", true, false, true, true),
-            ("free", false, false, true, false),
-            ("parameterized", true, true, true, false),
-            ("reset from elsewhere", true, false, false, false),
+            ("masked", true, false, true, (false, false), true),
+            ("free", false, false, true, (false, false), false),
+            ("parameterized", true, true, true, (false, false), false),
+            (
+                "reset from elsewhere",
+                true,
+                false,
+                false,
+                (false, false),
+                false,
+            ),
+            ("opposite reset", true, false, true, (true, false), false),
+            (
+                "shared active-high reset",
+                true,
+                false,
+                true,
+                (true, true),
+                true,
+            ),
         ];
         // Two instances of one child, one masked and one free: what is known about the first
         // must not be reused for the second, whichever is read first.
@@ -5337,8 +5370,15 @@ mod tests {
                 assert!(is_constant_under(&parent, masked, &facts, &hierarchy));
             }
         }
-        for (name, masked, params, parent_reset, expected) in rows {
-            let (parent, direct, held) = build(masked, params, parent_reset);
+        for (name, masked, params, parent_reset, (parent_high, child_high), expected) in rows {
+            let (mut parent, direct, held) = build(masked, params, parent_reset);
+            let mut child = child.clone();
+            if parent_high {
+                parent.active_high_reset_ports.insert(parent.reset.unwrap());
+            }
+            if child_high {
+                child.active_high_reset_ports.insert(child.reset.unwrap());
+            }
             let by_name: BTreeMap<&str, &Module> = [("child", &child), ("parent", &parent)]
                 .into_iter()
                 .collect();
@@ -7141,7 +7181,7 @@ mod tests {
 
     #[test]
     fn fsm_leaf_roundtrips_validate_and_emit() {
-        let m = fsm_leaf(4, crate::ir::FsmEncoding::Binary);
+        let mut m = fsm_leaf(4, crate::ir::FsmEncoding::Binary);
         validate(&m).expect("fsm leaf must validate");
         let sv = crate::emit::to_sv(&m);
         // Binary, 4 states → 2-bit state register.
@@ -7175,6 +7215,12 @@ mod tests {
         );
         // clk/rst_n exposed (an FSM is sequential state).
         assert!(sv.contains("clk") && sv.contains("rst_n"));
+
+        m.active_high_reset_ports.insert(m.reset.unwrap());
+        validate(&m).expect("active-high FSM reset must validate");
+        let sv = crate::emit::to_sv(&m);
+        assert!(sv.contains("@(posedge clk or posedge rst_n) begin"));
+        assert!(sv.contains("if (rst_n) fsm_state_0 <= FSM0_S0;"));
     }
 
     #[test]

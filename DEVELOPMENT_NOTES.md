@@ -28014,3 +28014,11 @@ normal builder finishes a transformation. Checking state sharing after
 compaction agrees with the arena contract. Sharing redirects all live users
 first, and compaction drops the retired nodes. Directed semantic tests still
 own value preservation and rare sharing cases.
+
+On 2026-12-05, `CAPABILITY-BREADTH-EXPANSION.7a.3.1` put reset polarity
+on the module's reset port IDs. The domain table and instance port bindings
+retain their original shape. Reset assertion is a premise for sequential
+module equivalence and child constant proofs, so those checks compare
+polarity before using reset values. The structural signature records
+alternate reset kinds and values because equal D cones can behave
+differently during reset. Existing default signatures stay stable.

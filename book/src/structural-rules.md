@@ -268,8 +268,8 @@ flop.
 and keeps generated modules within the scope that synthesis and
 formal tools handle without additional configuration.
 
-**Where enforced:** the IR has no field for arbitrary per-flop clock
-expressions or reset polarity. `Module.clock_domains` declares the
+**Where enforced:** `Module.active_high_reset_ports` records the assertion
+level of each marked reset input. `Module.clock_domains` declares the
 multi-clock domain table, `Module.flop_domains` tags flops by domain
 index (defaulting to 0 for the K=1 special case). `build_flop_leaf`
 selects `ResetKind::Sync` using `flop_sync_reset_prob` and otherwise

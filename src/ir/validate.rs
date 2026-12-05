@@ -77,6 +77,8 @@ pub enum ValidateError {
         role: &'static str,
         port: PortId,
     },
+    #[error("active-high reset port {port} must be a declared one-bit reset input")]
+    InvalidActiveHighResetPort { port: PortId },
     #[error("flop {flop} field `{field}` references undefined node {node}")]
     UndefinedFlopNode {
         flop: FlopId,
@@ -619,7 +621,13 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
         }
     }
 
-    validate_flop_controls(m)
+    validate_flop_controls(m)?;
+    for &port in &m.active_high_reset_ports {
+        if !m.declared_reset_ports().any(|reset| reset == port) || !is_one_bit_input(m, port) {
+            return Err(ValidateError::InvalidActiveHighResetPort { port });
+        }
+    }
+    Ok(())
 }
 
 fn validate_flop_controls(m: &Module) -> Result<(), ValidateError> {
@@ -657,10 +665,7 @@ fn validate_flop_control_port(
     port: Option<PortId>,
 ) -> Result<(), ValidateError> {
     let port = port.ok_or(ValidateError::MissingFlopControlPort { flop, domain, role })?;
-    if m.inputs
-        .iter()
-        .any(|input| input.id == port && input.width == 1 && input.dir == Direction::In)
-    {
+    if is_one_bit_input(m, port) {
         return Ok(());
     }
     Err(ValidateError::InvalidFlopControlPort {
@@ -669,6 +674,11 @@ fn validate_flop_control_port(
         role,
         port,
     })
+}
+
+fn is_one_bit_input(m: &Module, port: PortId) -> bool {
+    m.input_port(port)
+        .is_some_and(|input| input.width == 1 && input.dir == Direction::In)
 }
 
 pub fn validate_design(d: &Design) -> Result<(), DesignValidateError> {
@@ -1419,6 +1429,28 @@ mod tests {
                 domain: 0,
                 role: "reset",
             })
+        ));
+    }
+
+    #[test]
+    fn active_high_metadata_requires_a_declared_one_bit_reset_input() {
+        let mut m = flop_module();
+        m.active_high_reset_ports.insert(m.reset.unwrap());
+        validate(&m).expect("implicit active-high reset must validate");
+
+        let mut wrapper = empty_module();
+        let (port, _) = add_input(&mut wrapper, "control", 1);
+        wrapper.active_high_reset_ports.insert(port);
+        assert!(matches!(
+            validate(&wrapper),
+            Err(ValidateError::InvalidActiveHighResetPort { port: bad }) if bad == port
+        ));
+        wrapper.reset = Some(port);
+        validate(&wrapper).expect("a wrapper may declare its reset polarity");
+        wrapper.inputs[0].width = 2;
+        assert!(matches!(
+            validate(&wrapper),
+            Err(ValidateError::InvalidActiveHighResetPort { port: bad }) if bad == port
         ));
     }
 

@@ -297,11 +297,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.3 — scope declared reset polarity`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.3.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Represent and emit active-high reset on authored IR domains.`
   Acceptance: `Use optional per-reset-port polarity metadata while retaining the existing ClockDomain ports and active-low default. Check that declared polarities name valid reset inputs. Use the same metadata for reset conditions and async event controls, including FSM emission. Preserve canonical identity for default designs, and prevent an opposite reset polarity from comparing equal in sequential module proofs. Verify both polarities through the public validator and emitter.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Six focused tests cover mixed-polarity clock domains, asynchronous and synchronous emission, FSM reset, validation, sequential equivalence, structural deduplication and reset-aware child facts. Icarus observes off-edge assertion only on the asynchronous register, and the inverted-polarity control fails. Verilator accepts the authored RTL and testbench. A public deduplication fixture showed two distinct leaves incorrectly removed when reset kind or value differed. The corrected pass removes zero, and separate controls verify the polarity distinction. All six default-comparison RTL exports match 7109e007 (1,138,753 bytes), as do seed 44 mixed-reset RTL, multi-clock RTL and default introspection JSON. Nondefault control signatures now carry reset kinds, values and bindings. Pinned hygiene, pinned mdBook and live-doc containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.3.1 — declare and emit reset polarity`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.3.2`
   Status: `pending`
@@ -428,7 +428,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | --- | --- | --- | --- |
 | 1.1 | `CAPABILITY-BREADTH-EXPANSION.7a.1` | `done` | The default-off option reaches synchronous flops through the CLI and MCP. |
 | 1.2 | `CAPABILITY-BREADTH-EXPANSION.7a.2` | `done` | Schema 1.32 measures retained flops and the focused gate proves tool acceptance. |
-| 1.3.1 | `CAPABILITY-BREADTH-EXPANSION.7a.3.1` | `pending` | Carry optional per-port reset polarity through the public IR and emitter. |
+| 1.3.1 | `CAPABILITY-BREADTH-EXPANSION.7a.3.1` | `done` | The public validator, emitter and identity proofs use the same per-port reset polarity. |
 | 1.3.2 | `CAPABILITY-BREADTH-EXPANSION.7a.3.2` | `pending` | Use the declared polarity in downstream verification. |
 | 1.3.3 | `CAPABILITY-BREADTH-EXPANSION.7a.3.3` | `pending` | Expose the declared active-high form through the generator. |
 | 1.3.4 | `CAPABILITY-BREADTH-EXPANSION.7a.3.4` | `pending` | Count the active-high form and extend the focused gate. |
@@ -636,6 +636,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3.1` | Six focused fixtures, public Rust client with Icarus and Verilator, baseline structural deduplication, six RTL exports, and seed 44 comparisons. | Both reset kinds assert at the declared level. The asynchronous register responds off-edge. Structural dedup preserves the two distinct leaves previously removed. Existing comparison RTL and default introspection stay byte-identical. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3` | Domain ports, emitter reset sites, simulator stimulus and sequential proof boundaries. | Interface, verification and generation responsibilities are assigned to compatible slices. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.2` | Module and design introspection, MCP, paired Yosys inference, three live matrix units and simulator timing with a control. | All four enabled tool columns pass 3/0. Both simulators observe the expected reset timing, and the Icarus control flags a sync DUT that resets off-edge. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.1` | Generator and override checks, legacy CLI byte comparison, public MCP analysis, Icarus and pinned checks. | Default SV stays byte-identical. The positive and mixed cases emit the selected reset mode. |
@@ -660,6 +661,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.3.1` | `CAPABILITY-BREADTH-EXPANSION.7a.3.1 — declare and emit reset polarity` | Checks reset polarity in validation, emission and identity proofs. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.3` | `CAPABILITY-BREADTH-EXPANSION.7a.3 — scope declared reset polarity` | Starts with optional metadata on existing reset ports. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.2` | `CAPABILITY-BREADTH-EXPANSION.7a.2 — count and gate sync resets` | Counts retained flops and gates the form across three strategies. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.1` | `CAPABILITY-BREADTH-EXPANSION.7a.1 — generate synchronous resets` | Adds a default-off probability and reuses the supported reset kind. |

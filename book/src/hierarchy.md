@@ -807,7 +807,10 @@ adding per-module canonical signatures
 node sequence, drive structure, flop structure, and instance interfaces
 but intentionally excludes `instance.module` / `instance.name`, so
 structurally-identical Modules with distinctly-named children share a
-signature. The new focus scenario
+signature. Explicit domains and alternate reset forms include their
+control bindings, reset kind, reset value, and assertion level in the
+hash. The default implicit active-low asynchronous form with a zero
+reset value keeps its established signature. The earlier focus scenario
 `phase4_recur_d2_canonical_module_signatures` per construction strategy
 anchors the instrumentation in the matrix.
 

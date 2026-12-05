@@ -152,7 +152,7 @@ pub struct ModuleInterfaceProfile {
 
 /// One clock domain in a multi-clock module
 /// (`MULTI-CLOCK-CDC.2`). Each domain carries its own clk port,
-/// active-low reset port, and a human-readable name (e.g.,
+/// reset port and a human-readable name (e.g.,
 /// `"default"`, `"clk_a"`, `"clk_b"`). The single-clock K=1
 /// case is the implicit default — `Module.clock_domains` empty +
 /// `Module.clock`/`reset` populated yields byte-identical
@@ -163,6 +163,7 @@ pub struct ModuleInterfaceProfile {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ClockDomain {
     pub clk: PortId,
+    /// Reset port ID. Its assertion polarity is declared on the module.
     pub rst_n: PortId,
     pub name: String,
 }
@@ -176,6 +177,9 @@ pub struct Module {
     pub outputs: Vec<Port>,
     pub clock: Option<PortId>,
     pub reset: Option<PortId>,
+    /// Reset inputs asserted at logic 1. All other declared resets are
+    /// active-low. A port shared by multiple domains has one polarity.
+    pub active_high_reset_ports: BTreeSet<PortId>,
     /// `MULTI-CLOCK-CDC.2` — declared clock domains. Empty (the
     /// default) means K=1 single-clock — the existing
     /// `Module.clock`/`reset` slots are authoritative and the
@@ -650,6 +654,17 @@ impl Module {
         *self.flop_domains.get(&flop_id).unwrap_or(&0)
     }
 
+    /// Whether this reset port is asserted at logic 1.
+    pub fn reset_is_active_high(&self, port: PortId) -> bool {
+        self.active_high_reset_ports.contains(&port)
+    }
+
+    pub(crate) fn declared_reset_ports(&self) -> impl Iterator<Item = PortId> + '_ {
+        self.reset
+            .into_iter()
+            .chain(self.clock_domains.iter().map(|domain| domain.rst_n))
+    }
+
     /// Clock and reset port IDs in flop-domain order. An implicit domain
     /// occupies index 0 even when a required port is missing.
     pub(crate) fn flop_clock_domain_ports(
@@ -665,7 +680,7 @@ impl Module {
             )
     }
 
-    /// `MULTI-CLOCK-CDC.2` — clock domains with reset metadata.
+    /// `MULTI-CLOCK-CDC.2` — clock domain port pairs.
     /// When `clock_domains` is non-empty it is authoritative
     /// (K≥1 multi-clock path). When empty (the K=1 default),
     /// synthesises a single `ClockDomain { clk, rst_n, name:

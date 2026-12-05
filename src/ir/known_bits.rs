@@ -342,14 +342,16 @@ fn instance_output_known(
     let Some(child) = hierarchy.modules.get(inst.module.as_str()) else {
         return KnownBits::UNKNOWN;
     };
-    // The child's reset must be its parent's, or its flops start somewhere else.
-    let is_reset = |node: NodeId| match &m.nodes[node as usize] {
-        Node::PrimaryInput { port, .. } => m.reset == Some(*port),
-        _ => false,
-    };
-    if let Some(reset) = child.reset {
+    // Each child reset needs a parent reset that asserts at the same level.
+    for reset in child.declared_reset_ports() {
         let bound = inst.inputs.iter().find(|(p, _)| *p == reset);
-        if !bound.is_some_and(|(_, node)| is_reset(*node)) {
+        if !bound.is_some_and(|(_, node)| match &m.nodes[*node as usize] {
+            Node::PrimaryInput { port, .. } => {
+                m.declared_reset_ports().any(|reset| reset == *port)
+                    && m.reset_is_active_high(*port) == child.reset_is_active_high(reset)
+            }
+            _ => false,
+        }) {
             return KnownBits::UNKNOWN;
         }
     }
