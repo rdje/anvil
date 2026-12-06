@@ -156,11 +156,11 @@ details. The local installation trials use that matrix to select their setup.
   Children: `AGENT-APP-INTEGRATION.10.1`, `AGENT-APP-INTEGRATION.10.2`
 
 - ID: `AGENT-APP-INTEGRATION.10.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Return validator output already read when an inherited pipe stays open.`
   Acceptance: `Use a harmless shell fixture that writes to both streams and leaves an inherited pipe open. Verify the caller receives the available text within the existing wait bound and that successful and failed ordinary commands keep their output.`
-  Verification: `Opened 2026-12-06. In the restricted .9 run, run_tool_reports_a_hang_as_a_timeout_and_keeps_its_log returned a timeout with an empty stdout log after the child had written partial. The collector sends its buffer only at end of file; an inherited writer prevents end of file and run_bounded substitutes an empty buffer after the bounded wait. The native run with working child cleanup passed.`
-  Commit: `pending`
+  Verification: `2026-12-06. In the restricted .9 run, the local tool timeout returned an empty stdout log after the child wrote partial. The old collector sent its entire buffer only at EOF. The new collector exposes each completed read while the pipe stays open. The focused release command cargo test --release --lib downstream::bounded::tests passed all six checks. The expanded inherited-pipe test keeps both streams open, verifies complete partial and diagnostic lines within the existing wait bound, and stops its fixture. Compiling that same test with the preceding runner returned 101 and empty stdout; with this runner it returned 0. No request or report schema changes.`
+  Commit: `AGENT-APP-INTEGRATION.10.1 — keep captured validator diagnostics`
 
 - ID: `AGENT-APP-INTEGRATION.10.2`
   Status: `pending`
@@ -187,7 +187,7 @@ details. The local installation trials use that matrix to select their setup.
 | 7 | `AGENT-APP-INTEGRATION.6` | `done` | The three verified host setups share a worked generation and validation check. |
 | 8 | `AGENT-APP-INTEGRATION.7` | `done` | The three local client trials have a repeatable script. |
 | 9 | `AGENT-APP-INTEGRATION.9` | `done` | The pinned gates and release host trials passed. |
-| 10.1 | `AGENT-APP-INTEGRATION.10.1` | `pending` | Retain tool diagnostics when a descendant holds a pipe open. |
+| 10.1 | `AGENT-APP-INTEGRATION.10.1` | `done` | Captured diagnostics survive a held pipe and the wait stays bounded. |
 | 10.2 | `AGENT-APP-INTEGRATION.10.2` | `pending` | Restore descendant cleanup when process listing is unavailable. |
 
 ## Decisions
@@ -202,6 +202,7 @@ details. The local installation trials use that matrix to select their setup.
 - Which Kimi web and mobile accounts can install a given personal plugin, and where does its MCP server execute? The vendor documents support by surface and leaves those details for an installation trial. The local Kimi Code CLI path is independently documented.
 - Should ANVIL be offered as a public service at all? That is a question of cost, liability and identity for the owner. `.3` prepares the decision.
 - Desktop experience discussed on `2026-12-06`. Reuse the local MCP server in each desktop app, including the separately documented [DeepSeek Harness desktop route](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/mcp.md). A circuit view driven by ANVIL's design data could show a selected output's fan-in, hierarchy, registers, the exact RTL and observed validation results. [MCP Apps](https://apps.extensions.modelcontextprotocol.io/api/documents/overview.html) offers inline presentation in compatible hosts. A self-contained local HTML view gives other hosts the same circuit data. App-specific packaging, first run, update and removal should be verified in the actual desktop apps. This discussion leaves the current execution order in place.
+- Visual controls discussed on `2026-12-06`. Every supported knob should have a suitable visual control and a plain-language explanation. Start with a preset, seed and circuit. Make further settings searchable and explain defaults, ranges and dependencies in place. Show which structures the generated design actually contains. Hover and keyboard focus should trace a signal, and selection should persist for inspection. Keep editing and generation responsive and verify the first-run workflow with people using the actual desktop app without the book. This is a discussion record.
 
 ## Blockers
 
@@ -211,6 +212,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `AGENT-APP-INTEGRATION.10.1` | Six bounded-runner tests and the held-pipe fixture against the prior and current runners. | The prior runner lost output. The current runner returned both lines within the bound and passed the focused release checks. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.9` | Pinned Rust and mdBook, installed-client regression, both preview transports and both revisions, pre-preview release comparison, MCP census. | Rust passed 1437 tests. mdBook and all local release checks passed. Confined process handling has its own follow-up. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.7` | Repeatable Claude Code, Kimi and Codex host runs, missing-client control, and pinned mdBook. | All three verified the expected seed-42 artifact. Kimi reported missing Verilator and Codex returned the exact SystemVerilog. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.6` | Claude Code install, Kimi Code and Codex rediscovery, live local calls, pinned mdBook. | All three reached the current native build and returned the expected descriptor. Codex read the exact RTL and Kimi surfaced a missing validator. |
@@ -228,6 +230,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `AGENT-APP-INTEGRATION.10.1` | `AGENT-APP-INTEGRATION.10.1 — keep captured validator diagnostics` | Keeps bytes received from inherited output pipes at the end of the bounded wait. |
 | `AGENT-APP-INTEGRATION.9` | `AGENT-APP-INTEGRATION.9 — verify the local integration milestone` | Records pinned verification and owns the confined-validator follow-up. |
 | `AGENT-APP-INTEGRATION.7` | `AGENT-APP-INTEGRATION.7 — automate the local host checks` | Adds a reusable local regression for the three clients. |
 | `AGENT-APP-INTEGRATION.6` | `AGENT-APP-INTEGRATION.6 — verify the local host walkthroughs` | Adds a common worked generation checkpoint and troubleshooting. |

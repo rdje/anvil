@@ -516,6 +516,8 @@ For a failed tool entry, read `error` first. If the verdict already includes
 an explanation, the reply keeps it. If the tool writes a diagnostic,
 `error` can carry a preview of its stderr, with stdout as a fallback.
 The preview is capped at 4,096 UTF-8 bytes and marks truncation.
+If an inherited output pipe stays open, ANVIL keeps diagnostics already
+read when its bounded wait for the pipe expires.
 
 For example, the entry for a validator that exits with an unsupported
 option can include these fields.

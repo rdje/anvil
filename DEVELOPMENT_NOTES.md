@@ -28911,3 +28911,10 @@ timed-out shell's children running and returned an empty partial-output
 log. The process listing call failed in that environment. After stopping
 the test fixtures, the native retry passed. The follow-up owns both the
 partial-output behavior and descendant cleanup.
+
+## 2026-12-06 — AGENT-APP-INTEGRATION.10.1 bounded tool output
+
+The child runner now makes each pipe's captured bytes available during
+the read. Both worker threads still drain concurrently, and the caller
+uses the existing wait bound and remaining request time. If an inherited
+writer prevents EOF, the caller can collect bytes already in the buffer.

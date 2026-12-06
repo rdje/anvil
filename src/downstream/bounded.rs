@@ -14,7 +14,7 @@
 use crate::request_budget;
 use std::io::{self, Read};
 use std::process::{Child, Command, ExitStatus, Output, Stdio};
-use std::sync::mpsc;
+use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
 /// How long one tool may run before it is killed. It sits above the 300 s that
@@ -63,18 +63,43 @@ pub(crate) struct Bounded {
     pub timed_out: bool,
 }
 
-/// Read a pipe to its end on its own thread, so a tool writing more than a pipe holds
-/// cannot block on a parent that is waiting for it to exit.
-fn drain<R: Read + Send + 'static>(pipe: Option<R>) -> mpsc::Receiver<Vec<u8>> {
-    let (sender, receiver) = mpsc::channel();
+struct PipeCapture {
+    bytes: Arc<Mutex<Vec<u8>>>,
+    complete: mpsc::Receiver<()>,
+}
+
+impl PipeCapture {
+    fn finish(self, grace: Duration) -> Vec<u8> {
+        let _ = self.complete.recv_timeout(grace);
+        std::mem::take(&mut *self.bytes.lock().unwrap())
+    }
+}
+
+/// Drain in parallel with the child. Keep each chunk available before EOF so an
+/// inherited writer cannot make us discard diagnostics after the grace period.
+fn drain<R: Read + Send + 'static>(pipe: Option<R>) -> PipeCapture {
+    let bytes = Arc::new(Mutex::new(Vec::new()));
+    let active = Arc::downgrade(&bytes);
+    let (finished, complete) = mpsc::channel();
     std::thread::spawn(move || {
-        let mut bytes = Vec::new();
         if let Some(mut pipe) = pipe {
-            let _ = pipe.read_to_end(&mut bytes);
+            let mut chunk = [0; 8192];
+            loop {
+                let count = match pipe.read(&mut chunk) {
+                    Ok(0) => break,
+                    Ok(count) => count,
+                    Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                    Err(_) => break,
+                };
+                let Some(bytes) = active.upgrade() else {
+                    break;
+                };
+                bytes.lock().unwrap().extend_from_slice(&chunk[..count]);
+            }
         }
-        let _ = sender.send(bytes);
+        let _ = finished.send(());
     });
-    receiver
+    PipeCapture { bytes, complete }
 }
 
 /// The ids of `root` and everything descended from it. Best-effort: with no `pgrep`,
@@ -176,8 +201,8 @@ pub(crate) fn run_bounded(command: &mut Command, deadline: Duration) -> io::Resu
     Ok(Bounded {
         output: Output {
             status,
-            stdout: stdout.recv_timeout(drain_for()).unwrap_or_default(),
-            stderr: stderr.recv_timeout(drain_for()).unwrap_or_default(),
+            stdout: stdout.finish(drain_for()),
+            stderr: stderr.finish(drain_for()),
         },
         timed_out,
     })
@@ -290,19 +315,27 @@ mod tests {
         assert!(gone, "process {pid} outlived the tool that started it");
     }
 
-    /// A process that escapes the kill and holds the pipe must not become the same hang.
+    /// An inherited writer can keep both pipes open beyond the grace period.
     #[cfg(unix)]
     #[test]
     fn a_descendant_holding_the_pipe_cannot_hang_the_caller() {
+        let dir = crate::paths::process_scratch("anvil-bounded-held-pipes-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let pid_file = dir.join("child.pid");
+        let mut command = sh("echo partial; echo diagnostic >&2; sleep 20 & echo $! > \"$1\"");
+        command.arg("anvil-held-pipes").arg(&pid_file);
         let started = Instant::now();
-        let run = run_bounded(&mut sh("sleep 20 & exit 0"), Duration::from_secs(60)).unwrap();
+        let run = run_bounded(&mut command, Duration::from_secs(60));
+        let elapsed = started.elapsed();
+        let pid = std::fs::read_to_string(pid_file).unwrap();
+        let _ = Command::new("kill").args(["-TERM", pid.trim()]).status();
+        std::fs::remove_dir_all(dir).unwrap();
+        let run = run.unwrap();
         assert!(!run.timed_out);
         assert_eq!(run.output.status.code(), Some(0));
-        assert!(
-            started.elapsed() < DRAIN_GRACE * 3,
-            "took {:?}, waiting on the pipe rather than the tool",
-            started.elapsed()
-        );
+        assert!(elapsed < DRAIN_GRACE * 3, "pipe drain took {elapsed:?}");
+        assert_eq!(run.output.stdout, b"partial\n");
+        assert_eq!(run.output.stderr, b"diagnostic\n");
     }
 
     #[cfg(unix)]

@@ -1443,6 +1443,9 @@ src/
 │                     real-tool sweep ⇒ `diverged=false`). **Tree closed.** Default
 │                     `anvil` build / DUT byte-identical.
 ├── downstream/      Hardened downstream-tool invocation surface
+│   ├── bounded.rs    Runs child tools within the application and tool deadlines.
+│   │                 Both output pipes are drained concurrently. The caller keeps
+│   │                 captured bytes if an inherited writer holds a pipe open.
 │   └── mod.rs        (`AGENT-INTROSPECTION-MCP.5.1`). The single source of
 │                     truth for the acceptance-tool command lines:
 │                     `run_verilator(_design)` (`--lint-only`, plus an
@@ -3143,6 +3146,9 @@ In `ir::validate::validate_design`:
   The shared child runner uses the remaining budget when it is shorter than
   the per-program limit. The timeout checks cover the HTTP error and tool
   result, sandbox removal and successful follow-up work.
+- The bounded runner tests cover normal exits, large output on both
+  streams, and an inherited writer that holds both pipes open. The latter
+  checks the time bound and the exact diagnostic text on each stream.
 - The stdio lifecycle test runs both protocol revisions with a local validation
   fixture, checks progress and cancellation by request ID, and follows with
   ordinary listing and generation. The request context keeps progress scoped

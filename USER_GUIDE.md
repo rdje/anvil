@@ -2412,6 +2412,10 @@ RTL differs.
 
 ## Downstream verification
 
+ANVIL keeps tool output it already read if a child process holds an output
+pipe open after the bounded wait. For MCP replies, start with the per-tool
+[validation report](book/src/api-tools.md#validate).
+
 Use the [Yosys warning census](book/src/non-triviality.md#yosys-warning-census)
 to verify claimed warning and completion counts against a saved report.
 
