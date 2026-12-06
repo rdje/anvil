@@ -47,6 +47,7 @@ use std::collections::BTreeMap;
 /// (`AGENT-MCP-EXPANSION.4b`). It drives the same [`McpServer::handle_line`]
 /// dispatcher; see the module for the framing/security contract.
 mod http;
+mod protocol;
 mod result_schema;
 pub use http::{resolve_http_addr, serve_http, HttpPolicy, HTTP_TOKEN_ENV};
 
@@ -57,8 +58,7 @@ const DEFAULT_LANE_N_PARAMS: usize = 5;
 /// `--lane-n-children` CLI default.
 const DEFAULT_LANE_N_CHILDREN: usize = 2;
 
-/// MCP protocol version this server speaks (the stable stdio revision used by
-/// Claude Code / Cursor at the time of writing).
+/// MCP protocol version returned to clients that use `initialize`.
 pub const PROTOCOL_VERSION: &str = "2024-11-05";
 
 /// JSON-RPC: method not found.
@@ -123,6 +123,18 @@ impl McpServer {
     /// notification / blank line). A parse error yields a JSON-RPC parse-error
     /// response with a null id, per JSON-RPC 2.0.
     pub fn handle_line(&mut self, line: &str) -> Option<String> {
+        self.dispatch_line(line, Self::handle)
+    }
+
+    fn handle_legacy_line(&mut self, line: &str) -> Option<String> {
+        self.dispatch_line(line, Self::handle_legacy)
+    }
+
+    fn dispatch_line(
+        &mut self,
+        line: &str,
+        dispatch: fn(&mut Self, &Value) -> Option<Value>,
+    ) -> Option<String> {
         let trimmed = line.trim();
         if trimmed.is_empty() {
             return None;
@@ -140,15 +152,39 @@ impl McpServer {
                 )
             }
         };
-        self.handle(&req).map(|resp| resp.to_string())
+        dispatch(self, &req).map(|resp| resp.to_string())
     }
 
     /// Pure JSON-RPC dispatch. Returns `Some(response)` for a request (a
     /// message carrying an `id`), `None` for a notification.
     pub fn handle(&mut self, req: &Value) -> Option<Value> {
+        if protocol::is_stateless_request(req) {
+            self.handle_stateless(req)
+        } else {
+            self.handle_legacy(req)
+        }
+    }
+
+    fn handle_stateless(&mut self, req: &Value) -> Option<Value> {
+        let id = req.get("id")?;
+        if let Some(error) = protocol::validate_stateless_request(req, id) {
+            return Some(error);
+        }
+        let method = req["method"].as_str().expect("validated method");
+        let mut response = if method == protocol::DISCOVER {
+            let mut description = Self::server_description();
+            description["supportedVersions"] = json!(protocol::SUPPORTED_VERSIONS);
+            ok(id.clone(), description)
+        } else {
+            self.dispatch_request(method, id.clone(), &req["params"])
+        };
+        protocol::decorate_result(method, &mut response, Self::server_identity());
+        Some(response)
+    }
+
+    fn handle_legacy(&mut self, req: &Value) -> Option<Value> {
         let method = req.get("method").and_then(Value::as_str).unwrap_or("");
         let id = req.get("id").cloned();
-        let params = req.get("params").cloned().unwrap_or(Value::Null);
 
         // Notifications (no id) get no response; we still process the one we
         // care about (`notifications/initialized`).
@@ -160,37 +196,43 @@ impl McpServer {
         }
         let id = id.unwrap();
 
+        Some(match method {
+            "initialize" => Self::on_initialize(id),
+            "ping" => ok(id, json!({})),
+            _ => self.dispatch_request(method, id, &req["params"]),
+        })
+    }
+
+    fn dispatch_request(&mut self, method: &str, id: Value, params: &Value) -> Value {
         match method {
-            "initialize" => Some(self.on_initialize(id)),
-            "ping" => Some(ok(id, json!({}))),
-            "tools/list" => Some(ok(id, self.tools_list())),
-            "tools/call" => Some(self.tools_call(id, &params)),
-            "resources/list" => Some(ok(id, self.resources_list())),
-            "resources/read" => Some(self.resources_read(id, &params)),
-            "prompts/list" => Some(ok(id, prompts_list())),
-            "prompts/get" => Some(prompts_get(id, &params)),
-            other => Some(err(
-                id,
-                METHOD_NOT_FOUND,
-                &format!("method not found: {other}"),
-            )),
+            "tools/list" => ok(id, self.tools_list()),
+            "tools/call" => self.tools_call(id, params),
+            "resources/list" => ok(id, self.resources_list()),
+            "resources/read" => self.resources_read(id, params),
+            "prompts/list" => ok(id, prompts_list()),
+            "prompts/get" => prompts_get(id, params),
+            other => err(id, METHOD_NOT_FOUND, &format!("method not found: {other}")),
         }
     }
 
-    fn on_initialize(&mut self, id: Value) -> Value {
+    fn server_identity() -> Value {
+        json!({ "name": "anvil-mcp", "version": introspect::anvil_version() })
+    }
+
+    fn on_initialize(id: Value) -> Value {
+        let mut description = Self::server_description();
+        description["protocolVersion"] = json!(PROTOCOL_VERSION);
+        description["serverInfo"] = Self::server_identity();
+        ok(id, description)
+    }
+
+    fn server_description() -> Value {
         // The vetted-tool list the instructions quote, derived from the closed
         // adapter registry (`SHADOW-ENUMERATION-SWEEP.6`) rather than retyped —
         // this sentence had already fallen three adapters behind it.
         let adapter_ids = registered_adapter_ids().join(" / ");
-        ok(
-            id,
-            json!({
-                "protocolVersion": PROTOCOL_VERSION,
+        json!({
                 "capabilities": { "tools": {}, "resources": {}, "prompts": {} },
-                "serverInfo": {
-                    "name": "anvil-mcp",
-                    "version": introspect::anvil_version(),
-                },
                 "instructions": format!(
                     "ANVIL agent-introspection. Pure tools: generate, introspect, \
                      dump_config (construction-truth derived from existing \
@@ -241,8 +283,7 @@ impl McpServer {
                      explain_artifact — each renders an ordered chain over the tools \
                      above."
                 ),
-            }),
-        )
+        })
     }
 
     fn tools_list(&self) -> Value {
@@ -2424,6 +2465,122 @@ mod tests {
         let n = json!({ "jsonrpc": "2.0", "method": "notifications/initialized" });
         assert!(s.handle(&n).is_none());
         assert!(s.initialized);
+    }
+
+    fn stateless_params(mut params: Value) -> Value {
+        params["_meta"] = json!({
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+        });
+        params
+    }
+
+    #[test]
+    fn stateless_discovery_validates_metadata_without_a_handshake() {
+        let mut server = McpServer::new();
+        let valid = stateless_params(json!({}));
+        let reply = server
+            .handle(&req(1, "server/discover", valid.clone()))
+            .unwrap();
+        let result = &reply["result"];
+        assert_eq!(result["resultType"], "complete");
+        assert_eq!(
+            result["supportedVersions"],
+            json!(["2026-07-28", "2024-11-05"])
+        );
+        assert_eq!(
+            result["capabilities"],
+            json!({ "tools": {}, "resources": {}, "prompts": {} })
+        );
+        assert_eq!(
+            result["_meta"]["io.modelcontextprotocol/serverInfo"]["name"],
+            "anvil-mcp"
+        );
+        assert_eq!(result["ttlMs"], 0);
+        assert_eq!(result["cacheScope"], "private");
+
+        let mut missing_capabilities = valid.clone();
+        missing_capabilities["_meta"]
+            .as_object_mut()
+            .unwrap()
+            .remove("io.modelcontextprotocol/clientCapabilities");
+        let mut invalid_identity = valid.clone();
+        invalid_identity["_meta"]["io.modelcontextprotocol/clientInfo"] =
+            json!({ "name": "client" });
+        for invalid in [json!({}), missing_capabilities, invalid_identity] {
+            let reply = server.handle(&req(2, "server/discover", invalid)).unwrap();
+            assert_eq!(reply["error"]["code"], INVALID_PARAMS);
+        }
+
+        let mut unsupported = valid;
+        unsupported["_meta"]["io.modelcontextprotocol/protocolVersion"] = json!("2025-11-25");
+        let reply = server
+            .handle(&req(3, "server/discover", unsupported))
+            .unwrap();
+        assert_eq!(reply["error"]["code"], -32022);
+        assert_eq!(reply["error"]["data"]["requested"], "2025-11-25");
+        assert_eq!(
+            reply["error"]["data"]["supported"],
+            result["supportedVersions"]
+        );
+        assert!(!server.initialized);
+    }
+
+    #[test]
+    fn stateless_requests_share_application_results_with_legacy_requests() {
+        let mut server = McpServer::new();
+        for (method, params, cacheable) in [
+            ("tools/list", json!({}), true),
+            (
+                "tools/call",
+                json!({ "name": "dump_config", "arguments": { "seed": 42 } }),
+                false,
+            ),
+            ("resources/list", json!({}), true),
+            (
+                "resources/read",
+                json!({ "uri": "anvil://catalog/knobs" }),
+                true,
+            ),
+            ("prompts/list", json!({}), true),
+        ] {
+            let modern = server
+                .handle(&req(1, method, stateless_params(params.clone())))
+                .unwrap();
+            let legacy = server.handle(&req(2, method, params)).unwrap();
+            let mut modern_result = modern["result"].as_object().unwrap().clone();
+            assert_eq!(
+                modern_result.remove("resultType").unwrap(),
+                "complete",
+                "{method}"
+            );
+            assert_eq!(
+                modern_result.remove("ttlMs"),
+                cacheable.then(|| json!(0)),
+                "{method}"
+            );
+            assert_eq!(
+                modern_result.remove("cacheScope"),
+                cacheable.then(|| json!("private")),
+                "{method}"
+            );
+            assert!(modern_result.remove("_meta").is_some(), "{method}");
+            assert_eq!(
+                &modern_result,
+                legacy["result"].as_object().unwrap(),
+                "{method}"
+            );
+        }
+
+        for method in ["initialize", "ping", "missing/method"] {
+            let reply = server
+                .handle(&req(3, method, stateless_params(json!({}))))
+                .unwrap();
+            assert_eq!(reply["error"]["code"], METHOD_NOT_FOUND, "{method}");
+        }
+        let legacy = server.handle(&req(4, "initialize", json!({}))).unwrap();
+        assert_eq!(legacy["result"]["protocolVersion"], "2024-11-05");
+        assert!(legacy["result"].get("resultType").is_none());
     }
 
     #[test]

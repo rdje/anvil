@@ -28750,3 +28750,11 @@ stable fields of each result. They allow additive fields in versioned
 reports and preserve the original types of projected matrix metadata.
 The four controlled tools advertise the working-file and audit-record
 side effects through their annotations.
+
+## 2026-12-06 — MCP-COMPLETENESS.6.2.1 stdio protocol dispatch
+
+Discovery and per-request metadata select stateless handling. Both
+version paths call the same application dispatcher. Modern result
+framing happens after the tool, resource or prompt returns, which
+keeps protocol metadata outside the application documents. HTTP
+continues to call the legacy dispatcher until its transport slice.

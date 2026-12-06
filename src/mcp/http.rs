@@ -374,7 +374,7 @@ fn handle_http_connection(
         deadline: Instant::now() + deadline,
     });
     match read_http_request(&mut reader, policy)? {
-        Request::Post(body) => match server.handle_line(&body) {
+        Request::Post(body) => match server.handle_legacy_line(&body) {
             Some(resp) => write_http_response(&mut writer, 200, Some(&resp)),
             None => write_http_response(&mut writer, 204, None),
         },

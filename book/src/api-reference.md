@@ -111,8 +111,9 @@ A request with no `id` (a *notification*) is accepted but produces no response.
 
 | Method | Params | Result |
 | --- | --- | --- |
-| `initialize` | (client info; ignored) | `protocolVersion`, `capabilities`, `serverInfo`, `instructions` |
-| `ping` | — | `{}` |
+| `initialize` | legacy client info | `protocolVersion`, `capabilities`, `serverInfo`, `instructions` |
+| `ping` | legacy only | `{}` |
+| `server/discover` | current stdio request metadata | `supportedVersions`, `capabilities`, `instructions`, and result metadata |
 | `tools/list` | — | `{ "tools": [ { name, title, description, inputSchema, outputSchema, annotations } … ] }` |
 | `tools/call` | `{ name, arguments }` | a **tool result** (see [the error model](#the-error-model)) |
 | `resources/list` | — | `{ "resources": [ { uri, name, mimeType } … ] }` |
@@ -120,8 +121,8 @@ A request with no `id` (a *notification*) is accepted but produces no response.
 | `prompts/list` | — | `{ "prompts": [ { name, description, arguments } … ] }` |
 | `prompts/get` | `{ name, arguments }` | `{ description, messages }` |
 
-The `initialize` handshake reports the protocol version and the three
-capabilities the server implements:
+Legacy clients use `initialize`. It reports the protocol version and the
+three capabilities the server implements.
 
 ```json
 {
@@ -131,6 +132,31 @@ capabilities the server implements:
   "instructions": "ANVIL agent-introspection. Pure tools: … Controlled tools: …"
 }
 ```
+
+Current stdio clients declare the version and capabilities in every request.
+They can call `server/discover` before listing or invoking tools.
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "server/discover",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}
+```
+
+Discovery lists `2026-07-28` and `2024-11-05` in `supportedVersions`.
+Current results carry `resultType: "complete"` and the server identity in
+`_meta`. Discovery, resource reads and listings also carry `ttlMs: 0`
+and `cacheScope: "private"`. An unsupported requested version returns
+`-32022` with the supported versions. Missing required request metadata
+returns `-32602`.
+[MCP discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover)
 
 ## The error model
 
@@ -205,10 +231,10 @@ a reproducer is fully described by its `(seed, knobs)`.
 
 ## Versioning & stability
 
-The shipped server currently negotiates `2024-11-05` with `initialize`.
-The upgrade adds `2026-07-28` discovery and per-request version metadata
-in separate stdio and HTTP slices. The legacy initialization path remains
-available for existing clients.
+Stdio supports stateless `2026-07-28` requests and the `2024-11-05`
+initialization path. HTTP currently uses the legacy initialization and
+result shape. Streamable HTTP support for the current protocol is the
+next transport slice.
 [MCP versioning and compatibility](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)
 
 `initialize.result.serverInfo.version` identifies the server's Cargo package
@@ -219,7 +245,8 @@ version before any release has been published for that version.
 
 Two independent version numbers govern compatibility:
 
-- **`protocolVersion`** — the MCP wire protocol, currently **`2024-11-05`**.
+- **MCP protocol** — `protocolVersion` in the legacy handshake and
+  `io.modelcontextprotocol/protocolVersion` in current request metadata.
   Reported by `initialize`.
 - **`schema_version`** — the version of the **introspection / analysis
   documents** (`--introspect`, the `introspect`, `analyze`, and `coverage`

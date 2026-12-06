@@ -3101,6 +3101,9 @@ In `ir::validate::validate_design`:
 
 ## Testing surface
 
+- MCP stdio tests verify discovery and per-request metadata and compare
+  application results across both protocol revisions. The shared
+  result framing and version checks live in `src/mcp/protocol.rs`.
 - The MCP metadata test invokes each listed tool and compares its
   structured result with the original text payload and the required
   fields in `src/mcp/result_schema.rs`.

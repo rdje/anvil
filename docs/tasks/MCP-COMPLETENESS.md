@@ -114,14 +114,14 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `pending`
 
 - ID: `MCP-COMPLETENESS.6.2.1`
-  Status: `active`
+  Status: `done`
   Goal: `Implement the stateless message contract and expose it over stdio.`
   Acceptance: `Validate modern request metadata, implement discovery and unsupported-version replies, decorate successful results and retain legacy initialize. Exercise the release stdio binary with the legacy and modern Inspector clients.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Stdio accepts 2026-07-28 request metadata, reports both implemented revisions through server/discover and returns modern result metadata. Two focused Rust tests cover metadata errors, both wire modes, removed methods and a direct call with no handshake. Six release responses validated against the official 2026-07-28 JSON Schema. Seven legacy replies match the prior release byte for byte. Inspector 2.18.0 listed the same ten tool descriptors on both revisions and read the seed-42 configuration through modern stdio. Two removed methods, three malformed requests and one unsupported revision returned their specified JSON-RPC errors. The loopback HTTP baseline retained its legacy framing.`
+  Commit: `MCP-COMPLETENESS.6.2.1 — add stateless MCP over stdio`
 
 - ID: `MCP-COMPLETENESS.6.2.2`
-  Status: `pending`
+  Status: `active`
   Goal: `Expose the modern message contract on the loopback HTTP transport.`
   Acceptance: `Route the modern endpoint through the shared dispatcher, enforce version and routing-header agreement, and return the specified HTTP statuses. Keep the existing transport access policy and exercise the legacy HTTP entry point.`
   Verification: `pending`
@@ -158,8 +158,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 3 | `MCP-COMPLETENESS.4` | `done` | The generator returns a bounded trace on demand. |
 | 4 | `MCP-COMPLETENESS.5` | `done` | All ten tools advertise metadata and a verified result schema. |
 | 5.1 | `MCP-COMPLETENESS.6.1` | `done` | Decision `0142` records the measured tradeoff and supported revisions. |
-| 5.2.1 | `MCP-COMPLETENESS.6.2.1` | `active` | Land protocol handling and stdio discovery. |
-| 5.2.2 | `MCP-COMPLETENESS.6.2.2` | `pending` | Map the shared protocol contract to Streamable HTTP. |
+| 5.2.1 | `MCP-COMPLETENESS.6.2.1` | `done` | The release binary serves both stdio revisions through one application dispatcher. |
+| 5.2.2 | `MCP-COMPLETENESS.6.2.2` | `active` | Map the shared protocol contract to Streamable HTTP. |
 | 5.3 | `MCP-COMPLETENESS.6.3` | `pending` | Exercise the completed support through official checks and a client host. |
 | 6 | `MCP-COMPLETENESS.7` | `pending` | Gates and sweeps over MCP need it. |
 | 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
@@ -183,6 +183,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.6.2.1` | Stdio Rust tests, release wire comparison, official 2026-07-28 schema validation, modern and legacy Inspector calls, HTTP baseline and mdBook. | Six modern responses validate and seven legacy replies match byte for byte. Both Inspector modes list the same ten tools. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.1` | Published revision changelogs, release stdio and HTTP baseline, matched Cargo release probes, official runner and Inspector. | Keep the current dispatcher. The SDK probe added 68 package versions and 4,401,408 stripped bytes. The official scenario establishes the legacy baseline and fixture-dependent checks. |
 | `2026-12-06` | `MCP-COMPLETENESS.5` | Maintained metadata test, release stdio calls, Draft 2020-12 schema validation, both published MCP wire schemas, text comparison and census. | 18 calls across all ten tools validate. Missing required fields and a mistyped trace flag fail. Text and structured payloads agree on every call that succeeded. |
 | `2026-12-06` | `MCP-COMPLETENESS.4` | MCP trace unit test, CLI trace tests, previous and current release binaries, stdio and loopback HTTP calls, live census, pinned lint and book build. | All four trace levels match generator events from CLI. High and debug truncate within 256 KiB on whole-event boundaries. Five requests retain the same artifact resources and repeated traces match. |
@@ -195,6 +196,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.6.2.1` | `MCP-COMPLETENESS.6.2.1 — add stateless MCP over stdio` | Shares tool, prompt and resource dispatch between legacy and modern stdio. |
 | `MCP-COMPLETENESS.6.1` | `MCP-COMPLETENESS.6.1 — define MCP protocol compatibility` | Registers the measured compatibility plan and its two implementation slices. |
 | `MCP-COMPLETENESS.5` | `MCP-COMPLETENESS.5 — describe MCP tool results` | Publishes tool metadata and adds structured results beside the JSON text. |
 | `MCP-COMPLETENESS.4` | `MCP-COMPLETENESS.4 — expose generation traces through MCP` | Shares CLI formatting and bounds the optional request trace. |

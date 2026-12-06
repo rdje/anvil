@@ -216,6 +216,9 @@ apply on both transports.
 
 ### Tools
 
+Stdio accepts current stateless requests and legacy initialization.
+[Protocol version and discovery](api-reference.md#lifecycle-methods)
+
 `tools/list` supplies display titles, annotations and output schemas. Tool
 results provide `structuredContent` alongside their JSON text block.
 [API response examples](api-reference.md#the-error-model)

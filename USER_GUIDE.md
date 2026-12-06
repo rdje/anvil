@@ -2499,6 +2499,9 @@ Successful MCP tools return a JSON object in `structuredContent`. Clients
 that read `content[0].text` can parse the same object there. `tools/list`
 supplies titles, annotations and result schemas. [MCP response examples](book/src/api-reference.md#the-error-model)
 
+Stdio supports `2026-07-28` discovery and the legacy `2024-11-05`
+initialization path. [Version and discovery examples](book/src/api-reference.md#lifecycle-methods)
+
 ### `anvil hunt` (turnkey CLI bug-hunt)
 
 `anvil hunt` is ANVIL's first subcommand (`BUG-HUNT-ORCHESTRATION`): the whole
