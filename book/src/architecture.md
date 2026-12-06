@@ -590,66 +590,31 @@ Knowledge Map. The live registry:
   can follow. References to repository tasks and decisions belong in a
   final provenance section. A check counts these references in chapter
   prose and requires the count to fall as chapters are repaired.
-- **`BOOK-LINK-TARGETS`** — every markdown link target in `book/src`
-  resolves to a real file **inside** `book/src` (decision `0046`). mdBook
-  rewrites every `.md` target to `.html`, so a link from a chapter out to a
-  repo-root file renders as a path that does not exist: it works when the
-  Markdown source is read on GitHub and is **dead in this book**, and
-  `mdbook build` exits `0` on it. The fix is to **name** the file in
-  backticks rather than link to it. The check is **source-level**, so it
-  needs no `mdbook` — a rendered-output check would simply *skip* on a clone
-  that lacks the tool, which is where a backstop is needed most. It tests
-  **escape before existence**, because the obvious *"does the target
-  exist?"* test passes the very defect it was written for: the repo-root
-  file *does* exist. `#fragments` are deliberately out of scope — the
-  anchor class was measured empty, and a home-grown slug model would cry
-  wolf.
-- **`ARCHIVE-RETRIEVAL`** — a document ANVIL has *retired* is still
-  **retrievable** (decision `0053`). When `CHANGES.md` was retired, its
-  2.6 MB of history stayed in git — but *"it's in git history"* is an
-  assumption, not a contract: it is conditional on the objects being
-  reachable, on the history never being rewritten, and on a clone being deep
-  enough to hold them. So each departure writes a small descriptor under
-  `docs/archive/` naming a retention owner, a reachability guarantee and a
-  recovery procedure, and this check **re-executes the descriptor's own
-  retrieval command** on every commit, comparing the result against the
-  declared line count, byte count and SHA-256. The digest leg is what makes
-  it an oracle rather than a presence test: a descriptor can be edited, a
-  digest cannot be made to match content that is not there. **Count-floored**
-  — an empty `docs/archive/` is a hard failure, because with nothing to
-  assert the check would otherwise pass forever while proving
-  nothing.
+- **`BOOK-LINK-TARGETS`** — checks that local chapter links resolve within
+  `book/src`. mdBook rewrites `.md` targets to `.html`. A link to a Markdown
+  file outside the book can work in the repository and fail in the rendered
+  book because that target never gets built. Name such files in backticks.
+  The check reads Markdown source and checks the file target. Rendered
+  heading anchors can be checked in the built book.
+- **`ARCHIVE-RETRIEVAL`** — runs the retrieval commands from
+  `docs/archive/` and verifies the recovered text by line count, byte count
+  and SHA-256. Each recovery points to content that existed at a Git
+  revision. The check requires at least one descriptor.
 
-  **A departure is not always a whole file.** The second descriptor
-  (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10b`) covers the 70
-  closed-tree rows that left `docs/TASK_TREE.md` — a file that is still
-  live. Both descriptors declare the identity of the content **as the
-  repository actually held it** at a commit, never a synthesized extract,
-  because a digest over an assembled fragment would prove nothing about
-  anything that ever existed. What a descriptor must *promise* varies with
-  what preceded it: a seal over unique content owes an off-machine
-  reachability guarantee before the bytes may leave (which is why the
-  `CHANGES.md` retirement waited for a push), while a seal over content
-  already **proved** duplicate owes an accurate statement of where that
-  information independently lives. Neither is asserted; both are written
-  from a measurement (decision `0053`).
+  The archived material includes the 2.6 MB `CHANGES.md` and the historical
+  task index containing 70 closed-tree rows. The live task index is still
+  maintained. Before retiring unique material, the descriptor needs a
+  guarantee that the objects remain reachable off-machine. For duplicated
+  material, it identifies the independent copy. That is why retiring
+  `CHANGES.md` waited for publication of the history holding it.
 
-  **What this check does not assert, stated because the gap looked
-  covered.** It proves the retired bytes are *there* and are *the declared
-  bytes*. It says nothing about whether a **retention contract** exists —
-  who keeps the objects reachable, and what to do when retrieval fails —
-  and nothing about whether the descriptor is **excluded from the
-  mandatory bootstrap reads**, which is a property of a different file
-  entirely. Both are required of an archive by the size-containment
-  doctrine, and until
-  `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c` neither was checked by
-  anything: a descriptor whose retention section were deleted left every
-  leg of this doctrine green. They are re-derived now by
-  `scripts/live_doc_inventory.py --operations`, which reads the read
-  contract's own tier tables rather than a copy of them.
+  The size-containment check separately verifies whether the descriptor
+  has a retention owner and a recovery procedure, and whether it is
+  excluded from mandatory startup reading. It uses
+  `scripts/live_doc_inventory.py --operations` for those checks.
 - **`WORKFLOW-PARSE`** — every tracked `.github/workflows/*` and
   `action.yml` **parses**, and carries at least one document whose root is
-  a mapping (`CI-GATE-HEALTH.7`). A plain — unquoted — YAML scalar may not
+  a mapping. A plain — unquoted — YAML scalar may not
   contain a colon followed by a space, so an ordinary one-line
   `run: echo "… skipped clean: no downstream tools"` aborts the **whole
   document**. It is idiomatic shell, correct English, and visually
@@ -724,43 +689,26 @@ Knowledge Map. The live registry:
   ownership check's own code predicate — a pure-docs commit stays exempt and needs
   no `rustup`, which is the whole reason it can be registered at all.<!--/enum:doctrine-ids-->
 
-**How that list is checked, and what it took to make the check real**
-(decision `0037`). Each site that publishes a registry marks its
-enumeration with an invisible HTML-comment fence, and the check reads
-only what is inside it. It used to grep the whole file — and measured
-`2026-07-31`, **3 of the 10 sites passed with the enumeration deleted
-outright**, because `verilator`, `yosys`, `state` and `sharing` are
-ordinary words in the very chapters that list them. The rule generalises:
-*a coverage check is strong in inverse proportion to how ordinary its ids
-are as words in the document being checked* — and they are most ordinary
-in exactly the document that documents them. This list survived only on
-an accident of vocabulary, its ids being coined tokens. The fence removes
-the accident, and the standing acceptance test for any check of this
-shape is now: **delete the thing it guards and confirm it fails.**
+**How the registry list is checked.** HTML comments mark its start and
+end, and the check reads only the marked list. On July 31, 2026, deleting
+each list in turn still left three of ten checks green when they searched
+the entire file. Ordinary words such as `state` also appeared in the
+surrounding prose. A deletion control now checks that a missing list
+triggers a failure.
 
-The driver collects every check's result, meta-checks that each
-registered check exists and is executable (so the registry can never
-point at a missing script), and exits nonzero on any breach. Since
-`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.65` the registry's §10 table is a
-front door rather than the whole record: each row carries the doctrine id, its
-archetype, its check and a one-line summary, and links to that doctrine's own
-record under `docs/doctrines/`, which holds what it proves in full. The portable
-sections of the standard are untouched by that move and proved so byte for byte.
+The driver checks that each registered script exists and is executable,
+collects the results and exits nonzero on any breach. The registry table
+gives each check's name, type, command and purpose. Its linked record
+under `docs/doctrines/` explains what the check covers and how to verify it.
 The two code-scoped checks are *scope-aware*: they govern only commits that
 stage `src/`/`tests/`/`examples/` or a behaviour-altering manifest, and
 exempt pure docs / workflow commits. Enforcement is layered exactly like
 the memory architecture: discovery in every harness's bootstrap pointer
 (E1), the per-doctrine checks (E2), `.githooks/pre-commit` (E3), and the
 same driver in CI (E4) — which a `--no-verify` cannot reach. When a
-generated artifact misbehaves, the instruments to reach for are
-catalogued in `TOOLBOX.md`. Since
-`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b` that catalogue is a front
-door rather than the whole record: each row carries the instrument, a
-one-line summary and its invocation, and links to the instrument's own
-record under `docs/toolbox/`, which holds what it pinpoints in full and
-what it emits. `TOOLBOX.md` is a mandatory-in-full bootstrap read, and a
-read contract cannot carry a member list whose growth law is one row per
-instrument.
+generated artifact misbehaves, look up the relevant instrument in
+`TOOLBOX.md`. Each entry gives its command and purpose. The instrument's
+record in `docs/toolbox/` explains how it works and what output to expect.
 
 ## Claim verification: what "checked" means before a number is published
 
@@ -1337,4 +1285,8 @@ manifest have somewhere to go.
 - Task ownership, local paths and run records: decisions `0053`, `0031` and `0030`.
 - Checked lists, task lookup and README limits: decisions `0033`, `0058`, `0059`, `0080` and `0036`.
 - Markdown table measurements and exceptions: `OVERFLOW-DESTINATION-INSTRUMENTATION.6`, `MARKDOWN-TABLE-CONTINUITY.1` and `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.25`.
+- Book links, archive retrieval, and the archived task index: decisions `0046` and `0053`, and `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10b`.
+- Archive retention and startup reading: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c`.
+- Workflow parsing and list deletion controls: `CI-GATE-HEALTH.7` and decision `0037`.
+- Doctrine and instrument records: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.65` and `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b`.
 <!--/provenance-->

@@ -137,8 +137,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3d.2 — explain the repository checks`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3d.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain the remaining doctrine checks and document limits. Move nine references before Claim verification.`
+  Acceptance: `Explain the differences among link, archive retention, workflow syntax and list checks through their current contracts. Verify the archive and workflow checks and retain the historical evidence pointers.`
+  Verification: `2026-12-06. The book explains the checks for local links, recovered archives, workflow syntax and marked lists. The two archive descriptors passed verified retrieval, five workflow files parsed as mappings, and the archive operations declaration check passed. The pinned mdBook build and tests passed. Nine citations moved to provenance, taking the whole-book count from 103 to 94.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3d.3 — explain archive and workflow checks`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3d.4`
   Status: `pending`
@@ -200,7 +203,6 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 4.2 | `BOOK-EXPLAINS-ITSELF.3d.3` | `pending` | Remaining architecture checks. |
 | 4.3 | `BOOK-EXPLAINS-ITSELF.3d.4` | `pending` | Claim verification and testing. |
 | 5 | `BOOK-EXPLAINS-ITSELF.3e` | `pending` | Structured emission. |
 | 6 | `BOOK-EXPLAINS-ITSELF.3f` | `pending` | Synthesizability. |
@@ -215,6 +217,7 @@ index into a tracking system the book reader has no map for.
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3d.3` | `done` | The remaining repository checks explain their own scope. |
 | — | `BOOK-EXPLAINS-ITSELF.3d.2` | `done` | The table summary matches the short-row rule and the opening checks explain their own scope. |
 | — | `BOOK-EXPLAINS-ITSELF.3d.1` | `done` | The hierarchy, signed values and contribution history explain their own terms. |
 | — | `BOOK-EXPLAINS-ITSELF.3c` | `done` | The knobs chapter now has zero repository citations outside provenance. |
@@ -257,6 +260,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.3` | Archive retrieval, workflow parsing, archive operations declaration, pinned mdBook and citation scan. | Two descriptor retrievals and five workflow files passed. The citation count fell to 94. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.2` | Repository Markdown check with complete and short rows selected through an isolated index, pinned mdBook and citation scan. | The complete row passed and the added short row failed. Citation count fell to 103. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.1` | Read the hierarchy and publication records, `cargo test --release --lib signed`, pinned mdBook, citation check. | Ten unit tests passed and the whole-book citation count fell to 116. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d` | `scripts/check_book_citations.py --report`, grouped at section boundaries. | The architecture chapter has 5, 13, 9 and 5 sites in four independently checkable sections. |
@@ -272,6 +276,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3d.3` | `BOOK-EXPLAINS-ITSELF.3d.3 — explain archive and workflow checks` | Describes repository checks in the chapter and retains historical references in provenance. |
 | `BOOK-EXPLAINS-ITSELF.3d.2` | `BOOK-EXPLAINS-ITSELF.3d.2 — explain the repository checks` | Corrects the stale short-row documentation and explains the first group of checks. |
 | `BOOK-EXPLAINS-ITSELF.3d.1` | `BOOK-EXPLAINS-ITSELF.3d.1 — explain the architecture opening` | Moves architectural and contribution history outside the reader's explanation. |
 | `BOOK-EXPLAINS-ITSELF.3d` | `BOOK-EXPLAINS-ITSELF.3d — scope the architecture checks` | Splits architecture edits by the chapter's subjects. |
