@@ -48,7 +48,7 @@ negative control in this repository is able to discriminate the thing it was wri
 - ID: `CONTROL-SURFACE-HEALTH`
   Status: `active`
   Goal: `Every negative control in the repository can discriminate its subject on an unmutated tree.`
-  Children: `.0` (register the tree), `.1`–`.4` (one per standing RED), `.5` (decide whether anything re-runs the sweep), `.6` (the hand-rolled-restore class, handed over by `STRUCTURED-EMISSION-EXPANSION-2.4e1`)
+  Children: `.0` (register the tree), `.1`–`.4` (one per standing RED), `.5` (decide whether anything re-runs the sweep), `.6` (the hand-rolled-restore class), `.7` (Git fixture boundaries)
 
 - ID: `CONTROL-SURFACE-HEALTH.0`
   Status: `done`
@@ -86,10 +86,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.4 — distinguish failed checks from crashes`
 
 - ID: `CONTROL-SURFACE-HEALTH.5`
-  Status: `pending`
+  Status: `blocked`
+  Unblocked-by: `CONTROL-SURFACE-HEALTH.7a`, `CONTROL-SURFACE-HEALTH.7b`, `CONTROL-SURFACE-HEALTH.7c`, `CONTROL-SURFACE-HEALTH.7d`
   Goal: `Decide whether anything re-runs the control sweep, with the by-product route considered before any mechanism.`
   Acceptance: `Deliberately LAST: deciding what re-runs a sweep while four of its members are RED would pin a schedule to a broken baseline. The sweep's own docstring already declines doctrine registration on measurement (nondeterministic timing, 30-80 s members, DOCTRINE_ENFORCEMENT.md §4(3)), so a mechanism here must be something other than a registered check — a COMMIT.md step like ci_verdict.sh and pin_freshness.sh, a periodic obligation, or recorded acceptance. Recorded acceptance is a legitimate outcome. Must state the measured cost of the class it would prevent: how long these four had been RED, which is derivable from git and is not asserted here.`
-  Verification: `pending`
+  Verification: `2026-12-06 preflight. The sweep lists 114 members. Four direct invocations create or write a separate Git fixture repository and are tracked in .7. The full baseline awaits those repairs. Measured from the commits introducing the specific causes to their repairs: debt G's removed literal 109 days 3 h (edaf62ac to 21ac320c), debt M's duplicate-key premise 108 days 21 h (f9d9122d to 21ac320c), the ignored link-form backlink 2 days 1 h (421d101 to 3b43dcf8), USER_GUIDE.md entering the collection probe about 9 days (f9d9122d to 22097218), and the argumentless replication probe 101 days 19 h (512d0b41 to 507a7394). These are source-state intervals, not a daily replay of every control.`
   Commit: `pending`
 
 - ID: `CONTROL-SURFACE-HEALTH.6`
@@ -121,6 +122,33 @@ negative control in this repository is able to discriminate the thing it was wri
   Verification: `2026-12-06. The legacy command restored index bytes but changed the index mtime in an isolated baseline. The new parity tests ran against a private copy and confirmed member and rollover failures and the generator's stale-view diagnostic. K, K3, K4 and K7 had also been failing before their own assertions because the control took an inventory of tracked files only. Reusing the production documentation inventory restored the four intended outcomes. The selected sweep passed all 26 rows. A before/after comparison found the live Git index and all 70 task-index views unchanged in bytes and mtime. M1 and its historical repair remain owned by .2. Pinned mdBook built and tested.`
   Commit: `CONTROL-SURFACE-HEALTH.6c — isolate task index checks`
 
+- ID: `CONTROL-SURFACE-HEALTH.7`
+  Status: `active`
+  Goal: `Run the sweep's verification fixtures without writing another Git repository or staging generated fixture data.`
+  Children: `.7a` (knowledge-map shards), `.7b` (Markdown tables), `.7c` (workflow parse), `.7d` (commit wrapper)
+  Verification: `2026-12-06. Read the direct commands for the four listed paths. Each creates a new Git repository under scratch. The knowledge-map and commit-wrapper probes also commit fixture payloads there. They were not executed during preflight.`
+  Commit: `CONTROL-SURFACE-HEALTH.7 — track repository-safe control fixtures`
+
+- ID: `CONTROL-SURFACE-HEALTH.7a`
+  Status: `pending`
+  Goal: `Verify knowledge-map shard generation and stale-file detection without a fixture Git repository.`
+  Acceptance: `Use the supported fixture inventory path. Preserve the fresh, modified, missing, stale and floor checks. Confirm the Git index is untouched.`
+
+- ID: `CONTROL-SURFACE-HEALTH.7b`
+  Status: `pending`
+  Goal: `Exercise Markdown table checks with a constructed tracked-file inventory.`
+  Acceptance: `Preserve table grammar checks and the tracked-only control without creating a Git repository or staging the constructed document.`
+
+- ID: `CONTROL-SURFACE-HEALTH.7c`
+  Status: `pending`
+  Goal: `Exercise workflow parsing with a constructed tracked-file inventory.`
+  Acceptance: `Verify the valid, invalid and tracked-only cases without creating a Git repository or staging generated workflow inputs.`
+
+- ID: `CONTROL-SURFACE-HEALTH.7d`
+  Status: `pending`
+  Goal: `Exercise commit wrapper outcomes without creating a fixture repository or committing fixture payloads.`
+  Acceptance: `Preserve the accepted and rejected commit paths, the message lifetime checks and the source-test dispatch checks. Verify the wrapper against a controlled command fixture and cite the live workflow as its integration evidence.`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -132,7 +160,11 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.6c` | `done` | All 26 task-index controls pass without rewriting the checkout's views. |
 | — | `CONTROL-SURFACE-HEALTH.2` | `done` | The historical mismatch reproduces and the landed extraction repair passes both directions today. |
 | — | `CONTROL-SURFACE-HEALTH.1` | `done` | All 20 rows pass with measured cases and diagnostic checks for G and M. |
-| 5 | `CONTROL-SURFACE-HEALTH.5` | `pending` | Deliberately last — see its Acceptance. A schedule pinned to a red baseline is worse than none. |
+| 5.1 | `CONTROL-SURFACE-HEALTH.7a` | `pending` | The knowledge-map control commits synthetic facts in a fixture repository. |
+| 5.2 | `CONTROL-SURFACE-HEALTH.7b` | `pending` | The Markdown table control stages its generated document in a fixture repository. |
+| 5.3 | `CONTROL-SURFACE-HEALTH.7c` | `pending` | The workflow control stages generated workflow inputs in a fixture repository. |
+| 5.4 | `CONTROL-SURFACE-HEALTH.7d` | `pending` | The commit-wrapper probe initializes and commits fixture payloads. |
+| — | `CONTROL-SURFACE-HEALTH.5` | `blocked` | The full sweep awaits the four fixture repairs in .7. |
 
 ## Decisions
 
@@ -170,7 +202,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 ## Blockers
 
-- None.
+- `.5` awaits the fixture repairs in `.7` before running the full sweep.
 
 ## Verification Log
 
@@ -189,6 +221,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.7` | `CONTROL-SURFACE-HEALTH.7 — track repository-safe control fixtures` | Registers the four direct fixture commands that block an unrestricted sweep. |
 | `.1` | `CONTROL-SURFACE-HEALTH.1 — derive the debt control fixtures` | Derives the navigation mismatch and empty-debt cases from current records and makes each diagnostic an assertion. |
 | `.2` | `CONTROL-SURFACE-HEALTH.2 — verify the historical rollover repair` | Closes the earlier defect from the existing code repair and a reproduced historical baseline. |
 | `.6c` | `CONTROL-SURFACE-HEALTH.6c — isolate task index checks` | Moves member parity to a copied index and restores the front-door controls' generated-view inputs. |
