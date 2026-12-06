@@ -117,8 +117,26 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3c — finish the knobs chapter`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3d`
-  Status: `pending`
+  Status: `active`
   Goal: `Explain the architecture chapter's 32 cited subjects in the chapter and move their references to provenance.`
+  Acceptance: `Preserve architectural and workflow contracts. Verify each claim against its current public interface, check or canonical record, and build the book after every group.`
+  Children: `BOOK-EXPLAINS-ITSELF.3d.1`, `BOOK-EXPLAINS-ITSELF.3d.2`, `BOOK-EXPLAINS-ITSELF.3d.3`, `BOOK-EXPLAINS-ITSELF.3d.4`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3d.1`
+  Status: `pending`
+  Goal: `Explain the architecture overview, hierarchy, signed values and contribution workflow. Move the first five references before Doctrine enforcement.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3d.2`
+  Status: `pending`
+  Goal: `Explain the repository checks from the first doctrine through table rendering. Move thirteen references before the book citation and link checks.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3d.3`
+  Status: `pending`
+  Goal: `Explain the remaining doctrine checks and document limits. Move nine references before Claim verification.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3d.4`
+  Status: `pending`
+  Goal: `Explain claim evidence and testing contracts. Move the remaining five references and verify the architecture chapter reaches zero.`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3e`
   Status: `pending`
@@ -176,7 +194,10 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 4 | `BOOK-EXPLAINS-ITSELF.3d` | `pending` | Architecture. |
+| 4 | `BOOK-EXPLAINS-ITSELF.3d.1` | `pending` | Architecture opening and development workflow. |
+| 4.1 | `BOOK-EXPLAINS-ITSELF.3d.2` | `pending` | Early architecture checks through table rendering. |
+| 4.2 | `BOOK-EXPLAINS-ITSELF.3d.3` | `pending` | Remaining architecture checks. |
+| 4.3 | `BOOK-EXPLAINS-ITSELF.3d.4` | `pending` | Claim verification and testing. |
 | 5 | `BOOK-EXPLAINS-ITSELF.3e` | `pending` | Structured emission. |
 | 6 | `BOOK-EXPLAINS-ITSELF.3f` | `pending` | Synthesizability. |
 | 7 | `BOOK-EXPLAINS-ITSELF.3g` | `pending` | Circuit IR. |
@@ -230,6 +251,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d` | `scripts/check_book_citations.py --report`, grouped at section boundaries. | The architecture chapter has 5, 13, 9 and 5 sites in four independently checkable sections. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3c` | Focused CLI and preset tests, live config and steering typo controls, live precedence check, pinned mdBook and anchor checks. | Knobs prose has zero of its original 37 citations. The whole-book count is 121. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3b` | CLI help and default config, `cargo test --release --lib ir::case_qualifier`, pinned mdBook, citation check. | Eleven flags and defaults confirmed, 16 unit tests passed, and the citation count fell to 136. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3a` | Live CLI output and help, version repeatability and downstream tests, book build and test, `cargo test --release --test book_examples`, citation scan. | 11 overlay declarations at 2023 and 0 at 2017. Five focused version tests and five book example tests passed. Eight sites moved to provenance. |
@@ -242,6 +264,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3d` | `BOOK-EXPLAINS-ITSELF.3d — scope the architecture checks` | Splits architecture edits by the chapter's subjects. |
 | `BOOK-EXPLAINS-ITSELF.3c` | `BOOK-EXPLAINS-ITSELF.3c — finish the knobs chapter` | Explains hierarchy, presets, option spelling, errors and observed effects in the chapter. |
 | `BOOK-EXPLAINS-ITSELF.3b` | `BOOK-EXPLAINS-ITSELF.3b — explain the emission controls` | The emission and qualifier documentation stands without reading the task records. |
 | `BOOK-EXPLAINS-ITSELF.3a` | `BOOK-EXPLAINS-ITSELF.3a — explain the version controls` | Aligns the help, guide and book with the available options and moves the opening references to provenance. |

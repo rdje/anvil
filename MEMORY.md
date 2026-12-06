@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `BOOK-EXPLAINS-ITSELF`
-- next_action: `BOOK-EXPLAINS-ITSELF.3d` — work through the architecture chapter's repository references.
+- next_action: `BOOK-EXPLAINS-ITSELF.3d.1` — explain the architecture opening and contribution workflow.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.
