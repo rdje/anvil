@@ -29194,3 +29194,12 @@ test reads the deserializable field inventory independently. It covers
 every accepted setting, and the CLI test checks each advertised option
 against the argument parser. The alias fields use their actual flags,
 `--steer` and `--child-instances-per-depth`.
+
+## 2026-12-07 — KNOB-ERGONOMICS-AND-PRESETS.8a one structural preview
+
+The target resolver applies typed config controls and the existing
+deep-hierarchy preset. A preview uses the same generator, emitter and
+introspection document as ordinary DUT generation. The report compares
+the requested dimensions, motif and measured bounds against that one
+artifact. Unmet bounds remain visible alongside the effective config and
+emitted source.

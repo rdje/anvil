@@ -491,6 +491,21 @@ A min-depth BFS over `Design.modules` + the `Module.instances[].module` edges
 
 A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
+## Structural target previews
+
+The Rust API at `anvil::introspect::target` accepts structural goals for
+one DUT. It drafts a config for a combinational leaf, a memory form, a
+Moore or Mealy FSM, or the deep-hierarchy preset. A flat request can also
+set output dimensions and ask for measured limits on gates, depth,
+and fanout.
+
+`preview_target` generates one design and reports each requested property
+with its measured value and whether it was met. The preview includes
+SystemVerilog and the ordinary introspection document. Reuse its
+`request.seed` and `request.knobs` to reproduce the artifact. A missed
+limit still returns the observed circuit. Memory and FSM requests belong
+to separate standalone leaves.
+
 ## `schema_version` stability contract
 
 The document schema is **`1.75`** and evolves under a strict MINOR/MAJOR policy

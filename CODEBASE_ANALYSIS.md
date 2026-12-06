@@ -1820,6 +1820,13 @@ src/
 │                     `microdesign`/`frontend` lane-manifest sections are
 │                     deferred (matrix-only / `.4`+). `content_run_id` is `pub`
 │                     (`.5.2`) so `validate` shares the one content address.
+│   ├── target.rs     Structural target requests, typed config resolution,
+│                     and one measured DUT preview. `preview_target` uses
+│                     the ordinary generator, emitter and introspection
+│                     builders. Its report includes requested and observed
+│                     properties, and the effective seed and config support
+│                     byte-exact replay. Focused tests cover replay, an unmet
+│                     bound and incompatible motifs.
 │   ├── analyze.rs    (`SEMANTIC-INTROSPECTION-EXPANSION.2b.1`). The pure
 │                     derived-RELATION analysis core (decision `0011`): the
 │                     output **support cone**. `DerivedAnalysis { query,

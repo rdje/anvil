@@ -2961,4 +2961,7 @@ let module = gen.generate_module();
 println!("{}", anvil::emit::to_sv(&module));
 ```
 
-See `examples/` for more patterns.
+Use `anvil::introspect::target::preview_target` to start with a desired
+structure and get the effective config, exact SystemVerilog, and measured
+results for the request. See the [structural target preview reference](book/src/api-introspection.md#structural-target-previews)
+and `examples/` for more library patterns.

@@ -44,6 +44,9 @@ pub mod analyze;
 /// returned standalone by the MCP `coverage` query ([`CoverageDocument`]).
 pub mod coverage;
 
+/// Configuration recommendations and measured previews for structural DUT goals.
+pub mod target;
+
 use crate::config::Config;
 use crate::emit;
 use crate::ir::{Design, Module};
