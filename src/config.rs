@@ -2972,8 +2972,11 @@ pub struct KnobInfo {
     pub default: serde_json::Value,
     /// Best-effort validation summary (the authority is `Config::validate`).
     pub validation: String,
-    /// Does the knob have a dedicated CLI flag (the kebab-case of the name)?
+    /// Does the knob have a dedicated CLI flag?
     pub cli_flag: bool,
+    /// CLI flag spelling, when a flag is available.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cli_option: Option<String>,
     /// Is the knob settable only via `--config` JSON / MCP `config` (no CLI flag)?
     pub config_only: bool,
 }
@@ -2997,6 +3000,8 @@ fn knob_group(name: &str) -> &'static str {
         }
         "width_parameterization_prob"
         | "width_parameter_type"
+        | "defparam_overrides"
+        | "positional_param_overrides"
         | "output_bits_width"
         | "package_power_widths"
         | "unbased_output_select" => {
@@ -3009,10 +3014,19 @@ fn knob_group(name: &str) -> &'static str {
         }
         "keep_gate_signal" => return "attributes",
         "constant_literal_radix" => return "constant_literals",
-        "two_state_outputs" | "integer_output_type" | "packed_union_output_drives" => {
-            return "port_types"
+        "two_state_outputs"
+        | "integer_output_type"
+        | "packed_union_output_drives"
+        | "non_ansi_ports" => return "port_types",
+        "bare_generate" | "inline_genvar" | "output_generate_form" => return "generate",
+        "group_design_modules"
+        | "instance_arrays"
+        | "instance_connection_style"
+        | "no_port_module" => {
+            return "hierarchy";
         }
-        "memory_prob" => return "memory_motif",
+        "steering" => return "steering",
+        "memory_prob" | "memory_form" => return "memory_motif",
         "stateful_cone_prob" => return "stateful_motif",
         "fsm_prob" => return "fsm",
         "fsm_mealy_prob" | "fsm_state_enum" => return "fsm",
@@ -3049,7 +3063,7 @@ fn knob_group(name: &str) -> &'static str {
         "const_comparand_prob" | "min_comparand" | "max_comparand" => return "comparand_motif",
         "signed_arithmetic_prob" => return "signed_arithmetic",
         "guarded_arithmetic_prob" => return "guarded_arithmetic",
-        "extended_logic_prob" | "bit_query_prob" => return "datapath",
+        "extended_logic_prob" | "bit_query_prob" | "gate_primitives" => return "datapath",
         "min_inputs" | "max_inputs" | "min_outputs" | "max_outputs" | "min_width" | "max_width"
         | "max_depth" => return "dimensions",
         "min_gate_arity" | "max_gate_arity" => return "gate_arity",
@@ -3112,24 +3126,70 @@ fn knob_validation(name: &str, default: &serde_json::Value) -> String {
         "min_width" => ">= 1".to_string(),
         "max_depth" => ">= 1".to_string(),
         "constant_literal_radix" => "hex or binary".to_string(),
+        "memory_form" => cli_choices::<MemoryForm>(),
+        "output_generate_form" => cli_choices::<OutputGenerateForm>(),
+        "instance_connection_style" => cli_choices::<InstanceConnectionStyle>(),
+        "steering" => "named non-negative finite weights".to_string(),
         _ => "see Config::validate()".to_string(),
     }
 }
 
+fn cli_choices<T: clap::ValueEnum>() -> String {
+    T::value_variants()
+        .iter()
+        .filter_map(|variant| variant.to_possible_value())
+        .map(|value| value.get_name().to_owned())
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 /// The SCHEMA-DERIVED knob catalog for the `anvil://catalog/knob-schema` MCP
-/// resource (`KNOB-ERGONOMICS-AND-PRESETS.2b.2b`, decision `0017`). Field names
-/// and defaults are projected from `serde_json::to_value(Config::default())`;
-/// `cli_flag` is whether the name is in the `Overrides` serde key set (plus
-/// `seed`, which is CLI-stamped directly); `group`/`validation` come from the
-/// small classifiers above. A pure projection — adds no computed truth.
+/// resource (`KNOB-ERGONOMICS-AND-PRESETS.2b.2b`, decision `0017`).
+/// Read defaults from the typed configuration, including fields omitted
+/// from its compact wire form. CLI overrides supply the standard flag names.
 pub fn knob_catalog() -> Vec<KnobInfo> {
-    let defaults = serde_json::to_value(Config::default())
+    let config = Config::default();
+    let mut defaults = serde_json::to_value(&config)
         .ok()
         .and_then(|v| match v {
             serde_json::Value::Object(m) => Some(m),
             _ => None,
         })
         .unwrap_or_default();
+    defaults.extend(
+        [
+            ("bare_generate", serde_json::json!(config.bare_generate)),
+            (
+                "defparam_overrides",
+                serde_json::json!(config.defparam_overrides),
+            ),
+            ("gate_primitives", serde_json::json!(config.gate_primitives)),
+            (
+                "group_design_modules",
+                serde_json::json!(config.group_design_modules),
+            ),
+            ("inline_genvar", serde_json::json!(config.inline_genvar)),
+            ("instance_arrays", serde_json::json!(config.instance_arrays)),
+            (
+                "instance_connection_style",
+                serde_json::json!(config.instance_connection_style),
+            ),
+            ("memory_form", serde_json::json!(config.memory_form)),
+            ("no_port_module", serde_json::json!(config.no_port_module)),
+            ("non_ansi_ports", serde_json::json!(config.non_ansi_ports)),
+            (
+                "output_generate_form",
+                serde_json::json!(config.output_generate_form),
+            ),
+            (
+                "positional_param_overrides",
+                serde_json::json!(config.positional_param_overrides),
+            ),
+            ("steering", serde_json::json!(config.steering)),
+        ]
+        .into_iter()
+        .map(|(key, value)| (key.to_owned(), value)),
+    );
     let mut cli_keys: std::collections::BTreeSet<String> =
         serde_json::to_value(Overrides::default())
             .ok()
@@ -3143,13 +3203,20 @@ pub fn knob_catalog() -> Vec<KnobInfo> {
     let mut out: Vec<KnobInfo> = defaults
         .into_iter()
         .map(|(name, default)| {
-            let cli_flag = cli_keys.contains(&name);
+            let cli_option = match name.as_str() {
+                "child_instances_per_module_by_depth" => Some("--child-instances-per-depth".into()),
+                "steering" => Some("--steer".into()),
+                _ if cli_keys.contains(&name) => Some(format!("--{}", name.replace('_', "-"))),
+                _ => None,
+            };
+            let cli_flag = cli_option.is_some();
             KnobInfo {
                 group: knob_group(&name).to_string(),
                 ty: json_type_name(&default).to_string(),
                 validation: knob_validation(&name, &default),
                 default,
                 cli_flag,
+                cli_option,
                 config_only: !cli_flag,
                 name,
             }
@@ -3833,25 +3900,58 @@ mod tests {
         }
     }
 
-    /// The knob catalog covers EVERY `Config` field exactly once, classifies
-    /// each (no `"other"` group), and the `cli_flag`/`config_only` split is a
-    /// partition consistent with the real CLI surface. The anti-drift gate
-    /// (`.2b.2b`): a new field — or a knob promoted/demoted re: CLI — must be
-    /// reflected here or this test fails.
+    // Serde passes the accepted field names to a struct deserializer before
+    // reading values. The inventory includes inputs elided from default output.
+    fn config_field_names() -> &'static [&'static str] {
+        struct FieldNames(&'static [&'static str]);
+
+        impl<'de> serde::Deserializer<'de> for &mut FieldNames {
+            type Error = serde::de::value::Error;
+
+            fn deserialize_any<V: serde::de::Visitor<'de>>(
+                self,
+                _: V,
+            ) -> Result<V::Value, Self::Error> {
+                Err(serde::de::Error::custom("expected struct field names"))
+            }
+
+            fn deserialize_struct<V: serde::de::Visitor<'de>>(
+                self,
+                _: &'static str,
+                fields: &'static [&'static str],
+                _: V,
+            ) -> Result<V::Value, Self::Error> {
+                self.0 = fields;
+                Err(serde::de::Error::custom("collected struct field names"))
+            }
+
+            serde::forward_to_deserialize_any! {
+                bool i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64 char str
+                string bytes byte_buf option unit unit_struct newtype_struct
+                seq tuple tuple_struct map enum identifier ignored_any
+            }
+        }
+
+        let mut names = FieldNames(&[]);
+        Config::deserialize(&mut names).expect_err("field probing stops before reading values");
+        assert!(!names.0.is_empty());
+        names.0
+    }
+
+    /// The catalog covers the deserializable config fields, including fields
+    /// whose default values are omitted from persisted configs.
     #[test]
     fn knob_catalog_classifies_every_field() {
+        use std::collections::BTreeSet;
+
         let catalog = knob_catalog();
-        let cfg_keys: std::collections::BTreeSet<String> =
-            match serde_json::to_value(Config::default()).unwrap() {
-                serde_json::Value::Object(m) => m.keys().cloned().collect(),
-                _ => panic!("Config is not a JSON object"),
-            };
-        let cat_names: std::collections::BTreeSet<String> =
-            catalog.iter().map(|k| k.name.clone()).collect();
+        let cfg_keys: BTreeSet<&str> = config_field_names().iter().copied().collect();
+        let cat_names: BTreeSet<&str> = catalog.iter().map(|k| k.name.as_str()).collect();
         assert_eq!(
             cat_names, cfg_keys,
             "knob catalog must cover every Config field exactly once"
         );
+        assert_eq!(catalog.len(), cfg_keys.len());
         let unclassified: Vec<&str> = catalog
             .iter()
             .filter(|k| k.group == "other")
@@ -3862,6 +3962,7 @@ mod tests {
             "unclassified knobs: {unclassified:?}"
         );
         for k in &catalog {
+            assert_eq!(k.cli_flag, k.cli_option.is_some(), "{}", k.name);
             assert_ne!(
                 k.cli_flag, k.config_only,
                 "{}: cli_flag and config_only must be a partition",
@@ -3884,6 +3985,15 @@ mod tests {
                 .config_only
         );
         assert!(catalog.iter().find(|k| k.name == "seed").unwrap().cli_flag);
+        let memory = catalog.iter().find(|k| k.name == "memory_form").unwrap();
+        assert_eq!(memory.default, "legacy");
+        assert_eq!(
+            memory.validation,
+            "legacy, async-read, byte-write, true-dual-port"
+        );
+        let steering = catalog.iter().find(|k| k.name == "steering").unwrap();
+        assert_eq!(steering.default, serde_json::json!({}));
+        assert_eq!(steering.cli_option.as_deref(), Some("--steer"));
     }
 
     /// `presets_catalog()` projects each preset with ONLY the knobs it sets —

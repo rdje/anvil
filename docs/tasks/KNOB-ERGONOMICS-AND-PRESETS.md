@@ -148,11 +148,11 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
   Commit: `pending`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.7`
-  Status: `pending`
+  Status: `done`
   Goal: `Expose every declared setting and its actual default through the MCP knob catalog.`
   Acceptance: `Priority before target planning. At a220d612 read anvil://catalog/knob-schema from the stdio server and compare its names with the declared Config fields. The resource lists 122 of 135. It omits bare_generate, defparam_overrides, gate_primitives, group_design_modules, inline_genvar, instance_arrays, instance_connection_style, memory_form, no_port_module, non_ansi_ports, output_generate_form, positional_param_overrides and steering. Each has a skip_serializing_if default in Config. The completeness test reads the same filtered projection as the producer, so it passes with all 13 absent. Expose the omitted defaults and their actual CLI access, including --steer. Make the completeness test independent of the catalog's default-value projection. Preserve saved configuration behavior and existing content addresses. Verify with a live resource read and an omission control.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. The live stdio catalog now lists all 135 declared settings, up from 122. The previous binary fails the independent declared-field comparison with the expected 13 omissions. The Rust check derives accepted fields from Serde's deserializer declaration and verifies actual catalog membership, and the CLI test checks each advertised option against Clap. The catalog reports the correct defaults for all missing fields. It names --steer and --child-instances-per-depth for the two CLI aliases. Config, resource address and SystemVerilog bytes match the previous binary for a default DUT, a steered async memory and a positional grouped hierarchy, and anvil://catalog/knobs matches byte-for-byte. The catalog, CLI flag and MCP resource tests passed with the pinned book.`
+  Commit: `KNOB-ERGONOMICS-AND-PRESETS.7 — restore all knob catalog entries`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.8`
   Status: `pending`
@@ -165,7 +165,7 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 6.1 | `KNOB-ERGONOMICS-AND-PRESETS.7` | `pending` | Expose the 13 settings missing from live discovery. |
+| 6.1 | `KNOB-ERGONOMICS-AND-PRESETS.7` | `done` | All 135 settings and the actual CLI flags are available. |
 | 6.2 | `KNOB-ERGONOMICS-AND-PRESETS.8` | `pending` | Make supported structural goals directly selectable with one measured preview. |
 | 7 | `KNOB-ERGONOMICS-AND-PRESETS.5` | `pending` | Whether anything can **watch** a published claim nothing re-reads, over **two** measured classes — **(A)** one the binary has since falsified (`.4`), **(B)** a **causal** claim whose experiment does not discriminate (`0122` §(D)). **Widened `2026-08-30` on an owner ruling.** Class B's tractability is that its tell reads the **producer**, not the prose. Default is still **no** (`DOCTRINE_ENFORCEMENT.md` §9; `0075`); beat it with a measurement or record the refusal with one. |
 | 8 | `KNOB-ERGONOMICS-AND-PRESETS.6` | `pending` | A default ruling two decisions pointed at and nobody held. |
@@ -221,6 +221,7 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `KNOB-ERGONOMICS-AND-PRESETS.7` | Complete field census, previous-binary omission control, Clap options, live stdio resource and before/after config and RTL bytes. | 135 catalogued settings and 13 old omissions rejected. All three request addresses and emitted RTL match the previous binary. |
 | `2026-08-30` | `KNOB-ERGONOMICS-AND-PRESETS.4` | The scoped `git grep` census before and after (**5 → 0**); `ast.parse` on both edited scripts; `python3 scripts/hunt_sweep.py --self-test` (**10/10**, row `S1` exercising the repaired `SweepError` message); `scripts/check_doctrines.sh` (13/13, incl. `LIVE-DOC-CONTAINMENT` over the edited `TOOLBOX.md` and its `docs/toolbox/` record). | **A repair updated one surface and left four.** `.3` added `deny_unknown_fields` on `2026-08-15`; **5 sites across 4 files** still said `Config` has none and that `--config` silently drops an unknown key — including `TOOLBOX.md` §4, which every session reads **in full**, and a **user-facing** `SweepError` message. Two of the four are in the very file whose header `.3` did update, so it contradicted itself. **No floor removed and no exit code moved** — each fires earlier than the binary and names the profile, so only the justification was stale. `.5` registered for whether anything can watch the class. |
 
 | Date | Leaf | Checks | Result |
@@ -237,6 +238,7 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `KNOB-ERGONOMICS-AND-PRESETS.7` | `KNOB-ERGONOMICS-AND-PRESETS.7 — restore all knob catalog entries` | Include fields elided from the compact default config and advertise actual CLI flag spellings. |
 | `KNOB-ERGONOMICS-AND-PRESETS.4` | `KNOB-ERGONOMICS-AND-PRESETS.4 — the repair that updated one surface and left four` | Repairs 5 stale sites in 4 files (`TOOLBOX.md` §4, `docs/toolbox/structured-emission-max-calibration.md`, `scripts/hunt_sweep.py` ×2, `scripts/structured_emission_max_calibration.py`). No floor removed, no behaviour change. Registers `.5`. |
 | `KNOB-ERGONOMICS-AND-PRESETS` | `USABILITY-LANE-OWNERSHIP.1 — register 7 owner-directed usability/capability lanes + API-first decision 0017` | Tree registered (not yet started); frontier `.1` (design ADR) pending. |
 | `KNOB-ERGONOMICS-AND-PRESETS.1` | `KNOB-ERGONOMICS-AND-PRESETS.1 — design ADR (decision 0021): CLI-flag promotion + --profile preset registry + queryable knob catalog` | Design-only; pins promotion set (16/19), 4 presets, declarative registry, resolution order, SCHEMA-DERIVED queryable catalog; pre-splits `.2` into `.2a`/`.2b`. |

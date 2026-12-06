@@ -1385,6 +1385,23 @@ mod tests {
     }
 
     #[test]
+    fn knob_catalog_advertises_actual_cli_options() {
+        let command = <Cli as clap::CommandFactory>::command();
+        for knob in anvil::config::knob_catalog() {
+            if let Some(option) = knob.cli_option {
+                let name = option.strip_prefix("--").expect("long option");
+                assert!(
+                    command
+                        .get_arguments()
+                        .any(|arg| arg.get_long() == Some(name)),
+                    "{} advertises unavailable option {option}",
+                    knob.name
+                );
+            }
+        }
+    }
+
+    #[test]
     fn single_artifact_lanes_reject_other_counts() {
         for lane in ["microdesign", "frontend"] {
             for count in ["0", "2"] {

@@ -1647,9 +1647,10 @@ other five remain `active` with a design-first `.1` ADR frontier:
    curated 4-preset `--profile` registry (`arithmetic-heavy` / `deep-hierarchy` /
    `structured-emission-max` / `sv2023-upopts`) with `default→config→profile→
    explicit→seed` byte-stable resolution + a SCHEMA-DERIVED queryable knob catalog
-   + `anvil://catalog/presets`; full MCP knob steerability preserved. Follow-up
-   work restores omitted knob metadata and adds config recommendations with
-   one measured preview for [structural targets](docs/tasks/KNOB-ERGONOMICS-AND-PRESETS.md).
+   + `anvil://catalog/presets`. The catalog covers the complete config field
+   set and supplies the actual CLI flags. Follow-up work adds config
+   recommendations with one measured preview for
+   [structural targets](docs/tasks/KNOB-ERGONOMICS-AND-PRESETS.md).
 5. `CI-PACKAGING-DISTRIBUTION` — **delivered** (decision
    [`0022`](docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md)):
    the `v*`-tag release matrix (`.github/workflows/release.yml` — per-platform

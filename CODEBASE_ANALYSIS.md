@@ -636,6 +636,10 @@ src/
 │                     --profile -> explicit -> seed -> validate) used by
 │                     the CLI (and the MCP surface in .2b.2). New
 │                     ConfigError::UnknownProfile.
+│                     The knob catalog supplies defaults for fields
+│                     elided from the compact config object. Its
+│                     `cli_option` names the actual CLI flag, including
+│                     `--steer` and `--child-instances-per-depth`.
 │                     EMIT-SURFACE-INTERACTION-GATE.2 (decision 0032):
 │                     two pub consts STRUCTURED_EMISSION_MAX_PROB (0.25)
 │                     + STRUCTURED_EMISSION_MAX_SELECTOR_PROB (0.35), and

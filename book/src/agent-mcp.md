@@ -516,7 +516,7 @@ anvil://catalog/knobs          the default Config (the knob taxonomy)
 anvil://catalog/lanes          the artifact lanes (dut / microdesign / frontend)
 anvil://catalog/adapters       the downstream adapter catalog (id/binary/present/supports_facts)
 anvil://catalog/presets        the --profile preset registry (name/description/overrides)
-anvil://catalog/knob-schema    the per-knob catalog (name/group/type/default/validation/cli_flag/config_only)
+anvil://catalog/knob-schema    every declared setting, with its default, validation summary and optional CLI flag
 anvil://catalog/matrix-gates    the matrix gate catalog (flag/scenario set/unit floor)
 anvil://audit/log              the audit trail of completed controlled calls
 anvil://artifact/<run_id>/sv               the emitted SystemVerilog

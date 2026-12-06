@@ -3006,6 +3006,12 @@ mod tests {
         assert_eq!(fe["cli_flag"], true);
         assert_eq!(fe["group"], "structured_emission");
         assert_eq!(fe["config_only"], false);
+        let memory = knobs.iter().find(|k| k["name"] == "memory_form").unwrap();
+        assert_eq!(memory["default"], "legacy");
+        assert_eq!(memory["cli_option"], "--memory-form");
+        let steering = knobs.iter().find(|k| k["name"] == "steering").unwrap();
+        assert_eq!(steering["default"], json!({}));
+        assert_eq!(steering["cli_option"], "--steer");
     }
 
     /// The MCP `profile` input applies the preset through the shared resolver.

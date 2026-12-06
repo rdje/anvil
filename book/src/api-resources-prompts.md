@@ -48,13 +48,15 @@ workload completes. [MCP transport limits](api-reference.md#transports)
 | `anvil://catalog/lanes` | `application/json` | the artifact lane catalog: `{ "default": "dut", "lanes": [ {name, description} … ] }` for `dut` / `microdesign` / `frontend` |
 | `anvil://catalog/adapters` | `application/json` | the **downstream adapter catalog**: `{ "adapters": [ { id, binary, present, supports_facts } … ] }`, one entry per registered acceptance tool (today `verilator` / `yosys` / `iverilog` / `sv2v` / `slang`, the last two being the adapters added beyond the three originals — `sv2v`, a SystemVerilog→Verilog-2005 transpile accept/reject column, and `slang`, a strict independent elaborator that is the first **fact-bearing** adapter: `supports_facts = true`, projecting a SCHEMA-DERIVED `--ast-json` view of the top's ports + child instances), so you can discover which tools exist and which are installed (`present` — a live `<binary> --version` probe) over the API alone. The `id` is the token you pass in a `tools` array; `supports_facts` flags an adapter that exposes richer structured facts beyond accept/warn/reject |
 | `anvil://catalog/presets` | `application/json` | `{ "presets": [ { name, description, overrides } … ] }`. The `overrides` object lists the configuration fields that preset changes. Pass its `name` as `profile` to apply it. |
-| `anvil://catalog/knob-schema` | `application/json` | `{ "knobs": [ { name, group, ty, default, validation, cli_flag, config_only } … ] }`. Each entry gives the field's JSON type, group, default, validation summary and CLI availability. The `anvil://catalog/knobs` resource gives the default configuration as an object you can pass back to a tool. |
+| `anvil://catalog/knob-schema` | `application/json` | `{ "knobs": [ { name, group, ty, default, validation, cli_flag, cli_option, config_only } … ] }`. Each declared setting gives its JSON type, group, default, validation summary and CLI availability. The optional `cli_option` gives the actual flag spelling. |
 | `anvil://catalog/matrix-gates` | `application/json` | Registered matrix gates. Each entry in `gates` has the CLI `flag`, the `scenario_set`, and a `unit_floor` carrying `scope` (`total_at_least` or `per_scenario`) and `units`. Pass the flag to [`matrix_plan`](api-tools.md#matrix_plan). |
 | `anvil://audit/log` | `application/json` | Audit trail of completed controlled calls. `validate`, `minimize`, `hunt`, and `divergence` record per-tool details. `matrix_run` records the gate, base seed, effective total units and verdict. |
 
-The current knob schema follows serialized defaults. Settings such as
-`memory_form`, `instance_connection_style` and `steering` still work through
-their documented inputs and can be set explicitly in a config.
+The knob schema includes settings that the serialized default config
+omits. For example, `memory_form` reports `"legacy"` and
+`--memory-form`. The neutral `steering` object reports `{}` and
+`--steer`. Use the names in the catalog when building a `config`
+object for MCP.
 
 ### Artifact resources (per cached `run_id`)
 

@@ -228,6 +228,11 @@ Per §2, the struct is the single source of truth for its field list.
 | **Producer** | `--dump-config` today (`serde_json::to_value(&cfg)`); the DUT manifest's `config` scalar (`src/main.rs`) |
 | **Serde guarantee** | exact serde projection of `Config`; new knobs carry `#[serde(default)]`, which is what keeps the schema additive (§7) |
 
+The standalone MCP `anvil://catalog/knob-schema` resource lists the
+complete configurable field set, including settings omitted at their
+defaults by the compact wire format. Its `cli_option` field identifies
+the actual flag when one is available.
+
 `Config` knob **category groups** (full field list owned by `src/config.rs`):
 `seed`; structural bounds (`min/max_inputs`, `min/max_outputs`,
 `min/max_width`, `max_depth`, `max_nodes_per_module`); process-safety governor

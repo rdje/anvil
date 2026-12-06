@@ -29185,3 +29185,12 @@ across seeds. A config recommendation can report the actual preview's
 measured structure, including each unmet goal. The catalog census found
 that default-value elision hides settings from both the resource and the
 test that compared it with the same serialized defaults.
+
+## 2026-12-07 — KNOB-ERGONOMICS-AND-PRESETS.7 catalog field coverage
+
+The public schema catalog reads default values from the typed config,
+including the values elided from the compact wire format. The completeness
+test reads the deserializable field inventory independently. It covers
+every accepted setting, and the CLI test checks each advertised option
+against the argument parser. The alias fields use their actual flags,
+`--steer` and `--child-instances-per-depth`.
