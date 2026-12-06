@@ -30,8 +30,11 @@ is a floor.]**
 are the 19 `sv2023-upopts` artifacts holding `union soft`, a syntax error to Yosys, as documented, so the census reads
 nothing from Yosys on those.
 
-**A zero for a rarer message is not exhaustion.** The `shiftadd` hint that opened this work appeared 0
-times here and once in 960 artifacts on an older Yosys.
+The `shiftadd` hint appeared zero times here and once in 960 artifacts on an
+older Yosys. A directed check on Yosys 0.68+post confirms both synthesis plans
+accept the hint and verifies the adjacent case where the rewrite runs. Run
+`cargo test --release --test yosys_shiftadd_hint -- --ignored`.
+[Indexed-window example](../../book/src/non-triviality.md#accepted-synthesis-hint)
 
 **NOT a gate:** it builds and shells out. Exit `0` measured, `2` a floor: no artifact reached Yosys, a
 Yosys run passed its deadline, every run of a plan failed, or the plans could not be read from the source. Yosys's temporary files

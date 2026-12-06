@@ -768,6 +768,27 @@ classes. An incorrect count exits `1`. Missing or inconsistent evidence
 exits `2`. Keep the report in local scratch and record the checked counts
 in the task tree or commit brief.
 
+#### Accepted synthesis hint
+
+Yosys can leave an indexed part-select unchanged when combining its shift
+and index arithmetic would require too much padding. ANVIL accepts this
+specific optimization hint and still fails acceptance on a separate warning,
+including one printed in the same run.
+
+With Yosys `0.68+post` at `c12172fbae8a`, a two-bit window of an eight-bit
+word produced one hint per synthesis plan when its signed starting position
+was reduced by five. At an offset of four the rewrite ran and neither plan
+reported a warning. The fixture uses a five-bit signed index so the
+subtraction retains its full result. [Yosys shiftadd matcher](https://github.com/YosysHQ/yosys/blob/c12172fbae8a/passes/opt/peepopt_shiftadd.pmg)
+
+Run the directed check with this Yosys version on `PATH`. It runs both of
+ANVIL's synthesis plans on both examples and checks their output and verdicts.
+
+<!-- book-test: skip — requires the pinned Yosys diagnostic and both synthesis plans -->
+```bash
+cargo test --release --test yosys_shiftadd_hint -- --ignored
+```
+
 ### Paired feature subsets
 
 The campaign driver can test how omitting optional features changes the

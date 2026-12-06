@@ -3238,6 +3238,7 @@ In `ir::validate::validate_design`:
   lines. The child process receives the executable path through its environment.
 - `tests/snapshots.rs` — generates each canonical case twice and compares the bytes. The ignored export test materializes the same six cases in `.cache/scratch/reproducibility/` for the between-revision review in `COMMIT.md`.
 - `examples/generate_one.rs` — the minimal library-usage example (`cargo run --example generate_one`): `Config { seed, ..default }` → `Generator::new` → `generate_module()` → `anvil::emit::to_sv`, printed to stdout. It asserts nothing, so it is not a test; it is a live COMPILE gate on the public library surface — `cargo check --all-targets` and `cargo test --all-targets` build it, so a breaking change to `Config`, `Generator` or `emit::to_sv` fails the `COMMIT.md` hygiene box rather than rotting in prose.
+- `tests/yosys_shiftadd_hint.rs` exercises the live Yosys hint exemption and its adjoining rewrite boundary through both downstream synthesis plans. Run it explicitly with Yosys on `PATH`.
 - **Test counts are deliberately not printed here.** They decay the moment a test
   lands, and this file used to carry a second copy of the per-file list that
   `book/src/architecture.md` published — the two had rotted to *different* wrong

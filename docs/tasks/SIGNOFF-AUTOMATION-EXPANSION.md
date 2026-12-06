@@ -100,7 +100,7 @@ lanes; it is opened `proposed` and promoted to `active` after
   Commit: `SIGNOFF-AUTOMATION-EXPANSION.3`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4`
-  Status: `active` (container — split `2026-08-15`: `.4a` the panic (done), `.4b` the warning classifier. They arrived together from one campaign but are different defects in different functions, and only one of them has an answer yet)
+  Status: `done` (container, all children complete or superseded)
   Goal: `THE ACCEPTANCE HARNESS PANICS INSTEAD OF REPORTING, and it classifies an optimization HINT as a failure. Two defects in the same surface, both measured at CAPABILITY-BREADTH-EXPANSION.5c (2026-08-15) over a 960-artifact campaign. (F7) downstream::generate_dut_artifact (src/downstream/mod.rs:1233) emits with NO validate_design call, while src/emit/sv.rs:857 does .expect("child input is bound by validated design") -- an assertion about a precondition its own caller never establishes. PROVEN BY AN A/B ON ONE SEED: anvil --config all-live --seed 47 --count 1 exits 1 with the named DesignValidateError because src/main.rs validates first; anvil hunt --seed 47 --seeds 1 --config all-live on the SAME seed exits 101 with the panic. Same input, two behaviours, one of them a crash -- and the crash is on the path anvil hunt, tool_matrix and the MCP validate tool all take. (F8b) first_tool_warning matches ANY Yosys line starting with `Warning:`, so `candiate for shiftadd optimization` -- Yosys telling you it COULD optimize -- is reported as an acceptance divergence. Measured: 1 of the campaign's 3 findings is that message.`
   Acceptance: `F7: the unvalidated path cannot panic. DECIDE WHICH IS THE CONTRACT rather than patching the symptom -- either generate_dut_artifact validates and returns Result (every caller then handles a generator defect as data, which is what a hunt harness wants: an invalid design is a FINDING, not a crash), or the emitter stops asserting and returns Result itself. The first is preferred on the evidence -- the emitter's expect names validation as the precondition, so establishing it is the smaller change -- but the caller set (hunt, tool_matrix, MCP validate, the bundle writer) must be walked, because a panic today is an exit-101 that a campaign reports as a dead profile and a Result tomorrow is a finding it can carry. Prove it with the seed-47 A/B above: BOTH paths must report the same defect, neither may panic, and a #[test] must FAIL if the validate call is deleted (DOCTRINE_ENFORCEMENT.md section 9). F8b: an optimization hint is not a warning-as-failure. DO NOT WIDEN first_tool_warning INTO A SHARED CLASSIFIER -- .4b.2b already refused that shape for iverilog's `sorry:` and split the tool plan instead; the same reasoning applies, and this tree's Non-Goals bind "no weakening of the warning-as-failure discipline", so whatever is done must NARROW by evidence rather than by taste. Measure the Yosys message population over the banked corpus first: which `Warning:` lines are advisory and which are real. DUT output byte-identical throughout -- neither defect is in the generator.`
   Children: `SIGNOFF-AUTOMATION-EXPANSION.4a`, `SIGNOFF-AUTOMATION-EXPANSION.4b`, `SIGNOFF-AUTOMATION-EXPANSION.4d`, `SIGNOFF-AUTOMATION-EXPANSION.4e`, `SIGNOFF-AUTOMATION-EXPANSION.4f`, `SIGNOFF-AUTOMATION-EXPANSION.4g`, `SIGNOFF-AUTOMATION-EXPANSION.4h`, `SIGNOFF-AUTOMATION-EXPANSION.4i`, `SIGNOFF-AUTOMATION-EXPANSION.4j`, `SIGNOFF-AUTOMATION-EXPANSION.4c`, `SIGNOFF-AUTOMATION-EXPANSION.4k`
@@ -189,11 +189,11 @@ lanes; it is opened `proposed` and promoted to `active` after
   Commit: `SIGNOFF-AUTOMATION-EXPANSION.4h — retain the split OR bound`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4i`
-  Status: `pending`
+  Status: `done`
   Goal: `Reproduce the exempted shiftadd hint, so its exemption stops resting on a string in a binary.`
   Acceptance: `.4b exempts one exact Yosys sentence whose wording comes from strings on the 0.68 binary, because three modules written to provoke it did not, and the census saw it 0 times in 440 runs. Read the peepopt source conditions, build a module that triggers it, and confirm the exemption matches the real output line. If it cannot be reproduced after a stated effort, say what was tried and what would change the answer.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Read peepopt_shiftadd.pmg at c12172fbae8a, the installed Yosys 0.68+post revision. The test selects a two-bit indexed window from eight input bits with a four-bit signed position and one extra bit to preserve the subtraction. An offset of five exceeds the default padded-data limit of twice the input width. Both ANVIL plans emitted exactly one shiftadd hint, exited zero, and were accepted. At an offset of four, both applied the rewrite, emitted zero warnings and were accepted. The live test uses the real downstream runner. The existing downstream unit test separately confirms that a real warning beside the hint still fails. Live test 1 passed, downstream unit tests 47 passed and 4 ignored, pinned format and focused Clippy passed. This directed check is separate from the .4j profile census.`
+  Commit: `SIGNOFF-AUTOMATION-EXPANSION.4i — verify the live Yosys hint`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4j`
   Status: `done`
@@ -227,7 +227,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 | 3b | `SIGNOFF-AUTOMATION-EXPANSION.4g.3` | `done` | Normal finalization folds both seed 95 consumers and the canonical library constant. |
 | 3c | `SIGNOFF-AUTOMATION-EXPANSION.4g.4` | `done` | Count live bit prefixes and retain both hierarchy support and qualifier coverage. |
 | 4 | `SIGNOFF-AUTOMATION-EXPANSION.4h` | `done` | The tighter shared bound moves 26 seeded outputs and increases emitted comparisons without changing root repair counts. |
-| 5 | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `pending` | An exemption resting on a string, never on an observed line. |
+| 5 | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `done` | The two real synthesis plans accept the hint and exercise the adjoining rewrite boundary. |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4j` | `done` | **The census now runs its whole plan.** 402 of 440 runs finish, 0 warnings, 0 classes; the other 38 are `union soft`, which Yosys cannot parse. |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4e` | `done` | **The fix now reaches its module.** Census read 0 lines, against the 2 at `56a9d035`. 3 of 200 default modules moved, each reviewed by SAT and simulation. **[Corrected `2026-11-06`: that census read `synth -noabc` only; see `.4j`.]** |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.3` | `done` | **The `--diff-sim` column reports a mismatch the DUT does not have** — `normalize_trace` drops a 4-state simulator's `x` lines and keeps the 2-state simulator's, then compares positionally. Measured at `CAPABILITY-BREADTH-EXPANSION.5a`; it **blocks** that tree's `.5c` pass B. |
@@ -297,6 +297,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `cargo test --release --test yosys_shiftadd_hint -- --ignored`, downstream unit tests, pinned format and focused Clippy. | Both plans logged one accepted hint at offset five and a warning-free rewrite at offset four. The neighbouring real-warning control still fails acceptance as expected. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4h` | Replayed 200 seed pairs, exact reference byte check, independent input-declaration census, deliberate reference mismatch, pinned mdBook. | 26 changed files, 9 changed input counts, 62 more emitted comparisons, equal repair counts for every seed. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4g.4` | Baseline controls, focused cleanup and planned-interface tests, six snapshot pairs, Yosys synthesis and per-shift SAT, paired Icarus. | Seed 131 loses 26 gate declarations and retains the interface. One on-demand top output gains a verified parent-port term. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4g.3` | Baseline and repaired seed 95 regression, mux policy fixture, six repeatability tests and canonical pairs, Yosys synthesis, paired output review. | Seed 95 has two fewer gates, one canonical module has one fewer NOT, and every changed byte is explained by literal substitution, normalization and renumbering. |
@@ -318,6 +319,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `SIGNOFF-AUTOMATION-EXPANSION.4i` | `SIGNOFF-AUTOMATION-EXPANSION.4i — verify the live Yosys hint` | Exercises the actual two synthesis plans and records the directed check in the book. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4h` | `SIGNOFF-AUTOMATION-EXPANSION.4h — retain the split OR bound` | Reproducible census supports the current construction and cleanup policies. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4g.4` | `SIGNOFF-AUTOMATION-EXPANSION.4g.4 — prove sliced input support` | Uses the required bits of wide primary inputs in a bounded proof before sizing or root repair. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4g.3` | `SIGNOFF-AUTOMATION-EXPANSION.4g.3 — propagate mux literals` | Propagates constants exposed by equal-literal mux folding before output repair and compaction. |

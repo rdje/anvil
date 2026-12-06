@@ -1427,16 +1427,17 @@ execution order is `2 → 3 → 1`:
   artifact families), warning-as-failure preserved. `.1` (decision
   `0006`) + `.2` **delivered** the first richer-knob-sweep increment
   (`tool_matrix --signoff-knob-sweep-gate` + the four `saw_*` coverage
-  facts, banked clean `anvil-signoff-knob-sweep-r1`). The current work
-  checks the arithmetic bounds that support cleanup. The 128-bit wrap
+  facts, banked clean `anvil-signoff-knob-sweep-r1`). The arithmetic
+  checks covered the bounds that support cleanup. The 128-bit wrap
   repair preserves two shifted outputs, and the XOR bound removes two
   proven-zero shifts in the historical profile corpus. On the three
   default seeds in the constant gate census, replay identified two
   cleanup gaps. Literal propagation now follows equal-literal mux
   folding, and bounded cleanup uses the required bits of sliced
   primary inputs. The shared OR bound stays conservative after the
-  200-seed comparison. The next check verifies the exempt synthesis
-  hint against Yosys.
+  200-seed comparison. The directed indexed-window test verifies the
+  exempt synthesis hint in both Yosys plans. The lane has no current
+  frontier.
 - `IDENTITY-DEEPENING` (`active`) — advance steering gap 2
   (NodeId-as-identity): bounded hierarchical/module semantic identity
   beyond canonical structural signatures and broader bounded sequential

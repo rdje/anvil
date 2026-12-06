@@ -95,7 +95,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `TRUST-HARDENING` | **None active** — the scheduled stdout and Rule 9 repairs are complete. |
 | `NOTHING-LEFT-HANGING` | **`.1` next** — a census with definitions, to turn about 1,700 loose hits into a real number. |
 | `CAPABILITY-PROPOSALS` | **`.1` next** — thirty-one proposals, none accepted yet, ordered by evidence, each with the experiment that decides it. Six need an owner ruling on a non-goal. |
-| `SIGNOFF-AUTOMATION-EXPANSION` | **`.4i` next** — verify the wording and provenance of the exempt Yosys shiftadd hint. |
+| `SIGNOFF-AUTOMATION-EXPANSION` | **None active** — both live synthesis plans verified the exact hint exemption and its rewrite boundary. |
 | `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |
 | `STRUCTURED-EMISSION-EXPANSION-2` | **`.4f` next** — a pre-commit doctrine costed on its cheap cases only; `.4d` observed a **97.56 s** rebuild against a **21.48 s** driver. `.4e1a` closed: on an owner challenge, two `.4e` findings hold and the third's **reason** was false — the sweep is blind by its own **ordering**, not structurally, which makes it fixable. |
 | `SEMANTIC-INTROSPECTION-EXPANSION` | **`.17` next** — all 14 query kinds are structural. What can an agent still not learn, and where does the ceiling sit? The owner rules on the ceiling. |

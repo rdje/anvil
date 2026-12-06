@@ -29022,3 +29022,13 @@ It increases the number of emitted comparisons by 62 and leaves
 every seed's output-root repair count identical. Keeping the
 split preserves the seeded interfaces and structure used by the
 current book examples.
+
+## 2026-12-06 — SIGNOFF-AUTOMATION-EXPANSION.4i live Yosys hint check
+
+An indexed window exercises the same shift arithmetic in both ANVIL
+synthesis plans. The subtraction retains its carry in a widened signed
+index, which lets the Yosys matcher consider the rewrite. That rewrite's
+padding includes two bits for each position of offset. Offsets of four
+and five on an eight-bit word meet and exceed the default limit. The test
+checks both sides so it distinguishes a declined rewrite from arithmetic
+that the matcher never considered.
