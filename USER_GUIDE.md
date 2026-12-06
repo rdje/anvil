@@ -2787,6 +2787,8 @@ Use the [Codex and ChatGPT Desktop setup](book/src/agent-mcp.md#set-up-codex-and
 to connect the same server to a local Codex host.
 Use [the local connection check](book/src/agent-mcp.md#verify-a-local-connection)
 to verify generation and optional validator discovery from the client.
+Use [the host regression check](book/src/agent-mcp.md#repeat-the-host-checks)
+after updating a local client or rebuilding ANVIL.
 
 Launch with `--generation-preview` to offer a small fixed DUT through
 `generate`, `introspect`, and `analyze`. The profile requires a seed and

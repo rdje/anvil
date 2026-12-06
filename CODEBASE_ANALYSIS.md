@@ -3158,6 +3158,10 @@ In `ir::validate::validate_design`:
 - The MCP metadata test invokes each listed tool and compares its
   structured result with the original text payload and the required
   fields in `src/mcp/result_schema.rs`.
+- `scripts/check_local_mcp_hosts.py` exercises the installed Claude Code,
+  Kimi Code and Codex clients in fresh profiles on the repository volume.
+  The two Messages clients use scripted replies on loopback. Codex calls
+  the local app-server and compares the seed-42 resource with the CLI.
 - `tests/mcp_batch.rs` compares the RTL of a flat and a grouped
   hierarchical DUT batch against CLI `--count`. The MCP unit test
   checks stable stream identities, replay, and full-batch replacement

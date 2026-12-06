@@ -35,7 +35,7 @@ details. The local installation trials use that matrix to select their setup.
 - ID: `AGENT-APP-INTEGRATION`
   Status: `active`
   Goal: `let people and agents use ANVIL from inside ChatGPT, Claude, Kimi and similar apps`
-  Children: `AGENT-APP-INTEGRATION.0`, `AGENT-APP-INTEGRATION.1`, `AGENT-APP-INTEGRATION.2`, `AGENT-APP-INTEGRATION.3`, `AGENT-APP-INTEGRATION.4`, `AGENT-APP-INTEGRATION.5`, `AGENT-APP-INTEGRATION.6`, `AGENT-APP-INTEGRATION.7`, `AGENT-APP-INTEGRATION.8`
+  Children: `AGENT-APP-INTEGRATION.0`, `AGENT-APP-INTEGRATION.1`, `AGENT-APP-INTEGRATION.2`, `AGENT-APP-INTEGRATION.3`, `AGENT-APP-INTEGRATION.4`, `AGENT-APP-INTEGRATION.5`, `AGENT-APP-INTEGRATION.6`, `AGENT-APP-INTEGRATION.7`, `AGENT-APP-INTEGRATION.8`, `AGENT-APP-INTEGRATION.9`
 
 - ID: `AGENT-APP-INTEGRATION.0`
   Status: `done`
@@ -111,7 +111,7 @@ details. The local installation trials use that matrix to select their setup.
   Status: `deferred`
   Goal: `Prove the isolated private profile through an approved staging tunnel.`
   Acceptance: `Identify the owner-approved host, Platform organization, ChatGPT workspace and tester, with the tunnel roles documented in decision 0144. Verify the worker limits and lifecycle, then connect a real ChatGPT host for discovery, generation and resource access. An operator decides whether to add any tester before multi-user ownership checks.`
-  Verification: `Deferred until the owner selects the private trial host, workspace, Platform organization and tester. The remote connection and isolation checks remain open.`
+  Verification: `2026-12-06. The owner delegated the operating decision. The current delivery stays local because the three tested clients already cover the use case. Revisit the tunnel when a concrete hosted user need establishes the runtime and workspace. Remote connection and user-isolation checks remain open.`
   Commit: `pending`
 
 - ID: `AGENT-APP-INTEGRATION.5`
@@ -129,11 +129,11 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `AGENT-APP-INTEGRATION.6 — verify the local host walkthroughs`
 
 - ID: `AGENT-APP-INTEGRATION.7`
-  Status: `active`
+  Status: `done`
   Goal: `A regression check per working host.`
   Acceptance: `Hosts and specifications move, so an integration that worked once proves little. Script what can be scripted, and record a dated manual check for what cannot.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. scripts/check_local_mcp_hosts.py passed with Claude Code 2.1.335, Kimi Code CLI 2.8.1 and Codex CLI 0.174.0. It verified a fresh Claude marketplace connection, Kimi generation and validation decline, and a byte-for-byte Codex resource read. Hiding Kimi from PATH produced an explicit prerequisite error. The book records the dated CLI run and manual desktop steps. Desktop observations from peers are tracked in the task verification when received.`
+  Commit: `AGENT-APP-INTEGRATION.7 — automate the local host checks`
 
 - ID: `AGENT-APP-INTEGRATION.8`
   Status: `done`
@@ -141,6 +141,13 @@ details. The local installation trials use that matrix to select their setup.
   Acceptance: `Return bounded diagnostic text for a started validator that rejects an option or source. Preserve existing verdict fields, leave no sandbox residue, and cover a harmless adapter fixture that prints a brief stderr diagnostic and exits nonzero. Document where the client can see the diagnostic.`
   Verification: `2026-12-06. The .2 fixture wrote a harmless unsupported-option message to stderr and exited 2. The original seed-42 MCP validate reply had error=null and a stderr_log name for a removed file. Ordinary MCP validation now fills an empty failure explanation with up to 4096 UTF-8 bytes from stderr, falling back to stdout. The stdio regression exercises both revisions, the real tool-call decoder and cleanup, short stderr, stdout fallback, UTF-8 truncation and a succeeding adapter. Existing error strings and local report construction remain in place. The pinned mdBook describes the preview.`
   Commit: `AGENT-APP-INTEGRATION.8 — retain validation failure diagnostics`
+
+- ID: `AGENT-APP-INTEGRATION.9`
+  Status: `active`
+  Goal: `Verify the completed local host integration milestone.`
+  Acceptance: `Run the pinned full Rust and mdBook verification after implementation. Replay the maintained host checks with the release server and confirm the launcher and MCP action census. Carry peer observations into the host record, with desktop or remote availability stated explicitly.`
+  Verification: `pending`
+  Commit: `pending`
 
 ## Current Frontier
 
@@ -155,16 +162,18 @@ details. The local installation trials use that matrix to select their setup.
 | 3.1 | `AGENT-APP-INTEGRATION.8` | `done` | MCP validation retains a bounded explanation after cleanup. |
 | 4 | `AGENT-APP-INTEGRATION.3` | `done` | Decision 0144 scopes the private preview and names the owner's decisions. |
 | 5.0 | `AGENT-APP-INTEGRATION.4.0` | `done` | The three-tool preview works over both local transports. |
-| 5.1 | `AGENT-APP-INTEGRATION.4.1` | `deferred` | Requires an approved runtime host, workspace and tester. |
+| 5.1 | `AGENT-APP-INTEGRATION.4.1` | `deferred` | Revisit when a hosted user need calls for a tunnel. |
 | 6 | `AGENT-APP-INTEGRATION.5` | `deferred` | Requires the owner's choice of publisher and publication route. |
 | 7 | `AGENT-APP-INTEGRATION.6` | `done` | The three verified host setups share a worked generation and validation check. |
-| 8 | `AGENT-APP-INTEGRATION.7` | `active` | Maintain repeatable regression checks for the local hosts. |
+| 8 | `AGENT-APP-INTEGRATION.7` | `done` | The three local client trials have a repeatable script. |
+| 9 | `AGENT-APP-INTEGRATION.9` | `active` | Verify the completed local integration milestone. |
 
 ## Decisions
 
 - `2026-11-06`: **Local before remote.** The EDA tools already live on the user's machine.
 - `2026-12-06`: Direct local MCP registration in ChatGPT Desktop expands the available installation routes. Review through the public directories remains a separate owner decision.
 - `2026-12-06`: [Decision 0144](../decisions/0144-propose-a-private-rtl-generation-preview.md) defines a generation-only profile for a possible private trial. First prove it locally.
+- `2026-12-06`: Keep delivery local for now. The owner delegated the operating decision and asked the agent to coordinate local client trials through ReasonBraid. A concrete hosted user need is the trigger to revisit staging.
 
 ## Open Questions
 
@@ -173,14 +182,13 @@ details. The local installation trials use that matrix to select their setup.
 
 ## Blockers
 
-- `.4.1` needs the owner's selected host, workspace, Platform organization
-  and tester before the private connection trial. The local walkthroughs and
-  host regression checks can proceed independently.
+- None in the active local milestone.
 
 ## Verification Log
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `AGENT-APP-INTEGRATION.7` | Repeatable Claude Code, Kimi and Codex host runs, missing-client control, and pinned mdBook. | All three verified the expected seed-42 artifact. Kimi reported missing Verilator and Codex returned the exact SystemVerilog. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.6` | Claude Code install, Kimi Code and Codex rediscovery, live local calls, pinned mdBook. | All three reached the current native build and returned the expected descriptor. Codex read the exact RTL and Kimi surfaced a missing validator. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.4.0` | Preview dispatcher and loopback-policy tests, live proof on both transports and protocol revisions, launcher census, pinned hygiene and mdBook. | All four client paths returned the expected RTL, denied out-of-scope requests and replaced the old cache entry on a new seed. Default catalogs matched the previous release. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.3` | HTTP and cache contracts, current vendor connection requirements and pricing, pinned mdBook. | The design scopes the private trial, separates the host and user identity boundaries and assigns the local and staged checks. |
@@ -196,6 +204,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `AGENT-APP-INTEGRATION.7` | `AGENT-APP-INTEGRATION.7 — automate the local host checks` | Adds a reusable local regression for the three clients. |
 | `AGENT-APP-INTEGRATION.6` | `AGENT-APP-INTEGRATION.6 — verify the local host walkthroughs` | Adds a common worked generation checkpoint and troubleshooting. |
 | `AGENT-APP-INTEGRATION.4.0` | `AGENT-APP-INTEGRATION.4.0 — add the local generation preview` | Adds the opt-in restricted profile and loopback contract. |
 | `AGENT-APP-INTEGRATION.3` | `AGENT-APP-INTEGRATION.3 — define the private generation preview` | Defines the engineering scope and owner approvals for any remote rollout. |

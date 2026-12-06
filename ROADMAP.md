@@ -1484,6 +1484,8 @@ diagnostic for ordinary downstream failures after sandbox cleanup.
 defines a private generation preview and the checks before staging.
 The [local preview](book/src/agent-mcp.md#try-the-generation-preview-locally)
 exercises the restricted tools and artifact cache before a private host trial.
+The [host regression check](book/src/agent-mcp.md#repeat-the-host-checks)
+replays the installed local clients independently of any hosted account.
 
 The seven lanes (north-star-ordered). Lanes 1, 2, and 6 are
 **delivered** (trees closed: lanes 1+2 `2026-06-17`, lane 6

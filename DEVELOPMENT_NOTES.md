@@ -28894,3 +28894,11 @@ from the existing registry. Direct calls check the same profile before
 dispatch. Each completed artifact write replaces the previous seed
 under the cache lock. Calls that share a seed reuse its construction and
 analysis resource URIs.
+
+## 2026-12-06 — AGENT-APP-INTEGRATION.7 local host checks
+
+The host regression script uses the same native release server and
+authored registrations that ship to users. Its two Messages fixtures
+drive only the known local generation and validator-discovery calls.
+The Codex trial exercises discovery and the artifact read directly via
+app-server. Client profiles, traces and diagnostics go to ignored scratch.

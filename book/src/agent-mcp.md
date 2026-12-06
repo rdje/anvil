@@ -267,6 +267,31 @@ also gives a `declined` reason. Install the named validator and restart
 the client with the executable on its PATH before retrying.
 [Validation report](api-tools.md#validate)
 
+### Repeat the host checks
+
+After updating a client or rebuilding ANVIL, run the regression check from
+the checkout. It needs the local release binaries, Python 3.9 or later,
+and the selected clients on PATH.
+
+<!-- book-test: skip — uses locally installed agent clients and a loopback model fixture -->
+```bash
+cargo build --release --locked --bin anvil --bin anvil-mcp
+python3 scripts/check_local_mcp_hosts.py
+python3 scripts/check_local_mcp_hosts.py --host kimi
+```
+
+The script uses fresh profiles under `.cache/scratch/`. It installs
+the Claude Code marketplace, checks Kimi's missing-validator response,
+and reads the Codex artifact through its app-server. Claude Code and
+Kimi use scripted model responses on loopback. The script prints the
+client version and verifies the seed-42 descriptor.
+
+For a desktop UI check, use the app's local connection settings and repeat
+the [generation check](#verify-a-local-connection). Record the app version,
+connection status, and returned run ID. The December 6, 2026 scripted
+results cover the CLI versions above. Desktop setup steps use the vendor
+documentation.
+
 ### MCP host requirements
 
 Primary sources checked on **2026-12-06**. The project starts with local
