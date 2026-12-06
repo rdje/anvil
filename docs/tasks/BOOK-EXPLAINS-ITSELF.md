@@ -234,8 +234,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3m — refresh the mux recipes`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3n`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain the structural rules that carry three unresolved citations and keep their provenance.`
+  Acceptance: `Explain the recorded stale-pool defect and how the picker checks current nodes. Describe the bounded activity check now used for output repair and run its focused source-selection tests.`
+  Verification: `2026-12-06. Explained the stale dependency record and the current node check with the historical sample counts. Documented bounded activity sampling and the direct-input fallback, with a rendered link to the current mux recipe. Three focused pool picker tests passed, including stale constants in both direct and width-adapter paths. Pinned mdBook build and tests passed. Three references moved to provenance, reducing the whole-book count from 9 to 6.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3n — explain output-root repair`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3o`
   Status: `pending`
@@ -253,10 +256,10 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 14 | `BOOK-EXPLAINS-ITSELF.3n` | `pending` | Structural rules. |
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3n` | `done` | The structural rules chapter explains the picker and bounded output activity check. |
 | — | `BOOK-EXPLAINS-ITSELF.3m` | `done` | The recipe matches current mux output and the repaired output behavior. |
 | — | `BOOK-EXPLAINS-ITSELF.3l` | `done` | The factorization chapter explains the optional sequential proofs directly. |
 | — | `BOOK-EXPLAINS-ITSELF.3k` | `done` | The schemas and the coverage field explain their content directly. |
@@ -312,6 +315,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3n` | Current repair source, three pool picker tests, pinned mdBook, rendered recipe anchor and citation scan. | 3 focused tests passed. Whole-book count 6. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3m` | Action inputs, four live mux configurations, focused repair regression, pinned mdBook and citation scan. | Forced mux result 0 of 1,165 and repair passed. Whole-book count 9. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3l` | CLI help, focused flop and whole-module sequential tests, pinned mdBook and citation scan. | 6 focused tests passed. Whole-book count 13. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3k` | Live CLI introspection, MCP coverage and analyze inventory, pinned mdBook and citation scan. | 1.74 and coverage match, 14 distinct queries, whole-book count 17. |
@@ -341,6 +345,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3n` | `BOOK-EXPLAINS-ITSELF.3n — explain output-root repair` | Describes current structural and sampled checks and retains the stale-pool evidence. |
 | `BOOK-EXPLAINS-ITSELF.3m` | `BOOK-EXPLAINS-ITSELF.3m — refresh the mux recipes` | Keeps current measured counts and the behavior of the repaired output visible. |
 | `BOOK-EXPLAINS-ITSELF.3l` | `BOOK-EXPLAINS-ITSELF.3l — explain sequential proof controls` | Names the shipped controls and keeps the original decisions available in provenance. |
 | `BOOK-EXPLAINS-ITSELF.3k` | `BOOK-EXPLAINS-ITSELF.3k — explain introspection schemas` | Uses current public fields and moves the history references to provenance. |

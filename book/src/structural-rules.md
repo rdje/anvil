@@ -882,17 +882,12 @@ come from construction — every one is
 cleanup passes. The live construction-time caller for this
 flat lane sits behind `dynamic_decision_operand_prob`, default `0.0`.
 
-**The admissibility test WAS an index rather than a structural
-property, and that is what the paragraph above now describes as
-repaired.** It read the `DepSet` `SignalPool` recorded when the node was
-added, not the node — so a node rewritten in place afterwards was still
-admitted. Measured on the same corpus, **2 of those 28** calls returned a
-`Node::Constant`, which is how a **default-on** repair came to install a
-literal as an output drive root on **2 of 513** output ports. Repaired at
-the reader at `POOL-INDEX-STALENESS.3`, which took that figure to
-**0 of 513** and the reader figure to **0 of 28**; the ruling, the seven
-options and the four refusals are
-[`0125`](https://github.com/rdje/anvil/blob/main/docs/decisions/0125-a-guarantee-is-a-property-of-the-node-not-of-the-index-that-answers-for-it.md).
+The old check trusted the dependency set recorded when a node entered
+the signal pool. Cleanup could later fold that node to a literal while
+the recorded dependency set stayed populated. In the 200-seed sample,
+two of 28 picks returned a literal, which became the driver of two of
+513 output ports. Checking the current node at selection reduced both
+counts to zero on that sample.
 
 **The repair asserts its own result, and the assertion is live in
 release builds.** `repair_constant_output_roots` checks that what the
@@ -903,6 +898,12 @@ thing the repair exists to remove — which is what happened silently for
 the whole life of the shipped repair. `debug_assert!` was rejected
 because every gate, census and corpus run builds `--release`, where it
 would compile away in exactly the regime the defect was measured in.
+
+Output-root repair also checks activity on replacement cones it can
+evaluate from reset. When a supported candidate stays fixed in those
+bounded samples, the repair can choose a data input and adapt it to the
+output width. The check observes the sampled captures and keeps delayed
+changes it sees. [Mux recipe and output repair](recipes.md#i-want-pathological-mux-shapes-arm-duplication)
 
 ---
 
@@ -1314,3 +1315,9 @@ Live docs that point to this catalog:
 - `book/src/sharing.md` — rule 1 applies.
 - `book/src/by-construction.md` — the philosophy; this chapter is
   the concrete embodiment.
+
+## Provenance
+
+<!--provenance-->
+- The stale-pool failure and picker guarantees: `POOL-INDEX-STALENESS.3` and decision `0125`.
+<!--/provenance-->
