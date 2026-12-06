@@ -209,9 +209,24 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.7.3.2 — add MCP HTTP event streams`
 
 - ID: `MCP-COMPLETENESS.7.3.3`
-  Status: `active`
+  Status: `pending`
   Goal: `Verify the completed MCP request lifecycle.`
   Acceptance: `Check the release lifecycle through both normal transports and a supported client. Run deferred feature verification, record its scope and confirm the Tasks extension remains deferred under decision 0143.`
+  Children: `MCP-COMPLETENESS.7.3.3.1`, `MCP-COMPLETENESS.7.3.3.2`
+  Verification: `Release wire and client checks verified in .7.3.3.1. The full pinned gate is owned by .7.3.3.2.`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.7.3.3.1`
+  Status: `done`
+  Goal: `Verify MCP wire behavior and supported clients on the committed release.`
+  Acceptance: `Rerun the official protocol scenarios and exercise current and legacy HTTP and stdio with Inspector. Validate the opt-in raw event stream and the negotiation boundary for the Tasks extension.`
+  Verification: `2026-12-06. Release ccad050a ran six official conformance scenarios with 51 passes, five skips and four unavailable diagnostic-tool checks. Inspector 2.18.0 listed ten tools on both transports and both revisions. Opted-in current HTTP and stdio calls returned matching seed-42 results, and HTTP resource reads on both revisions matched 80,383 CLI bytes. The raw HTTP event stream emitted the original progress token followed by resultType complete. The raw application fields matched Inspector's projection after checking the wire discriminator separately. A Tasks-capable client discovered tools, resources and prompts, and its generation returned the normal complete result. Decision 0143 keeps durable task handles scoped to a future persistence requirement.`
+  Commit: `MCP-COMPLETENESS.7.3.3.1 — verify MCP lifecycle clients`
+
+- ID: `MCP-COMPLETENESS.7.3.3.2`
+  Status: `active`
+  Goal: `Run the full pinned gate on the completed MCP lifecycle.`
+  Acceptance: `Run the full Rust and mdBook verification using the CI pins. Record measured results independently of the focused and client checks. Close .7 when the application lifecycle checks and this gate pass.`
   Verification: `pending`
   Commit: `pending`
 
@@ -241,7 +256,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 6.2.2 | `MCP-COMPLETENESS.7.2.2` | `done` | Deadline responses, cleanup and the sweep cap are verified. |
 | 6.3.1 | `MCP-COMPLETENESS.7.3.1` | `done` | Both stdio revisions passed progress, cancellation and ordered queue checks. |
 | 6.3.2 | `MCP-COMPLETENESS.7.3.2` | `done` | The release stream delivers progress and cancels validation on closure. |
-| 6.3.3 | `MCP-COMPLETENESS.7.3.3` | `active` | Verify the completed lifecycle through both transports. |
+| 6.3.3.1 | `MCP-COMPLETENESS.7.3.3.1` | `done` | The release protocol and Inspector checks are recorded. |
+| 6.3.3.2 | `MCP-COMPLETENESS.7.3.3.2` | `active` | Run the full pinned lifecycle gate. |
 | 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
 | — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
 | — | `MCP-COMPLETENESS.0` | `done` | **Knobs complete, actions not, and nothing enforces it.** |
@@ -263,6 +279,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.7.3.3.1` | Six official scenarios, Inspector on HTTP and stdio, raw event stream and Tasks-capable discovery. | 51 protocol checks pass and five skip. Four diagnostic cases require additional tools. The release completes opted-in calls on both transports and preserves the seed-42 artifact. |
 | `2026-12-06` | `MCP-COMPLETENESS.7.3.2` | Release HTTP and stdio lifecycle tests, ordinary JSON compatibility probe, 31 HTTP tests and pinned mdBook. | Progress precedes the final streamed result. Closing an active validation stream cleans up the process and sandbox. Catalog reads remain available and JSON behavior passes. |
 | `2026-12-06` | `MCP-COMPLETENESS.7.3.1` | Release stdio lifecycle on both revisions, existing release stdio checks and focused progress test. | Matching cancellation reaches the active validator during a full queue, removes its sandbox and allows all eight admitted messages to finish in order. Progress counts increase and stop on cancellation. |
 | `2026-12-06` | `MCP-COMPLETENESS.7.2.2` | Focused MCP and cleanup tests, held release fixture, HTTP and stdio seed-cap checks. | Deadline cleanup and follow-up succeed. HTTP reports 503/1001 for busy reads and 504/1002 for expired reads. Release clients see a 256-seed cap. |
@@ -284,6 +301,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.7.3.3.1` | `MCP-COMPLETENESS.7.3.3.1 — verify MCP lifecycle clients` | Records the release wire and client checks ahead of the pinned suite. |
 | `MCP-COMPLETENESS.7.3.2` | `MCP-COMPLETENESS.7.3.2 — add MCP HTTP event streams` | Streams opt-in HTTP progress and cancels active work when the client closes its stream. |
 | `MCP-COMPLETENESS.7.3.1` | `MCP-COMPLETENESS.7.3.1 — add MCP stdio request controls` | Keeps stdio input available during validation and scopes progress and cancellation to one request. |
 | `MCP-COMPLETENESS.7.2.2` | `MCP-COMPLETENESS.7.2.2 — bound MCP request execution` | Applies per-call budgets and the sweep cap, and corrects application error codes. |

@@ -351,7 +351,7 @@ legacy clients can use their existing JSON POST endpoint.
 
 ### Protocol verification
 
-On December 6, 2026, the release at `5eb5806e` passed 51 checks in six
+On December 6, 2026, the release at `ccad050a` passed 51 checks in six
 official conformance scenarios for `2026-07-28`. Five scenarios exited
 successfully: tool, resource and prompt listing, caching, and HTTP
 header validation. The stateless scenario passed 21 checks and skipped
@@ -359,11 +359,18 @@ five. It reported four failures as untestable because they require
 dedicated diagnostic tools for sampling, streaming or logging.
 [Official conformance runner](https://github.com/modelcontextprotocol/conformance)
 
-MCP Inspector 2.18.0 listed the same ten tools on both HTTP revisions.
-It generated seed 42 through the current protocol and fetched the
-80,383-byte SystemVerilog artifact through both revisions. Both reads
-matched the CLI output. The pinned Rust suite passed 1,418 tests with
-33 ignored, and mdBook 0.4.40 built and tested the book.
+MCP Inspector 2.18.0 listed the same ten tools on both revisions over
+HTTP and stdio. Its opted-in seed-42 calls returned matching application
+results over the current revision. The raw HTTP stream carried the
+original progress token and the final `complete` result. The HTTP reads
+on both revisions matched all 80,383 bytes of the CLI artifact.
+
+Discovery returned the tools, resources and prompts capabilities to a
+Tasks-capable client, and its generation used the same request lifecycle.
+Durable task handles remain deferred until a product requirement needs
+persistence across reconnections. The full pinned lifecycle gate is pending
+for this revision.
+[MCP Tasks extension](https://modelcontextprotocol.io/extensions/tasks/overview)
 
 `initialize.result.serverInfo.version` identifies the server's Cargo package
 version, currently `0.1.0`. The same build uses it for `anvil_version`
