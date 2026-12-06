@@ -119,7 +119,7 @@ P: dict[str, tuple[str, list[tuple[str, str]]]] = {
         ("xnor", m("assign y = {7'h0, ~^a};")),
         ("xnor alt", m("assign y = {7'h0, ^~a};")),
     ]),
-    "Binary `~^` / `^~` / `~&` / `~|`": ("11.4.8", [
+    "Binary `~^` / `^~`": ("11.4.8", [
         ("~^", m("assign y = a ~^ b;")),
         ("^~", m("assign y = a ^~ b;")),
     ]),

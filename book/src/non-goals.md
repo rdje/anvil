@@ -116,9 +116,10 @@ is no "we guarantee every synthesizable construct appears eventually."
 **It does measure what it produced, and measuring is not guaranteeing.** The
 `coverage` tool reports per-knob rolls and construct counts for a run, `coverage_gaps`
 lists what a gate run never saw, and `--steer` biases generation toward what you ask
-for. All of that describes ANVIL's own output. A census of the whole synthesizable
-construct space is under way, to say what is emitted and what is not, and it will
-report gaps rather than promise to close them.
+for. The [construct inventory](construct-inventory.md) records forms seen
+in sampled artifacts, options that select them and the scope of the census.
+Coverage gaps describe the sampled corpus. The set of implemented
+constructs grows with the roadmap.
 
 Why: honest scope. How well random by-construction RTL covers what a tool can do is
 an unsolved research problem.

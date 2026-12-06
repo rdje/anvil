@@ -86,7 +86,7 @@ R = {
     "divide": ["`/`", "`%`", "`**`"],
     "memory": ["RAM: true dual port / partial write / async read"],
     "hierarchy": ["Generate `if`/`else`", "Generate `case`", "Generate construct without `generate` keyword", "`for (genvar i...)` inline", "Positional param override `#(n)`", "Port style non-ANSI", "Connection: implicit `.a`", "Connection: wildcard `.*`", "Connection: positional", "Instance array `u [3:0] (...)`", "Multiple modules in one .sv", "Gate primitives `and or nand nor xor xnor not buf`", "No-port module `module m;` or `m #(...);`", "Instance with no port list `u ();`", "`defparam`"],
-    "logic": ["Logical `&&`", "Logical `||`", "Reduction `~&` `~|` `~^` `^~`", "Binary `~^` / `^~` / `~&` / `~|`", "`===`", "`!==`"],
+    "logic": ["Logical `&&`", "Logical `||`", "Reduction `~&` `~|` `~^` `^~`", "Binary `~^` / `^~`", "`===`", "`!==`"],
     "types": ["`enum`", "FSM states as `enum`", "`bit` (2-state)", "`byte`", "`shortint`", "`int` as a data signal or port", "`longint`", "`integer`", "packed multi-dim declared outside a typedef", "`union packed`"],
     "sysfn": ["`$clog2`", "`$bits`", "`$size`", "`$left`", "`$right`", "`$low`", "`$high`", "`$increment`", "`$dimensions`", "`$unpacked_dimensions`", "`$countones`", "`$countbits`", "`$onehot`", "`$onehot0`", "`$isunknown`"],
     "preproc": ["`` `define ``", "`` `ifdef ``", "`` `ifndef ``", "`` `else ``", "`` `elsif ``", "`` `endif ``", "`` `include ``", "`` `default_nettype ``", "`` `timescale ``", "`` `resetall ``", "`` `undef ``", "`` `line ``", "`` `celldefine ``", "`` `endcelldefine ``", "`(* ... *)` attribute instance", "any macro use `` `NAME ``"],

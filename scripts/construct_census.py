@@ -1441,7 +1441,7 @@ for lab, det, gate, src in [
     ("Bitwise `|`", "expr.binary_|", "gate_bitwise_weight", "sv.rs Or"),
     ("Bitwise `^`", "expr.binary_^", "gate_bitwise_weight", "sv.rs Xor"),
     ("Bitwise `~`", "expr.unary_~", "gate_bitwise_weight", "sv.rs Not"),
-    ("Binary `~^` / `^~` / `~&` / `~|`", "expr.binary_~^ expr.binary_^~ expr.binary_~& expr.binary_~|", "", "no GateOp"),
+    ("Binary `~^` / `^~`", "expr.binary_~^ expr.binary_^~", "extended_logic_prob", "LogicOp::Xnor"),
     ("Logical `&&`", "op.&&", "microdesign BinOp::LogAnd", "no GateOp"),
     ("Logical `||`", "op.||", "microdesign BinOp::LogOr", "no GateOp"),
     ("Logical `!`", "expr.unary_!", "`if (!rst)`; microdesign UnOp::LogNot", "sv.rs flop reset test only; no GateOp"),
@@ -2098,7 +2098,8 @@ def probe() -> int:
             print(f"construct-census: FLOOR: {tool} is not installed", file=sys.stderr)
             return 2
     rows = json.loads(RESULTS.read_text())["family_rows"]
-    needed = [r["construct"] for r in rows if not r["status"].startswith(("EMITTED", "BEHIND KNOB"))]
+    needed = [canonical_construct_label(r["construct"]) for r in rows
+              if not r["status"].startswith(("EMITTED", "BEHIND KNOB"))]
     assert len(needed) == len(set(needed))
     missing = sorted(set(needed) - set(cp.P) - set(cp.WAIVED))
     extra = sorted((set(cp.P) | set(cp.WAIVED)) - set(needed))
@@ -2178,10 +2179,19 @@ def status_word(status: str) -> str:
     return next((word for key, word in STATUS_WORDS.items() if status.startswith(key)), status)
 
 
+def canonical_construct_label(label: str) -> str:
+    # The recorded probe tested binary XNOR under the older combined label.
+    if label == "Binary `~^` / `^~` / `~&` / `~|`":
+        return "Binary `~^` / `^~`"
+    return label
+
+
 def chapter() -> int:
     """Render the census report from the saved scan and probe results."""
     data = json.loads(RESULTS.read_text())
     rows = data["family_rows"]
+    for row in rows:
+        row["construct"] = canonical_construct_label(row["construct"])
     assert rows, "no rows to write"
     denominator = data["denominator_artifacts"]
     assert denominator == 220, denominator
@@ -2190,7 +2200,8 @@ def chapter() -> int:
     import construct_rulings as cr
 
     probes = json.loads(PROBES.read_text())
-    probed = probes["rows"]
+    probed = {canonical_construct_label(label): result for label, result in probes["rows"].items()}
+    assert len(probed) == len(probes["rows"]), "duplicate probe after normalizing construct labels"
     unruled = sorted(r["construct"] for r in rows if not r["status"].startswith(("EMITTED", "BEHIND KNOB")) and r["construct"] not in cr.RULINGS)
     unknown = sorted(set(cr.RULINGS) - {r["construct"] for r in rows})
     assert not unruled and not unknown, (unruled, unknown)

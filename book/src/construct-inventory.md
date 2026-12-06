@@ -127,8 +127,10 @@ python3 scripts/construct_census.py scan-files "$out"/guarded/*/*.sv
 `--extended-logic-prob` gives ordinary DUT cones access to `&&`, `||`,
 the unary reductions `~&`, `~|` and `^~`, binary `~^`, and case
 comparisons `===` and `!==`. The census distinguishes negated reduction
-and binary XNOR tokens by operand position. In the historical inventory's
-binary XNOR row, `~&` and `~|` belong only to the unary reduction family.
+and binary XNOR tokens by operand position. The binary XNOR row covers
+`~^` and `^~`. The unary reduction row includes `~&` and `~|`.
+Rendering a saved census uses the current XNOR label for the original
+binary probe and preserves its recorded verdict.
 
 [Selection, example and counters](knobs.md#extended-logic-operators)
 
