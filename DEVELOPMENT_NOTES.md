@@ -28877,3 +28877,11 @@ shared validation function still owns the sandbox. The existing
 `error` field carries a bounded preview and keeps any higher-level
 explanation the runner has already produced. Local callers select
 sandbox retention in `ValidateOptions`.
+
+## 2026-12-06 — AGENT-APP-INTEGRATION.3 preview architecture
+
+The current process cache serves its connected clients from one shared
+state. The preview design puts the user boundary at the worker instead
+of deriving it from the deterministic artifact URI.
+[Decision 0144](docs/decisions/0144-propose-a-private-rtl-generation-preview.md)
+records the proposed service and the approval needed for a real tunnel.

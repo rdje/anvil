@@ -282,6 +282,16 @@ Before an installation or submission trial, re-read the linked setup and
 review pages for that host. Record the date, the client version, and any
 changed transport, authentication, required metadata or review fields.
 
+#### Private preview design
+
+The proposed remote preview serves seeded DUT generation, introspection,
+and structural analysis with fixed settings. The first trial would admit
+one tester through a private tunnel, using a worker isolated from the
+regular local server. An expanded trial would authenticate each user
+and keep that user's artifact cache in a separate worker. The preview
+design calls for expiring cached artifacts and keeping only aggregate
+service measurements. The local integrations above are available today.
+
 ### Transports: stdio (default) and HTTP
 
 `anvil-mcp` speaks the same JSON-RPC protocol over two transports:

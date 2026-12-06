@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `AGENT-APP-INTEGRATION`
-- next_action: `AGENT-APP-INTEGRATION.3` — prepare the remote ANVIL design and owner decision.
+- next_action: `AGENT-APP-INTEGRATION.4.0` — implement and verify the restricted generation profile locally.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.

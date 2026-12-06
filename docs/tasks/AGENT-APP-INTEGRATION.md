@@ -88,16 +88,29 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `AGENT-APP-INTEGRATION.2 — verify native installation`
 
 - ID: `AGENT-APP-INTEGRATION.3`
-  Status: `active`
+  Status: `done`
   Goal: `Decide what a remote ANVIL is, as a decision record.`
   Acceptance: `Which tools a public server offers: generate, introspect and analyze are pure and cheap; validate, minimize and hunt run EDA tools on arbitrary configs. Tenant isolation, resource limits, abuse, cost, retention of user configs, anonymous versus OAuth. State the recommended shape with costs, and name what only the owner can decide.`
+  Verification: `2026-12-06. Decision 0144 describes a small generation-only private preview, ownership of artifact reads, request and process limits, retention, OAuth for multiple users and the owner's launch decisions. Rechecked the existing HTTP and cache boundaries, current OpenAI tunnel roles and workspace association, the MCP HTTP authorization spec and one published VM price table. The decision records the proposed design and the distinct staging proof.`
+  Commit: `AGENT-APP-INTEGRATION.3 — define the private generation preview`
+
+- ID: `AGENT-APP-INTEGRATION.4`
+  Status: `active`
+  Goal: `Remote transport and a staging deployment.`
+  Acceptance: `Implement what .3 decides, on a server that has passed MCP-COMPLETENESS.1, .5 and .6 and with .7 for long runs. Prove with a real host connecting to staging through a tunnel, with no public listing.`
+  Children: `AGENT-APP-INTEGRATION.4.0`, `AGENT-APP-INTEGRATION.4.1`
+
+- ID: `AGENT-APP-INTEGRATION.4.0`
+  Status: `active`
+  Goal: `Prove the narrow generation-only profile on a local MCP endpoint.`
+  Acceptance: `Add an opt-in profile that supports one seeded DUT with fixed settings and allows generate, introspect and analyze. Lists, schemas, resource templates and dispatch agree. Verify a normal tool and resource flow and refusal of calls outside the profile. Keep the existing local registration route usable.`
   Verification: `pending`
   Commit: `pending`
 
-- ID: `AGENT-APP-INTEGRATION.4`
+- ID: `AGENT-APP-INTEGRATION.4.1`
   Status: `pending`
-  Goal: `Remote transport and a staging deployment.`
-  Acceptance: `Implement what .3 decides, on a server that has passed MCP-COMPLETENESS.1, .5 and .6 and with .7 for long runs. Prove with a real host connecting to staging through a tunnel, with no public listing.`
+  Goal: `Prove the isolated private profile through an approved staging tunnel.`
+  Acceptance: `Identify the owner-approved host, Platform organization, ChatGPT workspace and tester, with the tunnel roles documented in decision 0144. Verify the worker limits and lifecycle, then connect a real ChatGPT host for discovery, generation and resource access. An operator decides whether to add any tester before multi-user ownership checks.`
   Verification: `pending`
   Commit: `pending`
 
@@ -140,8 +153,9 @@ details. The local installation trials use that matrix to select their setup.
 | 2.3 | `AGENT-APP-INTEGRATION.1.3` | `done` | Codex discovered the app-server tools, generated RTL and read it back by URI. |
 | 3 | `AGENT-APP-INTEGRATION.2` | `done` | Verified clean native packages and documented optional validator installation. |
 | 3.1 | `AGENT-APP-INTEGRATION.8` | `done` | MCP validation retains a bounded explanation after cleanup. |
-| 4 | `AGENT-APP-INTEGRATION.3` | `active` | Prepare the design and owner decision before remote work. |
-| 5 | `AGENT-APP-INTEGRATION.4` | `pending` | Needs `.3` and the MCP-side leaves. |
+| 4 | `AGENT-APP-INTEGRATION.3` | `done` | Decision 0144 scopes the private preview and names the owner's decisions. |
+| 5.0 | `AGENT-APP-INTEGRATION.4.0` | `active` | Prove the restricted surface locally before connecting a host. |
+| 5.1 | `AGENT-APP-INTEGRATION.4.1` | `pending` | Requires the local profile and an approved runtime host, workspace and tester. |
 | 6 | `AGENT-APP-INTEGRATION.5` | `pending` | Outward-facing, so the owner decides each one. |
 | 7 | `AGENT-APP-INTEGRATION.6` | `pending` | The owner reviews the book. |
 | 8 | `AGENT-APP-INTEGRATION.7` | `pending` | Keeps the integration alive after it lands. |
@@ -150,6 +164,7 @@ details. The local installation trials use that matrix to select their setup.
 
 - `2026-11-06`: **Local before remote.** The EDA tools already live on the user's machine.
 - `2026-12-06`: Direct local MCP registration in ChatGPT Desktop expands the available installation routes. Review through the public directories remains a separate owner decision.
+- `2026-12-06`: [Decision 0144](../decisions/0144-propose-a-private-rtl-generation-preview.md) defines a generation-only profile for a possible private trial. First prove it locally.
 
 ## Open Questions
 
@@ -164,6 +179,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `AGENT-APP-INTEGRATION.3` | HTTP and cache contracts, current vendor connection requirements and pricing, pinned mdBook. | The design scopes the private trial, separates the host and user identity boundaries and assigns the local and staged checks. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.8` | Focused stdio lifecycle tests, pinned hygiene and pinned mdBook. | Both protocol revisions returned early failure output in the tool entry and removed the sandbox. The existing cancellation and follow-up checks passed. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.2` | macOS arm64 and Linux GNU x86-64 clean archive installs, real macOS validator runs, incompatible-option control, and pinned mdBook. | Both installed servers initialized, and absent Verilator was explicit. The installed CLIs matched seed-42 source by SHA-256. Three real validators accepted the small book DUT. The control exposed the missing diagnostic owned by .8. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.1.3` | Installed Codex CLI configuration query, fresh app-server discovery, ephemeral generation and resource read, pinned mdBook. | 13 tools, five templates and a byte-for-byte match to the seed-42 CLI output. The book gives the desktop setup separately from observed CLI behavior. |
@@ -176,6 +192,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `AGENT-APP-INTEGRATION.3` | `AGENT-APP-INTEGRATION.3 — define the private generation preview` | Defines the engineering scope and owner approvals for any remote rollout. |
 | `AGENT-APP-INTEGRATION.8` | `AGENT-APP-INTEGRATION.8 — retain validation failure diagnostics` | Makes an ordinary validator rejection actionable from the MCP reply. |
 | `AGENT-APP-INTEGRATION.2` | `AGENT-APP-INTEGRATION.2 — verify native installation` | Records the package checks, version expectations and install steps. |
 | `AGENT-APP-INTEGRATION.1.3` | `AGENT-APP-INTEGRATION.1.3 — verify local Codex registration` | Records the direct Codex route and closes the local host trials. |
