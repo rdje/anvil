@@ -180,8 +180,8 @@ main  ->  lib  ->  gen  ->  ir
 - `emit` depends on `ir` (reads IR).
 - `gen` and `emit` do not depend on each other.
 - `main` wires it all together.
-- `src/bin/tool_matrix.rs` is a repo-owned auxiliary binary: it uses
-  the public crate API to generate a curated scenario matrix, run
+- `src/bin/tool_matrix.rs` delegates to `src/matrix_runner.rs`. The library
+  runner uses the crate API to generate a curated scenario matrix, run
   Verilator/Yosys/Icarus acceptance checks, and write an aggregated
   report. Yosys is an explicit harness axis: the binary can run the
   current stable `synth -noabc` path, the explicit ABC-enabled
@@ -1140,9 +1140,9 @@ it called itself the count at *"current HEAD"* while carrying a date
 months stale, and by the time it was removed it was reporting under a
 third of the real figure (`DATED-COUNT-SWEEP-EXEMPTION`).
 
-**External smoke tests** — repo-owned downstream smoke now exists via
-`src/bin/tool_matrix.rs`, which runs Verilator and Yosys across a
-curated adversarial matrix and treats warnings as failures. The harness
+**External smoke tests** — the matrix CLI runs Verilator and Yosys across
+a curated RTL matrix and treats warnings as failures. The implementation
+and its smoke tests live in `src/matrix_runner.rs`. The harness
 now has an explicit Yosys mode axis too (`without-abc`, `with-abc`, or
 `both`), so the stable no-ABC baseline and the explicit ABC-enabled
 harness path can be tracked separately. It also has an optional
@@ -1235,7 +1235,7 @@ That report banks:
 - per-module canonical signatures as the first slice of hierarchy-aware identity instrumentation
 
 That report's per-flag coverage roll-call is **not** reproduced here. The flag
-*set* is defined in `src/bin/tool_matrix.rs` — the authority, because the gate
+*set* is defined in `src/matrix_runner.rs` — the authority, because the gate
 computes `coverage_gaps` from it — and which flags each bank closed is
 recorded in
 [`ROADMAP.md`](https://github.com/rdje/anvil/blob/main/ROADMAP.md) Phase 4.

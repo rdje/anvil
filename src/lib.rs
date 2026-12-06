@@ -75,6 +75,8 @@ pub mod ir;
 /// path. See `src/manifest.rs`.
 pub mod manifest;
 pub mod matrix_plan;
+#[doc(hidden)]
+pub mod matrix_runner;
 /// Scenario recipes used by the matrix runner.
 #[doc(hidden)]
 pub mod matrix_scenarios;

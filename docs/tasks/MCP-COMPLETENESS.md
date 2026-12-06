@@ -150,14 +150,14 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.3.4.0 — assign matrix execution slices`
 
 - ID: `MCP-COMPLETENESS.3.4.1`
-  Status: `active`
+  Status: `done`
   Goal: `Move the existing matrix runner into the library for in-process reuse.`
   Acceptance: `Keep the CLI behavior and report intact. Move runner tests with their implementation and verify the ordinary CLI baseline and scenario listings through the binary entry point.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Moved the existing runner and 168 tests into src/matrix_runner.rs. The new CLI shell calls run_cli. Source comparison matched the original after normalizing crate paths, the entry-point name and the moved test invocation. The rebuilt release CLI matched 35 scenario lists and 461 ordered entries. The ordinary Verilator run matched the baseline report after normalizing the output directory and all 17 RTL files matched byte for byte. All-target type check, pinned formatting, Clippy and mdBook passed.`
+  Commit: `MCP-COMPLETENESS.3.4.1 — share the matrix runner`
 
 - ID: `MCP-COMPLETENESS.3.4.2`
-  Status: `pending`
+  Status: `active`
   Goal: `Separate ordinary bounded execution and report construction from the CLI shell.`
   Acceptance: `Allow the shared runner to return its ordinary report to in-process callers. Keep CLI progress, local storage and exit rules at the CLI boundary. Check the request budget between units and keep the existing downstream deadline and cleanup behavior.`
   Verification: `pending`
@@ -352,8 +352,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 2.3.2 | `MCP-COMPLETENESS.3.3.2` | `done` | Shared gate planning preserves ordinary plans and rejects numeric overflow. |
 | 2.3.3 | `MCP-COMPLETENESS.3.3.3` | `done` | MCP exposes the shared plan and verifies the catalog against the CLI. |
 | 2.4.0 | `MCP-COMPLETENESS.3.4.0` | `done` | Release packaging and an ordinary CLI run establish the reuse plan. |
-| 2.4.1 | `MCP-COMPLETENESS.3.4.1` | `active` | Move the runner and verify CLI parity. |
-| 2.4.2 | `MCP-COMPLETENESS.3.4.2` | `pending` | Return ordinary reports through a bounded in-process runner. |
+| 2.4.1 | `MCP-COMPLETENESS.3.4.1` | `done` | The library runner matches the ordinary CLI report, RTL and listings. |
+| 2.4.2 | `MCP-COMPLETENESS.3.4.2` | `active` | Return ordinary reports through a bounded in-process runner. |
 | 2.4.3 | `MCP-COMPLETENESS.3.4.3` | `pending` | Expose bounded ordinary validation and reports over MCP. |
 | 2.5 | `MCP-COMPLETENESS.3.5` | `pending` | Verify each action gap and its documentation. |
 | 3 | `MCP-COMPLETENESS.4` | `done` | The generator returns a bounded trace on demand. |
@@ -391,6 +391,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.3.4.1` | Mechanical source comparison, fresh release listings and ordinary Verilator report and RTL comparison. | 168 tests moved. All 35 lists, the normalized report and 17 RTL files matched. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.4.0` | Release package workflow and default CLI matrix with Verilator. | Both shipped binaries are identified. The CLI accepted all 17 ordinary units and wrote the matrix report. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.3.3` | Live plan/CLI parity, both stdio revisions, transport and plan tests, and census `--self-test`. | 35 plans, 461 scenarios and 34 floors match. The census has 198 MCP paths and eight assigned execution gaps. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.3.2` | Full recipe config comparison at three seeds, debug and release CLI boundaries, listing and help parity, and pinned lint and book. | Ordinary plans match. Numeric overflow exits with an error in both profiles. All 34 gates remain registered. |
@@ -422,6 +423,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.3.4.1` | `MCP-COMPLETENESS.3.4.1 — share the matrix runner` | Moves the existing runner and tests into the library. |
 | `MCP-COMPLETENESS.3.4.0` | `MCP-COMPLETENESS.3.4.0 — assign matrix execution slices` | Records the ordinary runner baseline and the in-process reuse plan. |
 | `MCP-COMPLETENESS.3.3.3` | `MCP-COMPLETENESS.3.3.3 — expose matrix planning over MCP` | Publishes the gate catalog and ordered, bounded plan metadata. |
 | `MCP-COMPLETENESS.3.3.2` | `MCP-COMPLETENESS.3.3.2 — share checked matrix planning` | Shares the gate registry and checks seed and unit counts before running a plan. |

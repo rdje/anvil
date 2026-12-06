@@ -2225,6 +2225,8 @@ src/
 │                     Coverage checks use the same emission-count cases.
 ├── matrix_plan.rs    Matrix CLI option declarations, gate registry and
 │                     checked seed and unit-count planning.
+├── matrix_runner.rs  Matrix execution, checkpoints, report assembly,
+│                     and the runner's regression tests.
 ├── bin/
 │   ├── anvil_mcp.rs Thin transport shell over `mcp::McpServer` (the `anvil-mcp`
 │   │                target, `AGENT-INTROSPECTION-MCP.4`). Default: the stdio
@@ -2234,7 +2236,7 @@ src/
 │   │                no clap) it dispatches to `mcp::serve_http` instead
 │   │                (loopback default + a non-loopback stderr warning). All
 │   │                logic lives in `mcp`; this is transport selection only.
-│   └── tool_matrix.rs
+│   └── tool_matrix.rs Delegates to the library runner.
 │                     **Gate registry (`SHADOW-ENUMERATION-SWEEP.3`,
 │                     decision `0033`).** A gate is declared exactly
 │                     once, in `matrix_plan.rs` as `GATES: &[GateSpec]` — `flag`,
