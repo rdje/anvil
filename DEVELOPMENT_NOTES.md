@@ -29134,3 +29134,17 @@ widths explicit and keeps the inputs to each composed expression independent
 of its stateful output. A continuous memory read carries both its stored-state
 dependency and the support of the composed address. A Mealy result likewise
 needs the selector support in its composed output path.
+
+## 2026-12-06 — CAPABILITY-BREADTH-EXPANSION.14a memory datapath dependencies
+
+The generator adds XORs through the existing node interner and dependency
+lookup. Every added input is independent and the same width as its source.
+Compose the asynchronous address first so the dependency lookup sees both
+address inputs when it builds the output gate. Clocking, write controls
+and registered reads continue to use the original memory templates.
+The parent binder lifts the asynchronous address XOR input alongside the
+original read address so a caller can select the word through the wrapper.
+
+The effective configuration gained a field in the sized literal slice
+while the introspection version remained 1.74. The stateful composition
+slice advances the protocol to 1.75 and accounts for both additive fields.

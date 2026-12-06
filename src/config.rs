@@ -1461,6 +1461,10 @@ pub struct Config {
     #[serde(default, skip_serializing_if = "MemoryForm::is_legacy")]
     pub memory_form: MemoryForm,
 
+    /// Probability of adding width-preserving logic around a selected memory leaf.
+    #[serde(default)]
+    pub stateful_cone_prob: f64,
+
     /// Elaboration form for the output assignments of each emitted DUT module.
     #[serde(default, skip_serializing_if = "OutputGenerateForm::is_direct")]
     pub output_generate_form: OutputGenerateForm,
@@ -1742,6 +1746,7 @@ impl Default for Config {
             if_chain_qualifier: IfChainQualifier::default(),
             memory_prob: default_memory_prob(),
             memory_form: MemoryForm::default(),
+            stateful_cone_prob: 0.0,
             output_generate_form: OutputGenerateForm::default(),
             unbased_output_select: false,
             packed_union_output_drives: false,
@@ -2170,6 +2175,7 @@ impl Config {
             ("unique_case_prob", self.unique_case_prob),
             ("priority_case_prob", self.priority_case_prob),
             ("memory_prob", self.memory_prob),
+            ("stateful_cone_prob", self.stateful_cone_prob),
             ("fsm_prob", self.fsm_prob),
             ("fsm_mealy_prob", self.fsm_mealy_prob),
             ("multi_clock_prob", self.multi_clock_prob),
@@ -2517,6 +2523,9 @@ impl Config {
         if let Some(v) = o.memory_form {
             self.memory_form = v;
         }
+        if let Some(v) = o.stateful_cone_prob {
+            self.stateful_cone_prob = v;
+        }
         if let Some(v) = o.output_generate_form {
             self.output_generate_form = v;
         }
@@ -2694,6 +2703,7 @@ pub struct Overrides {
     pub direct_packed_array_ports: Option<bool>,
     pub memory_prob: Option<f64>,
     pub memory_form: Option<MemoryForm>,
+    pub stateful_cone_prob: Option<f64>,
     pub output_generate_form: Option<OutputGenerateForm>,
     pub unbased_output_select: Option<bool>,
     pub packed_union_output_drives: Option<bool>,
@@ -3003,6 +3013,7 @@ fn knob_group(name: &str) -> &'static str {
             return "port_types"
         }
         "memory_prob" => return "memory_motif",
+        "stateful_cone_prob" => return "stateful_motif",
         "fsm_prob" => return "fsm",
         "fsm_mealy_prob" | "fsm_state_enum" => return "fsm",
         "multi_clock_prob" | "cdc_synchronizer_stages" => return "multi_clock",
@@ -3382,6 +3393,7 @@ mod tests {
             direct_packed_array_ports: Some(true),
             memory_prob: Some(0.937),
             memory_form: Some(MemoryForm::AsyncRead),
+            stateful_cone_prob: Some(0.625),
             output_generate_form: Some(OutputGenerateForm::If),
             unbased_output_select: Some(true),
             packed_union_output_drives: Some(true),
@@ -3478,6 +3490,7 @@ mod tests {
         fields.remove("keep_gate_signal");
         fields.remove("width_parameter_type");
         fields.remove("constant_literal_radix");
+        fields.remove("stateful_cone_prob");
         fields.remove("unbased_output_select");
         fields.remove("package_power_widths");
         fields.remove("if_chain_qualifier");
@@ -3503,6 +3516,7 @@ mod tests {
         assert!(!cfg.keep_gate_signal);
         assert_eq!(cfg.width_parameter_type, WidthParameterType::Int);
         assert_eq!(cfg.constant_literal_radix, ConstantLiteralRadix::Hex);
+        assert_eq!(cfg.stateful_cone_prob, 0.0);
         assert!(!cfg.unbased_output_select);
         assert!(!cfg.package_power_widths);
         assert_eq!(cfg.if_chain_qualifier, IfChainQualifier::None);

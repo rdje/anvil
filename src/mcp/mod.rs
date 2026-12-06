@@ -3454,7 +3454,7 @@ mod tests {
         // A default comb DUT module ⇒ a coverage readout over its roll telemetry.
         let resp = call(&mut s, 1, "coverage", json!({ "seed": 7 }));
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["lane"], "dut");
         // The readout carries the per-knob + per-category rates and the three
         // construct histograms.
@@ -3512,7 +3512,7 @@ mod tests {
         // A default comb DUT module ⇒ a support cone per output.
         let resp = call(&mut s, 1, "analyze", json!({ "seed": 7 }));
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["lane"], "dut");
         assert_eq!(doc["analysis"]["query"], "output_support");
         let results = doc["analysis"]["results"].as_array().unwrap();
@@ -3558,7 +3558,7 @@ mod tests {
             json!({ "seed": 7, "query": "input_reach" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["analysis"]["query"], "input_reach");
         // input_reach populates reach_results, not results.
         assert!(doc["analysis"]["results"].as_array().unwrap().is_empty());
@@ -3599,7 +3599,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "flop_reset_provenance" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["analysis"]["query"], "flop_reset_provenance");
         // The other queries' vecs are not populated by this kind.
         assert!(doc["analysis"]["results"].as_array().unwrap().is_empty());
@@ -3649,7 +3649,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "flop_dependencies" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["analysis"]["query"], "flop_dependencies");
         // The other queries' vecs are not populated by this kind.
         assert!(doc["analysis"]["results"].as_array().unwrap().is_empty());
@@ -3700,7 +3700,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "memory_provenance" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["analysis"]["query"], "memory_provenance");
         // The other queries' vecs are not populated by this kind.
         assert!(doc["analysis"]["results"].as_array().unwrap().is_empty());
@@ -3757,7 +3757,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "fsm_provenance" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["analysis"]["query"], "fsm_provenance");
         // The other queries' vecs are not populated by this kind.
         assert!(doc["analysis"]["results"].as_array().unwrap().is_empty());
@@ -3812,7 +3812,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "node_drivers" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["analysis"]["query"], "node_drivers");
         let nds = doc["analysis"]["node_drivers"].as_array().unwrap();
         assert!(!nds.is_empty()); // a real DUT has nodes
@@ -3876,7 +3876,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "node_readers" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["analysis"]["query"], "node_readers");
         let nrs = doc["analysis"]["node_readers"].as_array().unwrap();
         assert!(!nrs.is_empty()); // a real DUT has nodes
@@ -4139,7 +4139,7 @@ mod tests {
             json!({ "seed": 42, "config": cfg_json, "query": "module_reachability" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["artifact"]["kind"], "design");
         assert_eq!(doc["analysis"]["query"], "module_reachability");
         // module_reachability populates its own vec; the others are empty/omitted.
@@ -4208,7 +4208,7 @@ mod tests {
             json!({ "seed": 42, "config": cfg_json, "query": "instance_provenance" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["artifact"]["kind"], "design");
         assert_eq!(doc["analysis"]["query"], "instance_provenance");
         // instance_provenance populates its own vec; the others are empty/omitted.
@@ -4285,7 +4285,7 @@ mod tests {
             json!({ "seed": 42, "config": cfg_json, "query": "instance_input_bindings" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["artifact"]["kind"], "design");
         assert_eq!(doc["analysis"]["query"], "instance_input_bindings");
         // instance_input_bindings populates its own vec; the others are empty/omitted.
@@ -4367,7 +4367,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "longest_path" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["artifact"]["kind"], "module");
         assert_eq!(doc["analysis"]["query"], "longest_path");
         // longest_path populates its own vec; the others are empty/omitted.
@@ -4448,7 +4448,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "node_reach" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["artifact"]["kind"], "module");
         assert_eq!(doc["analysis"]["query"], "node_reach");
         // node_reach populates its own vec; the others are empty/omitted.
@@ -4526,7 +4526,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "reach_path" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["artifact"]["kind"], "module");
         assert_eq!(doc["analysis"]["query"], "reach_path");
         // reach_path populates its own vec; the others are empty/omitted.
@@ -4838,7 +4838,7 @@ mod tests {
         );
         assert_eq!(resp["result"]["isError"], false);
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["lane"], "frontend");
         assert_eq!(doc["artifact"]["kind"], "frontend");
         assert_eq!(
@@ -4939,7 +4939,7 @@ mod tests {
         let resp = call(&mut s, 2, "introspect", json!({ "seed": 42 }));
         assert_eq!(resp["result"]["isError"], false);
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
         assert_eq!(doc["lane"], "dut");
         assert_eq!(doc["request"]["seed"], 42);
         // Matches the introspect surface exactly (same construction-truth).
@@ -5150,7 +5150,7 @@ mod tests {
         let doc: Value =
             serde_json::from_str(doc_resp["result"]["contents"][0]["text"].as_str().unwrap())
                 .unwrap();
-        assert_eq!(doc["schema_version"], "1.74");
+        assert_eq!(doc["schema_version"], "1.75");
     }
 
     #[test]

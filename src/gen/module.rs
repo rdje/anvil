@@ -253,7 +253,46 @@ fn build_memory_leaf(g: &mut Generator, index: u64) -> Module {
         });
         m.drives.push((port, node));
     }
+    if g.cfg.stateful_cone_prob > 0.0
+        && g.roll_knob(&mut m, KnobId::StatefulConeProb, g.cfg.stateful_cone_prob)
+    {
+        add_memory_cones(&mut m, kind);
+    }
     m
+}
+
+fn mix_motif_signal(m: &mut Module, source: NodeId, name: &str) -> NodeId {
+    let width = m.nodes[source as usize].width();
+    let port = (m.inputs.len() + m.outputs.len()) as PortId;
+    let input = m.nodes.len() as NodeId;
+    m.inputs.push(Port {
+        id: port,
+        name: name.into(),
+        width,
+        dir: Direction::In,
+    });
+    m.nodes.push(Node::PrimaryInput { port, width });
+    let deps = DepSet::union(&[&cone::node_deps(m, source), &DepSet::from_port(port)]);
+    m.intern_gate(GateOp::Xor, vec![source, input], width, deps)
+        .0
+}
+
+fn add_memory_cones(m: &mut Module, kind: MemKind) {
+    let paths: &[(&str, &str)] = if kind == MemKind::TrueDualPort {
+        &[("write_mix_a", "read_mix_a"), ("write_mix_b", "read_mix_b")]
+    } else {
+        &[("write_mix", "read_mix")]
+    };
+    if kind == MemKind::AsyncRead {
+        let address = m.memories[0].read_addresses[0];
+        m.memories[0].read_addresses[0] = mix_motif_signal(m, address, "address_mix");
+    }
+    for (index, &(write_mix, read_mix)) in paths.iter().enumerate() {
+        let data = m.memories[0].write_ports[index].data;
+        m.memories[0].write_ports[index].data = mix_motif_signal(m, data, write_mix);
+        let read = m.drives[index].1;
+        m.drives[index].1 = mix_motif_signal(m, read, read_mix);
+    }
 }
 
 /// `PHASE-6-ADVANCED-MOTIFS.3.2b`. Builds, by rule, a single-`Fsm`
@@ -1597,6 +1636,95 @@ mod tests {
         assert_eq!(operands[0], child_output);
         assert!(deps.contains_instance_output_virtual(instance, 1));
         assert_eq!(m.nodes.len(), 4);
+    }
+
+    #[test]
+    fn memory_cones_keep_state_and_drive_dependencies() {
+        for (form, gates) in [
+            (MemoryForm::Legacy, 2),
+            (MemoryForm::AsyncRead, 3),
+            (MemoryForm::ByteWrite, 2),
+            (MemoryForm::TrueDualPort, 4),
+        ] {
+            let config = Config {
+                seed: 1,
+                memory_prob: 1.0,
+                memory_form: form,
+                min_width: 16,
+                max_width: 16,
+                ..Config::default()
+            };
+            let plain = Generator::new(config.clone()).generate_module();
+            let mut composed = Generator::new(Config {
+                stateful_cone_prob: 1.0,
+                ..config
+            })
+            .generate_module();
+            crate::ir::validate::validate(&composed).unwrap();
+            assert_eq!(crate::ir::compact_node_ids(&mut composed), 0);
+            let metrics = crate::metrics::compute(&composed);
+            assert_eq!(metrics.num_gates, gates);
+            assert_eq!(metrics.knob_roll_attempts["stateful_cone_prob"], 1);
+            assert_eq!(metrics.knob_roll_fires["stateful_cone_prob"], 1);
+            assert_eq!(plain.outputs.len(), composed.outputs.len());
+            for (base, mixed) in plain.outputs.iter().zip(&composed.outputs) {
+                assert_eq!(
+                    (base.id, &base.name, base.width),
+                    (mixed.id, &mixed.name, mixed.width)
+                );
+            }
+            let memory = &composed.memories[0];
+            assert_eq!(memory.kind, plain.memories[0].kind);
+            assert_eq!(memory.data_width, plain.memories[0].data_width);
+            for (write, original) in memory
+                .write_ports
+                .iter()
+                .zip(&plain.memories[0].write_ports)
+            {
+                assert_eq!(write.enable, original.enable);
+                assert_eq!(write.address, original.address);
+                assert_eq!(write.byte_enable, original.byte_enable);
+                let Node::Gate {
+                    op: GateOp::Xor,
+                    operands,
+                    ..
+                } = &composed.nodes[write.data as usize]
+                else {
+                    panic!("expected logic on the write-data path");
+                };
+                assert!(operands.contains(&original.data));
+            }
+            for (index, &(_, root)) in composed.drives.iter().enumerate() {
+                let Node::Gate {
+                    op: GateOp::Xor,
+                    operands,
+                    deps,
+                    ..
+                } = &composed.nodes[root as usize]
+                else {
+                    panic!("expected logic on the read-data path");
+                };
+                assert!(operands.contains(&plain.drives[index].1));
+                let expected_support = if form == MemoryForm::AsyncRead { 4 } else { 2 };
+                assert_eq!(deps.len(), expected_support);
+                let output_mix = &composed.nodes[operands[1] as usize];
+                let Node::PrimaryInput { port, .. } = output_mix else {
+                    panic!("expected an independent read-data input");
+                };
+                assert!(deps.contains_port(*port));
+            }
+            if form == MemoryForm::AsyncRead {
+                assert!(matches!(
+                    composed.nodes[memory.read_addresses[0] as usize],
+                    Node::Gate {
+                        op: GateOp::Xor,
+                        ..
+                    }
+                ));
+            } else {
+                assert_eq!(memory.read_addresses, plain.memories[0].read_addresses);
+            }
+        }
     }
 
     // CAPABILITY-BREADTH-EXPANSION.2b (decision 0024): Mealy FSM outputs.

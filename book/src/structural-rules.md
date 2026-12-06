@@ -942,9 +942,9 @@ shape.
 
 ## 18 — No orphan gates
 
-**Rule:** Every `Node::Gate` in a finalised `Module` has at least
-one consumer: an output drive-root, a flop's D input, a flop's Q
-read by a live gate, or an operand of another live gate. Gates
+**Rule:** Every `Node::Gate` in a finalised `Module` has a consumer.
+An output drive, a flop's update input, a memory input, an FSM selector,
+an instance input or a live gate operand can consume a result. Gates
 that an anti-collapse rejection would orphan must never make it
 into `m.nodes`. The rule is about the finished module. Rewrites
 such as `Not(Not(x)) → x` run on operands already built, so they

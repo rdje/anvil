@@ -53,9 +53,9 @@ use std::collections::BTreeMap;
 use std::num::NonZeroUsize;
 
 /// The schema version this surface emits. Bumped per the policy in
-/// `docs/AGENT_INTROSPECTION_SCHEMA.md` §7 (`MAJOR.MINOR`). Version 1.74
-/// identifies DUT artifacts after the first position in a generation stream.
-pub const SCHEMA_VERSION: &str = "1.74";
+/// `docs/AGENT_INTROSPECTION_SCHEMA.md` §7 (`MAJOR.MINOR`). Version 1.75
+/// adds stateful motif composition and sized-literal settings.
+pub const SCHEMA_VERSION: &str = "1.75";
 
 /// The `anvil://artifact/<run_id>/<part>` resource-URI scheme, minted in ONE place.
 ///
@@ -622,7 +622,7 @@ mod tests {
         let m = gen.generate_module();
         let doc = module_document(7, &cfg, &m);
 
-        assert_eq!(doc.schema_version, "1.74");
+        assert_eq!(doc.schema_version, "1.75");
         assert_eq!(doc.anvil_version, env!("CARGO_PKG_VERSION"));
         assert_eq!(doc.lane, "dut");
         assert_eq!(doc.request.seed, 7);
@@ -779,7 +779,7 @@ mod tests {
         let analysis = analyze::module_support_cones(&m, None);
         let doc = derived_analysis_document(&base, analysis.clone());
 
-        assert_eq!(doc.schema_version, "1.74");
+        assert_eq!(doc.schema_version, "1.75");
         assert_eq!(doc.lane, base.lane);
         assert_eq!(doc.request.run_id, base.request.run_id); // same content address
         assert_eq!(doc.analysis.query, "output_support");
@@ -822,7 +822,7 @@ mod tests {
         let readout = coverage::module_coverage(&compute(&m));
         let doc = coverage_document(&base, readout.clone());
 
-        assert_eq!(doc.schema_version, "1.74");
+        assert_eq!(doc.schema_version, "1.75");
         assert_eq!(doc.lane, base.lane);
         assert_eq!(doc.request.run_id, base.request.run_id); // same content address
                                                              // The payload IS the embedded readout, byte-for-byte.

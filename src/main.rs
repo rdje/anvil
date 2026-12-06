@@ -626,6 +626,9 @@ struct Cli {
     /// Form to emit when --memory-prob selects a memory leaf.
     #[arg(long, value_enum)]
     memory_form: Option<MemoryForm>,
+    /// Given a generated memory, probability of adding logic to its input and output paths.
+    #[arg(long)]
+    stateful_cone_prob: Option<f64>,
     /// Emit DUT output assignments directly or in a generate-if or generate-case region.
     #[arg(long, value_enum)]
     output_generate_form: Option<OutputGenerateForm>,
@@ -1342,6 +1345,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         direct_packed_array_ports: cli.direct_packed_array_ports.then_some(true),
         memory_prob: cli.memory_prob,
         memory_form: cli.memory_form,
+        stateful_cone_prob: cli.stateful_cone_prob,
         output_generate_form: cli.output_generate_form,
         unbased_output_select: cli.unbased_output_select.then_some(true),
         packed_union_output_drives: cli.packed_union_output_drives.then_some(true),

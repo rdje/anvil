@@ -217,7 +217,7 @@ knob_ids! {
     FlopEnableProb => "flop_enable_prob", "state";
 
     // --- `motifs` (COVERAGE-STEERED-GENERATION.4b.1, decision 0035) ------
-    // These seven select *what kind of module this is*. Each rolls at most
+    // These select what kind of module this is. Each rolls at most
     // ONCE per module, so their `attempts` counts are low-resolution
     // compared with the per-gate knobs above — meaningful over a `--count`
     // sweep, not within one module.
@@ -227,6 +227,8 @@ knob_ids! {
     /// `Config::memory_prob` — chance that a free-standing leaf is built as
     /// an inferrable-memory module (Phase 6).
     MemoryProb => "memory_prob", "motifs";
+    /// `Config::stateful_cone_prob` — chance of adding logic around a selected memory.
+    StatefulConeProb => "stateful_cone_prob", "motifs";
     /// `Config::fsm_prob` — chance that a free-standing leaf is built as a
     /// generated-encoding FSM module (Phase 6).
     FsmProb => "fsm_prob", "motifs";

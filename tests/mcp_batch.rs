@@ -20,6 +20,19 @@ fn cli_and_mcp_batch_artifacts_have_identical_sv() {
     let modes: &[(&str, &[&str], &str, &str)] = &[
         ("flat", &[], "modules", "file"),
         (
+            "composed-memory",
+            &[
+                "--memory-prob",
+                "1",
+                "--memory-form",
+                "async-read",
+                "--stateful-cone-prob",
+                "1",
+            ],
+            "modules",
+            "file",
+        ),
+        (
             "grouped",
             &[
                 "--hierarchy-depth",
@@ -79,6 +92,9 @@ fn cli_and_mcp_batch_artifacts_have_identical_sv() {
             let resource = request(&mut server, "resources/read", json!({ "uri": uri }));
             let sv = resource["contents"][0]["text"].as_str().unwrap();
             let expected = fs::read(out.join(file[file_key].as_str().unwrap())).unwrap();
+            if mode == "composed-memory" {
+                assert!(sv.contains("address_mix") && sv.contains("read_mix"));
+            }
             assert!(
                 sv.as_bytes() == expected,
                 "{mode} batch position {index} differs"

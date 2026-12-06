@@ -224,7 +224,7 @@ same expression forms.
 
 The legacy templates use a full-word assignment and a registered read.
 `--memory-form` selects three additional spellings when a memory is generated.
-The standalone templates connect the memory directly to the module interface.
+By default, the templates connect the memory directly to the leaf interface.
 For example, the asynchronous form takes its address from the `raddr` port
 and exposes the selected word through `rdata`.
 
@@ -250,6 +250,31 @@ python3 scripts/construct_census.py scan-files "$out"/matrix/*/*.sv
 ```
 
 [Generated memory acceptance](synthesizability.md#generated-memory-acceptance)
+
+### Combinational memory paths
+
+Set `--stateful-cone-prob 1` alongside `--memory-prob 1` to put logic on
+both sides of the memory. The write data is XORed with `write_mix`. The
+data read from memory is XORed with `read_mix` before it reaches `rdata`.
+The dual-port form has an independent pair of inputs for each port, named
+`write_mix_a`, `read_mix_a`, `write_mix_b` and `read_mix_b`.
+
+The asynchronous form also reads at `raddr ^ address_mix`. Each added
+input matches the width of the signal it modifies. In a hierarchy, both
+address inputs are exposed through the parent interface. Write enables, byte
+masks, clock edges and dual-port collision priority keep their usual
+behavior. With an eight-bit asynchronous memory, writing `8'h5a` with
+`write_mix = 8'ha5` stores `8'hff`. Reading that location with
+`read_mix = 8'h0f` yields `8'hf0`.
+
+```bash
+cargo run --release -- --seed 1 --min-width 8 --max-width 8 \
+  --memory-prob 1 --memory-form async-read --stateful-cone-prob 1
+```
+
+`--introspect` reports three XOR gates in this example. The coverage
+readout includes the attempt and successful selection of
+`stateful_cone_prob`.
 
 ## Generate regions for DUT outputs
 

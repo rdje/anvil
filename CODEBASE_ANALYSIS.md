@@ -2985,6 +2985,10 @@ In code (constructors / generator):
   both planned children and parent-cone helpers.
 - `motif_counts` classifies retained memory blocks by form. Design metrics
   sum the module counts across definitions, independent of instance reuse.
+- `stateful_cone_prob` adds independent same-width XOR inputs to memory
+  writes and outputs. The asynchronous read address also receives an XOR.
+  The read node's dependency helper includes its address support when
+  computing the output gate's dependencies.
 - The memory-form matrix selects one case per form and construction strategy.
   Each unit must retain exactly one block of the selected form.
 - The gate runs `memory -nomap` on each emitted leaf and checks inferred

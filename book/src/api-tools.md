@@ -112,6 +112,12 @@ Set `config.fsm_state_enum` to declare generated FSM state with an enum.
 `fsm_provenance` reports the state declaration kind.
 [Enum state declarations](sequential.md#enum-state-declarations)
 
+Set `config.stateful_cone_prob` to add logic around selected memories.
+For example, set it and `config.memory_prob` to `1.0` with
+`config.memory_form` set to `"async-read"` in the configuration from
+`dump_config`. The retained XORs appear in `gates_by_kind`.
+[Combinational memory paths](construct-inventory.md#combinational-memory-paths)
+
 Set `config.enum_case_outputs` to generate literal-valued case results
 with enum declarations. `config.case_mux_prob` controls case selection.
 Use `node_drivers` to locate the declared results.
@@ -352,7 +358,7 @@ Schemas](api-introspection.md).
 { "name": "introspect", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "schema_version": "1.74", "anvil_version": "0.1.0", "lane": "dut",
+{ "schema_version": "1.75", "anvil_version": "0.1.0", "lane": "dut",
   "request": { "seed": 42, "lane": "dut", "knobs": { "…": "Config" },
                "run_id": "494072a81212846d" },
   "artifact": { "kind": "module", "top": "mod_42_0000",
@@ -427,7 +433,7 @@ requests a different `target`.
   "arguments": { "seed": 7, "query": "output_support", "target": "o_0" } }
 ```
 ```json
-{ "schema_version": "1.74", "lane": "dut", "request": { "seed": 7, "run_id": "…" },
+{ "schema_version": "1.75", "lane": "dut", "request": { "seed": 7, "run_id": "…" },
   "analysis": { "query": "output_support",
     "results": [ { "target": "o_0", "support_inputs": ["i_1"],
                    "support_flops": [], "support_instance_outputs": [],
@@ -457,7 +463,7 @@ byte-stable; `attempts`/`fires` are the exact integers.
 { "name": "coverage", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "schema_version": "1.74", "lane": "dut", "request": { "seed": 42, "run_id": "…" },
+{ "schema_version": "1.75", "lane": "dut", "request": { "seed": 42, "run_id": "…" },
   "coverage": {
     "knob_fire_rates": { "flop_prob": { "attempts": 295, "fires": 36, "fire_rate": 0.122034 } },
     "category_fire_rates": { "state": { "attempts": 331, "fires": 53, "fire_rate": 0.160121 } },

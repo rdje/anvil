@@ -926,7 +926,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.74"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.75"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -936,7 +936,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs, stream_index)`
   (§3).
 
-This document defines **`schema_version = "1.74"`**.
+This document defines **`schema_version = "1.75"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1199,6 +1199,12 @@ This document defines **`schema_version = "1.74"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.74` → `1.75` (`CAPABILITY-BREADTH-EXPANSION.14a`).** Adds
+  `stateful_cone_prob` to the effective configuration and its existing
+  named coverage maps. This version also accounts for the additive
+  `constant_literal_radix` setting from `.7l.1`. Omitted values default
+  to `0.0` and `hex` respectively. The schema version participates in
+  resource addressing.
 - **`1.73` → `1.74` (`MCP-COMPLETENESS.3.2`).** Adds the optional
   `request.stream_index` for DUT positions after zero. The schema version
   participates in content addressing, so addresses advance together.
@@ -1590,5 +1596,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.74"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.75"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

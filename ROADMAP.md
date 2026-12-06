@@ -1106,9 +1106,10 @@ is not a faithful projection.
   rule; Moore-output only (Mealy is a recorded post-`.3`
   extension, not a Phase-6 blocker).
 - Optional post-delivery work adds width-preserving combinational expressions
-  around standalone memories and FSMs. The paired simulation and synthesis
-  experiment is complete. Native generation and its default-off control are
-  tracked under [capability breadth](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
+  around standalone memories and FSMs. Memory generation supports the
+  default-off `stateful_cone_prob` control for all forms. FSM generation
+  and combined verification are tracked under
+  [capability breadth](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 - Multi-clock with CDC-safe handshakes — optional, expensive. Until
   this lands, every module remains fully synchronous to a single clock.
 - These motifs are not just feature-count work; they are a major part of

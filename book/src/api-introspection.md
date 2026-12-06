@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.74",
+  "schema_version": "1.75",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -64,7 +64,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.74`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.75`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs`, the content-addressed `run_id`, and the DUT `stream_index` when greater than zero |
@@ -493,13 +493,13 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.74`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.75`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 
-Schema 1.74 adds the optional batch stream index. Since the version is part
-of each content address, existing request tuples receive new addresses when
-the server starts emitting 1.74.
+Schema 1.75 adds configuration fields for logic around memory blocks and
+spelling of sized integer literals. The schema version is part of each
+content address, so the same request receives a new address under 1.75.
 
 - A **MINOR** bump adds fields or payload arrays and preserves the JSON
   types of existing fields. A counter can cover more shapes as the IR
