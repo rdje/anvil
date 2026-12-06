@@ -786,6 +786,8 @@ output-var + passthrough mechanism implemented with an `always_comb` `if`/`else`
 The true branch forwards `a`. The `else` branch uses the inline ternary to
 handle both `0` and unknown selectors. For `X` or `Z`, that expression keeps
 bits common to both arms and gives differing bits the value `X`.
+If the selector and both arms are literals, ANVIL emits the inline ternary.
+The procedural form requires at least one signal to read.
 
 It uses its **own** knob,
 [`mux_if_emit_prob`](knobs.md#structured-emission) (default `0.0`), separate from the
@@ -875,8 +877,8 @@ The same two-mechanism proof as the prior surfaces:
   `if`/`else` projection adds **zero** new Verilator `-Wall` warnings versus the
   knob-off build. The original Icarus comparison matched both forms on
   20,000 binary stimulus vectors.
-  The current seed-zero matrix exposes one Icarus warning for a projected mux
-  whose selector and both arms are literals. That block reads no signals.
+  The emitted-block count excludes muxes with three literal operands. The
+  same check determines which blocks the renderer actually writes.
 - Library tests pin the marking: a plain `Mux` qualifies, a non-`Mux` and a
   `Slice`-or-structured gate do not, a gate already marked by any of the six sibling
   projections is excluded, the prob-`0.0` path marks nothing (byte-identical), and a

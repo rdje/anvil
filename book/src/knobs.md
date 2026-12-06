@@ -1297,7 +1297,9 @@ with the corresponding field in a JSON config file.
   it only excludes gates a projection before it marked; the three projections
   after it exclude its own. No new IR node / no new computed truth. Combinational only.
   `default = 0.0` ⇒ byte-identical. Surfaced via the `num_emitted_mux_if_blocks`
-  metric in `--introspect`. Proven downstream-clean by the repo-owned
+  metric in `--introspect`. A mux with a literal selector and two literal arms
+  stays a continuous assignment and contributes zero to that metric.
+  Proven downstream-clean by the repo-owned
   `tool_matrix --mux-if-gate` (Verilator + both Yosys modes + Icarus;
   `saw_mux_if_emit`). See
   [Structured Emission Surfaces](structured-emission.md) for the full walk-through.

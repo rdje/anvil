@@ -758,18 +758,15 @@ fn to_sv_with_modules(
     let mut emitted_mux_if = false;
     for &id in &m.mux_if_gates {
         let idx = id as usize;
-        let Node::Gate {
-            operands, width, ..
-        } = &m.nodes[idx]
-        else {
+        let Some((operands, width)) = crate::ir::mux_if_emit::projected_mux(m, id) else {
             continue;
         };
         let name = names[idx].as_ref().expect("gate name assigned");
         let cv = format!("{name}__cv");
         let sel = node_ref(operands[0], m, &names);
         let a = node_ref(operands[1], m, &names);
-        let mux = render_gate(GateOp::Mux, operands, *width, m, &names);
-        writeln!(out, "    logic {} {};", param_width_decl_w(m, *width), cv).unwrap();
+        let mux = render_gate(GateOp::Mux, operands, width, m, &names);
+        writeln!(out, "    logic {} {};", param_width_decl_w(m, width), cv).unwrap();
         writeln!(out, "    always_comb begin").unwrap();
         writeln!(out, "        if ({sel}) {cv} = {a};").unwrap();
         writeln!(out, "        else {cv} = {mux};").unwrap();
@@ -877,7 +874,7 @@ fn to_sv_with_modules(
             // (the mux-if pass runs after the six before it and excludes their
             // marks; the three after it exclude these). Default-off ⇒
             // never taken.
-            if m.mux_if_gates.contains(&(idx as NodeId)) {
+            if crate::ir::mux_if_emit::projected_mux(m, idx as NodeId).is_some() {
                 let name = names[idx].as_ref().unwrap();
                 writeln!(out, "    assign {name} = {name}__cv;").unwrap();
                 continue;

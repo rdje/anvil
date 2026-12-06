@@ -21,7 +21,7 @@ date: 2026-06-22
 status: current
 tags: [structured-emission, if-else, procedural, mux, always-comb, emission, knob, downstream, valid-by-construction, rules-first, matrix-gate, introspection]
 evidence: src/ir/mux_if_emit.rs (annotate_mux_if_gates — the GateOp::Mux candidate predicate excluding all six sibling marks, run after the six projections before it; gate_qualifies; collect-then-roll one gen_bool per candidate); src/config.rs (mux_if_emit_prob + the --mux-if-emit-prob CLI flag); src/main.rs (the flag overlay); src/gen/mod.rs (generate_module + generate_design rolls, run after cone_function); src/ir/types.rs (Module.mux_if_gates: BTreeSet<NodeId>); src/emit/sv.rs (the procedural-block section — logic [w-1:0] <wire>__cv; + always_comb if/else over node_ref operand refs + the gate-assign-loop <wire>__cv passthrough); src/metrics.rs (num_emitted_mux_if_blocks = m.mux_if_gates.len()); src/introspect/mod.rs (SCHEMA_VERSION 1.15); src/bin/tool_matrix.rs (--mux-if-gate, ScenarioSet::MuxIfSweep, mux_if_focus_config, ModuleReport.emitted_mux_if, saw_mux_if_emit); book/src/structured-emission.md; docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md; anvil-mux-if-gate-r1/tool_matrix_report.json (12/12 modules emit a __cv block / 215 blocks)
-reverify: "cargo test --locked --test diff_sim mux_if_projection_matches_all_four_state_values -- --ignored   # AMENDED 2026-12-06 by CAPABILITY-BREADTH-EXPANSION.12. The two CLI renderings must agree with the known value for each of the four selector states in Icarus."
+reverify: "cargo test --locked --test diff_sim mux_if_projection_matches_all_four_state_values -- --ignored && cargo test --locked --lib literal_only_mux_keeps_the_inline_expression   # AMENDED 2026-12-06 by CAPABILITY-BREADTH-EXPANSION.12 and .13. Check all four selector states through the CLI, then compare the emitted and reported procedural blocks for literal and signal operands."
 ---
 
 # `STRUCTURED-EMISSION-EXPANSION.15b` — the procedural `if`/`else` emit-projection
@@ -77,8 +77,11 @@ but emits a bare `always_comb` `if`/`else` rather than a `task` call.
   merges bits for `X` or `Z`. The block reads the three operands and writes
   `<g>__cv`. The CLI regression compares both renderings in Icarus on all four
   selector values.
-- **Introspection:** `Metrics::num_emitted_mux_if_blocks` (`= m.mux_if_gates.len()`)
-  surfaces in the `--introspect` `module_metrics` (schema `1.15`); default-off reads `0`.
+- **Signal reads, amended 2026-12-06 (`CAPABILITY-BREADTH-EXPANSION.13`):**
+  the marked mux uses the inline ternary when all three operands are literals.
+  `Metrics::num_emitted_mux_if_blocks` applies the same test as the emitter, so
+  the `--introspect` result counts the procedural blocks present in the RTL.
+  The annotation and its probability roll still record the selected candidates.
 - **Downstream gate:** `tool_matrix --mux-if-gate` (`ScenarioSet::MuxIfSweep`) forces
   `mux_if_emit_prob = 1.0` over comb-only DUTs across all three construction strategies.
   Its `mux_if_focus_config` is **Mux-biased**: it forces `comb_mux_prob = 0.9` **and**

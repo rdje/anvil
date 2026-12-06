@@ -1066,6 +1066,8 @@ src/
 │                     is sim-equiv over 20000 vectors (`anvil-muxif-genproof.*`).
 │                     Metric (`num_emitted_mux_if_blocks`, schema 1.14→1.15) +
 │                     repo-owned `--mux-if-gate` + coverage fact = `.15b.2`.
+│                     The same final-operand test governs emission and the
+│                     count. A mux with three literals uses its inline ternary.
 │
 ├── ir/case_mux_if_emit.rs  STRUCTURED-EMISSION-EXPANSION.17b.1 — the
 │                     eighth richer-structured emit surface (decision 0028).

@@ -29109,3 +29109,10 @@ The procedural mux's original `else` selected the false arm when the selector
 was `X` or `Z`. The else branch now uses the ordinary inline renderer, which
 selects the false arm for `0` and merges corresponding bits for unknown
 selectors. The same seed exercises both renderings through the CLI in Icarus.
+
+## 2026-12-06 — CAPABILITY-BREADTH-EXPANSION.13 procedural mux signal reads
+
+A marked mux can have a literal selector and two literal arms. That block
+would read no signals and Icarus reported an empty sensitivity set. The
+emitter and metric now share a check on the final operands, leaving these
+muxes inline. The generator still rolls and marks candidates in the original order.

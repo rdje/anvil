@@ -51,6 +51,31 @@
 use crate::ir::{GateOp, Module, Node, NodeId};
 use rand::Rng;
 
+/// A marked mux is emitted procedurally only when its final operands read a signal.
+/// A block made entirely of literals has an empty sensitivity set.
+pub(crate) fn projected_mux(m: &Module, id: NodeId) -> Option<(&[NodeId], u32)> {
+    if !m.mux_if_gates.contains(&id) {
+        return None;
+    }
+    let Node::Gate {
+        op: GateOp::Mux,
+        operands,
+        width,
+        ..
+    } = m.nodes.get(id as usize)?
+    else {
+        return None;
+    };
+    if operands.len() != 3
+        || operands
+            .iter()
+            .all(|&operand| matches!(m.nodes[operand as usize], Node::Constant { .. }))
+    {
+        return None;
+    }
+    Some((operands, *width))
+}
+
 /// True iff the gate at `id` qualifies for the procedural `always_comb`
 /// `if`/`else` projection: a 2:1 `Node::Gate` whose op is `GateOp::Mux`
 /// (`[sel, a, b]`, a 1-bit selector by IR invariant — checked defensively as
@@ -394,5 +419,47 @@ mod tests {
             out.contains("assign y = mux_0;"),
             "the output drive is unchanged:\n{out}"
         );
+    }
+
+    #[test]
+    fn literal_only_mux_keeps_the_inline_expression_and_is_excluded_from_the_count() {
+        use crate::emit::to_sv;
+
+        let mut m = module_mux_gate();
+        m.outputs.push(Port {
+            id: 4,
+            name: "literal_output".into(),
+            width: 4,
+            dir: Direction::Out,
+        });
+        m.nodes.extend([
+            Node::Constant { width: 1, value: 0 },
+            Node::Constant {
+                width: 4,
+                value: 10,
+            },
+            Node::Constant { width: 4, value: 5 },
+            Node::Gate {
+                op: GateOp::Mux,
+                operands: vec![4, 5, 6],
+                width: 4,
+                deps: DepSet::new(),
+            },
+        ]);
+        m.drives.push((4, 7));
+        m.mux_if_gates.extend([3, 7]);
+
+        let source = to_sv(&m);
+        assert!(source.contains("assign mux_1 = (1'h0) ? (4'ha) : (4'h5);"));
+        assert!(source.contains("assign literal_output = mux_1;"));
+        assert!(!source.contains("mux_1__cv"));
+        assert_eq!(crate::metrics::compute(&m).num_emitted_mux_if_blocks, 1);
+
+        let Node::Gate { operands, .. } = &mut m.nodes[7] else {
+            unreachable!("fixture mux")
+        };
+        operands[2] = 2;
+        assert!(to_sv(&m).contains("assign mux_1 = mux_1__cv;"));
+        assert_eq!(crate::metrics::compute(&m).num_emitted_mux_if_blocks, 2);
     }
 }

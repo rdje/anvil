@@ -804,6 +804,7 @@ with a matching `--kebab-case` CLI flag since
   (`always_comb begin if (sel) <wire>__cv = a; else <wire>__cv = (sel) ? (a) : (b); end`).
   The `else` branch selects `b` for `0` and preserves the ternary's bit merge for
   `X` or `Z`. A passthrough `assign` drives the mux wire from the variable.
+  A mux with a literal selector and two literal arms stays a continuous assignment.
   It is the single-gate `task` surface's
   output-var + passthrough mechanism, but a bare `always_comb` `if`/`else` rather than
   a `task` call — a genuinely new procedural shape. An **emit-time projection**

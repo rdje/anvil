@@ -1114,6 +1114,8 @@ This document defines **`schema_version = "1.74"`**.
   consumer ignores the new integer key; no field was removed/renamed/retyped; the
   default-`dut` **artifact** (`.sv`) stays byte-identical and determinism is
   preserved. MINOR is an integer, so this is `1.14 → 1.15` (fifteen), not a decimal.
+  The current count follows the emitted blocks. A marked mux with three literal
+  operands remains an inline ternary and contributes zero.
 - **`1.20` → `1.21` (`SEMANTIC-INTROSPECTION-EXPANSION.9b.2`).** Additive MINOR bump:
   added the **eighth** derived `analyze` query kind `node_drivers` — per IR node its
   **immediate (1-hop) driver adjacency**: `kind` / `width` / gate `op` (for a `Gate`) +

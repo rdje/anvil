@@ -1296,9 +1296,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.12 — preserve procedural mux values`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.13`
-  Status: `pending`
+  Status: `done`
   Goal: `Keep muxes with three literal operands out of procedural blocks that read no signals.`
   Acceptance: `Run tool_matrix --mux-if-gate --yosys-mode both --iverilog-compile --fail-on-coverage-gap at base seed zero. The shuffled scenario mod_1_0001 emits an always_comb block for mux_13 with selector 1'h0 and literal arms 22'h26b24 and 22'h0. Icarus warns that the block has no sensitivities. The same warning appears with the original plain else arm. Keep the final mux output, actual projection counts and seeded behavior coherent. Require the selected gate to accept all 12 artifacts in all four columns with zero warnings and verify dynamic four-state selection still matches.`
+  Verification: `2026-12-06. Against 6e27c0ab only the affected RTL file changed in the 12-DUT matrix. Its mux_13 uses the same literal ternary in one continuous assignment. The module's projected-block count falls from 18 to 17 and every module's count matches the emitted declarations. All four columns accepted 12/12 with zero warnings or coverage gaps. Thirty focused library tests include the literal-only and mixed-operand authored IR cases. The public-CLI four-state test passed and the six canonical exports matched byte-for-byte. The emitter and metric share the settled operand check. Candidate marks and their probability rolls follow the original order. Cargo check, pinned hygiene and pinned mdBook passed.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.13 — keep literal muxes inline`
 
 ## Current Frontier
 
@@ -1411,7 +1413,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 12.3 | `CAPABILITY-BREADTH-EXPANSION.10` | `done` | The decoded if projection preserves CasezMux first-match selection. |
 | 12.4 | `CAPABILITY-BREADTH-EXPANSION.11` | `done` | Check direct casez uniqueness on the four-state selector domain. |
 | 12.5 | `CAPABILITY-BREADTH-EXPANSION.12` | `done` | The paired CLI renderings match on all four selector states. |
-| 12.6 | `CAPABILITY-BREADTH-EXPANSION.13` | `pending` | Prevent literal-only mux blocks from triggering the Icarus sensitivity warning. |
+| 12.6 | `CAPABILITY-BREADTH-EXPANSION.13` | `done` | All 48 tool operations accepted. One literal mux moves to a continuous assignment. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6d` | `done` | **Every construct ruled.** 12 groups accepted in order, 9 declined with what would reopen them. The first pick is flop forms. |
 | — | `CAPABILITY-BREADTH-EXPANSION.1` | `superseded` | By `.6d`: its version-distinctive premise does not hold. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6b` | `done` | **Every missing construct probed through every tool.** 110 of 175 rows pass all three, none is version-distinctive, and three real tool bugs turned up. |
@@ -1603,6 +1605,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.13` | Focused library and CLI simulation, paired acceptance gate, source/metric count comparison, six canonical exports and pinned mdBook. | 48 clean tool operations, 30/30 library tests and matching four-state outputs. Canonical RTL is identical. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.12` | Paired CLI simulation, 29 library tests, six exported RTL comparisons, paired 12-DUT acceptance gate and pinned mdBook. | All four selector values match. Canonical RTL is identical. Both matrices have one existing Icarus warning, owned by `.13`. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.6e.2` | Current CLI sources, completed feature-gate DUT sources, emitted-column mutation and missing-row controls. | 277 rows agree on both source sets. The mutated flag and unmapped detectors fail independently. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.6e.1` | Historical report before and after the label correction, saved input hashes, detector controls and separate operand-position examples. | The corrected row retains all three recorded acceptances. The input hashes, 271 row total and status tallies match. |
@@ -1739,6 +1742,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.13` | `CAPABILITY-BREADTH-EXPANSION.13 — keep literal muxes inline` | Keep literal muxes as continuous assignments and count the emitted procedural blocks. |
 | `CAPABILITY-BREADTH-EXPANSION.12` | `CAPABILITY-BREADTH-EXPANSION.12 — preserve procedural mux values` | Use the inline mux expression in the procedural fallback and verify all selector states. |
 | `CAPABILITY-BREADTH-EXPANSION.6e.2` | `CAPABILITY-BREADTH-EXPANSION.6e.2 — verify emitted inventory rows` | Checks the emitted column with current sources and keeps a missing-row control. |
 | `CAPABILITY-BREADTH-EXPANSION.6e.1` | `CAPABILITY-BREADTH-EXPANSION.6e.1 — correct the XNOR inventory row` | Normalizes the historical label at read time and links the completed census from the coverage non-goal. |

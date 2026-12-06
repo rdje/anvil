@@ -521,10 +521,9 @@ pub struct Metrics {
 
     /// `STRUCTURED-EMISSION-EXPANSION.15b.2` — count of 2:1 `Mux` gates the
     /// emitter projects as a procedural `always_comb` `if`/`else` block
-    /// (decision `0027`); `= m.mux_if_gates.len()`. Each counted `Mux` is
-    /// re-expressed from its continuous-assign ternary `(sel)?(a):(b)` into a
-    /// `logic [W-1:0] <g>__cv; always_comb if (sel) <g>__cv = a; else <g>__cv =
-    /// b;` block + a passthrough `assign <g> = <g>__cv;`. Zero unless
+    /// (decision `0027`). A marked mux with three literal operands uses the
+    /// inline ternary. Each counted `Mux` drives `<g>__cv` from an `always_comb`
+    /// block and uses a passthrough `assign <g> = <g>__cv;`. Zero unless
     /// `mux_if_emit_prob > 0.0` selected qualifying `Mux` gates. The first
     /// procedural-conditional surface (distinct from the
     /// `function`/`task`/`generate` projections counted above). A post-hoc
@@ -1715,7 +1714,11 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
     // `STRUCTURED-EMISSION-EXPANSION.15b.2` — count of 2:1 `Mux` gates the emitter
     // projects as a procedural `always_comb` `if`/`else` block (an emitter-surface
     // annotation; structural, post-hoc, RTL-invisible).
-    out.num_emitted_mux_if_blocks = m.mux_if_gates.len();
+    out.num_emitted_mux_if_blocks = m
+        .mux_if_gates
+        .iter()
+        .filter(|&&id| crate::ir::mux_if_emit::projected_mux(m, id).is_some())
+        .count();
 
     // `STRUCTURED-EMISSION-EXPANSION.17b.2a` — count of dynamic-selector
     // `CaseMux` gates the emitter projects as a procedural `always_comb`

@@ -960,6 +960,8 @@ with a first-match decoder followed by the procedural data selection chain.
 the selector's four-state domain.
 `.12` preserves the inline two-input mux's value for all four selector states
 when it is rendered as a procedural conditional.
+`.13` emits muxes with three literal operands inline and counts only the
+procedural mux blocks actually emitted.
 `.6e` verifies the construct inventory's emitted column against selected
 DUT sources and preserves the historical census replay.
 
