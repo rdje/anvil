@@ -37,12 +37,15 @@ use crate::downstream::{self, AcceptanceTool, MinimizeOptions, ValidateOptions, 
 use crate::generation_trace::{self, TraceLevel};
 use crate::hunt::{self, HuntReport, HuntRequest};
 use crate::introspect;
+use crate::request_budget;
 use crate::umbrella::{self, ArtifactLane};
 use crate::{emit, Generator};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
+use std::io;
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
+use std::time::Duration;
 
 /// Optional hand-rolled HTTP/1.1 transport beside the default stdio loop
 /// (`AGENT-MCP-EXPANSION.4b`). It drives the same [`McpServer::handle_line`]
@@ -66,8 +69,36 @@ pub const PROTOCOL_VERSION: &str = "2024-11-05";
 const METHOD_NOT_FOUND: i64 = -32601;
 /// JSON-RPC: invalid params.
 const INVALID_PARAMS: i64 = -32602;
-const SERVER_BUSY: i64 = -32000;
-const BUSY_MESSAGE: &str = "server busy; retry after the active workload completes";
+// ANVIL application errors are outside the JSON-RPC reserved range.
+const SERVER_BUSY: i64 = 1001;
+const REQUEST_TIMED_OUT: i64 = 1002;
+const BUSY_MESSAGE: &str = "server busy. Retry after the active workload completes.";
+const MAX_HUNT_SEEDS: u32 = 256;
+const DEFAULT_HUNT_SEEDS: u32 = 16;
+
+enum RequestClass {
+    Metadata,
+    Artifact,
+    Downstream,
+}
+
+impl RequestClass {
+    fn for_tool(name: &str) -> Self {
+        match name {
+            "generate" | "introspect" | "analyze" | "coverage" | "coverage_gaps" => Self::Artifact,
+            "validate" | "minimize" | "hunt" | "divergence" => Self::Downstream,
+            _ => Self::Metadata,
+        }
+    }
+
+    fn timeout(&self) -> Duration {
+        Duration::from_secs(match self {
+            Self::Metadata => 30,
+            Self::Artifact => 120,
+            Self::Downstream => 600,
+        })
+    }
+}
 
 /// One cached artifact, keyed by its content-addressed `run_id`.
 #[derive(Debug, Clone)]
@@ -189,13 +220,7 @@ impl McpServer {
             return Some(error);
         }
         let method = req["method"].as_str().expect("validated method");
-        let mut response = if method == protocol::DISCOVER {
-            let mut description = Self::server_description();
-            description["supportedVersions"] = json!(protocol::SUPPORTED_VERSIONS);
-            ok(id.clone(), description)
-        } else {
-            self.dispatch_request(method, id.clone(), &req["params"], true)
-        };
+        let mut response = self.dispatch_request(method, id.clone(), &req["params"], true);
         protocol::decorate_result(method, &mut response, Self::server_identity());
         Some(response)
     }
@@ -212,32 +237,40 @@ impl McpServer {
             }
             return None;
         }
-        let id = id.unwrap();
-
-        Some(match method {
-            "initialize" => Self::on_initialize(id),
-            "ping" => ok(id, json!({})),
-            _ => self.dispatch_request(method, id, &req["params"], false),
-        })
+        Some(self.dispatch_request(method, id.unwrap(), &req["params"], false))
     }
 
-    fn dispatch_request(
-        &mut self,
-        method: &str,
-        id: Value,
-        params: &Value,
-        stateless: bool,
-    ) -> Value {
-        match method {
+    fn dispatch_request(&self, method: &str, id: Value, params: &Value, stateless: bool) -> Value {
+        let class = if method == "tools/call" {
+            RequestClass::for_tool(params["name"].as_str().unwrap_or(""))
+        } else {
+            RequestClass::Metadata
+        };
+        let timeout_id = id.clone();
+        let response = request_budget::within(class.timeout(), || match method {
+            protocol::DISCOVER if stateless => {
+                let mut description = Self::server_description();
+                description["supportedVersions"] = json!(protocol::SUPPORTED_VERSIONS);
+                ok(id, description)
+            }
+            "initialize" if !stateless => Self::on_initialize(id),
+            "ping" if !stateless => ok(id, json!({})),
             "tools/list" => ok(id, self.tools_list()),
-            "tools/call" => self.tools_call(id, params, stateless),
+            "tools/call" => self.tools_call(id, params, stateless, class),
             "resources/list" => ok(id, self.resources_list()),
             "resources/templates/list" => ok(id, json!({ "resourceTemplates": [] })),
             "resources/read" => self.resources_read(id, params),
             "prompts/list" => ok(id, prompts_list()),
             "prompts/get" => prompts_get(id, params),
             other => err(id, METHOD_NOT_FOUND, &format!("method not found: {other}")),
-        }
+        });
+        response.unwrap_or_else(|_| {
+            if method == "tools/call" {
+                ok(timeout_id, tool_error(request_budget::EXPIRED))
+            } else {
+                err(timeout_id, REQUEST_TIMED_OUT, request_budget::EXPIRED)
+            }
+        })
     }
 
     fn server_identity() -> Value {
@@ -551,8 +584,9 @@ impl McpServer {
                 "seed": { "type": "integer", "minimum": 0,
                           "description": "Base seed of the sweep (default: the config's seed). \
                                           The sweep fuzzes seed .. seed+seeds." },
-                "seeds": { "type": "integer", "minimum": 1,
-                           "description": "Number of consecutive seeds to fuzz (default 16)." },
+                "seeds": { "type": "integer", "minimum": 1, "maximum": MAX_HUNT_SEEDS,
+                           "default": DEFAULT_HUNT_SEEDS,
+                           "description": "Number of consecutive seeds to validate." },
                 "profile": { "type": "string",
                              "description": "A curated knob preset, layered on `config`. See \
                                              anvil://catalog/presets." },
@@ -803,15 +837,14 @@ impl McpServer {
         })
     }
 
-    fn tools_call(&self, id: Value, params: &Value, stateless: bool) -> Value {
+    fn tools_call(&self, id: Value, params: &Value, stateless: bool, class: RequestClass) -> Value {
         let name = params.get("name").and_then(Value::as_str).unwrap_or("");
-        let _slot = match name {
-            "generate" | "introspect" | "analyze" | "coverage" | "coverage_gaps" | "validate"
-            | "minimize" | "hunt" | "divergence" => match self.shared.try_workload() {
+        let _slot = match class {
+            RequestClass::Artifact | RequestClass::Downstream => match self.shared.try_workload() {
                 Some(slot) => Some(slot),
                 None => return ok(id, tool_error(BUSY_MESSAGE)),
             },
-            _ => None,
+            RequestClass::Metadata => None,
         };
         let args = params.get("arguments").cloned().unwrap_or(json!({}));
 
@@ -889,8 +922,14 @@ impl McpServer {
                 Err(e) => ok(id, tool_error(&format!("serialize config: {e}"))),
             },
             "introspect" => {
-                let (sv, _kind, _top, doc) = build_artifact(seed, &cfg);
-                self.cache_artifact_with_sv(&doc, || sv);
+                let artifact = build_artifact(seed, &cfg).and_then(|(sv, _, _, doc)| {
+                    self.cache_artifact_with_sv(&doc, || Ok(sv))?;
+                    Ok(doc)
+                });
+                let doc = match artifact {
+                    Ok(doc) => doc,
+                    Err(e) => return ok(id, tool_error(&e.to_string())),
+                };
                 match serde_json::to_string_pretty(&doc) {
                     Ok(text) => ok(id, tool_json(&text)),
                     Err(e) => ok(id, tool_error(&format!("serialize document: {e}"))),
@@ -942,8 +981,10 @@ impl McpServer {
         }
 
         let (seed, cfg) = config_from_args(args)?;
-        let (sv, kind, top, doc) = build_artifact(seed, &cfg);
-        let run_id = self.cache_artifact_with_sv(&doc, || sv);
+        let (sv, kind, top, doc) = build_artifact(seed, &cfg).map_err(|e| e.to_string())?;
+        let run_id = self
+            .cache_artifact_with_sv(&doc, || Ok(sv))
+            .map_err(|e| e.to_string())?;
         let mut summary = json!({
             "run_id": run_id,
             "lane": "dut",
@@ -1100,7 +1141,8 @@ impl McpServer {
 
         // Cache each failing run_id (original + minimized) so the agent can read
         // anvil://artifact/<run_id>/{sv,introspection} for every finding.
-        self.cache_hunt_failures(cfg, &report);
+        self.cache_hunt_failures(cfg, &report)
+            .map_err(|e| e.to_string())?;
 
         // Audit-log the sweep: the parameters + summary + each finding's seed /
         // run_id / failing tool / detection kind.
@@ -1137,24 +1179,27 @@ impl McpServer {
     /// one). Each insertion regenerates deterministically from `(seed, knobs)`
     /// through the shared `downstream::introspect_dut_artifact`, so the cached
     /// `run_id` is exactly the finding's content address. Runs no external tool.
-    fn cache_hunt_failures(&self, base_cfg: &Config, report: &HuntReport) {
+    fn cache_hunt_failures(&self, base_cfg: &Config, report: &HuntReport) -> io::Result<()> {
         for f in &report.failures {
+            request_budget::check()?;
             // The originally-detected artifact: the base knob profile stamped
             // with this finding's seed (the sweep's per-iteration config).
             let mut original = base_cfg.clone();
             original.seed = f.seed;
-            self.cache_artifact(&downstream::introspect_dut_artifact(f.seed, &original));
+            self.cache_artifact(&downstream::introspect_dut_artifact(f.seed, &original))?;
 
             // The minimized reproducer, when minimize confirmed it still fails.
             if let Some(m) = &f.minimized {
                 if m.reproduced_initial {
+                    request_budget::check()?;
                     self.cache_artifact(&downstream::introspect_dut_artifact(
                         f.seed,
                         &m.minimized_config,
-                    ));
+                    ))?;
                 }
             }
         }
+        Ok(())
     }
 
     /// The controlled `divergence` tool (`ACCEPTANCE-DIVERGENCE-HUNTING.2d`): the
@@ -1189,7 +1234,9 @@ impl McpServer {
         // can read anvil://artifact/<run_id>/{sv,introspection} for the reproducer.
         // Only when it diverged — the all-agree steady state is not a finding.
         if report.diverged {
-            self.cache_artifact(&downstream::introspect_dut_artifact(seed, cfg));
+            request_budget::check().map_err(|e| e.to_string())?;
+            self.cache_artifact(&downstream::introspect_dut_artifact(seed, cfg))
+                .map_err(|e| e.to_string())?;
         }
 
         // Audit-log the reproducible call: the run_id, the seed, the per-tool
@@ -1243,6 +1290,9 @@ impl McpServer {
         let mut gen = Generator::new(cfg.clone());
         let (analysis, doc) = if cfg.effective_hierarchy_depth_range().is_some() {
             let design = gen.generate_design();
+            if request_budget::check().is_err() {
+                return ok(id, tool_error(request_budget::EXPIRED));
+            }
             let analysis = match query {
                 introspect::analyze::QUERY_INPUT_REACH => {
                     introspect::analyze::design_input_reach(&design, target)
@@ -1289,6 +1339,9 @@ impl McpServer {
             (analysis, doc)
         } else {
             let m = gen.generate_module();
+            if request_budget::check().is_err() {
+                return ok(id, tool_error(request_budget::EXPIRED));
+            }
             let analysis = match query {
                 introspect::analyze::QUERY_INPUT_REACH => {
                     introspect::analyze::module_input_reach(&m, target)
@@ -1383,8 +1436,14 @@ impl McpServer {
         let analysis_doc = introspect::derived_analysis_document(&doc, analysis);
         // Cache the base artifact (so its sv/introspection resources exist) and
         // stash the analysis under anvil://artifact/<run_id>/analysis/<query>.
-        let run_id = self.cache_artifact(&doc);
+        let run_id = match self.cache_artifact(&doc) {
+            Ok(run_id) => run_id,
+            Err(e) => return ok(id, tool_error(&e.to_string())),
+        };
         let analysis_value = serde_json::to_value(&analysis_doc).unwrap_or(Value::Null);
+        if request_budget::check().is_err() {
+            return ok(id, tool_error(request_budget::EXPIRED));
+        }
         let previous = self
             .shared
             .cache
@@ -1411,7 +1470,10 @@ impl McpServer {
     /// cached so its `sv` / `introspection` resources resolve. No filesystem, no
     /// spawn (unlike `validate` / `minimize`).
     fn run_coverage(&self, id: Value, seed: u64, cfg: &Config) -> Value {
-        let (_sv, _kind, _top, doc) = build_artifact(seed, cfg);
+        let (sv, _, _, doc) = match build_artifact(seed, cfg) {
+            Ok(artifact) => artifact,
+            Err(e) => return ok(id, tool_error(&e.to_string())),
+        };
         // The readout is computed once, inside `module_document` /
         // `design_document`, and embedded in the document — reuse it rather than
         // recompute, so the standalone `coverage` document and the embedded
@@ -1422,7 +1484,9 @@ impl McpServer {
             .clone()
             .unwrap_or_default();
         let coverage_doc = introspect::coverage_document(&doc, readout);
-        self.cache_artifact(&doc);
+        if let Err(e) = self.cache_artifact_with_sv(&doc, || Ok(sv)) {
+            return ok(id, tool_error(&e.to_string()));
+        }
         match coverage_doc.to_json_pretty() {
             Ok(text) => ok(id, tool_json(&text)),
             Err(e) => ok(id, tool_error(&format!("serialize coverage: {e}"))),
@@ -1431,15 +1495,16 @@ impl McpServer {
 
     /// Build the artifact for `(seed, cfg)`, store it in the content-addressed
     /// cache keyed by the document's `run_id`, and return that `run_id`.
-    fn cache_artifact(&self, doc: &introspect::IntrospectionDocument) -> String {
+    fn cache_artifact(&self, doc: &introspect::IntrospectionDocument) -> io::Result<String> {
         self.cache_artifact_with_sv(doc, || rebuild_sv_for(doc))
     }
 
     fn cache_artifact_with_sv(
         &self,
         doc: &introspect::IntrospectionDocument,
-        sv: impl FnOnce() -> String,
-    ) -> String {
+        sv: impl FnOnce() -> io::Result<String>,
+    ) -> io::Result<String> {
+        request_budget::check()?;
         let run_id = doc.request.run_id.clone();
         // Only the admitted workload writes. Build and serialize before taking
         // the lock so content readers can continue during generation.
@@ -1453,19 +1518,20 @@ impl McpServer {
             let artifact = CachedArtifact {
                 kind: doc.artifact.kind.clone(),
                 top: doc.artifact.top.clone().unwrap_or_default(),
-                sv: Arc::new(sv()),
+                sv: Arc::new(sv()?),
                 document: Arc::new(serde_json::to_value(doc).unwrap_or(Value::Null)),
                 manifest: None, // DUT lane carries no semantic manifest.
                 has_output_assignment_header: !doc.artifact.include_files.is_empty(),
                 analyses: BTreeMap::new(),
             };
+            request_budget::check()?;
             self.shared
                 .cache
                 .lock()
                 .expect("cache lock")
                 .insert(run_id.clone(), artifact);
         }
-        run_id
+        Ok(run_id)
     }
 
     /// Build + cache a non-DUT lane artifact (`microdesign` / `frontend`)
@@ -1483,6 +1549,7 @@ impl McpServer {
         args: &Value,
     ) -> Result<(String, Value), String> {
         let (artifact, knobs, kind) = generate_lane_artifact(lane, seed, args)?;
+        request_budget::check().map_err(|e| e.to_string())?;
         // Non-DUT lanes always carry a manifest (typed `Some` in the umbrella).
         let manifest = artifact
             .manifest
@@ -1514,6 +1581,7 @@ impl McpServer {
             has_output_assignment_header: false,
             analyses: BTreeMap::new(),
         };
+        request_budget::check().map_err(|e| e.to_string())?;
         {
             let mut cache = self.shared.cache.lock().expect("cache lock");
             if let std::collections::btree_map::Entry::Vacant(entry) = cache.entry(run_id.clone()) {
@@ -1856,27 +1924,32 @@ fn lane_generate_summary(lane: &str, run_id: &str, doc: &Value) -> Value {
 fn build_artifact(
     seed: u64,
     cfg: &Config,
-) -> (String, String, String, introspect::IntrospectionDocument) {
+) -> io::Result<(String, String, String, introspect::IntrospectionDocument)> {
+    request_budget::check()?;
     let mut gen = Generator::new(cfg.clone());
     if cfg.effective_hierarchy_depth_range().is_some() {
         let design = gen.generate_design();
+        request_budget::check()?;
         let sv = emit::to_sv_design_versioned(&design, cfg.sv_version);
+        request_budget::check()?;
         let doc = introspect::design_document(seed, cfg, &design);
-        (sv, "design".to_string(), design.top.clone(), doc)
+        Ok((sv, "design".to_string(), design.top.clone(), doc))
     } else {
         let m = gen.generate_module();
+        request_budget::check()?;
         let sv = emit::to_sv_versioned(&m, cfg.sv_version);
+        request_budget::check()?;
         let doc = introspect::module_document(seed, cfg, &m);
-        (sv, "module".to_string(), m.name.clone(), doc)
+        Ok((sv, "module".to_string(), m.name.clone(), doc))
     }
 }
 
 /// Re-derive the emitted SV for a cached document by regenerating from its
 /// request echo. Deterministic: `(seed, knobs)` ⇒ byte-identical SV, so this
 /// is the same artifact the document describes.
-fn rebuild_sv_for(doc: &introspect::IntrospectionDocument) -> String {
-    let (sv, _kind, _top, _doc) = build_artifact(doc.request.seed, &doc.request.knobs);
-    sv
+fn rebuild_sv_for(doc: &introspect::IntrospectionDocument) -> io::Result<String> {
+    let (sv, _, _, _) = build_artifact(doc.request.seed, &doc.request.knobs)?;
+    Ok(sv)
 }
 
 /// Parse `anvil://artifact/<run_id>/<part>` into `(run_id, part)`.
@@ -1974,11 +2047,10 @@ fn parse_max_oracle_calls(args: &Value) -> Result<u32, String> {
     }
 }
 
-/// Parse the `hunt` sweep length `seeds`. Absent/null ⇒ `16`; otherwise a
-/// positive integer that fits `u32`.
+/// Parse the MCP sweep length. The CLI has its own range.
 fn parse_hunt_seeds(args: &Value) -> Result<u32, String> {
     match args.get("seeds") {
-        None | Some(Value::Null) => Ok(16),
+        None | Some(Value::Null) => Ok(DEFAULT_HUNT_SEEDS),
         Some(v) => {
             let n = v
                 .as_u64()
@@ -1986,7 +2058,10 @@ fn parse_hunt_seeds(args: &Value) -> Result<u32, String> {
             if n == 0 {
                 return Err("`seeds` must be >= 1".to_string());
             }
-            u32::try_from(n).map_err(|_| "`seeds` is too large".to_string())
+            if n > u64::from(MAX_HUNT_SEEDS) {
+                return Err(format!("`seeds` must be <= {MAX_HUNT_SEEDS}"));
+            }
+            Ok(n as u32)
         }
     }
 }
@@ -4901,7 +4976,30 @@ mod tests {
         assert!(tool_text_of(&resp).contains("seeds"));
     }
 
-    /// A non-boolean `minimize`/`diff_sim` flag is rejected cleanly.
+    #[test]
+    fn hunt_seed_limit_matches_the_tool_schema() {
+        assert_eq!(parse_hunt_seeds(&json!({})), Ok(DEFAULT_HUNT_SEEDS));
+        assert_eq!(
+            parse_hunt_seeds(&json!({ "seeds": 256 })),
+            Ok(MAX_HUNT_SEEDS)
+        );
+        let mut server = McpServer::new();
+        let reply = call(&mut server, 1, "hunt", json!({ "seeds": 257, "tools": [] }));
+        assert_eq!(reply["result"]["isError"], true);
+        assert_eq!(tool_text_of(&reply), "`seeds` must be <= 256");
+        let catalog = server.tools_list();
+        let hunt = catalog["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|tool| tool["name"] == "hunt")
+            .unwrap();
+        let seeds = &hunt["inputSchema"]["properties"]["seeds"];
+        assert_eq!(seeds["maximum"], MAX_HUNT_SEEDS);
+        assert_eq!(seeds["default"], DEFAULT_HUNT_SEEDS);
+        assert!(server.shared.audit.lock().unwrap().is_empty());
+    }
+
     #[test]
     fn hunt_tool_rejects_non_boolean_flags() {
         let mut s = McpServer::new();
@@ -4970,7 +5068,7 @@ mod tests {
                 tools_not_run: Default::default(),
             },
         };
-        s.cache_hunt_failures(&base, &report);
+        s.cache_hunt_failures(&base, &report).unwrap();
 
         // After: the failing artifact's sv + introspection resolve.
         let after = s

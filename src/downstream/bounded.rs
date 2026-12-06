@@ -11,6 +11,7 @@
 //! of its own would survive both while holding its memory. The walk has a small window
 //! where a process started just after the walk is missed, which the group would not.
 
+use crate::request_budget;
 use std::io::{self, Read};
 use std::process::{Child, Command, ExitStatus, Output, Stdio};
 use std::sync::mpsc;
@@ -139,6 +140,7 @@ pub(crate) fn signal_of(_status: &ExitStatus) -> Option<i32> {
 /// Run `command` to `deadline`, capturing stdout and stderr, with stdin closed. This is
 /// the same contract as `Command::output`, plus the deadline.
 pub(crate) fn run_bounded(command: &mut Command, deadline: Duration) -> io::Result<Bounded> {
+    request_budget::check()?;
     let mut child = command
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -154,20 +156,23 @@ pub(crate) fn run_bounded(command: &mut Command, deadline: Duration) -> io::Resu
         if let Some(status) = child.try_wait()? {
             break status;
         }
-        let elapsed = started.elapsed();
-        if elapsed >= deadline {
+        let left = deadline.saturating_sub(started.elapsed());
+        let left = request_budget::remaining().map_or(left, |request| left.min(request));
+        if left.is_zero() {
             timed_out = true;
             kill_tree(&mut child);
             break child.wait()?;
         }
-        std::thread::sleep(pause.min(deadline - elapsed));
+        std::thread::sleep(pause.min(left));
         pause = (pause * 2).min(Duration::from_millis(25));
     };
+    let drain_for =
+        || request_budget::remaining().map_or(DRAIN_GRACE, |time| time.min(DRAIN_GRACE));
     Ok(Bounded {
         output: Output {
             status,
-            stdout: stdout.recv_timeout(DRAIN_GRACE).unwrap_or_default(),
-            stderr: stderr.recv_timeout(DRAIN_GRACE).unwrap_or_default(),
+            stdout: stdout.recv_timeout(drain_for()).unwrap_or_default(),
+            stderr: stderr.recv_timeout(drain_for()).unwrap_or_default(),
         },
         timed_out,
     })

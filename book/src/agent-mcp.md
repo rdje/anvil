@@ -208,9 +208,9 @@ of it on any network you do not fully trust.
 - HTTP serves up to four connections. During an active workload, use another
   connection to list tools or read a cached artifact. Retry a competing workload
   after the first completes. [Connection limits and busy responses](api-reference.md#transports)
-- Each downstream program has a deadline. An application call can run several
-  steps, and the total execution time and number of sweep seeds still have no
-  request-wide limit.
+- Application deadlines apply on both transports. A downstream program can
+  use only the remaining request time, up to its configured limit. `hunt`
+  accepts 1–256 seeds and defaults to 16. [Application deadlines](api-reference.md#application-deadlines)
 
 The per-call guardrails (fixed allow-list, sandboxed temp dir, RAM guard, audit log)
 apply on both transports.

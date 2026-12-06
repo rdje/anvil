@@ -2883,9 +2883,11 @@ is not this machine. Over HTTP, `coverage_gaps` takes `report` and refuses
 `report_path`. HTTP accepts up to four concurrent connections and admits one
 workload at a time. Tool and prompt listings, cached resource reads and
 `dump_config` can finish while that workload runs. An additional workload,
-including a live adapter catalog read, returns a busy response. Requests have
-a transport deadline, and downstream programs have individual execution limits.
-[Connection limits and busy responses](book/src/api-reference.md#transports)
+including a live adapter catalog read, returns a busy response. Both transports
+give metadata 30 seconds, artifact operations 120 seconds, and downstream
+workloads 600 seconds. Each downstream program uses at most the remaining
+request time. MCP `hunt` accepts 1–256 seeds and defaults to 16.
+[Connection limits and request deadlines](book/src/api-reference.md#application-deadlines)
 
 The agent is an experiment driver and explainer, never a signoff oracle: a
 downstream tool rejecting valid-by-construction RTL is the bug signal; ANVIL's

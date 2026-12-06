@@ -33,7 +33,7 @@
 //! A client that is not a browser sends no `Origin` and is
 //! unaffected. Any local process can still connect, so set a token if that matters.
 
-use super::{err, protocol, McpServer, METHOD_NOT_FOUND, SERVER_BUSY};
+use super::{err, protocol, McpServer, METHOD_NOT_FOUND, REQUEST_TIMED_OUT, SERVER_BUSY};
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use serde_json::Value;
 use std::io::{self, BufRead, BufReader, Read, Write};
@@ -360,6 +360,7 @@ fn reason_phrase(status: u16) -> &'static str {
         415 => "Unsupported Media Type",
         431 => "Request Header Fields Too Large",
         503 => "Service Unavailable",
+        504 => "Gateway Timeout",
         _ => "Error",
     }
 }
@@ -566,6 +567,7 @@ fn handle_post<W: Write>(
     let status = match response["error"]["code"].as_i64() {
         Some(METHOD_NOT_FOUND) => 404,
         Some(SERVER_BUSY) => 503,
+        Some(REQUEST_TIMED_OUT) => 504,
         Some(_) => 400,
         None => 200,
     };
@@ -858,6 +860,43 @@ mod tests {
             reply["result"]["structuredContent"]["resources"]["sv"],
             sv_uri
         );
+    }
+
+    #[test]
+    fn expired_budget_reports_a_terminal_response_and_allows_the_next_call() {
+        use crate::request_budget;
+        use serde_json::json;
+
+        let mut connection = http_server();
+        let generate = modern_body(
+            "tools/call",
+            json!({"name": "generate", "arguments": {"seed": 42}}),
+        );
+        let generate_headers =
+            format!("{MODERN_HEADERS}mcp-method: tools/call\r\nmcp-name: generate\r\n");
+        let read = modern_body("resources/read", json!({"uri": "anvil://catalog/adapters"}));
+        let read_headers = format!(
+            "{MODERN_HEADERS}mcp-method: resources/read\r\nmcp-name: anvil://catalog/adapters\r\n"
+        );
+        let result = request_budget::within(Duration::from_secs(1), || {
+            thread::sleep(request_budget::remaining().unwrap());
+            let (status, tool) = modern_response(&mut connection, &generate, &generate_headers);
+            assert_eq!(status, 200);
+            assert_eq!(tool["result"]["isError"], true);
+            assert_eq!(
+                tool["result"]["content"][0]["text"],
+                request_budget::EXPIRED
+            );
+            let (status, read) = modern_response(&mut connection, &read, &read_headers);
+            assert_eq!(status, 504);
+            assert_eq!(read["error"]["code"], REQUEST_TIMED_OUT);
+            assert_eq!(read["error"]["message"], request_budget::EXPIRED);
+            assert!(connection.shared.cache.lock().unwrap().is_empty());
+        });
+        assert_eq!(result.unwrap_err().kind(), io::ErrorKind::TimedOut);
+        let (status, next) = modern_response(&mut connection, &generate, &generate_headers);
+        assert_eq!(status, 200);
+        assert_eq!(next["result"]["isError"], false);
     }
 
     #[test]

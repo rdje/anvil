@@ -680,11 +680,9 @@ fn run_tool_within(
 /// back to stderr — Icarus prints its banner there). Returns `None` if the spawn
 /// fails or yields no text.
 ///
-/// Used **only** by the tool-version-vs-version divergence axis
-/// (`ACCEPTANCE-DIVERGENCE-HUNTING.2e`, [`validate_tool_specs`]); the default
-/// fixed-binary acceptance paths never call it, so they spawn no extra process and
-/// their [`ToolInvocation`] wire shape stays byte-identical. Version capture is a
-/// label for the report, never a gate — a missing version never blocks a run.
+/// Used by the live adapter catalog and the tool-version divergence axis.
+/// Fixed-binary validation needs no version probe. A missing version never
+/// blocks a validation run.
 pub fn tool_version(binary: &str) -> Option<String> {
     // Icarus and vvp refuse `--version`, and printed that refusal as their version.
     let name = Path::new(binary).file_stem().and_then(|stem| stem.to_str());
@@ -1482,10 +1480,12 @@ pub struct InvalidGeneratedArtifact {
 
 /// Validate the configuration, then generate and validate a DUT before emitting it.
 pub fn generate_dut_artifact(cfg: &Config) -> Result<(String, String, String)> {
+    crate::request_budget::check()?;
     cfg.validate()?;
     let mut generator = Generator::new(cfg.clone());
     if cfg.effective_hierarchy_depth_range().is_some() {
         let design = generator.generate_design();
+        crate::request_budget::check()?;
         // `SIGNOFF-AUTOMATION-EXPANSION.4` — VALIDATE BEFORE EMITTING. The emitter
         // asserts this precondition in its own words (`src/emit/sv.rs`:
         // `.expect("child input is bound by validated design")`), and this function
@@ -1508,6 +1508,7 @@ pub fn generate_dut_artifact(cfg: &Config) -> Result<(String, String, String)> {
                 detail: e.to_string(),
             })
         })?;
+        crate::request_budget::check()?;
         Ok((
             "design".to_string(),
             design.top.clone(),
@@ -1515,12 +1516,14 @@ pub fn generate_dut_artifact(cfg: &Config) -> Result<(String, String, String)> {
         ))
     } else {
         let module = generator.generate_module();
+        crate::request_budget::check()?;
         crate::ir::validate::validate(&module).map_err(|e| {
             anyhow::Error::new(InvalidGeneratedArtifact {
                 kind: "module".to_string(),
                 detail: e.to_string(),
             })
         })?;
+        crate::request_budget::check()?;
         Ok((
             "module".to_string(),
             module.name.clone(),
@@ -1585,6 +1588,17 @@ impl DutSandbox {
     }
 }
 
+/// Keep caller-selected retention on both successful and early exits.
+struct SandboxCleanup<'a>(Option<&'a Path>);
+
+impl Drop for SandboxCleanup<'_> {
+    fn drop(&mut self) {
+        if let Some(dir) = self.0 {
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+}
+
 /// Generate the DUT for `(seed, cfg)` deterministically into a fresh
 /// `<root>/<prefix>-<run_id>-p<pid>` directory and write `<top>.sv` into it. The
 /// shared generate → sandbox lifecycle behind [`validate`] (`prefix =
@@ -1617,6 +1631,7 @@ pub fn prepare_dut_sandbox(
     // Generate deterministically. Mirrors the CLI / MCP single-artifact
     // dispatch: a hierarchy range ⇒ a design, else a leaf module.
     let (kind, top, sv) = generate_dut_artifact(cfg)?;
+    crate::request_budget::check()?;
     let dir = root.join(crate::paths::process_scoped(&format!("{prefix}-{run_id}")));
     std::fs::create_dir_all(&dir).with_context(|| format!("create sandbox {}", dir.display()))?;
     if cfg.output_assignment_include && emit::references_output_assignment_header(&sv) {
@@ -1638,6 +1653,7 @@ pub fn prepare_dut_sandbox(
 pub fn validate(seed: u64, cfg: &Config, opts: &ValidateOptions) -> Result<ValidateReport> {
     // Fresh per-run sandbox under the caller-fixed root (shared lifecycle).
     let sb = prepare_dut_sandbox(seed, cfg, &opts.sandbox_root, "anvil-validate")?;
+    let _cleanup = SandboxCleanup((!opts.keep_sandbox).then_some(&sb.dir));
 
     let guard = MemGuard::from_limits(opts.mem_limits);
     let is_design = sb.is_design();
@@ -1665,6 +1681,7 @@ pub fn validate(seed: u64, cfg: &Config, opts: &ValidateOptions) -> Result<Valid
     // `Both`), `adapter.binary()` equals the prior `tool.binary()`, and the
     // memory guard is still checked exactly once before each selected tool.
     for tool in &opts.tools {
+        crate::request_budget::check()?;
         if let Some(reason) = guard.check() {
             declined = Some(decline_message(&reason));
             break;
@@ -1697,6 +1714,7 @@ pub fn validate(seed: u64, cfg: &Config, opts: &ValidateOptions) -> Result<Valid
         }
         tools.extend(ran);
     }
+    crate::request_budget::check()?;
     // Nothing that was asked for could run, so this is neither clean nor a finding.
     if declined.is_none() && tools.is_empty() && !tools_not_run.is_empty() {
         let first = &tools_not_run[0];
@@ -1708,9 +1726,6 @@ pub fn validate(seed: u64, cfg: &Config, opts: &ValidateOptions) -> Result<Valid
 
     let ok = declined.is_none() && tools.iter().all(|t| t.success);
     let sandbox_str = sb.dir.display().to_string();
-    if !opts.keep_sandbox {
-        let _ = std::fs::remove_dir_all(&sb.dir);
-    }
 
     Ok(ValidateReport {
         run_id: sb.run_id,
@@ -1748,6 +1763,7 @@ pub fn validate_tool_specs(
     opts: &ValidateOptions,
 ) -> Result<ValidateReport> {
     let sb = prepare_dut_sandbox(seed, cfg, &opts.sandbox_root, "anvil-divergence")?;
+    let _cleanup = SandboxCleanup((!opts.keep_sandbox).then_some(&sb.dir));
 
     let guard = MemGuard::from_limits(opts.mem_limits);
     let is_design = sb.is_design();
@@ -1756,6 +1772,7 @@ pub fn validate_tool_specs(
     let mut declined = None;
 
     for spec in specs {
+        crate::request_budget::check()?;
         if let Some(reason) = guard.check() {
             declined = Some(decline_message(&reason));
             break;
@@ -1774,12 +1791,10 @@ pub fn validate_tool_specs(
         inv.version = tool_version(&spec.binary);
         tools.push(inv);
     }
+    crate::request_budget::check()?;
 
     let ok = declined.is_none() && tools.iter().all(|t| t.success);
     let sandbox_str = sb.dir.display().to_string();
-    if !opts.keep_sandbox {
-        let _ = std::fs::remove_dir_all(&sb.dir);
-    }
 
     Ok(ValidateReport {
         run_id: sb.run_id,
@@ -3457,6 +3472,60 @@ mod tests {
         assert!(report.declined.is_none());
         // Default keep_sandbox = false ⇒ the shared sandbox is removed.
         assert!(!Path::new(&report.sandbox).exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn request_deadline_stops_validation_and_releases_the_sandbox() {
+        use std::os::unix::fs::PermissionsExt;
+        use std::process::Stdio;
+        use std::time::Duration;
+
+        let root = test_root("request-deadline");
+        std::fs::create_dir_all(&root).unwrap();
+        let fixture = root.join("validator");
+        std::fs::write(
+            &fixture,
+            "#!/bin/sh\nprintf '%s\\n' \"$$\" > \"$0.started\"\nexec sleep 5\n",
+        )
+        .unwrap();
+        std::fs::set_permissions(&fixture, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let opts = ValidateOptions {
+            tools: vec![],
+            sandbox_root: root.clone(),
+            ..Default::default()
+        };
+        let spec = ToolSpec {
+            kind: AcceptanceTool::Verilator,
+            binary: fixture.to_string_lossy().into_owned(),
+            label: "deadline-check".to_string(),
+        };
+        let cfg = Config {
+            seed: 42,
+            ..Config::default()
+        };
+        let mut validation = None;
+        let result = crate::request_budget::within(Duration::from_secs(2), || {
+            validation = Some(validate_tool_specs(42, &cfg, &[spec], &opts));
+        });
+        assert_eq!(result.unwrap_err().kind(), std::io::ErrorKind::TimedOut);
+        let error = validation.unwrap().unwrap_err();
+        assert_eq!(
+            error.downcast_ref::<std::io::Error>().unwrap().kind(),
+            std::io::ErrorKind::TimedOut
+        );
+        let pid = std::fs::read_to_string(root.join("validator.started")).unwrap();
+        let alive = Command::new("kill")
+            .args(["-0", pid.trim()])
+            .stderr(Stdio::null())
+            .status()
+            .unwrap();
+        assert!(!alive.success());
+        assert!(std::fs::read_dir(&root)
+            .unwrap()
+            .all(|entry| !entry.unwrap().path().is_dir()));
+        assert!(validate(42, &cfg, &opts).unwrap().ok);
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     /// `CI-GATE-HEALTH.12` — the sandbox directory is scoped to this process,

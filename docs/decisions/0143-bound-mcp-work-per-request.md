@@ -41,8 +41,8 @@ work within one admitted workload per server.
 
 The HTTP implementation admits four connection workers and gives each reply
 five seconds to transmit. The adapter catalog includes live tool-version
-probes, so that one resource read also uses the workload slot. The 30-second
-resource-read budget applies to its probes in `.7.2.2`.
+probes, so that read uses the workload slot and its probes share the
+30-second resource-read budget.
 
 | Tool class | Whole-request budget |
 | --- | ---: |
@@ -57,6 +57,12 @@ default stays 16. Expiry returns a request deadline error. Stop active
 owned subprocesses through the existing process-tree cleanup and
 check cancellation at safe boundaries in in-process work. Keep the
 workload slot until the active operation has released its resources.
+
+The `.7.2.1` adapter-busy response initially used `-32000`. The current
+MCP revision reserves that range for legacy assignments. Use ANVIL
+application codes `1001` for busy and `1002` for deadline expiry on
+non-tool requests. Tool calls use their existing `isError` envelope.
+[MCP error-code allocation](https://modelcontextprotocol.io/specification/2026-07-28/basic/index#error-codes)
 
 ## Progress and cancellation
 

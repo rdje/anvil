@@ -165,12 +165,12 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.7.1 — define MCP request limits`
 
 - ID: `MCP-COMPLETENESS.7.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Bound work and let ordinary clients make progress beside a running check.`
   Acceptance: `Implement the selected request-wide limits with bounded concurrency. Keep access rules and content-addressed artifacts consistent when requests overlap. Verify that a second client can read the tool catalog during a check.`
   Children: `MCP-COMPLETENESS.7.2.1`, `MCP-COMPLETENESS.7.2.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `The held release fixture verified catalog and cached reads during validation. Request limits, process and sandbox cleanup, and a successful follow-up request were verified in .7.2.2.`
+  Commit: `Closed by MCP-COMPLETENESS.7.2.2 — bound MCP request execution`
 
 - ID: `MCP-COMPLETENESS.7.2.1`
   Status: `done`
@@ -180,16 +180,38 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.7.2.1 — keep MCP reads responsive`
 
 - ID: `MCP-COMPLETENESS.7.2.2`
-  Status: `active`
+  Status: `done`
   Goal: `Enforce whole-request deadlines and a sweep limit.`
   Acceptance: `Apply the budgets in decision 0143 and cap MCP sweep seeds. Bound downstream child time by the remaining request time and return an explicit deadline response. Verify cleanup and that a later ordinary request still succeeds.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. A short scoped deadline interrupted an ordinary local validation fixture, reaped its process and removed its sandbox. The next validation succeeded. The HTTP regression checks an expired tool result, HTTP 504 with application error 1002 on a resource read, an empty cache and a successful fresh call. Release HTTP and stdio both rejected 257 seeds and advertised the cap of 256 with default 16. The held release fixture confirmed busy HTTP 503 with application error 1001. Decision 0143 records the correction of the legacy-range busy code from .7.2.1 to the current MCP application range. The focused run returned 129 passes, with 31 HTTP tests on the final code.`
+  Commit: `MCP-COMPLETENESS.7.2.2 — bound MCP request execution`
 
 - ID: `MCP-COMPLETENESS.7.3`
   Status: `pending`
   Goal: `Ship cancellation and progress on the supported transports.`
   Acceptance: `Exercise progress and cancellation through normal current and legacy MCP entry points as applicable. Evaluate the tasks extension against the working behavior and document the supported contract.`
+  Children: `MCP-COMPLETENESS.7.3.1`, `MCP-COMPLETENESS.7.3.2`, `MCP-COMPLETENESS.7.3.3`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.7.3.1`
+  Status: `active`
+  Goal: `Add request-scoped progress and cancellation over stdio.`
+  Acceptance: `Keep stdio input available during one admitted workload. Deliver opted-in progress on its token, route cancellation to the active request ID, and verify cleanup, quiet ordinary results and a later successful request in both protocol eras.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.7.3.2`
+  Status: `pending`
+  Goal: `Support request-scoped events and cancellation over HTTP.`
+  Acceptance: `Deliver opted-in progress over current HTTP SSE, stop owned work when its stream closes, and keep transfer limits and ordinary JSON responses. Verify a second client can still read the catalog.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.7.3.3`
+  Status: `pending`
+  Goal: `Verify the completed MCP request lifecycle.`
+  Acceptance: `Check the release lifecycle through both normal transports and a supported client. Run deferred feature verification, record its scope and confirm the Tasks extension remains deferred under decision 0143.`
   Verification: `pending`
   Commit: `pending`
 
@@ -216,8 +238,10 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 5.3.2 | `MCP-COMPLETENESS.6.3.2` | `done` | The official checks, Inspector session and pinned gate are recorded. |
 | 6.1 | `MCP-COMPLETENESS.7.1` | `done` | The held-validation baseline and limits are recorded in decision `0143`. |
 | 6.2.1 | `MCP-COMPLETENESS.7.2.1` | `done` | The release catalog and cached RTL arrived before validation was released. |
-| 6.2.2 | `MCP-COMPLETENESS.7.2.2` | `active` | Apply whole-request deadlines and a sweep limit. |
-| 6.3 | `MCP-COMPLETENESS.7.3` | `pending` | Verify cancellation, progress and the supported client contract. |
+| 6.2.2 | `MCP-COMPLETENESS.7.2.2` | `done` | Deadline responses, cleanup and the sweep cap are verified. |
+| 6.3.1 | `MCP-COMPLETENESS.7.3.1` | `active` | Add request-scoped progress and cancellation over stdio. |
+| 6.3.2 | `MCP-COMPLETENESS.7.3.2` | `pending` | Add HTTP request events and cancellation on stream closure. |
+| 6.3.3 | `MCP-COMPLETENESS.7.3.3` | `pending` | Verify the completed lifecycle through both transports. |
 | 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
 | — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
 | — | `MCP-COMPLETENESS.0` | `done` | **Knobs complete, actions not, and nothing enforces it.** |
@@ -239,6 +263,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.7.2.2` | Focused MCP and cleanup tests, held release fixture, HTTP and stdio seed-cap checks. | Deadline cleanup and follow-up succeed. HTTP reports 503/1001 for busy reads and 504/1002 for expired reads. Release clients see a 256-seed cap. |
 | `2026-12-06` | `MCP-COMPLETENESS.7.2.1` | Held-validation release probe, four-connection cap, focused MCP tests and pinned mdBook. | Catalog, cached read and config finish during a held workload. Busy responses and retry pass, and the 127 MCP tests pass. |
 | `2026-12-06` | `MCP-COMPLETENESS.7.1` | Held-validation release probe, current child-timeout source and published progress, cancellation and Tasks contracts. | The second client's listing waited for the held validation to finish. Decision `0143` defines bounds for the implementation slices. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.3.2` | Six official scenarios, Inspector HTTP generation and resource reads, CLI byte comparison, pinned Rust and mdBook gates. | 51 conformance checks pass, five skip, four require diagnostic fixtures. Both HTTP revisions read the same 80,383 bytes. Rust passes 1,418 tests and mdBook builds and tests. |
@@ -257,6 +282,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.7.2.2` | `MCP-COMPLETENESS.7.2.2 — bound MCP request execution` | Applies per-call budgets and the sweep cap, and corrects application error codes. |
 | `MCP-COMPLETENESS.7.2.1` | `MCP-COMPLETENESS.7.2.1 — keep MCP reads responsive` | Bounds connections and admits one workload while keeping ordinary reads available. |
 | `MCP-COMPLETENESS.7.1` | `MCP-COMPLETENESS.7.1 — define MCP request limits` | Records the release baseline and selects bounded request lifecycle handling. |
 | `MCP-COMPLETENESS.6.3.2` | `MCP-COMPLETENESS.6.3.2 — verify both MCP protocol revisions` | Records the release results and opens request lifecycle work. |

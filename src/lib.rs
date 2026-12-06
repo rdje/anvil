@@ -101,6 +101,7 @@ pub mod microdesign;
 /// filesystem volume from a checkout on an external disk (and is
 /// silently purged). See `src/paths.rs`.
 pub mod paths;
+mod request_budget;
 /// Phase 9 multi-artifact umbrella (`PHASE-9-MULTI-ARTIFACT-UMBRELLA`).
 /// Unifies the **plumbing** across the three delivered artifact lanes
 /// — DUT RTL (Phases 1–6), oracle-backed micro-design (Phase 7,

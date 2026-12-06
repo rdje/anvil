@@ -835,6 +835,7 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
     let mut failures: Vec<HuntFailure> = Vec::new();
 
     for k in 0..req.seeds {
+        crate::request_budget::check()?;
         let seed = req.base_seed.wrapping_add(k as u64);
         // The generator seeds from `Config::seed` (`Generator::new`), and
         // `validate`/`minimize` follow the caller convention of threading the

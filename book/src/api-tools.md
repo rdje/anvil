@@ -466,7 +466,7 @@ over `validate`/`minimize` — no detector or minimizer of its own. Each failing
 | Name | Type | Required | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `seed` | integer ≥ 0 | no | config's seed | base seed; the sweep fuzzes `seed .. seed+seeds` |
-| `seeds` | integer ≥ 1 | no | `16` | number of consecutive seeds |
+| `seeds` | integer 1–256 | no | `16` | number of consecutive seeds |
 | `config` | object | no | defaults | the knob profile every seed uses |
 | `profile` | string | no | none | a curated knob preset, layered on `config` |
 | `tools` | array | no | `["verilator","yosys"]` | |

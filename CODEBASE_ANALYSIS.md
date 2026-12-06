@@ -3107,6 +3107,11 @@ In `ir::validate::validate_design`:
 - HTTP tests cover current discovery and response status, standard
   routing headers, encoded names and dispatch prevention on mismatches.
   Existing loopback tests also cover the legacy response shape.
+- `src/request_budget.rs` scopes a monotonic deadline to each MCP application
+  call. Generator stages and downstream steps check it before continuing.
+  The shared child runner uses the remaining budget when it is shorter than
+  the per-program limit. The timeout checks cover the HTTP error and tool
+  result, sandbox removal and successful follow-up work.
 - MCP stdio tests verify discovery and per-request metadata and compare
   application results across both protocol revisions. The shared
   result framing and version checks live in `src/mcp/protocol.rs`.

@@ -28785,3 +28785,13 @@ while a validation step is still running. Ingress and reply transfers
 have their own deadlines. Workers reserve the usual main-thread stack
 allowance for recursive hierarchy generation. Decision 0143 records the
 lifecycle contract.
+
+## 2026-12-06 — MCP-COMPLETENESS.7.2.2 application deadlines
+
+The dispatcher classifies requests into 30-, 120- and 600-second budgets.
+A request-scoped monotonic deadline reaches the existing downstream runner
+and is checked before starting a new stage or publishing a cached artifact.
+Validation sandboxes use scope cleanup so expiry can return early and
+still respect the caller's retention choice. MCP limits `hunt.seeds` to
+256, with a default of 16. ANVIL assigns busy and deadline errors outside
+the range the current MCP revision reserves. See decision 0143.

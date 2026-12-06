@@ -109,10 +109,30 @@ artifacts and call `dump_config`. Reading `anvil://catalog/adapters`
 uses the workload slot because it runs live version probes.
 
 A competing tool call returns HTTP `200` with `isError: true` and the
-text `server busy; retry after the active workload completes`. A busy
-adapter-catalog read returns JSON-RPC `-32000` with HTTP `503` on the
-current protocol and HTTP `200` on the legacy route. Whole-call execution
-deadlines and cancellation are covered by the subsequent lifecycle slices.
+text `server busy. Retry after the active workload completes.` A busy
+adapter-catalog read returns application error `1001` with HTTP `503`
+on the current protocol and HTTP `200` on the legacy route.
+
+### Application deadlines
+
+Stdio and HTTP apply these budgets from application dispatch. HTTP request
+and reply transfers have the separate limits above.
+
+| Request | Time budget |
+| --- | ---: |
+| Discovery, catalog and resource reads, prompts and `dump_config` | 30 seconds |
+| `generate`, `introspect`, `analyze`, `coverage`, `coverage_gaps` | 120 seconds |
+| `validate`, `minimize`, `hunt`, `divergence` | 600 seconds |
+
+Each downstream program receives the smaller of its configured limit and
+the remaining request time. If the request expires, ANVIL stops the active
+program using its existing process-tree cleanup. In-process stages stop at
+their next checkpoint. The workload slot stays occupied through cleanup.
+
+An expired tool call returns `isError: true` with the text `request deadline
+exceeded`. When a metadata or resource request expires, the JSON-RPC error
+code is `1002`. Current HTTP returns `504` for that error, and legacy HTTP
+returns `200` with the JSON-RPC error body.
 
 ## The JSON-RPC envelope
 
@@ -197,15 +217,16 @@ ANVIL distinguishes **two layers** of error, exactly as the MCP spec intends:
 
 ### Protocol errors (the JSON-RPC `error` field)
 
-The request itself was malformed or unroutable. These appear in the response's
-`error` field with a JSON-RPC code:
+Malformed requests, routing failures and application errors outside a tool
+result appear in the response's `error` field with a JSON-RPC code.
 
 | Code | Name | When |
 | --- | --- | --- |
 | `-32700` | parse error | the request body was not valid JSON |
 | `-32601` | method not found | an unknown `method` |
 | `-32602` | invalid params | a missing or ill-typed argument, an unknown tool on `2026-07-28`, an unknown resource URI or prompt, or an unknown `analyze` query or target |
-| `-32000` | server busy | a live adapter catalog read while a workload occupies the slot |
+| `1001` | server busy | a live adapter catalog read while a workload occupies the slot |
+| `1002` | request deadline exceeded | an expired discovery, resource or prompt request |
 
 ```json
 { "jsonrpc": "2.0", "id": 7, "error": { "code": -32602,
