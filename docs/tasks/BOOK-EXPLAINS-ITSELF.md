@@ -227,8 +227,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3l — explain sequential proof controls`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3m`
-  Status: `pending`
+  Status: `done`
   Goal: `Make the four cited recipes usable from the chapter and retain their provenance.`
+  Acceptance: `Explain packaging using the existing Action inputs and correct the completed output-repair finding. Rerun the normal mux recipes and the existing forced-seed regression.`
+  Verification: `2026-12-06. Explained the existing CI packaging inputs from action.yml and corrected the recipe that still called output repair pending. Seed 42 yielded 0 of 142, 7 of 200 and 1 of 159 degenerate muxes at 0.0, 0.5 and 1.0 respectively. The forced case retained 1,165 muxes with zero degenerates. The focused repair regression passed, including the later transition of o_3. Pinned mdBook build and tests passed. Four citations moved into provenance, lowering the whole-book count from 13 to 9.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3m — refresh the mux recipes`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3n`
   Status: `pending`
@@ -250,11 +253,11 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 13 | `BOOK-EXPLAINS-ITSELF.3m` | `pending` | Recipes. |
 | 14 | `BOOK-EXPLAINS-ITSELF.3n` | `pending` | Structural rules. |
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3m` | `done` | The recipe matches current mux output and the repaired output behavior. |
 | — | `BOOK-EXPLAINS-ITSELF.3l` | `done` | The factorization chapter explains the optional sequential proofs directly. |
 | — | `BOOK-EXPLAINS-ITSELF.3k` | `done` | The schemas and the coverage field explain their content directly. |
 | — | `BOOK-EXPLAINS-ITSELF.3j` | `done` | The agent chapter explains the public interfaces and routes to their book references. |
@@ -309,6 +312,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3m` | Action inputs, four live mux configurations, focused repair regression, pinned mdBook and citation scan. | Forced mux result 0 of 1,165 and repair passed. Whole-book count 9. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3l` | CLI help, focused flop and whole-module sequential tests, pinned mdBook and citation scan. | 6 focused tests passed. Whole-book count 13. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3k` | Live CLI introspection, MCP coverage and analyze inventory, pinned mdBook and citation scan. | 1.74 and coverage match, 14 distinct queries, whole-book count 17. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3j` | Live read-only stdio handshake, tools/list and adapter resource, pinned mdBook and citation scan. | 5 adapter enums match the 5 catalog entries. Whole-book count 21. |
@@ -337,6 +341,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3m` | `BOOK-EXPLAINS-ITSELF.3m — refresh the mux recipes` | Keeps current measured counts and the behavior of the repaired output visible. |
 | `BOOK-EXPLAINS-ITSELF.3l` | `BOOK-EXPLAINS-ITSELF.3l — explain sequential proof controls` | Names the shipped controls and keeps the original decisions available in provenance. |
 | `BOOK-EXPLAINS-ITSELF.3k` | `BOOK-EXPLAINS-ITSELF.3k — explain introspection schemas` | Uses current public fields and moves the history references to provenance. |
 | `BOOK-EXPLAINS-ITSELF.3j` | `BOOK-EXPLAINS-ITSELF.3j — explain the agent interface` | Uses public schemas and keeps the background records in provenance. |

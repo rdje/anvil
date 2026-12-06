@@ -659,11 +659,9 @@ downstream-tool bug):
 anvil hunt --seed 1 --seeds 64 --tools verilator,yosys --out ./hunt-bundles
 ```
 
-To get the same loop running in *someone else's* CI, ANVIL ships a **drop-in
-composite GitHub Action** (`CI-PACKAGING-DISTRIBUTION`, decision `0022`). Pin it
-to a release — that single pin also selects the prebuilt binary it downloads —
-name your installed tool(s), and you get red CI plus a reproducer bundle per
-finding:
+The repository includes a composite GitHub Action for CI. A published
+release tag selects its matching binary archive. The Action also accepts a
+locally built executable.
 
 ```yaml
 # .github/workflows/fuzz-with-anvil.yml
@@ -691,9 +689,8 @@ Replace the example Action pin with a published tag that provides a release
 archive for your runner. For a source build, set the Action's `anvil-bin`
 input to the built executable.
 
-The Action is a thin wrapper over the same `anvil hunt` engine — no Action-only
-path (decision `0017`). Its inputs are the `anvil hunt` flags mapped 1:1 plus
-`anvil-version` / `anvil-bin` / `artifact-name` / `fail-on-finding`; it exposes a
+The Action uses the CLI's engine. The packaging inputs are `anvil-version`,
+`anvil-bin`, `artifact-name` and `fail-on-finding`. It exposes a
 `findings` output and uploads the bundles as a CI artifact. For a profile
 with output assignment includes, `regenerate.sh` rebuilds the DUT and
 its companion header from the recorded configuration. See
@@ -765,11 +762,14 @@ for rate in 0.0 0.5 1.0; do
   cargo run --release -- --seed 42 --mux-arm-duplication-rate "$rate" --metrics 2>&1 >/dev/null \
         | grep -E "num_muxes_(2to1|degenerate)"
 done
-# Equal-branch muxes / total 2-to-1 muxes for seed 42:
-# 0.0: 0 / 158
-# 0.5: 8 / 204
-# 1.0: 2 / 171
+# Equal-branch muxes / total 2-to-1 muxes for seed 42 on December 6, 2026:
+# 0.0: 0 / 142
+# 0.5: 7 / 200
+# 1.0: 1 / 159
 ```
+
+A knob change can also change the total number of muxes in the seeded
+design. Use the two reported counts to interpret each run.
 
 A forced encoded-mux run exercises the default branch-ID check.
 
@@ -786,8 +786,9 @@ cargo run --release -- --seed 42 --metrics --comb-mux-prob 1 \
 ```
 
 The final cleanup also removes equal-literal branches from this run.
-The later output repair selects a constant-valued `o_2` cone even
-after the mux cleanup. `TRUST-HARDENING.78` tracks that output repair.
+The output repair now checks for activity on supported replacement cones.
+In this example it uses `i_0[0]` for `o_2`, and the separate `o_3` output
+retains its first transition at the fifth capture after reset.
 
 ## "I want to verify a knob is doing something"
 
@@ -936,3 +937,10 @@ If your use case doesn't fit the above, the knob reference in
 [Knobs](knobs.md) shows every lever. If a common scenario is missing
 from this cookbook, file an issue with the command that works — it
 will become a recipe.
+
+## Provenance
+
+<!--provenance-->
+- CI packaging and the shared CLI engine: `CI-PACKAGING-DISTRIBUTION`, decisions `0022` and `0017`.
+- Activity checks for repaired outputs: `TRUST-HARDENING.78`.
+<!--/provenance-->
