@@ -160,10 +160,8 @@ claude plugin install anvil@anvil-local
 claude mcp list
 ```
 
-`claude mcp list` should show `plugin:anvil:anvil` as connected. For an
-interactive trial, start `claude` in the same shell and ask it to generate
-an ANVIL artifact with seed `42`. With the default DUT knobs, the response
-contains run ID `494072a81212846d` and the artifact's resource URIs.
+`claude mcp list` should show `plugin:anvil:anvil` as connected. Start
+`claude` in the same shell for the [generation check](#verify-a-local-connection).
 
 For a prebuilt native executable inside the checkout, pass its
 repository-relative path to `stage_claude_marketplace.py --binary`.
@@ -195,17 +193,9 @@ KIMI_CODE_HOME="$anvil_kimi_profile" PATH="$PWD/target/release:$PATH" kimi
 ```
 
 Set up a model provider in that profile with `/login` or `/provider`.
-Ask Kimi to generate a DUT with seed `42` and return its run ID and
-SystemVerilog resource URI. Approve the `mcp__anvil__generate` call
-if prompted. With default DUT knobs the run ID is `494072a81212846d`
-and the URI is `anvil://artifact/494072a81212846d/sv`.
+Approve `mcp__anvil__generate` if prompted during the
+[generation check](#verify-a-local-connection).
 [Kimi Code provider setup](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/providers.html)
-
-To lint the DUT, ask Kimi to validate seed `42` with Verilator. If the
-tool is missing, install Verilator and restart Kimi with `verilator`
-on the server's PATH, then retry. The validation reply names skipped
-validators in `tools_not_run`; with none available it also gives a
-`declined` reason.
 
 On macOS, Kimi Code CLI 2.8.1 discovered all 13 ANVIL tools and called
 the real stdio server with a clean profile and scripted Messages
@@ -219,8 +209,8 @@ to its guide. [Kimi Code Desktop settings](https://www.kimi.com/code/docs/en/kim
 
 From the ANVIL checkout, build the release server and start Codex with an
 invocation-scoped stdio entry. The command looks up the binary on PATH.
-In Codex, use `/mcp` to see the connection and ask to generate a DUT with
-seed `42`. The default-knob result has run ID `494072a81212846d`.
+In Codex, use `/mcp` to see the connection before running the
+[generation check](#verify-a-local-connection).
 
 <!-- book-test: skip — launches the external Codex CLI with a local MCP registration -->
 ```bash
@@ -250,6 +240,32 @@ Its app-server listed all 13 tools and five resource templates, called
 The source matched the generator CLI output byte for byte. This trial
 covered the local app-server protocol. The Desktop walkthrough follows
 the vendor guide and awaits a desktop UI trial.
+
+### Verify a local connection
+
+After starting the client with its local ANVIL connection, send this prompt.
+
+> Call ANVIL's generate tool with seed 42 and default DUT settings.
+> Return the run ID and its SystemVerilog resource URI.
+
+The expected run ID is `494072a81212846d`, and the resource URI is
+`anvil://artifact/494072a81212846d/sv`. The generation call uses the
+local binary. The interactive chat still needs a working model provider.
+In a client that supports MCP resource reads, read the URI in the same
+connection. Codex's app-server trial read an exact match to the
+generator CLI's seed-42 output.
+
+If the server does not appear, check the binary path and the profile or
+workspace from the setup steps. Claude Code reports the connection under
+the installed plugin, and Kimi Code or Codex reports the local `anvil`
+entry under `/mcp`. Restart the client after editing its saved config.
+
+To check a local validator, ask to validate seed `42` with Verilator.
+An installed validator returns a tool verdict. A missing executable
+appears in `tools_not_run`; with no runnable validator the reply
+also gives a `declined` reason. Install the named validator and restart
+the client with the executable on its PATH before retrying.
+[Validation report](api-tools.md#validate)
 
 ### MCP host requirements
 

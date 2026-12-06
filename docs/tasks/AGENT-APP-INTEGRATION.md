@@ -122,14 +122,14 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `pending`
 
 - ID: `AGENT-APP-INTEGRATION.6`
-  Status: `active`
+  Status: `done`
   Goal: `The book teaches it, with examples per host.`
   Acceptance: `A chapter a reader can follow for each working host, with the commands that ran, kept honest by the existing book checks.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Replayed Claude Code 2.1.335 marketplace installation and generation, Kimi Code CLI 2.8.1 generation and missing-validator handling, and Codex CLI 0.174.0 app-server discovery, generation and resource read against the current release build. All three returned the seed-42 descriptor. Codex returned 80383 SystemVerilog bytes matching the generator CLI. The walkthroughs link to a shared worked prompt, expected descriptor and validator checks. The pinned mdBook built and tested.`
+  Commit: `AGENT-APP-INTEGRATION.6 — verify the local host walkthroughs`
 
 - ID: `AGENT-APP-INTEGRATION.7`
-  Status: `pending`
+  Status: `active`
   Goal: `A regression check per working host.`
   Acceptance: `Hosts and specifications move, so an integration that worked once proves little. Script what can be scripted, and record a dated manual check for what cannot.`
   Verification: `pending`
@@ -157,8 +157,8 @@ details. The local installation trials use that matrix to select their setup.
 | 5.0 | `AGENT-APP-INTEGRATION.4.0` | `done` | The three-tool preview works over both local transports. |
 | 5.1 | `AGENT-APP-INTEGRATION.4.1` | `deferred` | Requires an approved runtime host, workspace and tester. |
 | 6 | `AGENT-APP-INTEGRATION.5` | `deferred` | Requires the owner's choice of publisher and publication route. |
-| 7 | `AGENT-APP-INTEGRATION.6` | `active` | Finish the local walkthroughs while staging awaits operator access. |
-| 8 | `AGENT-APP-INTEGRATION.7` | `pending` | Keeps the integration alive after it lands. |
+| 7 | `AGENT-APP-INTEGRATION.6` | `done` | The three verified host setups share a worked generation and validation check. |
+| 8 | `AGENT-APP-INTEGRATION.7` | `active` | Maintain repeatable regression checks for the local hosts. |
 
 ## Decisions
 
@@ -181,6 +181,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `AGENT-APP-INTEGRATION.6` | Claude Code install, Kimi Code and Codex rediscovery, live local calls, pinned mdBook. | All three reached the current native build and returned the expected descriptor. Codex read the exact RTL and Kimi surfaced a missing validator. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.4.0` | Preview dispatcher and loopback-policy tests, live proof on both transports and protocol revisions, launcher census, pinned hygiene and mdBook. | All four client paths returned the expected RTL, denied out-of-scope requests and replaced the old cache entry on a new seed. Default catalogs matched the previous release. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.3` | HTTP and cache contracts, current vendor connection requirements and pricing, pinned mdBook. | The design scopes the private trial, separates the host and user identity boundaries and assigns the local and staged checks. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.8` | Focused stdio lifecycle tests, pinned hygiene and pinned mdBook. | Both protocol revisions returned early failure output in the tool entry and removed the sandbox. The existing cancellation and follow-up checks passed. |
@@ -195,6 +196,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `AGENT-APP-INTEGRATION.6` | `AGENT-APP-INTEGRATION.6 — verify the local host walkthroughs` | Adds a common worked generation checkpoint and troubleshooting. |
 | `AGENT-APP-INTEGRATION.4.0` | `AGENT-APP-INTEGRATION.4.0 — add the local generation preview` | Adds the opt-in restricted profile and loopback contract. |
 | `AGENT-APP-INTEGRATION.3` | `AGENT-APP-INTEGRATION.3 — define the private generation preview` | Defines the engineering scope and owner approvals for any remote rollout. |
 | `AGENT-APP-INTEGRATION.8` | `AGENT-APP-INTEGRATION.8 — retain validation failure diagnostics` | Makes an ordinary validator rejection actionable from the MCP reply. |
