@@ -935,6 +935,8 @@ Its control exercises a clean sealed history and a history with later writes.
 Run `python3 scripts/sweep_controls.py --only control_pass_order_claims.sh`
 to check the pass-order control and reconcile its summary with its exit code.
 A successful run with `10 row(s) PASS, 0 FAIL` reports ten passing rows.
+Use the full sweep on a clean checkout when closing a control-surface milestone.
+During implementation, select the controls that exercise the current change.
 
 The Markdown table and workflow controls provide file inventories to copies
 of the live checkers. Each requires an error for an empty inventory and

@@ -32,6 +32,11 @@ this sweep either**, which is the class it exists to find, one level up. **Hones
 it proves each control **runs and reports**, never that its rows still exercise their
 subject; that is §9's *delete the subject*, per control
 
+Run the complete sweep from a clean checkout at a control-surface milestone.
+During ordinary changes, use `--only` for the affected controls. The 2026-12-06
+milestone ran 115 commands in 1,066.2 seconds. Two probes intentionally required
+a subject, and the remaining 113 passed.
+
 ## Output
 
 per-executable exit code, verdict, wall-clock and rows, then five finding classes (RED ·

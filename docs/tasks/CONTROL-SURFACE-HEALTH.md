@@ -3,10 +3,10 @@
 ## Metadata
 
 - Tree ID: `CONTROL-SURFACE-HEALTH`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: Workflow / gate quality — the control surface
 - Created: `2026-08-28`
-- Last updated: `2026-08-30`
+- Last updated: `2026-12-06`
 - Owner: repo-local workflow
 
 ## Goal
@@ -46,7 +46,7 @@ negative control in this repository is able to discriminate the thing it was wri
 ## Task Tree
 
 - ID: `CONTROL-SURFACE-HEALTH`
-  Status: `active`
+  Status: `done`
   Goal: `Every negative control in the repository can discriminate its subject on an unmutated tree.`
   Children: `.0` (register the tree), `.1`–`.4` (one per standing RED), `.5` (decide whether anything re-runs the sweep), `.6` (the hand-rolled-restore class), `.7` (separate Git fixtures), `.8` (task-index shard fixture)
 
@@ -86,12 +86,12 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.4 — distinguish failed checks from crashes`
 
 - ID: `CONTROL-SURFACE-HEALTH.5`
-  Status: `active`
+  Status: `done`
   Goal: `Decide whether anything re-runs the control sweep, with the by-product route considered before any mechanism.`
   Children: `.5a` (baseline), `.5b`–`.5l` (findings), `.5m` (follow-up baseline and recurrence)
   Acceptance: `Deliberately LAST: deciding what re-runs a sweep while four of its members are RED would pin a schedule to a broken baseline. The sweep's own docstring already declines doctrine registration on measurement (nondeterministic timing, 30-80 s members, DOCTRINE_ENFORCEMENT.md §4(3)), so a mechanism here must be something other than a registered check — a COMMIT.md step like ci_verdict.sh and pin_freshness.sh, a periodic obligation, or recorded acceptance. Recorded acceptance is a legitimate outcome. Must state the measured cost of the class it would prevent: how long these four had been RED, which is derivable from git and is not asserted here.`
-  Verification: `2026-12-06 preflight. The sweep lists 114 members. Four direct invocations create or write a separate Git fixture repository and are tracked in .7. The full baseline awaits those repairs. Measured from the commits introducing the specific causes to their repairs: debt G's removed literal 109 days 3 h (edaf62ac to 21ac320c), debt M's duplicate-key premise 108 days 21 h (f9d9122d to 21ac320c), the ignored link-form backlink 2 days 1 h (421d101 to 3b43dcf8), USER_GUIDE.md entering the collection probe about 9 days (f9d9122d to 22097218), and the argumentless replication probe 101 days 19 h (512d0b41 to 507a7394). These are source-state intervals, not a daily replay of every control.`
-  Commit: `pending`
+  Verification: `2026-12-06 preflight. The sweep lists 114 members. Four direct invocations create or write a separate Git fixture repository and are tracked in .7. The full baseline awaits those repairs. Measured from the commits introducing the specific causes to their repairs: debt G's removed literal 109 days 3 h (edaf62ac to 21ac320c), debt M's duplicate-key premise 108 days 21 h (f9d9122d to 21ac320c), the ignored link-form backlink 2 days 1 h (421d101 to 3b43dcf8), USER_GUIDE.md entering the collection probe about 9 days (f9d9122d to 22097218), and the argumentless replication probe 101 days 19 h (512d0b41 to 507a7394). These are source-state intervals, not a daily replay of every control. The final sweep at ff950563 ran all 115 members in 1,066.2 s. 113 passed, two required a subject, and no member failed, crashed, disagreed with its own verdict or left worktree changes. Existing registered checks and the staged-card reverify step provide change-scoped evidence, but can miss controls whose subjects change in separate commits. The measured intervals above show the cost of that gap. Keep change-scoped controls in ordinary work and run the complete sweep at a control-surface milestone. Accept the gap between such milestones without imposing a periodic job or per-commit sweep.`
+  Commit: `CONTROL-SURFACE-HEALTH.5m — close the control sweep baseline`
 
 - ID: `CONTROL-SURFACE-HEALTH.5a`
   Status: `done`
@@ -177,9 +177,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.5l — read pass-order control totals`
 
 - ID: `CONTROL-SURFACE-HEALTH.5m`
-  Status: `pending`
+  Status: `done`
   Goal: `Run the repaired quiescent baseline and decide when the sweep is warranted.`
   Acceptance: `Re-run after .5b–.5l. Permit read-only remote discovery and restrict intentional linked-worktree operations to the restore census fixture. Record measured elapsed time, every verdict class and explicit opt-in NO-RUN outcomes. Apply the recurrence acceptance on .5 and keep focused checks as the ordinary per-change workflow.`
+  Verification: `2026-12-06. At ff950563, 31 controls, 24 probes and 60 self-tests ran serially in 1,066.2 s. GREEN 113, RED 0, BROKEN 0, NO-RUN 2, DISAGREEING 0, dirty 0. reverify_downstream_dump.py and reverify_run.py require a subject. Their explicit self-tests passed 6/6 and 14/14. The read-only CI lookup and the restore census passed, with all worktree operations confined to one temporary checkout under .cache/scratch. The checkout list and HEAD held, and the 879 index entries match HEAD by path, mode, object and normal stage. Raw index bytes changed. A stale private index reproduced the refresh through negative_control.sh and its git diff HEAD even with optional locks disabled. Setting diff.autoRefreshIndex=false in that private environment preserved the byte hash with every negative-control self-test row passing. This is Git stat-cache maintenance. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.5m — close the control sweep baseline`
 
 - ID: `CONTROL-SURFACE-HEALTH.6`
   Status: `done`
@@ -280,7 +282,7 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.5j` | `done` | The exact-token proof holds with two related identifiers. |
 | — | `CONTROL-SURFACE-HEALTH.5k` | `done` | The report retains the two real amendments, and U9 proves both cases. |
 | — | `CONTROL-SURFACE-HEALTH.5l` | `done` | The sweep reads the live pass-order control as ten passing rows. |
-| 8 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
+| — | `CONTROL-SURFACE-HEALTH.5m` | `done` | 113 passed and two probes intentionally required a subject. |
 
 ## Decisions
 
@@ -303,13 +305,15 @@ negative control in this repository is able to discriminate the thing it was wri
   reasons — an expired premise, a silent check, a correctly-firing floor over a missing
   declaration, and a crash misread as a verdict — so they are four leaves, ordered by whether
   their diagnosis is already in hand rather than by size.
+- `2026-12-06`: Run the complete sweep at control-surface milestones and select
+  focused controls during ordinary changes. Existing commit checks provide
+  evidence for staged changes. A control's test premise can still drift between
+  milestones when a separate change moves its subject.
 
 ## Open Questions
 
-- **How long has each been RED, and did any land red?** Derivable from git by replaying each
-  control at the commits that touched its subject, the way `.3`'s parity replay was done in
-  `BOOTSTRAP-READ-CONTRACT`. Not asserted here, because an unmeasured duration in a
-  registration is the stale-on-arrival number `0051` rules against. It is `.5`'s input.
+- **How long was each condition present?** `.5` records the source-state intervals
+  and dates. Those intervals measure the lifetime of the triggering changes.
 - **Does a RED control disable its own evidence for the leaves that cite it?** `TOOLBOX.md` §10
   records exactly that happening — while `--authority` was red, `control_authority_declarations.sh`
   refused to run at all and none of its rows could discriminate anything for four commits. Whether
@@ -318,13 +322,13 @@ negative control in this repository is able to discriminate the thing it was wri
 
 ## Blockers
 
-- `.5m` follows the repairs in `.5b`–`.5l`. The two runner restrictions
-  from `.5a` were resolved on focused reruns.
+- None.
 
 ## Verification Log
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.5m` | Serial sweep, both opt-in self-tests, index content audit, isolated index-refresh replay and pinned mdBook. | 115 commands in 1,066.2 s, 113 green, 2 expected skips and no other findings. |
 | `2026-12-06` | `.5l` | Previous baseline replay, sweep self-test, selected live pass-order control and pinned mdBook. | 26/26 and 10/10. No reporting disagreement or dirty result. |
 | `2026-12-06` | `.5k` | Live JSON, both commit diffs, selected control and pinned mdBook. | 42/42, including exact U9 commits. The audit still reports both historical writes. |
 | `2026-12-06` | `.5j` | Historical snapshots, saved corpus variants, direct probe, self-test, selected sweep and pinned mdBook. | 5/5 self-test rows and all six fixture cases, including the historical control. |
@@ -355,6 +359,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.5m` | `CONTROL-SURFACE-HEALTH.5m — close the control sweep baseline` | Record the complete run, the control cadence, and the index-refresh cause. |
 | `.5l` | `CONTROL-SURFACE-HEALTH.5l — read pass-order control totals` | Decode the reported pass and failure counts and check both agreement outcomes. |
 | `.5k` | `CONTROL-SURFACE-HEALTH.5k — isolate sealed history controls` | Exercise both post-seal reporting outcomes while retaining actual history notices. |
 | `.5j` | `CONTROL-SURFACE-HEALTH.5j — verify the two exact spellings` | Preserve the historical observation and enforce the live whole-token and substring predicates. |
