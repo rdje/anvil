@@ -184,8 +184,9 @@ main  ->  lib  ->  gen  ->  ir
   runner uses the crate API to generate a curated scenario matrix, run
   Verilator/Yosys/Icarus acceptance checks, and assemble a report for
   the caller. The CLI saves
-  it and applies the exit rule. The bounded in-process path checks its
-  request budget between generated units. Yosys is an explicit harness
+  it and applies the exit rule. MCP's `matrix_run` uses the ordinary runner
+  in-process, checks its request budget between generated units, and
+  returns the report from a temporary workspace. Yosys is an explicit harness
   axis: the binary can run the
   current stable `synth -noabc` path, the explicit ABC-enabled
   `synth -noabc; abc -script "+strash;dretime;map"; opt -fast; check` path, or both as

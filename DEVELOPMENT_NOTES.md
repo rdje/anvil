@@ -28814,3 +28814,12 @@ while the connection writes complete SSE frames and polls quiet streams with
 comment lines. A failed write signals cancellation and the connection waits
 for worker cleanup. Each flush starts a fresh transfer deadline for the next
 frame. Ordinary HTTP JSON keeps its existing request and response framing.
+
+## 2026-12-06 — MCP-COMPLETENESS.3.4.3 matrix execution workspace
+
+The MCP binary uses the repository matrix runner in-process. Planning and
+the 32-unit check finish before the server allocates an exclusive workspace.
+That workspace owns the generated files and is removed when the call exits.
+The response carries the ordinary report with workspace-relative paths.
+The CLI owns persistent corpora and checkpoint reuse. The audit entry keeps
+the gate, seed, unit count and verdict without retaining the report.

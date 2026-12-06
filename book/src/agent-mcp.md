@@ -233,7 +233,7 @@ results provide `structuredContent` alongside their JSON text block.
 [API response examples](api-reference.md#the-error-model)
 
 ```text
-generate · generate_batch · matrix_plan · introspect · analyze · coverage · dump_config · coverage_gaps · validate · minimize · hunt · divergence
+generate · generate_batch · matrix_plan · matrix_run · introspect · analyze · coverage · dump_config · coverage_gaps · validate · minimize · hunt · divergence
 ```
 
 | Tool | Pure? | What it does |
@@ -241,6 +241,7 @@ generate · generate_batch · matrix_plan · introspect · analyze · coverage �
 | `generate` | ✅ pure | Build the `(seed, config)` artifact for a `lane` (default `dut`), cache it, return its `run_id` + resource URIs. Set `trace` to include a [bounded generation trace](api-tools.md#generation-trace). |
 | `generate_batch` | ✅ pure | Advance one seeded DUT stream and return up to eight artifacts in order. [Batch generation](api-tools.md#generate_batch) |
 | `matrix_plan` | ✅ pure | Preview the selected matrix's scenarios and effective unit count. [Matrix plan](api-tools.md#matrix_plan) |
+| `matrix_run` | controlled | Validate a default or focused matrix of up to 32 units and return its report. [Matrix execution](api-tools.md#matrix_run) |
 | `introspect` | ✅ pure | Return the versioned introspection document (config echo + metrics + the `coverage_readout`) for that `lane`. |
 | `analyze` | ✅ pure | Answer a derived-**relation** query over the DUT `(seed, config)` IR by pure graph traversal — the fourteen `query` kinds are listed under [Derived-relation queries](#derived-relation-queries-analyze). Relations, not behaviour. |
 | `coverage` | ✅ pure | Return the DUT `(seed, config)` run's **achieved-coverage readout** — per-knob **and** per-category empirical fire rates (`fires / attempts`) plus the gate-kind / operand-arity / depth histograms (for a hierarchy design, aggregated across child modules). The **read** half of [coverage steering](#coverage-steered-generation): read what was exercised, then steer the next run. SCHEMA-DERIVED from the metrics ANVIL already records — no new truth, no tool spawn. The same readout is also embedded in `introspect`'s `coverage_readout`. |
@@ -251,14 +252,14 @@ generate · generate_batch · matrix_plan · introspect · analyze · coverage �
 | `hunt` | controlled | The **turnkey loop**: fuzz a deterministic seed sweep (`seed` .. `seed + seeds`), run the vetted tools on each artifact, detect any reject/warning (and, with `diff_sim`, a cross-simulator trace mismatch; and, with `divergence`, a cross-*tool* acceptance disagreement), auto-`minimize` each failure, and return a structured `HuntReport` (per-seed `verdicts` + `failures` + `summary`). A thin shim over `validate`/`minimize` — no detector or minimizer of its own. Each failing `run_id` is cached, so `anvil://artifact/<run_id>/{sv,introspection}` resolve for the reproducer. Also available as the `anvil hunt` CLI subcommand (the same `hunt::run` over the command line, where `--out` drops an on-disk reproducer bundle per finding instead — see the User Guide). |
 | `divergence` | controlled | **Acceptance-divergence detector**: generate the `(seed, config)` artifact, run the selected vetted tools on it, and classify whether they **disagree** on its legality — one accepts while another warns or rejects. On legal-by-construction RTL every such disagreement is a real downstream-tool bug. Returns a `DivergenceReport` with per-tool verdicts and classified disagreements such as `accept_reject`. A timeout stays in the corresponding tool verdict, outside the disagreement groups. The complement of `diff_sim`'s cross-*simulator* **trace** axis — this is the cross-*tool* **acceptance** axis. `yosys_mode = both` contributes two labelled verdicts, so a without-abc-vs-with-abc disagreement is itself a divergence. Each divergent `run_id` is cached, so `anvil://artifact/<run_id>/{sv,introspection}` resolve. A single-`(seed, config)` shim over the same detector the `hunt` `divergence` axis uses — to sweep many seeds, call `hunt` with `divergence: true`. |
 
-The six **pure** tools are read-only: no generation side effects, no shell, no
+The eight **pure** tools are read-only: no generation side effects, no shell, no
 external tools. (`coverage_gaps` may read a report file you point it at, but it
 *runs* nothing — it relays the gap list `tool_matrix` already computed, so the
 two can never drift; `analyze` and `coverage` only project the IR / metrics the
 generator already produced — relations and counts, never a behavioural
-simulation.) The four *controlled*
-tools (`validate`, `minimize`, the `hunt` loop that composes them, and the
-`divergence` detector) run real downstream tools, but only through ANVIL's
+simulation.) The five *controlled*
+tools (`validate`, `matrix_run`, `minimize`, `hunt`, and `divergence`)
+run real downstream tools through ANVIL's
 existing hardened invocations:
 
 - a **fixed allow-list** of tool names (`verilator`, `yosys`, `iverilog`,

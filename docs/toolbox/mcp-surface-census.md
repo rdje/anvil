@@ -33,3 +33,9 @@ After `MCP-COMPLETENESS.3.3.3`, matrix planning brings the count to 198
 MCP paths, 21 local entries and eight execution follow-ups. The census
 compares gate names from CLI help, the `matrix_plan.gate` schema enum and
 the MCP gate catalog.
+
+After `MCP-COMPLETENESS.3.4.3`, the census records 199 MCP entries and
+28 local controls, with no gaps. `tool_matrix run` maps to `matrix_run`.
+The census checks that its nested plan arguments match `matrix_plan`
+and maps ordinary tool selection to `matrix_run.tools` and
+`matrix_run.yosys_mode`.

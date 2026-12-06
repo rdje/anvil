@@ -98,6 +98,23 @@ pub(super) fn matrix_plan() -> Value {
     )
 }
 
+pub(super) fn matrix_run() -> Value {
+    object(
+        json!({
+            "ok": { "type": "boolean" },
+            "report": object(json!({
+                "base_seed": { "type": "integer", "minimum": 0 },
+                "scenario_set": { "type": "string" },
+                "total_modules": { "type": "integer", "minimum": 1 },
+                "coverage_gaps": { "type": "array", "items": { "type": "string" } },
+                "tool_summary": { "type": "object" },
+                "scenarios": { "type": "array", "items": { "type": "object" } },
+            }), &[]),
+        }),
+        &[],
+    )
+}
+
 pub(super) fn config() -> Value {
     object(json!({ "seed": { "type": "integer", "minimum": 0 } }), &[])
 }

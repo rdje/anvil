@@ -1136,10 +1136,10 @@ impl MatrixReport {
 }
 
 /// Maximum total artifact count for one ordinary in-process matrix run.
-pub const MAX_ORDINARY_MATRIX_UNITS: usize = 32;
+pub(crate) const MAX_ORDINARY_MATRIX_UNITS: usize = 32;
 
 /// Inputs for ordinary validation using the registered matrix and adapters.
-pub struct OrdinaryMatrixOptions<'a> {
+pub(crate) struct OrdinaryMatrixOptions<'a> {
     pub gate: Option<&'a str>,
     pub base_seed: u64,
     pub modules_per_scenario: usize,
@@ -1150,17 +1150,22 @@ pub struct OrdinaryMatrixOptions<'a> {
 
 /// Ordinary matrix verdict and its structured report.
 #[derive(Debug)]
-pub struct OrdinaryMatrixOutcome {
+pub(crate) struct OrdinaryMatrixOutcome {
     pub ok: bool,
     pub report: MatrixReport,
 }
 
-/// Run a bounded matrix through the standard validation adapters.
-/// The caller owns the workspace and the returned report.
-pub fn run_ordinary_matrix(
+/// A checked ordinary plan with the effective validation adapters for its gate.
+#[derive(Debug)]
+pub(crate) struct PreparedOrdinaryMatrix {
+    cli: Cli,
+    matrix: MatrixPlan,
+}
+
+/// Check the ordinary plan before its caller allocates a workspace.
+pub(crate) fn prepare_ordinary_matrix(
     options: &OrdinaryMatrixOptions<'_>,
-    out_dir: &Path,
-) -> Result<OrdinaryMatrixOutcome> {
+) -> Result<PreparedOrdinaryMatrix> {
     crate::request_budget::check()?;
     let gate = options
         .gate
@@ -1192,10 +1197,17 @@ pub fn run_ordinary_matrix(
     cli.yosys_mode = options.yosys_mode;
     configure_gate_tools(&mut cli, matrix.scenario_set)?;
 
-    let fail_on_coverage_gap = matrix.run.fail_on_coverage_gap;
-    let report = execute_matrix(&cli, matrix, out_dir, None, |_| {})?;
-    let ok = report.failure_reason(fail_on_coverage_gap).is_none();
-    Ok(OrdinaryMatrixOutcome { ok, report })
+    Ok(PreparedOrdinaryMatrix { cli, matrix })
+}
+
+impl PreparedOrdinaryMatrix {
+    /// Run standard validation. The caller owns the workspace and report.
+    pub(crate) fn run(self, out_dir: &Path) -> Result<OrdinaryMatrixOutcome> {
+        let fail_on_coverage_gap = self.matrix.run.fail_on_coverage_gap;
+        let report = execute_matrix(&self.cli, self.matrix, out_dir, None, |_| {})?;
+        let ok = report.failure_reason(fail_on_coverage_gap).is_none();
+        Ok(OrdinaryMatrixOutcome { ok, report })
+    }
 }
 
 /// Run the repository matrix command.
@@ -8006,15 +8018,13 @@ mod tests {
     }
 
     #[test]
-    fn ordinary_matrix_rejects_an_oversized_plan_before_creating_a_workspace() {
-        let out = crate::paths::process_scratch("ordinary-matrix-bound");
+    fn ordinary_matrix_rejects_an_oversized_plan() {
         let options = OrdinaryMatrixOptions {
             gate: Some("--phase1-gate"),
             ..ordinary_test_options()
         };
-        let error = run_ordinary_matrix(&options, &out).unwrap_err();
+        let error = prepare_ordinary_matrix(&options).unwrap_err();
         assert!(error.to_string().contains("ordinary run limit"), "{error}");
-        assert!(!out.exists());
     }
 
     #[test]
@@ -8025,7 +8035,10 @@ mod tests {
 
         let out = crate::paths::process_scratch("ordinary-matrix-validation");
         let options = ordinary_test_options();
-        let result = run_ordinary_matrix(&options, &out).unwrap();
+        let result = prepare_ordinary_matrix(&options)
+            .unwrap()
+            .run(&out)
+            .unwrap();
         assert!(result.ok);
         assert_eq!(result.report.total_modules, 17);
         assert_eq!(result.report.tool_summary.verilator_passed, 17);
@@ -8039,7 +8052,7 @@ mod tests {
                 control.cancel();
                 Ok(())
             })),
-            || run_ordinary_matrix(&options, &cancelled),
+            || prepare_ordinary_matrix(&options)?.run(&cancelled),
         )
         .unwrap()
         .unwrap_err();

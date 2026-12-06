@@ -2216,6 +2216,8 @@ src/
 │                     `std::io` / `std::time` / `std::thread`); focused HTTP tests
 │                     include real-socket round-trips and shared admission checks.
 │   ├── matrix.rs    Matrix plan and gate catalog projections over `matrix_plan`.
+│                     `matrix_run` admits checked ordinary plans and returns
+│                     a bounded report from an owned temporary workspace.
 │   └── stdio.rs     An input reader handles cancellation notices while the
 │                     dispatcher consumes an ordered, eight-message queue.
 │                     Progress and responses are flushed as JSON-RPC lines.

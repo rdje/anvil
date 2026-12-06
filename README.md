@@ -75,8 +75,9 @@ DUT path. `anvil` is the generator CLI, `anvil-mcp` the MCP server, and
 phases.
 
 MCP clients can use [batch generation](book/src/api-tools.md#generate_batch)
-to read up to eight artifacts from one seeded DUT stream. They can also
-[preview a matrix plan](book/src/api-tools.md#matrix_plan).
+to read up to eight artifacts from one seeded DUT stream. They can
+[preview matrix plans](book/src/api-tools.md#matrix_plan) and
+[validate bounded plans](book/src/api-tools.md#matrix_run).
 
 The per-file map — every module, what it owns, what it enforces, and the whole
 testing surface — is [`CODEBASE_ANALYSIS.md`](CODEBASE_ANALYSIS.md).

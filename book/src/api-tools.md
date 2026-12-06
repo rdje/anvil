@@ -37,6 +37,7 @@ fixed allow-list, sandboxed + RAM-guarded + audit-logged).
 | [`generate`](#generate) | pure | build + cache the `(seed, lane, knobs)` artifact, return its `run_id` + resource URIs |
 | [`generate_batch`](#generate_batch) | pure | advance one seeded DUT stream and return each position's resource URIs |
 | [`matrix_plan`](#matrix_plan) | pure | preview ordered matrix scenarios and effective unit counts |
+| [`matrix_run`](#matrix_run) | controlled | validate up to 32 matrix units and return the report |
 | [`introspect`](#introspect) | pure | the versioned introspection document for `(seed, lane, knobs)` |
 | [`dump_config`](#dump_config) | pure | the effective `Config` after validation |
 | [`analyze`](#analyze) | pure | a derived-relation query over the DUT IR graph |
@@ -286,6 +287,51 @@ This plan returns the 17 default scenarios with a requested count of 2,
 an effective count of 59 per scenario and `total_modules: 1003`. The
 returned `fail_on_coverage_gap` is `true`. Bounds errors are reported
 before a plan is returned.
+
+### `matrix_run`
+
+Run the ordinary validation columns for the default matrix or one
+registered gate. The effective plan may contain up to 32 units, including
+any increase from the gate's floor. Use [`matrix_plan`](#matrix_plan) to
+check the count before running a gate. The example above previews 1,003
+units and requires the repository CLI to execute.
+
+| Name | Type | Default |
+| --- | --- | --- |
+| `plan` | object with the `matrix_plan` arguments | default set, seed `0`, one unit per scenario |
+| `tools` | nonempty array of registered adapter IDs | `["verilator", "yosys"]` |
+| `yosys_mode` | `without-abc`, `with-abc`, or `both` | `without-abc` |
+
+The focused gates retain the validators they require in the CLI. For
+example, `--gate-primitives-gate` requires Verilator and Yosys. A gate that
+requires both Yosys modes and Icarus enables those checks automatically.
+
+```json
+{ "name": "matrix_run", "arguments": {
+    "plan": { "base_seed": 42 }, "tools": ["verilator"]
+} }
+```
+
+The result contains `ok` and `report`. The report has the same scenario
+metrics, tool summaries and coverage gaps as an ordinary CLI matrix run.
+Check `report.tool_summary.acceptance` for completed, incomplete and
+skipped checks. A completed run can return `ok: false` when a tool check
+fails or the selected plan treats a reported coverage gap as a failure.
+The report remains available in either case. For the seed-42 example with
+Verilator installed, the `verilator` row records 17 accepted units. To
+inspect the gaps, pass `report` as the inline input to
+[`coverage_gaps`](#coverage_gaps).
+
+This operation takes the shared workload slot and has a 600-second
+deadline. Clients that supply a progress token receive updates counting
+completed scenarios. The shared progress interval coalesces closely
+spaced updates. The compact JSON result is limited to 8 MiB. Paths
+in the report describe files within the temporary workspace, which is
+removed after the call. Save the returned report on the client to keep it.
+Use the repository CLI for a persistent corpus (`--out`) and checkpoint
+reuse (`--resume`). The optional `--diff-sim` and `--divergence` columns
+use the local matrix toolchain and corpus. Netlist equivalence and its
+cycle and time limits belong to the CLI's solver setup.
 
 ### `introspect`
 

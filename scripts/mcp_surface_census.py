@@ -154,7 +154,8 @@ def collect_mcp(binary: Path) -> dict:
         tool["name"]: tool["inputSchema"]["properties"]
         for tool in tools
     }
-    if len(definitions) != len(tools) or not {"generate", "introspect", "dump_config", "matrix_plan"} <= definitions.keys():
+    core_tools = {"generate", "introspect", "dump_config", "matrix_plan", "matrix_run"}
+    if len(definitions) != len(tools) or not core_tools <= definitions.keys():
         raise ValueError("the MCP tool list is missing core tools or contains duplicate names")
 
     knobs = json.loads(results[2]["contents"][0]["text"])["knobs"]
@@ -168,6 +169,8 @@ def collect_mcp(binary: Path) -> dict:
     choices = definitions["matrix_plan"]["gate"]["enum"]
     if not gate_flags or len(set(gate_flags)) != len(gate_flags) or gate_flags != choices:
         raise ValueError("matrix gate catalog differs from the matrix_plan gate choices")
+    if definitions["matrix_run"]["plan"]["properties"] != definitions["matrix_plan"]:
+        raise ValueError("matrix_run plan arguments differ from matrix_plan")
     return {
         "tools": {name: sorted(properties) for name, properties in definitions.items()},
         "knobs": cli_knobs,
@@ -258,19 +261,23 @@ def classifications(cli: dict, mcp: dict) -> dict:
     for option in ("base_seed", "fail_on_coverage_gap", "modules_per_scenario"):
         add("tool_matrix", ["--" + option.replace("_", "-")], "mcp", paths=[f"matrix_plan.{option}"])
     add("tool_matrix", ["--list-scenarios"], "mcp", paths=["matrix_plan"])
-    add("tool_matrix", """
-        run --diff-sim --divergence --netlist-equiv --netlist-equiv-cycles
-        --netlist-equiv-limit --out --resume
-    """.split(), "gap", owner="MCP-COMPLETENESS.3",
-        reason="The matrix runner owns execution, reports and checkpoints")
+    add("tool_matrix", ["run"], "mcp", paths=["matrix_run"])
+    add("tool_matrix", ["--out"], "local",
+        reason="The CLI writes a persistent corpus. MCP returns a report from a temporary workspace")
+    add("tool_matrix", ["--resume"], "local",
+        reason="The CLI reuses checkpoints from the persistent corpus across runs")
+    add("tool_matrix", ["--diff-sim", "--divergence"], "local",
+        reason="Optional comparison columns use the local matrix toolchain and corpus")
+    add("tool_matrix", ["--netlist-equiv", "--netlist-equiv-cycles", "--netlist-equiv-limit"], "local",
+        reason="Netlist equivalence uses the local solver setup and its dedicated run limits")
     add("tool_matrix", """
         --iverilog-bin --netlist-equiv-python --netlist-equiv-script --slang-bin
         --sv2v-bin --verilator-bin --yosys-bin
     """.split(), "local", reason="Executable or script selection belongs to the local runner")
     add("tool_matrix", """
         --iverilog-compile --skip-verilator --skip-yosys --slang --sv2v
-    """.split(), "mcp", paths=["validate.tools"])
-    add("tool_matrix", ["--yosys-mode"], "mcp", paths=["validate.yosys_mode"])
+    """.split(), "mcp", paths=["matrix_run.tools"])
+    add("tool_matrix", ["--yosys-mode"], "mcp", paths=["matrix_run.yosys_mode"])
     return rules
 
 

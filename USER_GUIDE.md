@@ -2460,6 +2460,11 @@ match the recorded downstream runs with
 to check one gate. The output names the matrix plans whose versions changed
 or lack provenance. [Downstream tool version drift](docs/toolbox/downstream-tool-drift.md)
 
+MCP clients can [preview the matrix plan](book/src/api-tools.md#matrix_plan)
+and [validate plans of up to 32 units](book/src/api-tools.md#matrix_run).
+The MCP report is returned inline. Use the `tool_matrix` CLI to save a
+corpus or resume an earlier run.
+
 For a default-output change that folds a shift to zero, run the paired
 review on the before and after flat modules from the same seed. It records
 per-shift Yosys proofs, defined and unresolved output samples over 4,000

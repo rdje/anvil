@@ -118,7 +118,7 @@ fn stdio_progress_and_cancellation_follow_the_issued_request() {
         for id in 20..28 {
             let listing = events.recv_timeout(Duration::from_secs(3)).unwrap();
             assert_eq!(listing["id"], id);
-            assert_eq!(listing["result"]["tools"].as_array().unwrap().len(), 12);
+            assert_eq!(listing["result"]["tools"].as_array().unwrap().len(), 13);
         }
         let live = Command::new("kill")
             .args(["-0", pid.trim()])

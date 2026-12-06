@@ -81,6 +81,8 @@ const MAX_HUNT_SEEDS: u32 = 256;
 const DEFAULT_HUNT_SEEDS: u32 = 16;
 const MAX_BATCH_ARTIFACTS: usize = 8;
 const MAX_BATCH_BYTES: usize = 16 * 1024 * 1024;
+const DEFAULT_VALIDATION_TOOLS: [AcceptanceTool; 2] =
+    [AcceptanceTool::Verilator, AcceptanceTool::Yosys];
 
 enum RequestClass {
     Metadata,
@@ -93,7 +95,7 @@ impl RequestClass {
         match name {
             "generate" | "generate_batch" | "introspect" | "analyze" | "coverage"
             | "coverage_gaps" => Self::Artifact,
-            "validate" | "minimize" | "hunt" | "divergence" => Self::Downstream,
+            "validate" | "matrix_run" | "minimize" | "hunt" | "divergence" => Self::Downstream,
             _ => Self::Metadata,
         }
     }
@@ -374,7 +376,9 @@ impl McpServer {
                      dir — a fixed allow-list, no arbitrary shell; minimize \
                      delta-debugs a failing (seed, knobs) to a smaller reproducer \
                      using validate as the oracle (deterministic, budget-bounded, \
-                     seed held fixed). Both audit-log each call (see the \
+                     seed held fixed). matrix_run validates a bounded matrix plan with \
+                     the registered validators and returns its report. These tools audit \
+                     completed calls (see the \
                      anvil://audit/log resource). Artifacts and static catalogs \
                      are exposed as resources. Workflow prompts (prompts/list, \
                      prompts/get) package the agent loops: find_downstream_bug, \
@@ -721,6 +725,21 @@ impl McpServer {
                     "inputSchema": matrix::input_schema(),
                 },
                 {
+                    "name": "matrix_run",
+                    "title": "Validate Matrix Plan",
+                    "annotations": controlled_annotations,
+                    "outputSchema": result_schema::matrix_run(),
+                    "description": format!(
+                        "Validate the default matrix or one registered gate. Effective plans \
+                         may contain up to {} units. Gates retain their required validators. \
+                         Returns an overall verdict and the ordinary matrix report from a \
+                         temporary workspace. The JSON result is limited to {} bytes.",
+                        crate::matrix_runner::MAX_ORDINARY_MATRIX_UNITS,
+                        matrix::MAX_REPORT_BYTES,
+                    ),
+                    "inputSchema": matrix::run_input_schema(&validate_schema),
+                },
+                {
                     "name": "introspect",
                     "title": "Inspect Artifact",
                     "annotations": pure_annotations,
@@ -927,6 +946,12 @@ impl McpServer {
         }
         if name == "matrix_plan" {
             return match matrix::preview(&args) {
+                Ok(text) => ok(id, tool_json(&text)),
+                Err(e) => ok(id, tool_error(&e)),
+            };
+        }
+        if name == "matrix_run" {
+            return match matrix::run(self, &args) {
                 Ok(text) => ok(id, tool_json(&text)),
                 Err(e) => ok(id, tool_error(&e)),
             };
@@ -2161,8 +2186,7 @@ fn parse_yosys_mode(s: &str) -> Option<YosysMode> {
 /// (`DOWNSTREAM-ADAPTER-EXPANSION`, decision `0020`).
 ///
 /// Every agent-facing surface that spells the allow-list out reads this instead
-/// of repeating it: the `tools` argument's JSON-schema `enum` in the four
-/// controlled tools (`validate` / `divergence` / `minimize` / `hunt`), the
+/// of repeating it: the controlled tools' `tools` argument schemas, the
 /// unknown-tool error in [`parse_validate_tools`], the `validate` tool
 /// description, and the server `instructions`.
 ///
@@ -2179,27 +2203,26 @@ fn registered_adapter_ids() -> Vec<&'static str> {
     downstream::adapters().iter().map(|a| a.id()).collect()
 }
 
-/// Parse the shared `tools` argument used by both `validate` and `minimize`
-/// into the fixed [`AcceptanceTool`] allow-list. Absent ⇒ the default
-/// `verilator + yosys`. Any off-allow-list name is a clean error, never a
-/// spawn. One owner so the two controlled tools cannot drift apart.
+fn parse_acceptance_tool(name: &str) -> Result<AcceptanceTool, String> {
+    AcceptanceTool::from_name(name).ok_or_else(|| {
+        let allowed = registered_adapter_ids().join(", ");
+        format!("unknown tool '{name}': allowed = {allowed}")
+    })
+}
+
+/// Parse the shared `tools` argument into the fixed [`AcceptanceTool`] allow-list.
 fn parse_validate_tools(args: &Value) -> Result<Vec<AcceptanceTool>, String> {
     match args.get("tools") {
-        None | Some(Value::Null) => Ok(vec![AcceptanceTool::Verilator, AcceptanceTool::Yosys]),
-        Some(Value::Array(items)) => {
-            let mut selected = Vec::with_capacity(items.len());
-            for item in items {
+        None | Some(Value::Null) => Ok(DEFAULT_VALIDATION_TOOLS.to_vec()),
+        Some(Value::Array(items)) => items
+            .iter()
+            .map(|item| {
                 let name = item
                     .as_str()
                     .ok_or_else(|| "`tools` entries must be strings".to_string())?;
-                let tool = AcceptanceTool::from_name(name).ok_or_else(|| {
-                    let allowed = registered_adapter_ids().join(", ");
-                    format!("unknown tool '{name}': allowed = {allowed}")
-                })?;
-                selected.push(tool);
-            }
-            Ok(selected)
-        }
+                parse_acceptance_tool(name)
+            })
+            .collect(),
         Some(_) => Err("`tools` must be an array of tool names".to_string()),
     }
 }
@@ -2207,7 +2230,11 @@ fn parse_validate_tools(args: &Value) -> Result<Vec<AcceptanceTool>, String> {
 /// Parse the shared `yosys_mode` argument used by both `validate` and
 /// `minimize`. Absent ⇒ `without-abc`; off-set ⇒ a clean error.
 fn parse_yosys_mode_arg(args: &Value) -> Result<YosysMode, String> {
-    match args.get("yosys_mode").and_then(Value::as_str) {
+    parse_yosys_selection(args.get("yosys_mode").and_then(Value::as_str))
+}
+
+fn parse_yosys_selection(mode: Option<&str>) -> Result<YosysMode, String> {
+    match mode {
         None => Ok(YosysMode::WithoutAbc),
         Some(s) => parse_yosys_mode(s).ok_or_else(|| {
             format!("unknown yosys_mode '{s}': allowed = without-abc, with-abc, both")
@@ -2949,6 +2976,7 @@ mod tests {
                 "generate",
                 "generate_batch",
                 "matrix_plan",
+                "matrix_run",
                 "introspect",
                 "dump_config",
                 "validate",
@@ -2971,6 +2999,11 @@ mod tests {
             ("generate", json!({ "trace": "low" }), true),
             ("generate_batch", json!({ "count": 2 }), true),
             ("matrix_plan", json!({ "gate": "--phase1-gate" }), true),
+            (
+                "matrix_run",
+                json!({ "plan": { "gate": "--no-port-modules-gate" } }),
+                false,
+            ),
             ("introspect", json!({ "lane": "frontend" }), true),
             ("dump_config", json!({}), true),
             ("validate", json!({ "tools": [] }), false),
@@ -3059,6 +3092,16 @@ mod tests {
             .find(|tool| tool["name"] == "matrix_plan")
             .unwrap();
         let choices = &definition["inputSchema"]["properties"]["gate"]["enum"];
+        let run_definition = listed["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|tool| tool["name"] == "matrix_run")
+            .unwrap();
+        assert_eq!(
+            run_definition["inputSchema"]["properties"]["plan"],
+            definition["inputSchema"],
+        );
         let flags: Vec<_> = catalog["gates"]
             .as_array()
             .unwrap()
@@ -3080,6 +3123,34 @@ mod tests {
             let reply = call(&mut server, 5, "matrix_plan", args);
             assert_eq!(reply["result"]["isError"], true, "{reply}");
         }
+    }
+
+    #[test]
+    fn matrix_run_enforces_admission_and_checked_arguments() {
+        let mut server = McpServer::new();
+        let shared = Arc::clone(&server.shared);
+        let slot = shared.try_workload().unwrap();
+        let busy = call(&mut server, 1, "matrix_run", json!({}));
+        assert_eq!(tool_text_of(&busy), BUSY_MESSAGE);
+        drop(slot);
+
+        for (args, expected) in [
+            (json!({"plan": {"gate": "--phase1-gate"}}), "1003 units"),
+            (
+                json!({"plan": {"gate": "--missing"}}),
+                "unknown matrix gate",
+            ),
+            (json!({"plan": {"out": "custom"}}), "unknown field `out`"),
+            (json!({"resume": true}), "unknown field `resume`"),
+            (json!({"tools": []}), "select at least one"),
+            (json!({"tools": ["unknown"]}), "unknown tool 'unknown'"),
+            (json!({"yosys_mode": 7}), "invalid matrix run arguments"),
+        ] {
+            let reply = call(&mut server, 2, "matrix_run", args);
+            assert_eq!(reply["result"]["isError"], true, "{reply}");
+            assert!(tool_text_of(&reply).contains(expected), "{reply}");
+        }
+        assert!(server.shared.audit.lock().unwrap().is_empty());
     }
 
     #[test]
@@ -4923,11 +4994,10 @@ mod tests {
             checked += 1;
         }
         // Anti-decay: a walk that silently matches nothing would pass vacuously.
-        // Four controlled tools take `tools` today (validate / minimize / hunt /
-        // divergence); a fifth is welcome, none is a broken derivation.
+        // Keep the walk non-vacuous if a controlled schema stops advertising `tools`.
         assert!(
-            checked >= 4,
-            "expected at least the four controlled tools to advertise a `tools` \
+            checked >= 5,
+            "expected at least five controlled tools to advertise a `tools` \
              allow-list, found {checked}"
         );
     }

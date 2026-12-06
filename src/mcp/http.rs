@@ -926,7 +926,7 @@ mod tests {
             &format!("{MODERN_HEADERS}mcp-method: tools/list\r\n"),
         );
         assert_eq!(status, 200);
-        assert_eq!(reply["result"]["tools"].as_array().unwrap().len(), 12);
+        assert_eq!(reply["result"]["tools"].as_array().unwrap().len(), 13);
 
         let read = modern_body("resources/read", json!({"uri": sv_uri}));
         let (status, reply) = modern_response(
