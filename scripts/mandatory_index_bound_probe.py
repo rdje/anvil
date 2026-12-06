@@ -76,6 +76,10 @@ LINK_TARGET_RE = re.compile(r"\]\(([^)\s]+)")
 QUERY_CONTRACT = "query_contract"
 
 
+class Floor(Exception):
+    """The probe lacks an input needed to measure the collection."""
+
+
 def ceilings(read_limit: int, truncate_limit: int) -> tuple[int, int]:
     """The two read ceilings, floored so a moved constant fails here rather than silently.
 
@@ -84,8 +88,8 @@ def ceilings(read_limit: int, truncate_limit: int) -> tuple[int, int]:
     is exact), and a second copy here would be the `0033` shadow.
     """
     if read_limit <= 0 or truncate_limit <= 0 or truncate_limit >= read_limit:
-        raise SystemExit(
-            f"mandatory-index-bound: FLOOR: read ceilings are {truncate_limit} (soft) and "
+        raise Floor(
+            f"read ceilings are {truncate_limit} (soft) and "
             f"{read_limit} (hard) — the soft ceiling must be positive and BELOW the hard "
             "one, or the three verdicts collapse into two"
         )
@@ -144,14 +148,14 @@ def collections(reg: dict) -> list[dict]:
     return sorted(out, key=lambda r: r["path"])
 
 
-def profile(reg: dict, trackedset: set[str],
+def profile(reg: dict, documentation_paths: set[str],
             read_limit: int, truncate_limit: int) -> list[dict]:
     """Both legs, per selected collection. Floors on anything that would read vacuously."""
     hard, soft = ceilings(read_limit, truncate_limit)
     recs = collections(reg)
     if not recs:
-        raise SystemExit(
-            "mandatory-index-bound: FLOOR: 0 collection(s) declare a front-door "
+        raise Floor(
+            "0 collection(s) declare a front-door "
             "completeness contract — the registry read is broken, not the repository"
         )
 
@@ -159,15 +163,15 @@ def profile(reg: dict, trackedset: set[str],
     for rec in recs:
         path = rec["path"]
         index, kind = _index_of(rec)
-        if index not in trackedset:
-            raise SystemExit(
-                f"mandatory-index-bound: FLOOR: {path} names complete index {index!r}, "
-                "which is not a tracked file — the declaration cannot be measured"
+        if index not in documentation_paths or not os.path.isfile(os.path.join(L.ROOT, index)):
+            raise Floor(
+                f"{path} names complete index {index!r}, "
+                "which must be present in the tracked or materialized documentation"
             )
         members = L._parts(rec["limits"]["part_selector"])
         if not members:
-            raise SystemExit(
-                f"mandatory-index-bound: FLOOR: {path}'s part selector matched 0 "
+            raise Floor(
+                f"{path}'s part selector matched 0 "
                 "member(s) — the selector is broken, not the collection"
             )
         size = L.measure(index)
@@ -187,9 +191,11 @@ def profile(reg: dict, trackedset: set[str],
             # to nothing from the map's directory. Joining the pages would silently demote
             # every `link` to `name` — a weaker verdict reported as if it were measured.
             member_paths = {m["name"] for m in members}
-            pages = L.generated_index_pages(index, trackedset, member_paths) \
-                if kind == "generated_index" else \
-                [(index, open(os.path.join(L.ROOT, index), encoding="utf-8").read())]
+            if kind == "generated_index":
+                pages = L.generated_index_pages(index, member_paths)
+            else:
+                with open(os.path.join(L.ROOT, index), encoding="utf-8") as fh:
+                    pages = [(index, fh.read())]
             by = {"link": [], "name": [], "absent": []}
             rank = {"link": 0, "name": 1, "absent": 2}
             for m in members:
@@ -278,29 +284,36 @@ def _row(name: str, ok: bool, detail: str) -> tuple[str, bool, str]:
 
 
 def self_test() -> int:
-    reg = json.load(open(os.path.join(L.ROOT, L.REGISTRY), encoding="utf-8"))
-    trackedset = set(L.tracked())
+    with open(os.path.join(L.ROOT, L.REGISTRY), encoding="utf-8") as fh:
+        reg = json.load(fh)
+    paths = set(L.documentation_paths())
     hard, soft = L.READ_LIMIT_BYTES, L.TRUNCATE_LIMIT_BYTES
     rows: list[tuple[str, bool, str]] = []
 
     # S0 — THE SATURATED-INSTRUMENT TRAP FIRST (TOOLBOX.md §7). Every row below reads a
     # verdict, and a verdict from an instrument already tripped means nothing.
     try:
-        live = profile(reg, trackedset, hard, soft)
+        live = profile(reg, paths, hard, soft)
         rows.append(_row("S0 live repository clears every floor", bool(live),
                          f"{len(live)} collection(s) profiled"))
-    except SystemExit as exc:
+    except (Floor, OSError, UnicodeError) as exc:
         print(f"mandatory-index-bound: S0 FAILED — {exc}", file=sys.stderr)
         return 2
+    map_path = "KNOWLEDGE_MAP.md"
+    knowledge = next((row["naming"] for row in live if row["index"] == map_path), {})
+    expected_pages = len(L.index_files(map_path))
+    rows.append(_row("S0b the generated map resolves members through shards",
+                     knowledge.get("pages") == expected_pages > 1 and bool(knowledge.get("link")),
+                     f"{knowledge.get('pages', 0)} pages, {len(knowledge.get('link', []))} resolving links"))
 
     # S1/S1b — THE BOUND LEG IS SWEPT, so a leg returning a constant passes neither half.
     biggest = max(r["index_bytes"] for r in live)
     smallest = min(r["index_bytes"] for r in live)
-    wide = profile(reg, trackedset, biggest + 2, biggest + 1)
+    wide = profile(reg, paths, biggest + 2, biggest + 1)
     rows.append(_row("S1 every index is `ok` at a ceiling above the largest",
                      all(r["read_verdict"] == "ok" for r in wide),
                      f"hard {biggest + 2:,} B"))
-    tight = profile(reg, trackedset, max(smallest - 2, 1), max(smallest - 3, 1))
+    tight = profile(reg, paths, max(smallest - 2, 1), max(smallest - 3, 1))
     rows.append(_row("S1b every index is `REFUSED` at a ceiling below the smallest",
                      all(r["read_verdict"] == "REFUSED" for r in tight),
                      f"hard {max(smallest - 2, 1):,} B"))
@@ -308,9 +321,9 @@ def self_test() -> int:
     # S2 — DOCTRINE_ENFORCEMENT.md §9's DELETE THE SUBJECT. An empty universe must be a
     # floor, never a comfortable "0 collections, 0 problems".
     try:
-        profile({"surfaces": []}, trackedset, hard, soft)
+        profile({"surfaces": []}, paths, hard, soft)
         rows.append(_row("S2 an empty universe trips the floor", False, "it did not"))
-    except SystemExit:
+    except Floor:
         rows.append(_row("S2 an empty universe trips the floor", True, "floored"))
 
     # S3/S3b — THE NAMING PREDICATE, PROVED LIVE IN BOTH DIRECTIONS ON ONE MEMBER. A row
@@ -376,19 +389,28 @@ def self_test() -> int:
                                                       "completeness": {"kind": "literal_toc",
                                                                        "index": "README.md"}}}}]}
     try:
-        profile(broken, trackedset, hard, soft)
+        profile(broken, paths, hard, soft)
         rows.append(_row("F1 a selector matching 0 members floors", False, "it did not"))
-    except SystemExit:
-        rows.append(_row("F1 a selector matching 0 members floors", True, "floored"))
+    except Floor as exc:
+        rows.append(_row("F1 a selector matching 0 members floors",
+                         "part selector matched 0" in str(exc), str(exc)))
 
-    # F2 — an untracked declared index cannot be measured and must say so.
+    # F2 — an unknown declared index cannot be measured and must say so.
     ghost = json.loads(json.dumps(broken))
     ghost["surfaces"][0]["limits"]["front_door"]["completeness"]["index"] = "docs/ghost.md"
     try:
-        profile(ghost, trackedset, hard, soft)
-        rows.append(_row("F2 an untracked declared index floors", False, "it did not"))
-    except SystemExit:
-        rows.append(_row("F2 an untracked declared index floors", True, "floored"))
+        profile(ghost, paths, hard, soft)
+        rows.append(_row("F2 an unavailable declared index floors", False, "it did not"))
+    except Floor as exc:
+        rows.append(_row("F2 an unavailable declared index floors",
+                         "'docs/ghost.md'" in str(exc), str(exc)))
+
+    try:
+        profile(reg, paths - {"KNOWLEDGE_MAP.md"}, hard, soft)
+        rows.append(_row("F2b a missing generated front door floors", False, "it did not"))
+    except Floor as exc:
+        rows.append(_row("F2b a missing generated front door floors",
+                         "'KNOWLEDGE_MAP.md'" in str(exc), str(exc)))
 
     # F3 — ANTI-VACUITY ON THE RESOLVER ITSELF. If the link resolver matched nothing, every
     # enumerating collection would read all-`name` and the report would look like a finding
@@ -403,7 +425,7 @@ def self_test() -> int:
         ceilings(100, 100)
         rows.append(_row("F4 a soft ceiling not below the hard one floors", False,
                          "it did not"))
-    except SystemExit:
+    except Floor:
         rows.append(_row("F4 a soft ceiling not below the hard one floors", True, "floored"))
 
     failed = 0
@@ -428,12 +450,16 @@ def main() -> int:
                          f"{L.TRUNCATE_LIMIT_BYTES}, same import, same sweep)")
     args = ap.parse_args()
 
-    if args.self_test:
-        return self_test()
-
-    reg = json.load(open(os.path.join(L.ROOT, L.REGISTRY), encoding="utf-8"))
-    hard, soft = ceilings(args.read_limit, args.truncate_limit)
-    rows = profile(reg, set(L.tracked()), hard, soft)
+    try:
+        if args.self_test:
+            return self_test()
+        with open(os.path.join(L.ROOT, L.REGISTRY), encoding="utf-8") as fh:
+            reg = json.load(fh)
+        hard, soft = ceilings(args.read_limit, args.truncate_limit)
+        rows = profile(reg, set(L.documentation_paths()), hard, soft)
+    except (Floor, OSError, UnicodeError, json.JSONDecodeError) as exc:
+        print(f"mandatory-index-bound: FLOOR: {exc}", file=sys.stderr)
+        return 2
     return report(rows, hard, soft, args.json)
 
 

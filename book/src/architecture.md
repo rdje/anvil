@@ -917,6 +917,10 @@ the fixture, including when invoked from an environment with Git variables set.
 The navigation probe walks the generated map and counts its reachable shards
 against the map's own declaration. Run `scripts/refresh_indexes.sh` after
 checkout to materialize the local indexes.
+Run `python3 scripts/mandatory_index_bound_probe.py` to see which collection
+members have a resolving link, a name in the index, or neither. The probe
+follows generated pages belonging to each index and stops at links to other
+documents. An unavailable index names the missing input and exits with code 2.
 
 The Markdown table and workflow controls provide file inventories to copies
 of the live checkers. Each requires an error for an empty inventory and

@@ -3130,7 +3130,7 @@ def unreachable_declaration(path: str, pp: dict, parts: list[dict], tracked_path
 FRONT_DOOR_PROOFS = ("literal_toc", "generated_index", "query_contract")
 
 
-def generated_index_pages(index: str, trackedset, member_paths) -> list:
+def generated_index_pages(index: str, member_paths: set[str]) -> list[tuple[str, str]]:
     """`(path, text)` for a generated index AND every generated page reachable from it.
 
     A GENERATED INDEX MAY PAGE ITS CONTENT, AND ANY READER ASKING *"does the front door name
@@ -3141,10 +3141,9 @@ def generated_index_pages(index: str, trackedset, member_paths) -> list:
     TRANSITIVE, because the paging is a trie: one hop reached 92 of 94, the two stragglers
     sitting four levels down behind index nodes that link to further index nodes.
 
-    AND IT NEVER STEPS INTO A MEMBER, which is what keeps this a completeness proof rather
-    than a weakening: if the walk could enter a part, a member named only by ANOTHER MEMBER
-    would count as named by the door. Under this rule `docs/decisions/`'s index — whose links
-    all go to records — is followed exactly nowhere, so its verdict is unchanged.
+    Stay within the materialized pages of this index and stop at members. Links from
+    index pages to authored prose and other indexes are navigation, so their targets
+    cannot supply member names on behalf of this front door.
 
     DERIVED, NEVER DECLARED: a page list in the registry would be the shadow `0033` repairs
     by deletion, and it would go stale on the very event this exists to survive — the
@@ -3155,6 +3154,7 @@ def generated_index_pages(index: str, trackedset, member_paths) -> list:
     means nothing from the map's directory. A caller that only counts names may join them;
     one that resolves links must not.
     """
+    page_paths = set(index_files(index)) - member_paths
     seen = {index}
     frontier = [index]
     out = []
@@ -3165,7 +3165,7 @@ def generated_index_pages(index: str, trackedset, member_paths) -> list:
         out.append((cur, body))
         for m in re.finditer(r"\]\(([^)#]+)", body):
             tgt = os.path.normpath(os.path.join(os.path.dirname(cur), m.group(1)))
-            if tgt in trackedset and tgt not in seen and tgt not in member_paths:
+            if tgt in page_paths and tgt not in seen:
                 seen.add(tgt)
                 frontier.append(tgt)
     return sorted(out)
@@ -3264,7 +3264,7 @@ def front_door_completeness(p: str, lim: dict, fd: dict, parts: list[dict],
         # reader that never says one.
         member_paths = {m["name"] for m in parts}
         text = "\n".join(body for _, body in
-                         generated_index_pages(index, trackedset, member_paths))
+                         generated_index_pages(index, member_paths))
 
     named = {m["name"] for m in parts
              if m["name"] in text or os.path.basename(m["name"]) in text}

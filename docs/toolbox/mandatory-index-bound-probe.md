@@ -40,7 +40,10 @@ tool's ceiling) and with ordinary growth
 ## Output
 
 the two legs per collection, then every index past a ceiling and every member no link
-reaches. **16 rung-R1 `--self-test` rows**; `S0` clears the live floors first (§7's
+reaches. The probe walks each index's locally generated pages and uses the registry's
+collection selectors for member counts. Cross-references to ordinary documents do
+not contribute member names. A missing declared index produces exit 2.
+**18 rung-R1 `--self-test` rows**; `S0` clears the live floors first (§7's
 saturated-instrument trap), `S1`/`S1b` sweep both ceilings to the two endpoints, `S3`/`S3b`
 prove the resolver live **in both directions on one member**, `S4`/`S4b` hold the sibling-
 and upward-relative links that make the fallback load-bearing, `S5` is the discrimination a

@@ -149,9 +149,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.5h — follow the generated map shards`
 
 - ID: `CONTROL-SURFACE-HEALTH.5i`
-  Status: `pending`
+  Status: `done`
   Goal: `Allow the mandatory-index check to follow documented generated front doors.`
-  Acceptance: `mandatory_index_bound_probe.py refuses the generated Knowledge Map as untracked. Use the existing documentation inventory for front-door discovery, keep canonical authored members authoritative, and prove a missing declared front door still fails.`
+  Acceptance: `mandatory_index_bound_probe.py refuses the generated Knowledge Map as untracked. Use the existing documentation inventory for front-door discovery and keep canonical authored members authoritative. With that inventory the shared walker counts 917 pages for the 341-page map and 450 for the 70-page task index by following ordinary cross-references. Limit the shared reader to the front door's generated page set and prove an authored cross-reference cannot supply a missing member link. The ordinary command's precondition failure also returns exit 1 despite the documented floor exit 2. Require the exact input diagnostic and exit 2 if a declared front door is missing.`
+  Verification: `2026-12-06. All 18 self-test rows and the live --partitions gate passed. The Knowledge Map walk covered 341 generated pages and resolved all 97 cards. The task index walk covered 70 generated pages and resolved all 118 members. With no map root, the private copy named KNOWLEDGE_MAP.md and exited 2. With the root present and one card's generated links removed, a link from an authored README could not restore that card's link verdict. An untracked card did not change membership. Invalid ceilings exited 2, and the live Git index and all 341 views held their bytes and mtimes. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.5i — bound the generated index walk`
 
 - ID: `CONTROL-SURFACE-HEALTH.5j`
   Status: `pending`
@@ -268,9 +270,11 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.5f` | `done` | All 38 authority controls passed and B reported the exact depth discrepancy. |
 | — | `CONTROL-SURFACE-HEALTH.5g` | `done` | The 13 format controls exercise private staged inputs and backups. |
 | — | `CONTROL-SURFACE-HEALTH.5h` | `done` | The navigation probe reaches all 340 generated shards and detects missing pages. |
-| 5 | `CONTROL-SURFACE-HEALTH.5i` | `pending` | Let the mandatory-index check follow local generated front doors. |
-| 6 | `CONTROL-SURFACE-HEALTH.5j`–`.5l` | `pending` | Repair the remaining independently measured findings. |
-| 7 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
+| — | `CONTROL-SURFACE-HEALTH.5i` | `done` | The mandatory-index check measures the generated pages of each declared front door. |
+| 5 | `CONTROL-SURFACE-HEALTH.5j` | `pending` | Restore the exact-token check after width parameter types were added. |
+| 6 | `CONTROL-SURFACE-HEALTH.5k` | `pending` | Keep real post-seal writes visible and isolate the U9 control. |
+| 7 | `CONTROL-SURFACE-HEALTH.5l` | `pending` | Read the pass-order control summary. |
+| 8 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
 
 ## Decisions
 
@@ -315,6 +319,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.5i` | Self-test, live partitions, private missing-root and authored cross-reference cases, snapshot comparison and pinned mdBook. | 18/18. The map resolves 97 fact cards across 341 pages. The task index resolves 118 members across 70 pages. |
 | `2026-12-06` | `.5h` | Selected self-test, live JSON, missing-root, unreadable-leaf, missing-leaf and untracked-fact fixtures, snapshot comparison and pinned mdBook. | 14/14. All 340 generated shards resolve, and authored membership stays at 97. |
 | `2026-12-06` | `.5g` | Legacy refusal reproduction, selected pinned-format control, inherited-state run, live file comparisons and pinned mdBook. | 13/13. Both diagnostics and the backup/lock distinction hold. The checkout and live lock were untouched. |
 | `2026-12-06` | `.5f` | Historical registry selector, private selected sweep, exact B diagnostic, live hashes and mtimes, containment and pinned mdBook. | 38/38. B reports declared depth 3 and measured depth 2. All live files in the comparison held. |
@@ -341,6 +346,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.5i` | `CONTROL-SURFACE-HEALTH.5i — bound the generated index walk` | Discover materialized front doors and follow only each index's generated pages. |
 | `.5h` | `CONTROL-SURFACE-HEALTH.5h — follow the generated map shards` | Reuse the materialized map inventory and report missing or unreadable inputs. |
 | `.5g` | `CONTROL-SURFACE-HEALTH.5g — isolate formatting control fixtures` | Use the real gate with private source, Git staged paths and backup storage. |
 | `.5f` | `CONTROL-SURFACE-HEALTH.5f — derive the book depth control` | Derive the existing depth and assert both sides of the mismatch. |
