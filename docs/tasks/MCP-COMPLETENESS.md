@@ -332,14 +332,14 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.7.3.3.2 — verify pinned MCP lifecycle gate`
 
 - ID: `MCP-COMPLETENESS.8`
-  Status: `active`
+  Status: `done`
   Goal: `Decide whether artifacts and catalog entries should be resource templates.`
   Acceptance: `0 resource templates are registered while the server mints artifact URIs. Decide from what clients do with them, and if templates help, add them with the URI resolver as the one source.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Inspector 2.18.0 saw no templates before the change and the same five after it on both protocol revisions over stdio and HTTP. Templates publish the existing URI patterns for source, introspection, manifest, assignment header and analysis. Both stdio revisions expanded and followed them, and 14 concrete artifact reads on each revision matched the prior release. The current result validated against the published schema. The book had promised all cached resources were byte-stable, but a seed-7 output_support query followed by a target o_0 query changed the same resource from two rows to one because the cache is keyed by artifact and query. The book and schema reference now state the latest-result contract. Pinned mdBook built and tested.`
+  Commit: `MCP-COMPLETENESS.8 — advertise artifact resource templates`
 
 - ID: `MCP-COMPLETENESS.9`
-  Status: `pending`
+  Status: `active`
   Goal: `Run the full milestone checks after the MCP feature set is complete.`
   Acceptance: `After .8, run the pinned Rust and mdBook verification gates, check the release's batch, matrix and resource entry points, and record the results and any unavailable checks before closing MCP-COMPLETENESS.`
   Verification: `pending`
@@ -377,8 +377,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 6.3.2 | `MCP-COMPLETENESS.7.3.2` | `done` | The release stream delivers progress and cancels validation on closure. |
 | 6.3.3.1 | `MCP-COMPLETENESS.7.3.3.1` | `done` | The release protocol and Inspector checks are recorded. |
 | 6.3.3.2 | `MCP-COMPLETENESS.7.3.3.2` | `done` | The complete pinned Rust and mdBook gate passed. |
-| 7 | `MCP-COMPLETENESS.8` | `active` | Verify and improve artifact resource discovery. |
-| 8 | `MCP-COMPLETENESS.9` | `pending` | Run full verification after the feature set is complete. |
+| 7 | `MCP-COMPLETENESS.8` | `done` | Both protocol revisions advertise five templates that expand to readable resources. |
+| 8 | `MCP-COMPLETENESS.9` | `active` | Run full verification after the feature set is complete. |
 | — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
 | — | `MCP-COMPLETENESS.0` | `done` | **Knobs complete, actions not, and nothing enforces it.** |
 
@@ -399,6 +399,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.8` | Release URI expansion and comparison, MCP Inspector, published schema, focused Rust and pinned mdBook. | Five templates resolve. Four transport/revision combinations discover equal patterns, and the analysis contract describes the observed latest result. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.5` | Baseline versus final census, release batch and matrix calls, CLI parity, and pinned mdBook. | All 47 assignments accounted for, with 40 exercised paths and seven local controls. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.4.3` | Release stdio and HTTP/SSE, CLI report parity, audit, inline gaps, cancellation and live census. | All 17 units match the CLI. Invalid and cancelled calls leave no workspace. The census has no unassigned entries. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.4.2` | Oversized-plan and live Verilator cancellation tests, CLI report and RTL parity, pinned checks. | The ordinary report has 17 accepted units. Cancellation stops before scenario two, and oversized plans create no workspace. |
@@ -434,6 +435,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.8` | `MCP-COMPLETENESS.8 — advertise artifact resource templates` | Discovers cached artifact URI patterns over both supported protocols. |
 | `MCP-COMPLETENESS.3.5` | `MCP-COMPLETENESS.3.5 — verify the completed action census` | Verifies all 47 original action assignments and schedules the final milestone checks. |
 | `MCP-COMPLETENESS.3.4.3` | `MCP-COMPLETENESS.3.4.3 — expose ordinary matrix validation` | Publishes bounded matrix execution and returns its report over MCP. |
 | `MCP-COMPLETENESS.3.4.2` | `MCP-COMPLETENESS.3.4.2 — return bounded matrix reports` | Separates ordinary in-process reports from CLI saving and checks the request budget between units. |

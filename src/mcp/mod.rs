@@ -301,7 +301,7 @@ impl McpServer {
             "tools/list" => ok(id, self.tools_list()),
             "tools/call" => self.tools_call(id, params, stateless, class),
             "resources/list" => ok(id, self.resources_list()),
-            "resources/templates/list" => ok(id, json!({ "resourceTemplates": [] })),
+            "resources/templates/list" => ok(id, resource_templates()),
             "resources/read" => self.resources_read(id, params),
             "prompts/list" => ok(id, prompts_list()),
             "prompts/get" => prompts_get(id, params),
@@ -1808,10 +1808,7 @@ impl McpServer {
             // Derived-relation analyses (`SEMANTIC-INTROSPECTION-EXPANSION.2b.2`).
             for query in art.analyses.keys() {
                 resources.push(json!({
-                    "uri": introspect::artifact_resource_uri(
-                        run_id,
-                        &format!("{}{query}", introspect::ARTIFACT_PART_ANALYSIS_PREFIX),
-                    ),
+                    "uri": artifact_analysis_uri(run_id, query),
                     "name": format!("{} {} {query} analysis", art.kind, art.top),
                     "mimeType": "application/json",
                 }));
@@ -2168,6 +2165,54 @@ fn rebuild_sv_for(doc: &introspect::IntrospectionDocument) -> io::Result<String>
 fn parse_artifact_uri(uri: &str) -> Option<(&str, &str)> {
     let rest = uri.strip_prefix("anvil://artifact/")?;
     rest.split_once('/')
+}
+
+fn artifact_analysis_uri(run_id: &str, query: &str) -> String {
+    let part = format!("{}{query}", introspect::ARTIFACT_PART_ANALYSIS_PREFIX);
+    introspect::artifact_resource_uri(run_id, &part)
+}
+
+fn resource_templates() -> Value {
+    let run_id = "{run_id}";
+    let entries = [
+        (
+            introspect::artifact_resource_uri(run_id, introspect::ARTIFACT_PART_SV),
+            "Artifact SystemVerilog",
+            "Emitted SystemVerilog for a cached artifact.",
+            "text/x-systemverilog",
+        ),
+        (
+            introspect::artifact_resource_uri(run_id, introspect::ARTIFACT_PART_INTROSPECTION),
+            "Artifact introspection",
+            "Versioned introspection document for a cached artifact.",
+            "application/json",
+        ),
+        (
+            introspect::artifact_resource_uri(run_id, introspect::ARTIFACT_PART_MANIFEST),
+            "Artifact manifest",
+            "Expected-facts manifest for a cached microdesign or frontend artifact.",
+            "application/json",
+        ),
+        (
+            introspect::output_assignment_header_uri(run_id),
+            "Output assignment header",
+            "Companion header for a cached DUT that uses the output assignment include.",
+            "text/x-systemverilog",
+        ),
+        (
+            artifact_analysis_uri(run_id, "{query}"),
+            "Artifact analysis",
+            "Latest completed analysis for this cached artifact and query. Call analyze first.",
+            "application/json",
+        ),
+    ];
+    let templates: Vec<_> = entries
+        .into_iter()
+        .map(|(uri, name, description, mime)| {
+            json!({ "uriTemplate": uri, "name": name, "description": description, "mimeType": mime })
+        })
+        .collect();
+    json!({ "resourceTemplates": templates })
 }
 
 /// Parse the agent-facing `yosys_mode` string into a [`YosysMode`]. Returns
@@ -2958,6 +3003,70 @@ mod tests {
         assert_eq!(legacy["result"]["isError"], true);
         assert_eq!(tool_text_of(&legacy), "unknown tool: unregistered_tool");
         assert!(server.shared.audit.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn artifact_templates_expand_to_listed_and_readable_resources() {
+        let mut server = McpServer::new();
+        let list = req(1, "resources/templates/list", json!({}));
+        let empty_cache = server.handle(&list).unwrap();
+        let templates = empty_cache["result"]["resourceTemplates"]
+            .as_array()
+            .unwrap();
+        assert_eq!(templates.len(), 5);
+
+        let design_config = Config {
+            hierarchy_depth: 1,
+            num_leaf_modules: 2,
+            num_child_instances: 2,
+            group_design_modules: true,
+            output_assignment_include: true,
+            ..Config::default()
+        };
+        let dut = call(
+            &mut server,
+            2,
+            "generate",
+            json!({ "seed": 42, "config": design_config }),
+        );
+        let frontend = call(&mut server, 3, "generate", json!({ "lane": "frontend" }));
+        let analysis = call(&mut server, 4, "analyze", json!({ "seed": 7 }));
+        let run_ids = [
+            dut["result"]["structuredContent"]["run_id"]
+                .as_str()
+                .unwrap(),
+            frontend["result"]["structuredContent"]["run_id"]
+                .as_str()
+                .unwrap(),
+            analysis["result"]["structuredContent"]["request"]["run_id"]
+                .as_str()
+                .unwrap(),
+        ];
+        assert_eq!(server.handle(&list).unwrap(), empty_cache);
+
+        let catalog = server.handle(&req(5, "resources/list", json!({}))).unwrap();
+        let resources = catalog["result"]["resources"].as_array().unwrap();
+        let mut patterns = std::collections::BTreeSet::new();
+        for template in templates {
+            let pattern = template["uriTemplate"].as_str().unwrap();
+            assert!(pattern.contains("{run_id}") && patterns.insert(pattern));
+            let resource = run_ids
+                .iter()
+                .map(|run_id| {
+                    pattern
+                        .replace("{run_id}", run_id)
+                        .replace("{query}", "output_support")
+                })
+                .find_map(|uri| resources.iter().find(|resource| resource["uri"] == uri))
+                .unwrap_or_else(|| panic!("no concrete resource for template {pattern}"));
+            let reply = server
+                .handle(&req(6, "resources/read", json!({ "uri": resource["uri"] })))
+                .unwrap();
+            let content = &reply["result"]["contents"][0];
+            assert_eq!(content["uri"], resource["uri"], "{reply}");
+            assert_eq!(content["mimeType"], template["mimeType"]);
+            assert!(!content["text"].as_str().unwrap().is_empty());
+        }
     }
 
     #[test]

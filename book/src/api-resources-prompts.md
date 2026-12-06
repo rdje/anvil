@@ -25,8 +25,14 @@ The response wraps the content:
 `resources/read` requires a `uri`; a missing `uri` or an unknown/unresolvable URI
 is a protocol error (`-32602`).
 
-`resources/templates/list` returns an empty `resourceTemplates` array.
-Read resources using the concrete URIs listed below.
+`resources/templates/list` returns the five artifact URI templates, even
+when the cache is empty. Each entry supplies `uriTemplate`, `name`,
+`description` and `mimeType`. Catalogs and the audit log use exact URIs
+listed by `resources/list`. [MCP resource templates](https://modelcontextprotocol.io/specification/2026-07-28/server/resources#resource-templates)
+
+```json
+{ "jsonrpc": "2.0", "id": 2, "method": "resources/templates/list", "params": {} }
+```
 
 HTTP connections share the artifact cache and completed audit records. A
 client can read those resources while another client runs a tool. A live
@@ -48,27 +54,31 @@ workload completes. [MCP transport limits](api-reference.md#transports)
 
 ### Artifact resources (per cached `run_id`)
 
-When you `generate` or `generate_batch` (or an artifact is cached by `hunt` / `divergence` /
-`analyze`), it becomes addressable by its content-addressed `run_id`. These
-appear in `resources/list` once cached:
+When `generate`, `generate_batch`, or another tool caches an artifact,
+its concrete URIs appear in `resources/list`. To use a template,
+substitute the `run_id` from the tool result and, for an analysis, its
+`query`. Then pass the expanded URI to `resources/read`.
 
-| URI | mimeType | Content | Present when |
+| URI template | mimeType | Content | Present when |
 | --- | --- | --- | --- |
-| `anvil://artifact/<run_id>/sv` | `text/x-systemverilog` | the emitted SystemVerilog | always (any cached artifact) |
-| `anvil://artifact/<run_id>/introspection` | `application/json` | the introspection document for the artifact | always |
-| `anvil://artifact/<run_id>/manifest` | `application/json` | the lane's expected-facts manifest | **microdesign / frontend** lanes only |
-| `anvil://artifact/<run_id>/include/anvil_dut_assign.svh` | `text/x-systemverilog` | companion output-assignment header | DUT artifacts that use the header |
-| `anvil://artifact/<run_id>/analysis/<query>` | `application/json` | a derived-relation analysis (one of the fourteen `analyze` queries: `output_support` / `input_reach` / `flop_reset_provenance` / `module_reachability` / `flop_dependencies` / `memory_provenance` / `fsm_provenance` / `node_drivers` / `node_readers` / `instance_provenance` / `instance_input_bindings` / `longest_path` / `node_reach` / `reach_path`) | once that `analyze` `query` has run on the artifact |
+| `anvil://artifact/{run_id}/sv` | `text/x-systemverilog` | the emitted SystemVerilog | any cached artifact |
+| `anvil://artifact/{run_id}/introspection` | `application/json` | the introspection document for the artifact | any cached artifact |
+| `anvil://artifact/{run_id}/manifest` | `application/json` | the lane's expected-facts manifest | cached microdesign and frontend artifacts |
+| `anvil://artifact/{run_id}/include/anvil_dut_assign.svh` | `text/x-systemverilog` | companion output-assignment header | cached DUT artifacts that use the header |
+| `anvil://artifact/{run_id}/analysis/{query}` | `application/json` | the latest result for an [`analyze` query](api-tools.md#analyze) | once `analyze` has completed that query for the artifact |
 
-Use the URI the server returns verbatim. It includes the artifact address
-and the resource part the reader expects. [Artifact URI contract](api-introspection.md#the-introspection-document-envelope)
+When a tool already returns the concrete URI, pass it through verbatim.
+For example, `generate` with seed `42` returns the SystemVerilog URI
+`anvil://artifact/494072a81212846d/sv` for the default DUT.
+[Artifact URI contract](api-introspection.md#the-introspection-document-envelope)
 
-For a cached artifact, `resources/read` returns the same bytes for the same
-address. The next completed batch replaces resources retained only by the
-previous batch. Replay the same seed, config and stream position to restore
-an expired batch resource. This is how an agent
-reads a reproducer back without ever handling a filesystem path — the MCP path
-never exposes one (decision `0004`).
+While cached, an artifact's SystemVerilog, introspection, manifest and
+companion header return stable bytes. A new `analyze` call for the same
+artifact and query replaces that analysis resource, including when `target`
+changes. Keep the inline result if you need that exact projection. The
+next completed batch replaces resources retained only by the previous
+batch. Replay the same seed, config and stream position to restore an
+expired batch resource.
 
 ## Prompts
 

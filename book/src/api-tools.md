@@ -407,8 +407,10 @@ forward complement to `longest_path` and the path-witness for `node_reach`). Omi
 **Errors** — an unknown `query` or `target` → protocol error `-32602`.
 
 **Result** — a `DerivedAnalysisDocument` (the `introspect` envelope with an
-`analysis` payload). Cached + also served as
-`anvil://artifact/<run_id>/analysis/<query>`.
+`analysis` payload). The server retains the latest result for the artifact
+and query at `anvil://artifact/<run_id>/analysis/<query>`. A subsequent call
+for the same artifact and query replaces that resource even when it
+requests a different `target`.
 
 ```json
 { "name": "analyze",

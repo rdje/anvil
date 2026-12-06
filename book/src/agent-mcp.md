@@ -312,7 +312,7 @@ anvil://catalog/adapters       the downstream adapter catalog (id/binary/present
 anvil://catalog/presets        the --profile preset registry (name/description/overrides)
 anvil://catalog/knob-schema    the per-knob catalog (name/group/type/default/validation/cli_flag/config_only)
 anvil://catalog/matrix-gates    the matrix gate catalog (flag/scenario set/unit floor)
-anvil://audit/log              the append-only validate/minimize/hunt/divergence audit trail
+anvil://audit/log              the audit trail of completed controlled calls
 anvil://artifact/<run_id>/sv               the emitted SystemVerilog
 anvil://artifact/<run_id>/introspection    the introspection document
 anvil://artifact/<run_id>/manifest         the lane's expected-facts manifest (microdesign / frontend)
@@ -320,8 +320,10 @@ anvil://artifact/<run_id>/include/anvil_dut_assign.svh    the companion header f
 anvil://artifact/<run_id>/analysis/<query> a derived-relation analysis (output_support / input_reach / flop_reset_provenance / module_reachability / flop_dependencies / memory_provenance / fsm_provenance / node_drivers / node_readers / instance_provenance / instance_input_bindings / longest_path / node_reach / reach_path)
 ```
 
-While an artifact is cached, reads of its content address return the same
-bytes. The batch cache holds the latest completed batch.
+`resources/templates/list` advertises the five artifact URI patterns.
+`resources/list` returns the concrete URIs available to read. Analysis
+resources serve the latest result per artifact and query. The batch cache
+holds the latest completed batch. [Resource discovery](api-resources-prompts.md#resources)
 
 ### Derived-relation queries: `analyze`
 

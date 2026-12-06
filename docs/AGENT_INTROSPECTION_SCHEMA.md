@@ -548,8 +548,9 @@ for both descriptor mint sites (`kind: "module"` and `kind: "design"`).
 on?* It is **not** part of the default `IntrospectionDocument` (the default
 `--introspect` payload stays lean — decision `0011` Q2). Instead it is a
 sibling document, the **`DerivedAnalysisDocument`**, returned by the pure MCP
-`analyze` tool and served as the `anvil://artifact/<run_id>/analysis/<query>`
-resource.
+`analyze` tool. The resource `anvil://artifact/<run_id>/analysis/<query>`
+serves the latest completed result for that artifact and query. A later
+call with a different target replaces the value at the same URI.
 
 | | |
 | --- | --- |

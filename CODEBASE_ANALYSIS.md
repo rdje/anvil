@@ -2196,6 +2196,8 @@ src/
 │                     `.2c.1` placeholder `divergence:false` in `run_hunt` to a
 │                     real `divergence:bool` arg (the hunt-axis over MCP). No
 │                     introspection schema bump (no new resource type).
+│                     `resources/templates/list` uses the artifact URI builders
+│                     and the same part constants that `resources/read` accepts.
 │   ├── http.rs      (`AGENT-MCP-EXPANSION.4b`). The optional hand-rolled
 │                     HTTP/1.1 POST transport beside stdio, re-exported as
 │                     `mcp::serve_http` + `mcp::resolve_http_addr`. Pure framing

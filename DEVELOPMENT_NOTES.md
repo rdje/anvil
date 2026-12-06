@@ -28823,3 +28823,12 @@ That workspace owns the generated files and is removed when the call exits.
 The response carries the ordinary report with workspace-relative paths.
 The CLI owns persistent corpora and checkpoint reuse. The audit entry keeps
 the gate, seed, unit count and verdict without retaining the report.
+
+## 2026-12-06 — MCP-COMPLETENESS.8 artifact discovery
+
+Artifact templates use the existing URI constructors and resolver part
+names. They describe the cached resources clients can read after producing
+an artifact. Catalogs and the audit log already have concrete URIs. The
+analysis resource has one cache entry per query on each artifact. Reading
+it after a targeted call returns that call's projection, so the book limits
+its byte-stability claim to the artifact documents and source resources.

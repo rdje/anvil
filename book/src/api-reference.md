@@ -227,7 +227,7 @@ A request with no `id` (a *notification*) is accepted but produces no response.
 | `tools/list` | — | `{ "tools": [ { name, title, description, inputSchema, outputSchema, annotations } … ] }` |
 | `tools/call` | `{ name, arguments }` | a **tool result** (see [the error model](#the-error-model)) |
 | `resources/list` | — | `{ "resources": [ { uri, name, mimeType } … ] }` |
-| `resources/templates/list` | — | `{ "resourceTemplates": [] }` with current cache fields on the current revision |
+| `resources/templates/list` | — | `{ "resourceTemplates": [ { uriTemplate, name, description, mimeType } … ] }` with cache fields on the current revision |
 | `resources/read` | `{ uri }` | `{ "contents": [ { uri, mimeType, text } ] }` |
 | `prompts/list` | — | `{ "prompts": [ { name, description, arguments } … ] }` |
 | `prompts/get` | `{ name, arguments }` | `{ description, messages }` |
