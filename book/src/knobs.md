@@ -1542,11 +1542,10 @@ for the full walk-through, including the strip-the-token-and-`diff` proof.
   different gate sequences stay distinct. Default `false` preserves
   today's behaviour exactly; this knob never retires an existing mode.
 
-  Enable it with the on-only `--hierarchy-module-dedup` CLI flag (since
-  `KNOB-ERGONOMICS-AND-PRESETS.2b.1`), a `Config` value (library use), or a
-  config file, and confirm it with `anvil --dump-config`. Worked before/after,
-  using the tight leaf constraints that make every library leaf
-  structurally identical:
+  Enable it with `--hierarchy-module-dedup`, a `Config` value, or a
+  config file. Confirm the effective setting with `anvil --dump-config`.
+  The following comparison uses the same seed and tight leaf constraints
+  to make each library leaf structurally identical.
 
   ```rust,ignore
   use anvil::{Config, Generator, metrics};
@@ -1621,9 +1620,8 @@ for the full walk-through, including the strip-the-token-and-`diff` proof.
   that boundary, the pass skips the module; it does not degrade into a
   guess.
 
-  Enable it with the on-only `--hierarchy-semantic-module-dedup` CLI flag
-  (since `KNOB-ERGONOMICS-AND-PRESETS.2b.1`), a `Config` value, or a config
-  file:
+  Enable it with `--hierarchy-semantic-module-dedup`, a `Config` value,
+  or a config file.
 
   ```rust,ignore
   use anvil::{Config, Generator, metrics};
@@ -1659,8 +1657,8 @@ for the full walk-through, including the strip-the-token-and-`diff` proof.
   module, `null` for unsupported modules) and
   `num_semantically_duplicate_module_pairs` (proof-equal pairs still
   present after any enabled dedup pass).
-- `bisimulation_flop_merge` — opt-in `bool`, default `false`
-  (`IDENTITY-DEEPENING`). When `true`, finalization runs a bounded
+- `bisimulation_flop_merge` — opt-in `bool`, default `false`.
+  When enabled, finalization runs a bounded
   **bisimulation** flop merge after the exact `merge_equivalent_flops`
   pass. It merges flops proven sequentially equivalent *up to a state
   correspondence* — for example two **mutually-recursive registers**
@@ -1685,10 +1683,8 @@ for the full walk-through, including the strip-the-token-and-`diff` proof.
   retired**. `default = false` keeps every existing output
   byte-identical.
 
-  Enable it with the on-only `--bisimulation-flop-merge` CLI flag (since
-  `KNOB-ERGONOMICS-AND-PRESETS.2b.1`; it mirrors `--hierarchy-module-dedup`
-  / `--hierarchy-semantic-module-dedup`), a `Config` value, or a config
-  file:
+  Enable it with `--bisimulation-flop-merge`, a `Config` value, or a
+  config file.
 
   ```rust,ignore
   use anvil::Config;
@@ -1714,16 +1710,12 @@ for the full walk-through, including the strip-the-token-and-`diff` proof.
 
 ## Knob presets (`--profile`) and CLI-flag promotion
 
-`KNOB-ERGONOMICS-AND-PRESETS.2b.1` (decision `0021`) made the large knob
-space easier to drive in two ways.
-
-**16 previously-config-file-only knobs are now first-class CLI flags**, each
-the kebab-case of the field name: `--function-emit-prob`,
+Set common knobs with flags spelled in kebab-case. Examples include `--function-emit-prob`,
 `--generate-loop-emit-prob`, `--task-emit-prob`, `--cone-function-emit-prob`,
 `--soft-union-slice-prob`, `--width-parameterization-prob`,
 `--aggregate-prob`, `--aggregate-array-prob`, `--memory-prob`, `--fsm-prob`,
-`--multi-clock-prob`, `--cdc-synchronizer-stages`, and the four on-only
-`SetTrue` toggles `--hierarchy-module-dedup`,
+`--multi-clock-prob`, `--cdc-synchronizer-stages`, and the four toggles
+`--hierarchy-module-dedup`,
 `--hierarchy-semantic-module-dedup`, `--hierarchy-sequential-module-dedup`,
 and `--bisimulation-flop-merge`. Three knobs stay config-file-only (still
 `--config`/MCP settable): `library_prob`, `use_async_reset`, and
@@ -1869,16 +1861,9 @@ quietly undocumented. Flags that select a *mode* rather than a knob *value* —
 run size and destination, artifact lane, tracing, the introspection dumps —
 have their own sections in the same document.
 
-This chapter carried a **second, hand-maintained copy** of that list until
-`2026-08-01`, under a sentence promising it was "accurate as of this commit".
-Nothing kept the promise: on the day it was removed it named 93 of the 107
-top-level flags, and its companion *"not yet exposed via CLI"* list was wrong
-about 9 of the 12 knobs it named. It was deleted rather than refreshed — a
-refreshed copy drifts again, and *gating* a copy would freeze it in place
-(decision `0033`, rung R1: derive, or delete and point at the reference). What
-each knob **means** is what this chapter is for, and that is the taxonomy
-above; how each knob is **spelled** belongs to one document, and that document
-is now checked.
+Check option spellings against the `anvil --help` output for your build.
+The repository compares the guide's documented flags with those declared
+by the CLI. This chapter explains the knobs and their effects.
 
 ### `tool_matrix` auxiliary binary
 
@@ -1897,15 +1882,8 @@ with clap's two built-ins outside the set because the framework supplies them
 rather than the binary declaring them. The same section documents each
 repo-owned gate in depth and gives every one as a runnable command.
 
-This chapter carried a **hand-maintained snapshot** of those options until
-`2026-08-01`, deleted the same day as the `anvil` snapshot above it and for the
-same reason (decision `0033` rung R1: a refreshed copy drifts again, and a
-*gated* copy freezes in place). The snapshot named 21 of the 37 options
-`tool_matrix --help` prints — 19 of the 35 it declares, plus both built-ins.
-Deletion was made lossless first, not asserted afterwards: seven
-options gained an entry in the reference before the cut, and four of them —
-`--base-seed`, `--verilator-bin`, `--yosys-bin`, `--iverilog-bin` — had no
-documented home anywhere in the live docs outside this snapshot.
+Run `tool_matrix --help` for the options your build accepts, including
+`--base-seed` and the executable overrides for Verilator, Yosys and Icarus.
 
 ### Opt-in capability knobs (default-off; CLI **and** `--config` settable)
 
@@ -1962,15 +1940,11 @@ that set is exactly the drift this section just paid for.
   untouched (a module and its projected twin dedup-collapse).
   Default-off is byte-identical for fixed seeds. Selects `struct packed`
   by default; see `aggregate_array_prob` for the uniform-width
-  packed-array variant. Skips Phase 5 parameterized modules. **It fires in the single-module lane too** — that is what this entry always
-  described (*a finalized **non-instantiated** module*), but until
-  `PHASE-5B-AGGREGATES.3` the roll existed only on the hierarchical path, so
-  `--aggregate-prob 1.0` on a plain `--seed N --count 1` run emitted nothing
-  and recorded no attempt. Measured before: **0 of 12** seeds; after: **9 of
-  12** emit and **12 of 12** roll. Hierarchy *children* are still left flat —
-  a projected child would change its port surface while the parent-side
-  connection still uses the flat names. See
-  `book/src/ir.md` "Synthesizable aggregates".
+  packed-array variant. ANVIL rolls this on eligible standalone modules
+  and hierarchy tops. It preserves flat ports on hierarchy children and
+  skips modules with width parameters. In the 12-seed standalone repair
+  check at probability `1.0`, ANVIL rolled on all 12 and emitted packed
+  ports on 9. [Synthesizable aggregates](ir.md#synthesizable-aggregates)
 - `aggregate_array_prob` (default `0.0`) — conditional on a module
   being aggregate-projected (the `aggregate_prob` roll fired), the
   probability that a **uniform-width** projected group is rendered as a
@@ -1987,19 +1961,10 @@ that set is exactly the drift this section just paid for.
   packed-array designs pass Verilator `--lint-only` and Yosys
   `synth -noabc; check`. See `book/src/ir.md` "Synthesizable
   aggregates".
-- `soft_union_slice_prob` (default `0.0`) — the first version-distinctive
-  *up-opt* (decision `0010`). Per-*proper-low-bits-slice* probability that
-  the emitter renders `a[hi:0]` through an internal IEEE 1800-2023
-  `union soft` overlay (`u.w = src; gate = u.n`) instead of a plain
-  bit-select — **iff** `sv_version` is also `2023`. Below 2023 a marked
-  slice down-gates to the plain slice. Behaviour-preserving (packed-union
-  members are LSB-aligned, so `u.n == a[hi:0]`) and genuinely 2023
-  (heterogeneous-width packed-union members are legal only as
-  `union soft`). `default = 0.0` keeps every output byte-identical.
-  Delivered and proven downstream-clean: generator-produced overlays pass
-  Verilator `--language 1800-2023` (`tests/sv_version_downstream.rs`);
-  Yosys/Icarus reject the syntax (no 1800 selector) and are a recorded
-  no-op. See the "SystemVerilog version target" knob above.
+- `soft_union_slice_prob` (default `0.0`) selects a `union soft` overlay
+  for eligible low-bit slices at `sv_version = 2023`. The broader member
+  holds the input and the narrower member reads the intended low bits.
+  Older targets emit a plain slice. [SystemVerilog version target](#systemverilog-version-target)
 - `memory_prob` (default `0.0`) selects a memory leaf. The memory roll
   runs after width parameterization and before the FSM roll. It applies
   to free-standing leaves, including a hierarchy's library leaves.
@@ -2049,12 +2014,10 @@ that set is exactly the drift this section just paid for.
   of the existing `Fsm` block — no new IR node, rules-first /
   valid-by-construction, and Mealy FSMs are conservatively excluded from
   FSM dedup (nothing retired). Default-off ⇒ the Moore path is
-  byte-identical. CLI flag `--fsm-mealy-prob`; also `--config` /
-  MCP-settable. **Delivered (`CAPABILITY-BREADTH-EXPANSION.2b`, decision
-  `0024`)**, proven downstream-clean (Verilator + both Yosys + Icarus)
-  via the repo-owned `phase6_mealy_fsm` `tool_matrix` gate
-  (`saw_mealy_fsm_design`). See `book/src/sequential.md` "FSM outputs:
-  Moore vs Mealy".
+  byte-identical. Set it with `--fsm-mealy-prob` or a config value.
+  The `phase6_mealy_fsm` scenario checks Verilator, both Yosys modes and
+  Icarus and records `saw_mealy_fsm_design` on acceptance.
+  [FSM outputs](sequential.md#fsm-outputs-moore-vs-mealy)
 - `fsm_state_enum` (default `false`) declares each generated FSM's state
   and next-state variables with one enum type. [Enum state declarations](sequential.md#enum-state-declarations)
 - `multi_clock_prob` (default `0.0`) — per-module probability that a
@@ -2080,15 +2043,9 @@ cargo run --release -- --dump-config > knobs.json
 cargo run --release -- --config knobs.json --seed 42
 ```
 
-**An unknown key is a named error, not a silent default**
-(`KNOB-ERGONOMICS-AND-PRESETS.3`). `Config` carries
-`#[serde(deny_unknown_fields)]`, so a typo'd knob name fails the run and the
-message names the offending key and lists every valid one. Before that, a
-config whose `fsm_prob` was typed `fsm_probb` and set to `1.0` produced output
-**byte-identical to the default** and exited `0` — so any experiment driven by
-a hand-written config was one typo away from measuring the default and
-believing it had measured the knob. `--steer` already errored by name on the
-same class of mistake; this makes the two surfaces agree.
+ANVIL rejects unknown config fields. For example, `fsm_probb` fails with
+an error naming the field. Change it to `fsm_prob` to set the FSM
+probability. A mistyped `--steer` key also fails by name.
 
 A config that is *missing* a key still loads — those fields take their
 defaults — so an older `--dump-config` kept beside a pinned release goes on
@@ -2136,7 +2093,7 @@ which are bugs worth investigating.
 | `case_mux_prob`               | `num_case_mux_blocks` — live counter, monotone in the knob |
 | `casez_mux_prob`              | `num_casez_mux_blocks` — live counter, monotone in the knob |
 | `for_fold_prob`               | `num_for_fold_blocks` — live counter, monotone in the knob |
-| `dynamic_decision_operand_prob` | `num_statically_folded_case_mux_blocks` + `num_statically_folded_casez_mux_blocks` + `num_statically_folded_for_fold_blocks` — **anti**-monotone: raising the knob drives the emitter's static folds down, and since `0124` **to zero** on the corpora measured (40 default-knob modules: 1,296 of 3,720 → 0 of 5,129) |
+| `dynamic_decision_operand_prob` | Add `num_statically_folded_case_mux_blocks`, `num_statically_folded_casez_mux_blocks` and `num_statically_folded_for_fold_blocks` to count the emitter's static folds. In a 40-seed standalone comparison, raising the knob from `0.0` to `1.0` lowered that count from 1,296 of 3,720 blocks to 0 of 5,129. |
 | `comb_mux_prob`               | `num_muxes_2to1`, `num_comb_muxes_one_hot` + `num_comb_muxes_encoded` (sum) |
 | `comb_mux_encoding_prob`      | `num_comb_muxes_encoded / (num_comb_muxes_one_hot + num_comb_muxes_encoded)` ratio — converges to the knob over large sweeps |
 | `coefficient_prob`            | `gates_by_kind["mul"]` uptick (each coefficient → `Mul`)   |
@@ -2167,7 +2124,7 @@ which are bugs worth investigating.
 | `width_parameterization_prob` | `num_width_parameterized_modules`, `num_param_override_instances` (per-design metrics); matrix `saw_width_parameterized_design` |
 | `aggregate_prob`              | `num_packed_aggregate_groups` (per-**module** metric — the number of projected interface sides, `0`/`1`/`2`; introspection schema `1.29`) and `num_packed_aggregate_modules` (per-design metric); matrix `saw_packed_aggregate_design` |
 | `aggregate_array_prob`        | `num_array_packed_aggregate_groups` (per-**module** metric; introspection schema `1.29`) and `num_array_packed_aggregate_modules` (per-design metric; subset of `num_packed_aggregate_modules`); matrix `saw_array_packed_aggregate_design` (`--signoff-knob-sweep-gate`). Needs **uniform widths** to fire — set `min_width == max_width`, or the array projection has no same-width group to pack |
-| `soft_union_slice_prob`       | the emitted `union soft` overlay text (only with `sv_version = 2023`); proven by `tests/sv_version_downstream.rs` (Verilator `--language 1800-2023`); matrix `saw_sv_version_2023_soft_union_upopt` (`--sv-version-gate`, `SV-VERSION-TARGETING.3b.2b`) |
+| `soft_union_slice_prob`       | The emitted `union soft` overlay text at `sv_version = 2023`. `tool_matrix --sv-version-gate` records `saw_sv_version_2023_soft_union_upopt` after Verilator accepts that overlay in 2023 mode. |
 | `memory_prob`                 | `num_memories` (per-**module** metric; introspection schema `1.29`) and `num_memory_modules` (per-design metric); matrix `saw_inferrable_memory_design`; with `fsm_prob`, the combined `saw_memory_fsm_interplay_design` (`--signoff-knob-sweep-gate`) |
 | `fsm_prob`                    | `num_fsms` (per-**module** metric; introspection schema `1.29`) and `num_fsm_modules` (per-design metric); matrix `saw_fsm_design`; with `memory_prob`, the combined `saw_memory_fsm_interplay_design` (`--signoff-knob-sweep-gate`). Note the roll order: the generator rolls `memory_prob` **before** `fsm_prob` and returns early on a hit, so `memory_prob = 1.0` suppresses the FSM entirely — use a fractional `memory_prob` to see both |
 | `fsm_mealy_prob`              | `num_mealy_fsms` (per-**module** metric, `<= num_fsms`; introspection schema `1.29`) and `num_mealy_fsm_modules` (per-design metric, `<= num_fsm_modules`; introspection schema `1.13`); matrix `saw_mealy_fsm_design` (the `phase6_mealy_fsm` scenario under `--phase4-hierarchy-gate`) |
@@ -2304,4 +2261,8 @@ satisfied by any one member moving.
 - Single-gate functions, replication loops, single-gate tasks, wide-lane loops and cone functions: decisions `0012`, `0013`, `0014`, `0015` and `0016`.
 - Multi-output tasks, two-input if blocks, case-mux if chains and nested loops: decisions `0025`, `0027`, `0028` and `0105`.
 - Direct case qualifiers: decision `0044`.
+- Hierarchy merge controls and preset flags: `IDENTITY-DEEPENING`, `KNOB-ERGONOMICS-AND-PRESETS.2b.1` and decision `0021`.
+- Option inventories and config errors: decision `0033` and `KNOB-ERGONOMICS-AND-PRESETS.3`.
+- Aggregate ports on standalone modules: `PHASE-5B-AGGREGATES.3`.
+- Mealy FSM outputs: `CAPABILITY-BREADTH-EXPANSION.2b` and decision `0024`.
 <!--/provenance-->
