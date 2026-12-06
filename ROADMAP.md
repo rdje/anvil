@@ -1648,9 +1648,10 @@ other five remain `active` with a design-first `.1` ADR frontier:
    `structured-emission-max` / `sv2023-upopts`) with `default→config→profile→
    explicit→seed` byte-stable resolution + a SCHEMA-DERIVED queryable knob catalog
    + `anvil://catalog/presets`. The catalog covers the complete config field
-   set and supplies the actual CLI flags. Follow-up work adds config
-   recommendations with one measured preview for
+   set and supplies the actual CLI flags. The `plan-target` subcommand
+   recommends a config and measures one preview for
    [structural targets](docs/tasks/KNOB-ERGONOMICS-AND-PRESETS.md).
+   The corresponding MCP route is in progress.
 5. `CI-PACKAGING-DISTRIBUTION` — **delivered** (decision
    [`0022`](docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md)):
    the `v*`-tag release matrix (`.github/workflows/release.yml` — per-platform

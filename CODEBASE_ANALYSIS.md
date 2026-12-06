@@ -469,6 +469,11 @@ src/
 │                     parses. 5 cargo-portable proofs (flat-default-no-subcommand
 │                     byte-identical guard, full-flag parse, defaults, zero-seeds
 │                     rejected, arg→request mapping).
+│                     `plan-target <REQUEST_JSON>` decodes a typed target
+│                     and prints the shared planner's report and exact RTL.
+│                     `tests/cli_stdout.rs` checks the CLI's observed result,
+│                     incompatible motif diagnostic, and byte-exact replay
+│                     via `--config` and `--seed`.
 │
 ├── lib.rs            Public surface: re-exports Config, Generator, Module.
 │                     Also exposes the `metrics` and `manifest` modules. Trace

@@ -493,18 +493,63 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## Structural target previews
 
-The Rust API at `anvil::introspect::target` accepts structural goals for
-one DUT. It drafts a config for a combinational leaf, a memory form, a
-Moore or Mealy FSM, or the deep-hierarchy preset. A flat request can also
-set output dimensions and ask for measured limits on gates, depth,
-and fanout.
+Use `anvil plan-target <REQUEST_JSON>` to preview one DUT from a structural
+goal. The command prints a JSON object with `systemverilog` and `report`.
+Each `report.checks` entry gives the property, its `requested` and `observed`
+values, and a `met` boolean. A missed bound is a successful preview with
+`met: false`. Invalid combinations fail before generation.
 
-`preview_target` generates one design and reports each requested property
-with its measured value and whether it was met. The preview includes
-SystemVerilog and the ordinary introspection document. Reuse its
-`request.seed` and `request.knobs` to reproduce the artifact. A missed
-limit still returns the observed circuit. Memory and FSM requests belong
-to separate standalone leaves.
+| Request field | Meaning |
+| --- | --- |
+| `seed` | Reproduce the same preview with the same request. Defaults to `0`. |
+| `memory_form` | Select `legacy`, `async-read`, `byte-write`, or `true-dual-port`. |
+| `fsm_output` | Select a `moore` or `mealy` state machine. Set at most one of `memory_form` and `fsm_output`. |
+| `stateful_logic` | Add and measure XOR cones around the selected memory or state machine. Defaults to `false`. |
+| `hierarchy` | Use the `deep-hierarchy` preset and measure whether leaf depth is 2–3. Combine it only with `seed`. Defaults to `false`. |
+| `output_width`, `num_outputs` | Request exact dimensions on a standalone DUT. |
+| `max_gates`, `max_gate_depth` | Measure upper bounds on gate count and combinational gate depth. |
+| `min_fanout` | Measure a lower bound on the largest observed fanout. |
+
+With no memory, state machine, or hierarchy selected, the preview is a
+combinational leaf. Its config and metrics are available at
+`report.introspection`. The equivalent Rust API is
+`anvil::introspect::target::preview_target`.
+
+### Preview and replay an asynchronous memory
+
+Run this example from the repository root with Python 3 available. It
+requests XOR logic around a memory and sets a zero-gate bound to show an
+unmet check. The generated circuit is kept with the preview. The final
+`cmp` checks that the saved config and seed replay the exact SystemVerilog.
+
+```bash
+mkdir -p .cache/scratch
+run_dir=$(mktemp -d .cache/scratch/target-preview.XXXXXX)
+cat > "$run_dir/request.json" <<'JSON'
+{"seed":7,"memory_form":"async-read","stateful_logic":true,"max_gates":0}
+JSON
+cargo run --release -- plan-target "$run_dir/request.json" > "$run_dir/preview.json"
+seed=$(python3 - "$run_dir" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+run_dir = Path(sys.argv[1])
+preview = json.loads((run_dir / "preview.json").read_text())
+request = preview["report"]["introspection"]["request"]
+(run_dir / "config.json").write_text(json.dumps(request["knobs"]))
+(run_dir / "preview.sv").write_text(preview["systemverilog"])
+print(request["seed"])
+PY
+)
+cargo run --release -- --config "$run_dir/config.json" --seed "$seed" > "$run_dir/replay.sv"
+cmp "$run_dir/preview.sv" "$run_dir/replay.sv"
+```
+
+Try `{"seed":7,"fsm_output":"mealy","stateful_logic":true}` for a state
+machine or `{"seed":7,"hierarchy":true}` for a hierarchy. To preview a
+combinational leaf with two four-bit outputs and a gate depth goal, use
+`{"seed":7,"output_width":4,"num_outputs":2,"max_gate_depth":3}`.
 
 ## `schema_version` stability contract
 

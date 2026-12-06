@@ -2,6 +2,65 @@ use std::io;
 use std::process::{Command, Stdio};
 
 #[test]
+fn structural_preview_reports_a_missed_limit_and_replays() {
+    let dir = anvil::paths::process_scratch("anvil-cli-structural-preview");
+    std::fs::create_dir_all(&dir).unwrap();
+    let request = dir.join("request.json");
+    let config = dir.join("config.json");
+    let binary = env!("CARGO_BIN_EXE_anvil");
+
+    std::fs::write(
+        &request,
+        r#"{"seed":7,"memory_form":"async-read","stateful_logic":true,"max_gates":0}"#,
+    )
+    .unwrap();
+    let preview = Command::new(binary)
+        .arg("plan-target")
+        .arg(&request)
+        .output()
+        .unwrap();
+    assert!(preview.status.success(), "{:?}", preview.stderr);
+    let preview: serde_json::Value = serde_json::from_slice(&preview.stdout).unwrap();
+    let checks = preview["report"]["checks"].as_array().unwrap();
+    assert!(checks.iter().any(|check| {
+        check["property"] == "memory_form"
+            && check["observed"] == "async-read"
+            && check["met"] == true
+    }));
+    assert!(checks.iter().any(|check| {
+        check["property"] == "num_gates" && check["observed"] == 3 && check["met"] == false
+    }));
+    let effective = &preview["report"]["introspection"]["request"];
+    std::fs::write(&config, effective["knobs"].to_string()).unwrap();
+    let replay = Command::new(binary)
+        .arg("--config")
+        .arg(&config)
+        .args(["--seed", &effective["seed"].to_string()])
+        .output()
+        .unwrap();
+    assert!(replay.status.success(), "{:?}", replay.stderr);
+    assert_eq!(
+        replay.stdout,
+        preview["systemverilog"].as_str().unwrap().as_bytes()
+    );
+
+    std::fs::write(
+        &request,
+        r#"{"memory_form":"async-read","fsm_output":"mealy"}"#,
+    )
+    .unwrap();
+    let invalid = Command::new(binary)
+        .arg("plan-target")
+        .arg(&request)
+        .output()
+        .unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(invalid.status.code(), Some(1));
+    assert!(invalid.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&invalid.stderr).contains("Choose one motif"));
+}
+
+#[test]
 fn closing_stdout_before_generation_exits_cleanly() {
     for args in [
         &["--seed", "42"][..],

@@ -2728,6 +2728,15 @@ and Apple Silicon macOS archives. See `book/src/recipes.md`
 ("Continuously fuzz a downstream tool in CI") and the `ci-github-action`
 Knowledge Map card.
 
+### `anvil plan-target` (structural preview)
+
+Run `anvil plan-target <REQUEST_JSON>` to generate one circuit from a
+structural goal. Put the seed and desired shape in the JSON file. The
+result contains the exact SystemVerilog, the requested and observed
+properties, and the effective config for replay with `--config` and `--seed`.
+A missed bound appears as `met: false` in a successful preview. See the
+[request fields and replay example](book/src/api-introspection.md#structural-target-previews).
+
 ### `--introspect` (one-shot CLI)
 
 Add `--introspect` to a single-artifact run (no `--out`, `--count 1`) to print

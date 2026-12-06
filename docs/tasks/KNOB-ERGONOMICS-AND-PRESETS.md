@@ -170,11 +170,11 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
   Commit: `KNOB-ERGONOMICS-AND-PRESETS.8a — implement structural previews`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.8b`
-  Status: `pending`
+  Status: `done`
   Goal: `Expose the shared structural preview through the CLI.`
   Acceptance: `Read a structured target request and print a preview report with the generated artifact. Check usage, error diagnostics, reported unmet goals and exact replay through the ordinary CLI config path.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. anvil plan-target <REQUEST_JSON> decodes the shared request type and writes a JSON report with its source. The actual CLI test observes an async memory with three gates for a zero-gate request, checks a successful exit and byte-exact replay through --config and --seed, and confirms a combined memory and FSM request exits 1 with a diagnostic and no stdout. The subcommand help shows the request argument. The new book example replays byte-for-byte, cargo check --all-targets passes, and the pinned Rust hygiene and mdBook gates pass.`
+  Commit: `KNOB-ERGONOMICS-AND-PRESETS.8b — expose structural previews in CLI`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.8c`
   Status: `pending`
@@ -196,7 +196,7 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
 | 6.1 | `KNOB-ERGONOMICS-AND-PRESETS.7` | `done` | All 135 settings and the actual CLI flags are available. |
 | — | `KNOB-ERGONOMICS-AND-PRESETS.8` | `active` | Add one measured structural preview per request. |
 | 6.2.1 | `KNOB-ERGONOMICS-AND-PRESETS.8a` | `done` | The shared resolver returns a measured preview with exact RTL and effective config. |
-| 6.2.2 | `KNOB-ERGONOMICS-AND-PRESETS.8b` | `pending` | Route the standalone CLI through the shared preview. |
+| 6.2.2 | `KNOB-ERGONOMICS-AND-PRESETS.8b` | `done` | The CLI reports measured structural goals and ships a runnable replay example. |
 | 6.2.3 | `KNOB-ERGONOMICS-AND-PRESETS.8c` | `pending` | Route MCP through the same preview. |
 | 6.2.4 | `KNOB-ERGONOMICS-AND-PRESETS.8d` | `deferred` | Run combined verification after both routes land. |
 | 7 | `KNOB-ERGONOMICS-AND-PRESETS.5` | `pending` | Whether anything can **watch** a published claim nothing re-reads, over **two** measured classes — **(A)** one the binary has since falsified (`.4`), **(B)** a **causal** claim whose experiment does not discriminate (`0122` §(D)). **Widened `2026-08-30` on an owner ruling.** Class B's tractability is that its tell reads the **producer**, not the prose. Default is still **no** (`DOCTRINE_ENFORCEMENT.md` §9; `0075`); beat it with a measurement or record the refusal with one. |
@@ -253,6 +253,7 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `KNOB-ERGONOMICS-AND-PRESETS.8b` | Focused `cli_stdout` integration, `plan-target --help`, runnable book example, `cargo check --all-targets`, pinned hygiene and mdBook. | The planned memory reports three gates and retains the artifact when the zero-gate bound is missed. Ordinary CLI replay is exact and the conflicting motif request exits 1. |
 | `2026-12-07` | `KNOB-ERGONOMICS-AND-PRESETS.8a` | `cargo test --release --lib introspect::target`, `cargo check --all-targets`, pinned `scripts/hygiene.sh` and `scripts/book_gate.sh`. | All three targeted tests pass, with four exact replays, an unmet limit that keeps its artifact, and a rejected motif combination. |
 | `2026-12-07` | `KNOB-ERGONOMICS-AND-PRESETS.7` | Complete field census, previous-binary omission control, Clap options, live stdio resource and before/after config and RTL bytes. | 135 catalogued settings and 13 old omissions rejected. All three request addresses and emitted RTL match the previous binary. |
 | `2026-08-30` | `KNOB-ERGONOMICS-AND-PRESETS.4` | The scoped `git grep` census before and after (**5 → 0**); `ast.parse` on both edited scripts; `python3 scripts/hunt_sweep.py --self-test` (**10/10**, row `S1` exercising the repaired `SweepError` message); `scripts/check_doctrines.sh` (13/13, incl. `LIVE-DOC-CONTAINMENT` over the edited `TOOLBOX.md` and its `docs/toolbox/` record). | **A repair updated one surface and left four.** `.3` added `deny_unknown_fields` on `2026-08-15`; **5 sites across 4 files** still said `Config` has none and that `--config` silently drops an unknown key — including `TOOLBOX.md` §4, which every session reads **in full**, and a **user-facing** `SweepError` message. Two of the four are in the very file whose header `.3` did update, so it contradicted itself. **No floor removed and no exit code moved** — each fires earlier than the binary and names the profile, so only the justification was stale. `.5` registered for whether anything can watch the class. |
@@ -271,6 +272,7 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `KNOB-ERGONOMICS-AND-PRESETS.8b` | `KNOB-ERGONOMICS-AND-PRESETS.8b — expose structural previews in CLI` | Add one JSON request and response route with exact replay through ordinary CLI generation. |
 | `KNOB-ERGONOMICS-AND-PRESETS.8a` | `KNOB-ERGONOMICS-AND-PRESETS.8a — implement structural previews` | Share one resolver and measured DUT preview across the planned entry points. |
 | `KNOB-ERGONOMICS-AND-PRESETS.7` | `KNOB-ERGONOMICS-AND-PRESETS.7 — restore all knob catalog entries` | Include fields elided from the compact default config and advertise actual CLI flag spellings. |
 | `KNOB-ERGONOMICS-AND-PRESETS.4` | `KNOB-ERGONOMICS-AND-PRESETS.4 — the repair that updated one surface and left four` | Repairs 5 stale sites in 4 files (`TOOLBOX.md` §4, `docs/toolbox/structured-emission-max-calibration.md`, `scripts/hunt_sweep.py` ×2, `scripts/structured_emission_max_calibration.py`). No floor removed, no behaviour change. Registers `.5`. |

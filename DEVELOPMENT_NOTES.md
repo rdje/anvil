@@ -29203,3 +29203,11 @@ introspection document as ordinary DUT generation. The report compares
 the requested dimensions, motif and measured bounds against that one
 artifact. Unmet bounds remain visible alongside the effective config and
 emitted source.
+
+## 2026-12-07 — KNOB-ERGONOMICS-AND-PRESETS.8b structural preview CLI
+
+The CLI accepts the same typed target as the Rust API and writes one JSON
+document. A missed measurement keeps the normal success exit code so a
+caller can read the checks and save the circuit. Invalid requests fail
+the command. The effective seed and config feed straight into the ordinary
+generation path for byte-exact replay.

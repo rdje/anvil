@@ -53,6 +53,9 @@ invokes the generator even though the repository also has the auxiliary
 `tool_matrix` harness; select that one explicitly with `cargo run --bin
 tool_matrix -- …`.
 
+Use `anvil plan-target <REQUEST_JSON>` to preview a circuit from a structural
+goal and save the config needed to reproduce it. See the [worked example](book/src/api-introspection.md#structural-target-previews).
+
 A downstream tool rejecting a generated file is a **generator bug**:
 file it with the seed and the effective knobs from `manifest.json`.
 

@@ -5,13 +5,14 @@ use anvil::config::{
 };
 use anvil::downstream::{AcceptanceTool, ValidateOptions, YosysMode};
 use anvil::generation_trace::TraceLevel;
+use anvil::introspect::target::{preview_target, TargetRequest};
 use anvil::umbrella::{ArtifactLane, FrontendLane, MicrodesignLane};
 use anvil::{Config, Generator};
 use anyhow::Context;
 use clap::{Parser, Subcommand, ValueEnum};
 use std::collections::BTreeMap;
 use std::io::{self, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use tracing::info;
 
 /// Artifact lane selector (`PHASE-9-MULTI-ARTIFACT-UMBRELLA.2c`).
@@ -88,11 +89,7 @@ fn parse_steer_arg(s: &str) -> Result<(String, f64), String> {
 #[derive(Parser, Debug)]
 #[command(name = "anvil", version, about = "Random synthesizable RTL generator")]
 struct Cli {
-    /// Optional subcommand (`BUG-HUNT-ORCHESTRATION.2d`). When omitted
-    /// (`None`), the historical flat-flag generate path runs unchanged —
-    /// `anvil --seed N …` is byte-identical to every prior invocation, so the
-    /// `snapshots` / `book_examples` gates are untouched. The only subcommand is
-    /// `hunt` (the turnkey downstream bug-hunt loop).
+    /// Optional subcommand. With no subcommand, the flat-flag generation path runs.
     #[command(subcommand)]
     command: Option<Commands>,
 
@@ -698,6 +695,12 @@ enum Commands {
     /// `--out DIR` additionally drops a self-contained reproducer bundle per
     /// finding.
     Hunt(HuntCommand),
+    /// Generate one DUT preview and report how it meets the requested structure.
+    PlanTarget {
+        /// JSON file containing the structural goals and optional seed.
+        #[arg(value_name = "REQUEST_JSON")]
+        request: PathBuf,
+    },
 }
 
 /// The `anvil hunt` arguments — the CLI projection of `hunt::HuntRequest`.
@@ -765,17 +768,29 @@ fn write_stdout(args: std::fmt::Arguments<'_>) -> io::Result<()> {
     }
 }
 
+fn run_plan_target(path: &Path) -> anyhow::Result<()> {
+    let text = std::fs::read_to_string(path)
+        .with_context(|| format!("read structural target {}", path.display()))?;
+    let request: TargetRequest = serde_json::from_str(&text)
+        .with_context(|| format!("parse structural target {}", path.display()))?;
+    let preview = preview_target(&request)?;
+    write_stdout(format_args!(
+        "{}\n",
+        serde_json::to_string_pretty(&preview)?
+    ))?;
+    Ok(())
+}
+
 fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
     init_tracing(&cli)?;
 
-    // BUG-HUNT-ORCHESTRATION.2d — subcommand dispatch (ANVIL's first subcommand).
-    // When no subcommand is given (`cli.command == None`), the historical
-    // flat-flag generate path below runs entirely unchanged ⇒ byte-identical
-    // default (`snapshots` / `book_examples` untouched).
-    if let Some(Commands::Hunt(hunt)) = &cli.command {
-        return run_hunt_command(hunt);
+    if let Some(command) = &cli.command {
+        return match command {
+            Commands::Hunt(hunt) => run_hunt_command(hunt),
+            Commands::PlanTarget { request } => run_plan_target(request),
+        };
     }
 
     // PHASE-9-MULTI-ARTIFACT-UMBRELLA.2c — lane dispatch.
