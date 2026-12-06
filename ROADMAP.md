@@ -1534,10 +1534,10 @@ other five remain `active` with a design-first `.1` ADR frontier:
    existing `downstream` (`validate`/`minimize`) + extracted `diff-sim`
    (`run_agreement`) + `introspect` surfaces into one `hunt::run`, surfaced **two
    ways** — the `anvil hunt` CLI subcommand (ANVIL's first) and the controlled
-   `hunt` MCP tool (decision `0017`: both thin shims over the same loop). Findings
-   carry an auto-minimized reproducer; the CLI's `--out` drops a self-contained
-   bundle directory per finding, the MCP path serves each reproducer from its
-   cache. The single biggest usability multiplier — ANVIL as a direct bug-finder.
+   `hunt` MCP tool (decision `0017`: both thin shims over the same loop). The
+   CLI's `--out` bundles each available reproducer and MCP serves those as
+   resources. An ANVIL validation failure keeps its diagnostic in the report
+   because the generator produced no emitted source.
    Decision [`0018`](docs/decisions/0018-bug-hunt-orchestration-loop.md); tree
    `BUG-HUNT-ORCHESTRATION` (`.1`–`.2e`), default `anvil` build / DUT
    byte-identical.

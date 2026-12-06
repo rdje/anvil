@@ -498,7 +498,8 @@ under memory pressure, and completed reports are logged to `anvil://audit/log`.
 ANVIL checks its generated circuit before emitting the SystemVerilog or
 starting a downstream program. If that check fails, `validate` returns a tool
 error describing the generator's validation failure. The CLI's `anvil hunt`
-records it as `generator_invalid_artifact` and goes on to the next seed.
+and the MCP `hunt` tool record it as `generator_invalid_artifact` and go on to
+the next seed.
 For warnings or rejections from a downstream program, check its language mode
 and supported syntax before attributing the result. See
 [Acceptance divergence across tools](synthesizability.md#acceptance-divergence-across-tools).
@@ -604,9 +605,12 @@ downstream-clean, nothing to shrink), `reductions` (which knobs shrank), and
 The **turnkey loop**: fuzz a deterministic seed sweep, run the vetted tools on
 each artifact, detect any reject/warning (and, with `diff_sim`, a cross-simulator
 trace mismatch; and, with `divergence`, a cross-tool acceptance disagreement),
-auto-`minimize` eligible failures, and return a structured `HuntReport`. A thin shim
-over `validate`/`minimize` — no detector or minimizer of its own. Each failing
-`run_id` is cached so `anvil://artifact/<run_id>/{sv,introspection}` resolve.
+auto-`minimize` eligible failures, and return a structured `HuntReport`. For
+findings with generated RTL, read the source and introspection from
+`anvil://artifact/<run_id>/{sv,introspection}`. A
+`generator_invalid_artifact` finding supplies the seed, run ID and validation
+diagnostic in the report. That circuit failed validation before emission, so
+the server creates no artifact resources for it.
 
 **Parameters**
 

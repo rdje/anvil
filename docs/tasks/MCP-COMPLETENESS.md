@@ -31,9 +31,9 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 - ID: `MCP-COMPLETENESS`
   Status: `done`
   Goal: `make decision 0017 true: everything in ANVIL controllable, invocable and queryable over MCP, and safe to expose`
-  Children: `MCP-COMPLETENESS.0`, `MCP-COMPLETENESS.1`, `MCP-COMPLETENESS.2`, `MCP-COMPLETENESS.3`, `MCP-COMPLETENESS.4`, `MCP-COMPLETENESS.5`, `MCP-COMPLETENESS.6`, `MCP-COMPLETENESS.7`, `MCP-COMPLETENESS.8`, `MCP-COMPLETENESS.9`
+  Children: `MCP-COMPLETENESS.0`, `MCP-COMPLETENESS.1`, `MCP-COMPLETENESS.2`, `MCP-COMPLETENESS.3`, `MCP-COMPLETENESS.4`, `MCP-COMPLETENESS.5`, `MCP-COMPLETENESS.6`, `MCP-COMPLETENESS.7`, `MCP-COMPLETENESS.8`, `MCP-COMPLETENESS.9`, `MCP-COMPLETENESS.10`
   Verification: `Closed 2026-12-06. The final live census has 13 tools, 199 mapped CLI entries and 28 local controls across 227 entries. Resource discovery advertises five templates. The pinned Rust and mdBook milestone checks passed in .9.`
-  Commit: `Closed by MCP-COMPLETENESS.9 — verify the completed MCP surface`
+  Commit: `Milestone closed by .9. Report handling repair closed by .10.`
 
 - ID: `MCP-COMPLETENESS.0`
   Status: `done`
@@ -347,10 +347,18 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Verification: `2026-12-06. scripts/hygiene.sh --with-tests passed on Rust 1.98.0 across 29 test targets with 1,434 passed, zero failed and 34 ignored by the default selection. The pipeline passed all 144 tests and all five book-example harness tests passed. scripts/book_gate.sh built and tested mdBook 0.4.40 under rustdoc 1.98.0. Release checks repeated six CLI/MCP batch comparisons, 35 matrix listings with 461 scenarios, a matching 17-unit report on both stdio revisions and HTTP, all five templates and 14 concrete reads on each stdio revision, and all 227 census classifications. The official tools-list, resources-list and caching scenarios passed 14 checks. The optional ordinary matrix boundary test ran separately and passed with Verilator 5.054.`
   Commit: `MCP-COMPLETENESS.9 — verify the completed MCP surface`
 
+- ID: `MCP-COMPLETENESS.10`
+  Status: `done`
+  Goal: `Return an ANVIL validation finding through MCP without trying to recreate invalid RTL.`
+  Acceptance: `Use a constructed two-finding sweep result through the production report publisher. Both diagnostics must survive, the generator failure must leave no artifact resource, and the following ordinary finding must remain readable using resources/read. The audit must record both findings. Verify that a normal hunt call still returns its report. Keep the report schema and other error handling compatible.`
+  Verification: `2026-12-06. BOOK-EXPLAINS-ITSELF.3q identified that introspection calls the emitter after hunt has already recorded a validation failure. The constructed negative control initially failed because publication cached RTL for the invalid finding. With the shared detection kind checked before regeneration, the publisher serialized both findings, logged both kinds, withheld the invalid resource and served the following finding's RTL and content-addressed introspection. The seven focused MCP hunt checks passed, including a normal call through the tool dispatcher. Pinned mdBook built and tested, with zero dead local links. The control injects the report at publication, without changing generator behavior.`
+  Commit: `MCP-COMPLETENESS.10 — preserve generator validation findings`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 9 | `MCP-COMPLETENESS.10` | `done` | The report preserves both findings and caches only the available artifact. |
 | 1.1 | `MCP-COMPLETENESS.2.1` | `done` | The shipped help and live MCP catalog agree with the recorded denominators. |
 | 1.2 | `MCP-COMPLETENESS.2.2` | `done` | All entries are classified and the independent controls fail as expected. |
 | 2.0 | `MCP-COMPLETENESS.3.0` | `done` | The CLI stream and census admission defect are measured. |
@@ -401,6 +409,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.10` | Failing baseline at the report publisher, seven focused MCP hunt checks, pinned mdBook and rendered link scan. | The baseline served an artifact for the invalid finding. The repair preserves two findings, serves only the valid artifact, and passes all seven checks. No dead local links. |
 | `2026-12-06` | `MCP-COMPLETENESS.9` | Full pinned Rust and mdBook, final release entry points and official discovery and caching scenarios. | 1,434 tests passed, 34 ignored, 14 official discovery and caching checks passed, and the live census accounted for all 227 entries. |
 | `2026-12-06` | `MCP-COMPLETENESS.8` | Release URI expansion and comparison, MCP Inspector, published schema, focused Rust and pinned mdBook. | Five templates resolve. Four transport/revision combinations discover equal patterns, and the analysis contract describes the observed latest result. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.5` | Baseline versus final census, release batch and matrix calls, CLI parity, and pinned mdBook. | All 47 assignments accounted for, with 40 exercised paths and seven local controls. |
@@ -438,6 +447,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.10` | `MCP-COMPLETENESS.10 — preserve generator validation findings` | Publishes internal validation diagnostics without routing the failed circuit into the emitter. |
 | `MCP-COMPLETENESS.9` | `MCP-COMPLETENESS.9 — verify the completed MCP surface` | Records the full milestone checks and closes MCP-COMPLETENESS. |
 | `MCP-COMPLETENESS.8` | `MCP-COMPLETENESS.8 — advertise artifact resource templates` | Discovers cached artifact URI patterns over both supported protocols. |
 | `MCP-COMPLETENESS.3.5` | `MCP-COMPLETENESS.3.5 — verify the completed action census` | Verifies all 47 original action assignments and schedules the final milestone checks. |
@@ -473,5 +483,6 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 ## Changelog
 
+- `2026-12-06` (`.10`): Closed the report publication defect found in the book review.
 - `2026-11-06` (`.1`): Fixed, and wider than registered: reading the transport found three more issues than `.0` measured.
 - `2026-11-06`: Created from the owner's question and a live measurement of the server.

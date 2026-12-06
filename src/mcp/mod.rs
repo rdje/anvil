@@ -1317,10 +1317,11 @@ impl McpServer {
             bundle_root: None,
         };
         let report = hunt::run(&req).map_err(|e| e.to_string())?;
+        self.publish_hunt_report(cfg, &report)
+    }
 
-        // Cache each failing run_id (original + minimized) so the agent can read
-        // anvil://artifact/<run_id>/{sv,introspection} for every finding.
-        self.cache_hunt_failures(cfg, &report)
+    fn publish_hunt_report(&self, cfg: &Config, report: &HuntReport) -> Result<String, String> {
+        self.cache_hunt_failures(cfg, report)
             .map_err(|e| e.to_string())?;
 
         // Audit-log the sweep: the parameters + summary + each finding's seed /
@@ -1349,18 +1350,18 @@ impl McpServer {
                 .collect::<Vec<_>>(),
         }));
 
-        serde_json::to_string_pretty(&report).map_err(|e| format!("serialize report: {e}"))
+        serde_json::to_string_pretty(report).map_err(|e| format!("serialize report: {e}"))
     }
 
-    /// Populate the artifact cache for every finding in `report`, so an agent can
-    /// read `anvil://artifact/<run_id>/{sv,introspection}` for the failing
-    /// artifact (and, when minimize confirmed a smaller reproducer, the minimized
-    /// one). Each insertion regenerates deterministically from `(seed, knobs)`
-    /// through the shared `downstream::introspect_dut_artifact`, so the cached
-    /// `run_id` is exactly the finding's content address. Runs no external tool.
+    /// Cache each finding's emitted RTL and any confirmed smaller reproducer.
+    /// Regeneration from `(seed, knobs)` uses the same content address.
     fn cache_hunt_failures(&self, base_cfg: &Config, report: &HuntReport) -> io::Result<()> {
         for f in &report.failures {
             request_budget::check()?;
+            // Introspection calls the emitter. An invalid circuit never has RTL.
+            if f.detection == hunt::GENERATOR_INVALID_ARTIFACT {
+                continue;
+            }
             // The originally-detected artifact: the base knob profile stamped
             // with this finding's seed (the sweep's per-iteration config).
             let mut original = base_cfg.clone();
@@ -5577,6 +5578,105 @@ mod tests {
         assert_eq!(entries[0]["n_failures"], 0);
     }
 
+    #[test]
+    fn hunt_publishes_findings_and_caches_only_available_artifacts() {
+        let mut server = McpServer::new();
+        let cfg = Config::default();
+        // Supply the report that generation would yield if its IR failed
+        // validation, without maintaining a deliberately broken generator.
+        let finding = |seed, tool: &str, detection: &str, detail: &str| hunt::HuntFailure {
+            seed,
+            run_id: introspect::content_run_id(
+                "dut",
+                seed,
+                &Config {
+                    seed,
+                    ..cfg.clone()
+                },
+            ),
+            failing_tool: tool.to_string(),
+            failing_argv: Vec::new(),
+            first_error: Some(detail.to_string()),
+            detection: detection.to_string(),
+            minimized: None,
+            diff_sim: None,
+            divergence: None,
+            bundle: None,
+        };
+        let failures = vec![
+            finding(7, "anvil", "generator_invalid_artifact", "invalid circuit"),
+            finding(8, "iverilog", "reject", "diagnostic from a downstream tool"),
+        ];
+        let report = HuntReport {
+            base_seed: 7,
+            seeds: 2,
+            lane: "dut".to_string(),
+            verdicts: failures
+                .iter()
+                .map(|failure| hunt::HuntVerdict {
+                    seed: failure.seed,
+                    run_id: failure.run_id.clone(),
+                    ok: false,
+                    declined: None,
+                    diff_sim: None,
+                    tools_not_run: Vec::new(),
+                })
+                .collect(),
+            failures,
+            summary: hunt::HuntSummary {
+                n_seeds: 2,
+                n_clean: 0,
+                n_failures: 2,
+                n_declined: 0,
+                n_reproduced: 0,
+                diff_sim: None,
+                tools_not_run: BTreeMap::new(),
+            },
+        };
+        let read = |server: &mut McpServer, uri: &str| {
+            server
+                .handle(&req(42, "resources/read", json!({ "uri": uri })))
+                .unwrap()
+        };
+        let ordinary_run_id = &report.failures[1].run_id;
+        let ordinary_uri = format!("anvil://artifact/{ordinary_run_id}/sv");
+        let before = read(&mut server, &ordinary_uri);
+        assert_eq!(before["error"]["code"], INVALID_PARAMS);
+
+        let serialized = server.publish_hunt_report(&cfg, &report).unwrap();
+        let published: Value = serde_json::from_str(&serialized).unwrap();
+        assert_eq!(published["failures"][0]["first_error"], "invalid circuit");
+        assert_eq!(published["failures"][1]["detection"], "reject");
+        let invalid = read(
+            &mut server,
+            &format!("anvil://artifact/{}/sv", report.failures[0].run_id),
+        );
+        assert_eq!(invalid["error"]["code"], INVALID_PARAMS);
+        let ordinary = read(&mut server, &ordinary_uri);
+        let sv = ordinary["result"]["contents"][0]["text"].as_str().unwrap();
+        assert!(sv.contains("module "));
+        let introspection = read(
+            &mut server,
+            &format!("anvil://artifact/{ordinary_run_id}/introspection"),
+        );
+        let doc: Value = serde_json::from_str(
+            introspection["result"]["contents"][0]["text"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(doc["request"]["run_id"], ordinary_run_id.as_str());
+
+        let audit = read(&mut server, "anvil://audit/log");
+        let entries: Value =
+            serde_json::from_str(audit["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
+        assert_eq!(entries[0]["failures"].as_array().unwrap().len(), 2);
+        assert_eq!(
+            entries[0]["failures"][0]["detection"],
+            "generator_invalid_artifact"
+        );
+    }
+
     // ===============================================================
     // ACCEPTANCE-DIVERGENCE-HUNTING.2d — the MCP `divergence` controlled
     // tool + the `hunt` divergence axis. `tools: []` exercises the
@@ -5743,81 +5843,6 @@ mod tests {
         );
         assert_eq!(resp["result"]["isError"], true);
         assert!(tool_text_of(&resp).contains("diff_sim"));
-    }
-
-    /// The cache-population path the hunt tool runs on every finding: a synthetic
-    /// `HuntReport` (no real tool needed) makes
-    /// `anvil://artifact/<run_id>/{sv,introspection}` resolve for the failing
-    /// artifact's content address, deterministically regenerated from
-    /// `(seed, knobs)`.
-    #[test]
-    fn hunt_caches_failing_run_ids_so_resources_resolve() {
-        let mut s = McpServer::new();
-        let base = Config::default();
-        let mut cfg1 = base.clone();
-        cfg1.seed = 1;
-        let run_id = introspect::content_run_id("dut", 1, &cfg1);
-        let uri = format!("anvil://artifact/{run_id}/sv");
-
-        // Before: nothing cached for this run_id ⇒ resource read is a clean error.
-        let before = s
-            .handle(&req(50, "resources/read", json!({ "uri": uri.clone() })))
-            .unwrap();
-        assert!(before.get("error").is_some());
-
-        // A synthetic finding drives the same cache-population the tool runs.
-        let report = HuntReport {
-            base_seed: 1,
-            seeds: 1,
-            lane: "dut".to_string(),
-            verdicts: vec![hunt::HuntVerdict {
-                seed: 1,
-                run_id: run_id.clone(),
-                ok: false,
-                declined: None,
-                diff_sim: None,
-                tools_not_run: Vec::new(),
-            }],
-            failures: vec![hunt::HuntFailure {
-                seed: 1,
-                run_id: run_id.clone(),
-                failing_tool: "verilator".to_string(),
-                failing_argv: vec![],
-                first_error: Some("%Warning-WIDTH: ...".to_string()),
-                detection: "warning".to_string(),
-                minimized: None,
-                diff_sim: None,
-                divergence: None,
-                bundle: None,
-            }],
-            summary: hunt::HuntSummary {
-                n_seeds: 1,
-                n_clean: 0,
-                n_failures: 1,
-                n_declined: 0,
-                n_reproduced: 0,
-                diff_sim: None,
-                tools_not_run: Default::default(),
-            },
-        };
-        s.cache_hunt_failures(&base, &report).unwrap();
-
-        // After: the failing artifact's sv + introspection resolve.
-        let after = s
-            .handle(&req(51, "resources/read", json!({ "uri": uri })))
-            .unwrap();
-        let sv = after["result"]["contents"][0]["text"].as_str().unwrap();
-        assert!(sv.contains("module "));
-        let intro = s
-            .handle(&req(
-                52,
-                "resources/read",
-                json!({ "uri": format!("anvil://artifact/{run_id}/introspection") }),
-            ))
-            .unwrap();
-        let doc: Value =
-            serde_json::from_str(intro["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
-        assert_eq!(doc["request"]["run_id"], run_id);
     }
 
     // --- Agent-workflow prompts (`AGENT-INTROSPECTION-MCP.6`) ----------------

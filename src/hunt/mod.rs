@@ -161,10 +161,11 @@ impl HuntMinimized {
     }
 }
 
-/// A confirmed finding — a candidate **downstream-tool** bug (never an ANVIL
-/// bug; the output is legal by construction). The hunt **classifies**, it does
-/// not adjudicate: the real tool's verdict and ANVIL's manifests remain the
-/// source of truth.
+/// Wire detection kind for a circuit that failed ANVIL's own IR validation.
+pub(crate) const GENERATOR_INVALID_ARTIFACT: &str = "generator_invalid_artifact";
+
+/// A classified finding from ANVIL's own validation or from a downstream run.
+/// The rule diagnostic or tool verdict supplies the evidence for the finding.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HuntFailure {
     pub seed: u64,
@@ -179,7 +180,8 @@ pub struct HuntFailure {
     pub first_error: Option<String>,
     /// The observed result, such as `"reject"`, `"warning"`, `"crash"`,
     /// `"timeout"`, `"interrupted"`, `"cross_sim_mismatch"`, or
-    /// `"acceptance_divergence"`.
+    /// `"acceptance_divergence"`. An IR validation failure uses
+    /// `"generator_invalid_artifact"`.
     pub detection: String,
     /// The auto-minimize result, when `HuntRequest::minimize` was set. Absent
     /// for cross-simulator disagreements, acceptance disagreements, and
@@ -873,7 +875,7 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
                     failing_tool: "anvil".to_string(),
                     failing_argv: Vec::new(),
                     first_error: Some(invalid.to_string()),
-                    detection: "generator_invalid_artifact".to_string(),
+                    detection: GENERATOR_INVALID_ARTIFACT.to_string(),
                     // Not minimized and not bundled: both regenerate the artifact,
                     // and the artifact is exactly what cannot be produced. The
                     // reproducer is the (seed, knobs) pair already in the report.

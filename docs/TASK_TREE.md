@@ -89,7 +89,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `TASK-LEAF-COMMIT-SHADOW` | **`.1` next** — prove the `git log --grep` derivation is total and state its residue, before `.2` edits 82 files. |
 | `OVERFLOW-DESTINATION-INSTRUMENTATION` | **`.4` next** — carry the corrected rule into the portable policy. `.9` **superseded** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2`, which executed it. |
 | `UNGATED-PRACTICE-AUDIT` | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. |
-| `MCP-COMPLETENESS` | **None active** — `.9` closed with the full pinned gates and live checks of the batch, matrix, and resource surfaces. |
+| `MCP-COMPLETENESS` | **None active** — `.9` verified the shipped MCP surface. `.10` preserved generator validation findings and ordinary artifact resources. |
 | `AGENT-APP-INTEGRATION` | **None active** — both local milestones passed. Hosted and directory work is deferred. |
 | `TRUST-HARDENING` | **None active** — the scheduled stdout and Rule 9 repairs are complete. |
 | `NOTHING-LEFT-HANGING` | **`.1` next** — a census with definitions, to turn about 1,700 loose hits into a real number. |

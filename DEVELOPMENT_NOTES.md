@@ -29039,3 +29039,11 @@ The book citation limit equals the observed count. Keeping it exact
 prevents a removed citation from leaving room for a later addition.
 The check reads staged chapter and limit contents during commits so
 an unstaged edit cannot conceal a reference in the actual changes.
+
+## 2026-12-06 — MCP-COMPLETENESS.10 generator validation diagnostics
+
+Introspection computes the size of the generated SystemVerilog by calling
+the emitter. After an internal validation failure, calling introspection
+to populate the MCP cache can encounter the same invalid circuit again.
+Only findings with an emitted artifact go through that cache path. The
+report keeps the diagnostic. The audit keeps the detection kind and seed.

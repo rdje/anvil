@@ -463,7 +463,7 @@ generate · generate_batch · matrix_plan · matrix_run · introspect · analyze
 | `coverage_gaps` | ✅ pure | Project the already-computed `coverage_gaps` out of a recorded `tool_matrix_report.json` (inline `report` **or** `report_path`) — *what is not yet exercised* — so the agent can steer generation at the dark surfaces. Read-only: no generation, no tool spawn, no recompute. |
 | `validate` | controlled | Generate into a sandboxed temp dir and run the selected vetted tools (<!--enum:adapter-ids-->`verilator` / `yosys` / `iverilog` / `sv2v` / `slang`<!--/enum:adapter-ids-->); return per-tool reports + an overall verdict. |
 | `minimize` | controlled | Delta-debug a failing `(seed, config)` to a smaller reproducer, using `validate` as the failure oracle. |
-| `hunt` | controlled | The **turnkey loop**: fuzz a deterministic seed sweep (`seed` .. `seed + seeds`), run the vetted tools on each artifact, detect any reject/warning (and, with `diff_sim`, a cross-simulator trace mismatch; and, with `divergence`, a cross-*tool* acceptance disagreement), auto-`minimize` each failure, and return a structured `HuntReport` (per-seed `verdicts` + `failures` + `summary`). A thin shim over `validate`/`minimize` — no detector or minimizer of its own. Each failing `run_id` is cached, so `anvil://artifact/<run_id>/{sv,introspection}` resolve for the reproducer. Also available as the `anvil hunt` CLI subcommand (the same `hunt::run` over the command line, where `--out` drops an on-disk reproducer bundle per finding instead — see the User Guide). |
+| [`hunt`](api-tools.md#hunt) | controlled | Run a deterministic seed sweep with the vetted tools and return each seed's verdict and any findings. Retrieve available source and introspection through MCP resources, or use `anvil hunt --out` to write reproducer bundles. |
 | `divergence` | controlled | **Acceptance-divergence detector**: generate the `(seed, config)` artifact, run the selected vetted tools on it, and classify whether they **disagree** on its legality — one accepts while another warns or rejects. On legal-by-construction RTL every such disagreement is a real downstream-tool bug. Returns a `DivergenceReport` with per-tool verdicts and classified disagreements such as `accept_reject`. A timeout stays in the corresponding tool verdict, outside the disagreement groups. The complement of `diff_sim`'s cross-*simulator* **trace** axis — this is the cross-*tool* **acceptance** axis. `yosys_mode = both` contributes two labelled verdicts, so a without-abc-vs-with-abc disagreement is itself a divergence. Each divergent `run_id` is cached, so `anvil://artifact/<run_id>/{sv,introspection}` resolve. A single-`(seed, config)` shim over the same detector the `hunt` `divergence` axis uses — to sweep many seeds, call `hunt` with `divergence: true`. |
 
 The eight **pure** tools are read-only: no generation side effects, no shell, no
@@ -1462,12 +1462,13 @@ failure → emit a reproducer — and returns one structured `HuntReport`
 The MCP and CLI entry points use the same generator and report format.
 
 - the **MCP `hunt` tool** — an agent calls it with the sweep controls and reads
-  each failing reproducer back as an `anvil://artifact/<run_id>/{sv,introspection}`
-  resource (the cache is populated for every finding); the sweep is recorded in
-  `anvil://audit/log`;
+  each available reproducer as an `anvil://artifact/<run_id>/{sv,introspection}`
+  resource. If a circuit fails ANVIL's own validation, the report and audit
+  still record the finding. Its diagnostic is in the report, and there is no
+  source to fetch. See [`hunt`](api-tools.md#hunt) for the result fields.
 - the **`anvil hunt` CLI subcommand** — the same loop from the shell, printing the
   `HuntReport` JSON to stdout, with `--out <dir>` additionally dropping a
-  self-contained reproducer bundle directory per finding.
+  self-contained bundle directory for each available reproducer.
 
 <!-- book-test: skip — runs the real downstream tools (verilator/yosys); the hunt loop is tool-gated -->
 ```bash

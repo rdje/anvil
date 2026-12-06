@@ -2200,12 +2200,12 @@ src/
 │                     `parse_max_oracle_calls`) + the same tool allow-list /
 │                     OS-temp sandbox. `bundle_root = None` for MCP (no on-disk
 │                     bundle — the agent reads artifacts from the cache);
-│                     `cache_hunt_failures` populates `self.cache` for each
-│                     finding's `run_id` (original + minimized, via
-│                     `downstream::introspect_dut_artifact`) so
-│                     `anvil://artifact/<run_id>/{sv,introspection}` resolve, and
-│                     one top-level `hunt` audit record carries the sweep
-│                     params + summary + per-finding tool/detection. No
+│                     `publish_hunt_report` caches resources for available
+│                     reproducers (original and minimized) and returns the
+│                     report. Generator validation failures remain in the
+│                     report without regeneration. One `hunt` audit record
+│                     carries the sweep parameters, summary, and every
+│                     finding's tool and detection kind. No
 │                     introspection schema bump (the `HuntReport` is a tool
 │                     result, not part of the introspection document).
 │                     `ACCEPTANCE-DIVERGENCE-HUNTING.2d` adds the controlled

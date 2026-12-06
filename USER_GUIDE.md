@@ -2612,7 +2612,7 @@ against the struct, so a new hunt flag cannot ship undocumented. clap's built-in
 | `--budget N` | `200` | Per-failure ceiling on minimize `validate` evaluations. |
 | `--diff-sim` | off | Also assert cross-simulator trace agreement on each clean artifact. Each seed reports whether it ran and what it compared, and if it did not run on a seed the terminal says so. |
 | `--divergence` | off | Compare the tools' acceptance results. A disagreement reports `detection = "acceptance_divergence"` with the individual tool verdicts. A deadline stays separate. Disagreement and timeout findings keep the original artifact. |
-| `--out <dir>` | (none) | Write a bundle directory per finding with the DUT, its companion files, the recorded config and the diagnostic. |
+| `--out <dir>` | (none) | Bundle each available reproducer with the DUT, its companion files, the recorded config and the diagnostic. |
 
 <!--/enum:hunt-flags-->
 
@@ -2632,8 +2632,9 @@ finding. The whole sweep is
 reproducible from its arguments (seeded, no wall-clock); every tool runs through
 the hardened `verilator`/`yosys`/`iverilog`/`sv2v`/`slang` allow-list in an auto-removed
 sandbox. Omit `--out` and findings are reported in the JSON without on-disk
-bundles (the MCP `hunt` tool always omits the bundle and serves each reproducer
-as an `anvil://artifact/<run_id>/…` resource instead).
+bundles. MCP serves the available reproducers as `anvil://artifact/<run_id>/…`
+resources. For `generator_invalid_artifact`, both entry points report the
+validation diagnostic for the seed, with no emitted RTL to serve or bundle.
 
 Resolve a `bundle.path` inside the project relative to its root. The CLI report
 and the saved verdict use project-relative paths for the original tool run.
