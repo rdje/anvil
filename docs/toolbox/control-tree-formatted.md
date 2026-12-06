@@ -7,11 +7,9 @@ carries this control's one-line summary and its invocation.
 
 whether `TREE-FORMATTED` can fire — and, **the half that matters more, whether it stays
 SILENT on a docs-only commit.** That is not the usual reason for caring about the silent
-half. `scripts/check_tree_formatted.sh` is the **only** registered check that shells to a
-toolchain; the other thirteen are bash or python over files. Scope-awareness is the entire
-reason that is affordable, so a check that fired correctly on an unformatted tree **and** on
-a pure-docs commit would have bought the class at the cost of making every docs commit in
-every clone require `rustup`. Rows 3 and 4 are therefore worth more than row 5.
+half. `scripts/check_tree_formatted.sh` uses the pinned Rust toolchain for
+Rust source. Its docs-only and empty staged-input cases exercise the path
+that skips the toolchain.
 
 **EVERY ROW DISCRIMINATES THE EXIT CODE, never merely "nonzero."** `0` is silent, `1` is a
 breach, `2` is *the gate could not run*. That three-way split is the design
@@ -22,11 +20,12 @@ a control that collapsed `1` and `2` would erase the thing being controlled. It 
 every case and a bare nonzero test read a check that never ran as a check firing on all four
 defects.
 
-**THE CARRIER IS A REAL FILE, MUTATED THROUGH `negative_control.sh`.** `0047` prefers a
-mutation that cannot no-op, and this subject genuinely *is* file text — rustfmt reads the
-working tree. The instrument owns the backup, the no-op refusal, the mode fidelity and the
-verified restore, so nothing here hand-rolls one; that is the class
-`scripts/hand_rolled_restore_census.py` measures.
+The control copies the tracked Rust inputs and the actual checker into a
+private directory. A Git stand-in supplies the staged-path list, including
+an empty list. The checker reads the list through its ordinary Git command.
+The original negative-control helper applies and restores the Rust edit in
+the copy. Its private backup inventory contains a coordination lock, and
+the cleanup check detects a planted retained backup.
 
 **IT HIT THE EXIT-9 CLASS ON THE FIRST TRY, AND THAT IS WORTH KNOWING BEFORE YOU WRITE THE
 NEXT ONE.** `apply` slurps the whole file with `perl -0777`, so `^` and `$` anchor to the
@@ -37,12 +36,11 @@ silence. The fix is `/m`, and the trap is already written down in `TOOLBOX.md` �
 **TWO REFUSAL ROWS, BOTH REACHED THROUGH THE REAL CODE PATH** rather than a stub: an absent
 workflow file (no pin to read) and a scope predicate whose assignment cannot be found in
 `check_task_tree_ownership.sh`. Both must be `2`, never a widened scope, an empty scope, or a
-formatting verdict. One of them also asserts the **message**, because the exit code alone
-cannot say that a default-toolchain fallback was refused by name.
+formatting verdict. The control checks the diagnostic for each refusal.
 
 ## Output
 
-11 rows, each with the exit code it observed, in five blocks: the unmutated tree first
+13 rows in five blocks: the unmutated tree first
 (`TOOLBOX.md` §7's saturated-instrument trap — if the live tree already fires, nothing below
 discriminates); the silent scope leg under a **mutated** tree; the firing rows on `src/` and
 `tests/`, proving `code_re` is read rather than guessed; the two could-not-run refusals; and

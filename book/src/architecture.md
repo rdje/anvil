@@ -928,6 +928,11 @@ The probe also checks that source changes dispatch the fast tests and that
 the final verdict remains visible through `tail`. Its fixtures stay under
 `.cache/scratch/` and create no Git commits.
 
+The formatting control runs the pinned rustfmt against private source
+files and reads a supplied staged-path list through the checker's ordinary
+Git command. It checks empty and documentation-only lists, named refusal
+diagnostics and the removal of its own backup files.
+
 Run `python3 scripts/ir_node_order_attribution.py --self-test` to check the
 inventory of finalization passes that can change the node graph. Each pass
 named in an experiment must match exactly one definition. A test that

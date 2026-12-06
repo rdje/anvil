@@ -135,9 +135,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.5f — derive the book depth control`
 
 - ID: `CONTROL-SURFACE-HEALTH.5g`
-  Status: `pending`
+  Status: `done`
   Goal: `Give the format control its own backup inventory.`
-  Acceptance: `The live workflow's negative-control directory contains only .lock, which negative_control.sh creates to coordinate backups. control_tree_formatted.sh counts it as a leftover backup. Exercise the private control's cleanup and distinguish a genuine leftover backup from a lock file. Preserve the live lock and unrelated backups.`
+  Acceptance: `The live workflow's negative-control directory contains only .lock, which the formatter control counts as a leftover backup. A controlled staged-source list confirmed the empty override fell back to the live Git read. The missing-scope row also read a missing workflow helper because its checker was copied at the wrong directory depth. Use a private tree and staged inventory, retain the actual rustfmt command, distinguish leftover backups from the lock and require the specific missing-scope diagnostic. Preserve the live tree and its backup state.`
+  Verification: `2026-12-06. Reproduced the empty override choosing the staged code branch and found a missing workflow helper in the old scope-refusal transcript. The private copy runs the unchanged pinned formatter gate. A local Git stand-in feeds its ordinary diff command, including an empty staged set. Both refusal diagnostics, source restoration, the actual lock and a planted retained backup are asserted. All 13 selected cases passed with inherited live Git settings and an inherited code-scope override. The live source, scope checker, Git index and shared lock held their bytes, inode and mtime. The fixture was removed. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.5g — isolate formatting control fixtures`
 
 - ID: `CONTROL-SURFACE-HEALTH.5h`
   Status: `pending`
@@ -262,8 +264,9 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.5d` | `done` | The isolated measurement observed both calls at the initial pick. |
 | — | `CONTROL-SURFACE-HEALTH.5e` | `done` | All 16 candidate passes are covered by 12 passing measurement controls. |
 | — | `CONTROL-SURFACE-HEALTH.5f` | `done` | All 38 authority controls passed and B reported the exact depth discrepancy. |
-| 5 | `CONTROL-SURFACE-HEALTH.5g` | `pending` | Separate the formatting control's backup cleanup from the live lock. |
-| 6 | `CONTROL-SURFACE-HEALTH.5h`–`.5l` | `pending` | Repair the remaining independently measured findings. |
+| — | `CONTROL-SURFACE-HEALTH.5g` | `done` | The 13 format controls exercise private staged inputs and backups. |
+| 5 | `CONTROL-SURFACE-HEALTH.5h` | `pending` | Read the materialized Knowledge Map paths when measuring navigation. |
+| 6 | `CONTROL-SURFACE-HEALTH.5i`–`.5l` | `pending` | Repair the remaining independently measured findings. |
 | 7 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
 
 ## Decisions
@@ -309,6 +312,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.5g` | Legacy refusal reproduction, selected pinned-format control, inherited-state run, live file comparisons and pinned mdBook. | 13/13. Both diagnostics and the backup/lock distinction hold. The checkout and live lock were untouched. |
 | `2026-12-06` | `.5f` | Historical registry selector, private selected sweep, exact B diagnostic, live hashes and mtimes, containment and pinned mdBook. | 38/38. B reports declared depth 3 and measured depth 2. All live files in the comparison held. |
 | `2026-12-06` | `.5e` | Selected self-test, real source-copy substitutions, synthetic failed producer in both modes, live 40-seed test and pinned mdBook. | 12/12. Sixteen mutations applied once each and restored. Incomplete changes and unsuccessful runs are refused. |
 | `2026-12-06` | `.5d` | Selected self-test, legacy invocation floor, both insertions, isolated two-seed release measurement, source comparison and pinned mdBook. | 18/18. The failed old insertion is detected, both current calls are counted and the private source is restored. |
@@ -333,6 +337,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.5g` | `CONTROL-SURFACE-HEALTH.5g — isolate formatting control fixtures` | Use the real gate with private source, Git staged paths and backup storage. |
 | `.5f` | `CONTROL-SURFACE-HEALTH.5f — derive the book depth control` | Derive the existing depth and assert both sides of the mismatch. |
 | `.5e` | `CONTROL-SURFACE-HEALTH.5e — validate node-order measurements` | Include the literal mux fold and require complete mutations and a successful producer. |
 | `.5d` | `CONTROL-SURFACE-HEALTH.5d — restore the initial root pick census` | Restores the probe at the initial call and keeps later candidates outside this measurement. |
