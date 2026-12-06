@@ -1,7 +1,7 @@
 use anvil::config::{
     ConstructionStrategy, CountRange, FactorizationLevel, HierarchyChildSourceMode, IdentityMode,
     InstanceConnectionStyle, IntegerOutputType, MemoryForm, OutputGenerateForm, SvVersion,
-    STRUCTURED_EMISSION_MAX_PROB, STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
+    WidthParameterType, STRUCTURED_EMISSION_MAX_PROB, STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
 };
 // AGENT-INTROSPECTION-MCP.5.1 — the hardened downstream-tool invocations live in
 // the library (`anvil::downstream`) so the agent `validate`/`minimize` tools
@@ -164,6 +164,10 @@ struct Cli {
     /// Require retained compiler directives, assignment macros, and synthesis attributes.
     #[arg(long)]
     preprocessor_gate: bool,
+
+    /// Require retained DUT width parameters, unbased selectors, and package constants.
+    #[arg(long)]
+    parameter_package_gate: bool,
 
     /// Require each memory form and its inferred port layout in all three construction strategies.
     #[arg(long)]
@@ -1324,6 +1328,7 @@ enum ScenarioSet {
     DataTypes,
     SystemFunctions,
     Preprocessor,
+    ParameterPackage,
     MemoryForms,
     InstanceArrays,
     GatePrimitives,
@@ -1615,6 +1620,8 @@ struct MatrixReport {
     system_functions_gate: bool,
     #[serde(default)]
     preprocessor_gate: bool,
+    #[serde(default)]
+    parameter_package_gate: bool,
     memory_forms_gate: bool,
     instance_arrays_gate: bool,
     gate_primitives_gate: bool,
@@ -1836,7 +1843,10 @@ fn main() -> Result<()> {
     );
     if matches!(
         scenario_set,
-        ScenarioSet::DataTypes | ScenarioSet::SystemFunctions | ScenarioSet::Preprocessor
+        ScenarioSet::DataTypes
+            | ScenarioSet::SystemFunctions
+            | ScenarioSet::Preprocessor
+            | ScenarioSet::ParameterPackage
     ) {
         ensure!(
             !(cli.skip_verilator || cli.skip_yosys),
@@ -2021,6 +2031,11 @@ fn main() -> Result<()> {
         ScenarioSet::Preprocessor => {
             Some(preprocessor_gaps(cli.base_seed, &scenario_reports, out_dir))
         }
+        ScenarioSet::ParameterPackage => Some(emitted_source_count_gaps(
+            &parameter_package_cases(cli.base_seed),
+            &scenario_reports,
+            out_dir,
+        )),
         _ => None,
     };
     if let Some(emission_gaps) = emission_gaps {
@@ -2049,6 +2064,7 @@ fn main() -> Result<()> {
         data_types_gate: cli.data_types_gate,
         system_functions_gate: cli.system_functions_gate,
         preprocessor_gate: cli.preprocessor_gate,
+        parameter_package_gate: cli.parameter_package_gate,
         memory_forms_gate: cli.memory_forms_gate,
         instance_arrays_gate: cli.instance_arrays_gate,
         gate_primitives_gate: cli.gate_primitives_gate,
@@ -2329,6 +2345,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(1),
     },
     GateSpec {
+        flag: "--parameter-package-gate",
+        enabled: |c| c.parameter_package_gate,
+        scenario_set: ScenarioSet::ParameterPackage,
+        unit_floor: UnitFloor::PerScenario(1),
+    },
+    GateSpec {
         flag: "--memory-forms-gate",
         enabled: |c| c.memory_forms_gate,
         scenario_set: ScenarioSet::MemoryForms,
@@ -2506,6 +2528,9 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::DataTypes => emission_count_scenarios(data_type_cases(base_seed))?,
         ScenarioSet::SystemFunctions => emission_count_scenarios(system_function_cases(base_seed))?,
         ScenarioSet::Preprocessor => emission_count_scenarios(preprocessor_cases(base_seed))?,
+        ScenarioSet::ParameterPackage => {
+            emission_count_scenarios(parameter_package_cases(base_seed))?
+        }
         ScenarioSet::MemoryForms => build_memory_form_scenarios(base_seed)?,
         ScenarioSet::InstanceArrays => emission_count_scenarios(instance_array_cases(base_seed))?,
         ScenarioSet::GatePrimitives => emission_count_scenarios(gate_primitive_cases(base_seed))?,
@@ -5064,6 +5089,96 @@ fn preprocessor_cases(seed: u64) -> [EmissionCountCase<PreprocessorCounts>; 3] {
             },
         },
     ]
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+struct ParameterPackageCounts {
+    parameter_types: BTreeMap<String, usize>,
+    unbased_selectors: BTreeMap<String, usize>,
+    power_width_packages: usize,
+    qualified_power_widths: usize,
+}
+
+fn parameter_package_cases(seed: u64) -> Vec<EmissionCountCase<ParameterPackageCounts>> {
+    let parameter_cases = [
+        (
+            "int_width_parameter",
+            WidthParameterType::Int,
+            "int",
+            0,
+            "'1",
+        ),
+        (
+            "untyped_width_parameter",
+            WidthParameterType::Untyped,
+            "untyped",
+            1,
+            "'1",
+        ),
+        (
+            "logic_width_parameter",
+            WidthParameterType::Logic,
+            "logic",
+            2,
+            "'0",
+        ),
+    ];
+    let mut cases: Vec<_> = parameter_cases
+        .into_iter()
+        .map(
+            |(name, width_parameter_type, label, offset, selector)| EmissionCountCase {
+                name,
+                description: "Width parameter declaration with an unbased generate-if selector",
+                config: Config {
+                    seed: seed.wrapping_add(offset),
+                    min_width: 2,
+                    max_width: 8,
+                    max_depth: 2,
+                    flop_prob: 0.0,
+                    width_parameterization_prob: 1.0,
+                    width_parameter_type,
+                    non_ansi_ports: width_parameter_type == WidthParameterType::Logic,
+                    output_generate_form: OutputGenerateForm::If,
+                    unbased_output_select: true,
+                    ..Config::default()
+                },
+                counts: ParameterPackageCounts {
+                    parameter_types: BTreeMap::from([(label.to_owned(), 1)]),
+                    unbased_selectors: BTreeMap::from([(selector.to_owned(), 1)]),
+                    ..ParameterPackageCounts::default()
+                },
+            },
+        )
+        .collect();
+    cases.push(EmissionCountCase {
+        name: "packaged_power_widths",
+        description:
+            "Qualified table widths with compilation directives and a generate-case selector",
+        config: Config {
+            seed,
+            min_inputs: 2,
+            max_inputs: 2,
+            min_outputs: 2,
+            max_outputs: 2,
+            min_width: 4,
+            max_width: 4,
+            max_depth: 4,
+            flop_prob: 0.0,
+            guarded_arithmetic_prob: 1.0,
+            package_power_widths: true,
+            module_compilation_directives: true,
+            output_generate_form: OutputGenerateForm::Case,
+            unbased_output_select: true,
+            ..Config::default()
+        },
+        counts: ParameterPackageCounts {
+            unbased_selectors: BTreeMap::from([("'1".to_owned(), 1)]),
+            power_width_packages: 1,
+            qualified_power_widths: 2,
+            ..ParameterPackageCounts::default()
+        },
+    });
+    cases
 }
 
 fn instance_array_cases(seed: u64) -> [EmissionCountCase; 4] {
@@ -12160,6 +12275,79 @@ impl EmissionCounts for PreprocessorCounts {
     }
 }
 
+impl EmissionCounts for ParameterPackageCounts {
+    fn add_metrics(&mut self, metrics: &Metrics) {
+        for (kind, count) in &metrics.width_parameter_declarations_by_type {
+            *self.parameter_types.entry(kind.clone()).or_default() += count;
+        }
+        for (literal, count) in &metrics.unbased_output_select_literals {
+            *self.unbased_selectors.entry(literal.clone()).or_default() += count;
+        }
+        self.power_width_packages += metrics.num_emitted_power_width_packages;
+        self.qualified_power_widths += metrics.num_emitted_package_power_width_references;
+    }
+
+    fn add_source(&mut self, source: &str) {
+        let mut current_package = None;
+        let mut declared_widths = BTreeSet::new();
+        for line in source.lines() {
+            let tokens: Vec<_> = line.split_whitespace().collect();
+            match tokens.as_slice() {
+                ["parameter", "int", _, "=", width] if width.parse::<u32>().is_ok() => {
+                    *self.parameter_types.entry("int".to_owned()).or_default() += 1;
+                }
+                ["parameter", _, "=", width] if width.parse::<u32>().is_ok() => {
+                    *self
+                        .parameter_types
+                        .entry("untyped".to_owned())
+                        .or_default() += 1;
+                }
+                ["parameter", "logic", "signed", "[31:0]", _, "=", width]
+                    if width.parse::<u32>().is_ok() =>
+                {
+                    *self.parameter_types.entry("logic".to_owned()).or_default() += 1;
+                }
+                ["localparam", "logic", "ANVIL_OUTPUT_SELECT", "=", literal @ ("'0;" | "'1;")] => {
+                    *self
+                        .unbased_selectors
+                        .entry(literal.trim_end_matches(';').to_owned())
+                        .or_default() += 1;
+                }
+                ["package", name] => {
+                    current_package = name.strip_suffix(';');
+                    self.power_width_packages += usize::from(current_package.is_some());
+                }
+                ["endpackage"] => current_package = None,
+                ["localparam", "int", name, "=", value] => {
+                    if let (Some(package), Some(width)) =
+                        (current_package, name.strip_prefix("WIDTH_"))
+                    {
+                        if value.strip_suffix(';') == Some(width) && width.parse::<u32>().is_ok() {
+                            declared_widths.insert((package, *name));
+                        }
+                    }
+                }
+                ["localparam", "int", entries, "=", "1", "<<", reference] => {
+                    let width = entries
+                        .strip_prefix("__anvil_power_")
+                        .and_then(|name| name.strip_suffix("_entries"));
+                    let qualified = reference
+                        .strip_suffix(';')
+                        .and_then(|item| item.split_once("::"));
+                    if let (Some(width), Some((package, name))) = (width, qualified) {
+                        if name.strip_prefix("WIDTH_") == Some(width)
+                            && declared_widths.contains(&(package, name))
+                        {
+                            self.qualified_power_widths += 1;
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
 fn preprocessor_gaps(seed: u64, reports: &[ScenarioReport], out_dir: &Path) -> Vec<String> {
     let cases = preprocessor_cases(seed);
     let mut gaps = emitted_source_count_gaps(&cases, reports, out_dir);
@@ -12359,6 +12547,7 @@ fn compute_coverage_gaps(
             | ScenarioSet::DataTypes
             | ScenarioSet::SystemFunctions
             | ScenarioSet::Preprocessor
+            | ScenarioSet::ParameterPackage
     ) {
         // These corpora check specific elaboration shapes in scenario reports.
         return gaps;
@@ -12802,6 +12991,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::DataTypes
         | ScenarioSet::SystemFunctions
         | ScenarioSet::Preprocessor
+        | ScenarioSet::ParameterPackage
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12852,6 +13042,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::DataTypes
         | ScenarioSet::SystemFunctions
         | ScenarioSet::Preprocessor
+        | ScenarioSet::ParameterPackage
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13687,6 +13878,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::DataTypes
         | ScenarioSet::SystemFunctions
         | ScenarioSet::Preprocessor
+        | ScenarioSet::ParameterPackage
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13852,6 +14044,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::DataTypes => "data-types",
         ScenarioSet::SystemFunctions => "system-functions",
         ScenarioSet::Preprocessor => "preprocessor",
+        ScenarioSet::ParameterPackage => "parameter-package",
         ScenarioSet::SvVersionSweep => "sv-version-sweep",
         ScenarioSet::FunctionEmitSweep => "function-emit-sweep",
         ScenarioSet::GenerateLoopSweep => "generate-loop-sweep",
@@ -13893,6 +14086,7 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::DataTypes
         | ScenarioSet::SystemFunctions
         | ScenarioSet::Preprocessor
+        | ScenarioSet::ParameterPackage
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13957,6 +14151,7 @@ mod tests {
             data_types_gate: false,
             system_functions_gate: false,
             preprocessor_gate: false,
+            parameter_package_gate: false,
             memory_forms_gate: false,
             instance_arrays_gate: false,
             gate_primitives_gate: false,
@@ -14391,6 +14586,46 @@ mod tests {
         assert_eq!(changed.module_preambles, 0);
         assert_eq!(changed.module_footers, 1);
         assert_ne!(changed, metrics);
+    }
+
+    #[test]
+    fn parameter_package_gate_detects_a_changed_package_width() {
+        let cli = Cli::try_parse_from(["tool_matrix", "--parameter-package-gate"]).unwrap();
+        assert_eq!(
+            select_scenario_set(&cli).unwrap(),
+            ScenarioSet::ParameterPackage
+        );
+        let cases = parameter_package_cases(0);
+        let plan = derive_run_plan(&cli, cases.len());
+        assert_eq!(plan.total_modules, 4);
+        assert!(plan.fail_on_coverage_gap);
+
+        for case in cases {
+            let module = Generator::new(case.config.clone()).generate_module();
+            anvil::ir::validate::validate(&module).unwrap();
+            let mut metrics = ParameterPackageCounts::default();
+            metrics.add_metrics(&anvil::metrics::compute(&module));
+            assert_eq!(metrics, case.counts, "{}", case.name);
+            let sv = anvil::emit::to_sv_versioned(&module, case.config.sv_version);
+            let mut source = ParameterPackageCounts::default();
+            source.add_source(&sv);
+            assert_eq!(source, metrics, "{}", case.name);
+
+            if case.name == "packaged_power_widths" {
+                let mut changed = ParameterPackageCounts::default();
+                changed.add_source(&sv.replacen(
+                    "localparam int WIDTH_3 = 3;",
+                    "localparam int WIDTH_3 = 1;",
+                    1,
+                ));
+                assert_eq!(changed.power_width_packages, source.power_width_packages);
+                assert_eq!(
+                    changed.qualified_power_widths,
+                    source.qualified_power_widths - 1
+                );
+                assert_ne!(changed, metrics);
+            }
+        }
     }
 
     #[test]

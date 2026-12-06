@@ -946,6 +946,8 @@ interface widths follow the original parameter environment.
 one-bit output selectors.
 `.7j.3` uses package-qualified integer width constants in concrete
 guarded power table entry counts.
+`.7j.4` checks the parameter declarations, selectors and qualified width
+constants through the focused parameter and package gate.
 
 ## Phase 5b — Synthesizable aggregates (done)
 

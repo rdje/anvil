@@ -504,6 +504,26 @@ source before reading its checkpoints. A missing header is regenerated
 from that source.
 [Output assignment includes](knobs.md#output-assignment-includes)
 
+## Parameter and package acceptance
+
+`--parameter-package-gate` generates four ordinary DUTs. Three use `int`,
+untyped, and signed 32-bit `logic` width parameters with unbased
+generate-if selectors. The fourth uses package-qualified power table
+widths and an unbased generate-case selector. Its package shares the
+module's time scale.
+
+<!-- book-test: skip — requires installed Verilator, Yosys and Icarus -->
+```bash
+cargo run --release --bin tool_matrix -- --parameter-package-gate --base-seed 0 --out .cache/scratch/parameter-package-gate
+```
+
+At base seed zero, the gate requires three parameter declarations, four
+unbased selectors, and two qualified width references in one package.
+It checks each referenced integer width against the declaration. All four
+DUTs must pass Verilator, both Yosys plans, and Icarus without warnings.
+The report records `parameter_package_gate: true` and any mismatches in
+`coverage_gaps`. A mismatch makes the command exit nonzero.
+
 ## Bitwise gate primitives
 
 Use `--gate-primitives` or set `"gate_primitives": true` to render

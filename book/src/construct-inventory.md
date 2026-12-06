@@ -202,6 +202,10 @@ exponent at that table width.
 uses the corresponding `package_name::WIDTH_n` constant.
 [Package-qualified power widths](knobs.md#package-qualified-power-widths)
 
+The [parameter and package gate](synthesizability.md#parameter-and-package-acceptance)
+checks the three width parameter types, both unbased selector values, and
+the integer constants behind the qualified references.
+
 [Output width query example](knobs.md#elaboration-time-output-widths)
 
 ## Combinational bit queries

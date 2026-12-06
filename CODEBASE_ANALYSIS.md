@@ -2961,6 +2961,9 @@ In code (constructors / generator):
 - Concrete guarded power tables can size their entry counts with a
   qualified integer constant. The package stays in the module's source
   chunk, and module metrics reuse the table width set.
+- `tool_matrix --parameter-package-gate` compares the actual parameter
+  declarations, selector literals and declared package widths
+  with recorded metrics, then requires all four acceptance columns.
 - The single-level and nested replication emitters can declare genvars
   in the loop headers. Both spellings use the same bounds and indexing.
 - The DUT emitter uses one region wrapper for replication loops and

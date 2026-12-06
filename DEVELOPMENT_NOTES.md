@@ -28644,3 +28644,8 @@ Verilator flagged a missing time scale when the package preceded the
 module's preamble. The package now follows the time-scale directive and
 precedes the cell and logical line directives. Both design units share
 the time scale while the module keeps its own logical starting line.
+
+The parameter and package gate compares source counts with the existing
+emission metrics. Its package check pairs qualified references with
+integer declarations whose values match the table widths. Changing the
+integer literal breaks the count even when the package still compiles.

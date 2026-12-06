@@ -1166,12 +1166,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7i.5 — gate preprocessor forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7j`
-  Status: `active`
+  Status: `done`
   Goal: `Parameter and package forms in the DUT lane.`
   Acceptance: `localparam int, package, package-qualified references, untyped and logic parameters, and unbased '0 and '1, which the lanes already write.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7j.1`, `CAPABILITY-BREADTH-EXPANSION.7j.2`, `CAPABILITY-BREADTH-EXPANSION.7j.3`, `CAPABILITY-BREADTH-EXPANSION.7j.4`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. The parameter and package gate closes the family with the three width parameter types, both unbased output selector values and sourced integer width constants behind qualified references. All four acceptance columns agree in the exact book replay. Child leaves record specialization, four-state behavior and split/grouped package placement. Full feature-set verification is tracked in .8.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7j.4 — gate parameter and package forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7j.1`
   Status: `done`
@@ -1195,11 +1195,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7j.3 — package guarded power widths`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7j.4`
-  Status: `pending`
+  Status: `done`
   Goal: `Gate the retained DUT parameter and package forms.`
   Acceptance: `Verify actual source, retained counts, tool acceptance, a negative control and a book replay.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. The exact mdBook command at base seed zero reports parameter_package_gate with no coverage gaps. Four physical artifacts and their metrics agree on one int, one untyped and one logic parameter, one unbased zero and three unbased one selectors, one package and two qualified width references to matching localparam int declarations. All 16 Verilator, Yosys and Icarus operations pass without warnings. Changing WIDTH_3 in the focused source test removes one matched reference while retaining the package count. The serialized flag and expected artifact counts pass their focused tests. Both tool-skip flags are refused. Base seed 1 passes all 16 tool operations and fails the gate with two retention gaps for a changed selector and a missing qualified width.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7j.4 — gate parameter and package forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7k`
   Status: `pending`
@@ -1330,7 +1330,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 10.1 | `CAPABILITY-BREADTH-EXPANSION.7j.1` | `done` | All three declaration types preserve generated specialization and port parsing. |
 | 10.2 | `CAPABILITY-BREADTH-EXPANSION.7j.2` | `done` | Scalar fill literals preserve the selected output arm. |
 | 10.3 | `CAPABILITY-BREADTH-EXPANSION.7j.3` | `done` | Qualified constants size concrete power tables in flat, split and grouped output. |
-| 10.4 | `CAPABILITY-BREADTH-EXPANSION.7j.4` | `pending` | Gate retained DUT parameter and package forms. |
+| 10.4 | `CAPABILITY-BREADTH-EXPANSION.7j.4` | `done` | The counted parameter and package forms pass all four tool columns. |
 | 11 | `CAPABILITY-BREADTH-EXPANSION.7k` | `pending` | Needs the per-tool plan. |
 | 12 | `CAPABILITY-BREADTH-EXPANSION.7l` | `pending` | Lowest value. |
 | 12.1 | `CAPABILITY-BREADTH-EXPANSION.8` | `deferred` | Verify the agreed feature set after implementation. |
@@ -1525,6 +1525,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7j.4` | Exact mdBook replay, independent source census, altered package width, shifted seed and required-tool controls. | 16 clean tool operations on the documented seed. A changed width removes a matched reference. Base seed 1 fails with two retention gaps despite clean tool acceptance. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7j.3` | CLI/config/MCP parity, token census, split/grouped package placement, time-scale composition, package-width mutation and four-state simulation. | Four packages, eight qualified references, 20 clean tool operations and 131,072 matched vectors. The changed width alters a simulated output. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7j.2` | Exact CLI/config/MCP parity, token census, split/grouped comparison, four-state simulation and inverted selector control. | Seven selectors, 28 clean tool operations and 137,216 paired vectors. Flipping the selector changes a simulated output. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7j.1` | CLI/config/MCP parity, type census, specialization and truncation checks, differential simulation, and exact mdBook replay. | Eight declarations, 28 clean tool operations, 2,304 paired four-state vectors and 576 unmasked differential tokens. |
@@ -1648,6 +1649,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7j.4` | `CAPABILITY-BREADTH-EXPANSION.7j.4 — gate parameter and package forms` | Checks parameter types, selector literals and concrete package width bindings. |
 | `CAPABILITY-BREADTH-EXPANSION.7j.3` | `CAPABILITY-BREADTH-EXPANSION.7j.3 — package guarded power widths` | Uses per-module integer width constants in guarded power table entry counts. |
 | `CAPABILITY-BREADTH-EXPANSION.7j.2` | `CAPABILITY-BREADTH-EXPANSION.7j.2 — emit unbased output selectors` | Both fill literals preserve the scalar selector in generated if and case output regions. |
 | `CAPABILITY-BREADTH-EXPANSION.7j.1` | `CAPABILITY-BREADTH-EXPANSION.7j.1 — emit width parameter types` | Adds untyped and signed 32-bit logic alternatives to existing int width parameters. |

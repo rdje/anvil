@@ -1365,6 +1365,7 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
 - `--data-types-gate` checks declarations.
 - `--system-functions-gate` checks function calls.
 - `--preprocessor-gate` checks directives, includes, macros, and attributes.
+- `--parameter-package-gate` checks width parameters, unbased selectors, and package constants.
 - `--memory-forms-gate` checks memory forms and inferred ports per strategy.
 - `--instance-arrays-gate` checks clocked, recursive and specialized arrays.
 - `--gate-primitives-gate` checks scalar and vector primitives.
