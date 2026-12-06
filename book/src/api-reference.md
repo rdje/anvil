@@ -48,8 +48,8 @@ Stdio and HTTP share the tool, resource and prompt dispatcher.
 HTTP also checks access, routing headers and response status.
 
 - **stdio** (default) — newline-delimited JSON-RPC on stdin/stdout. One JSON
-  object per line in, one per line out. This is the transport Claude Code and
-  Cursor register.
+  object per line in, one per line out. Local hosts launch the server with
+  this transport. [MCP host requirements](agent-mcp.md#mcp-host-requirements)
 
   <!-- book-test: skip — starts the long-lived anvil-mcp stdio server, not the generator CLI -->
   ```bash

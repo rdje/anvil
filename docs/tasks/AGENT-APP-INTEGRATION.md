@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Agent surface / distribution`
 - Created: `2026-11-06`
-- Last updated: `2026-11-06`
+- Last updated: `2026-12-06`
 - Owner: repo-local workflow (owner proposal 2026-11-06)
 
 ## Goal
@@ -15,11 +15,9 @@ The owner proposed integrating ANVIL through the plugin systems of ChatGPT, Clau
 
 **Two different products sit inside that sentence.** A *local* integration runs ANVIL and Verilator, Yosys and Icarus on the user's machine: the host launches a stdio server and the tools are already there. A *remote* one needs a public HTTPS service, which means running EDA tools on someone's input, in a sandbox, at someone's cost. The first is cheap and most of the value. The second is what ChatGPT's directory path requires.
 
-**What primary sources say, read `2026-11-06`** (`.0` owns keeping this right):
-
-- *OpenAI:* remote servers need a stable public HTTPS endpoint, and local servers are outside this submission path. Listing needs website, support, privacy and terms URLs, a domain challenge, five positive and three negative test cases, a demo video, and individual or business verification. The portal supports no authentication or OAuth, and has no API-key flow.
-- *Anthropic:* anyone on a paid plan can submit, and two kinds are listed. A *connector* is a remote HTTPS server: every tool needs a title and a read-only or destructive hint, OAuth 2.0 is for authenticated services and none is needed for public data, and it is listed as Community by default after an automated scan. A *plugin bundle* comes from a public GitHub repository and a person reviews a new listing. Desktop extension (MCPB) listings are deprecated, so a local server reaches the directory inside a plugin, and a local connector needs a privacy policy. A plugin can also be shared without any listing through one's own Claude Code marketplace.
-- *Kimi:* the `MoonshotAI/kimi-cli` repository is archived in favour of Kimi Code CLI. Its README documents MCP servers over stdio or HTTP with OAuth, through a `kimi mcp` command or an `mcpServers` config file. I have not read the newer CLI's own docs, so `.0` confirms this still holds. **Whether the Kimi app itself has a third-party plugin path is unknown**: nothing I could find says either way.
+The dated [MCP host requirements](../../book/src/agent-mcp.md#mcp-host-requirements)
+in the mdBook own the current transport, authentication, installation and review
+details. The local installation trials use that matrix to select their setup.
 
 ## Non-Goals
 
@@ -40,14 +38,14 @@ The owner proposed integrating ANVIL through the plugin systems of ChatGPT, Clau
   Children: `AGENT-APP-INTEGRATION.0`, `AGENT-APP-INTEGRATION.1`, `AGENT-APP-INTEGRATION.2`, `AGENT-APP-INTEGRATION.3`, `AGENT-APP-INTEGRATION.4`, `AGENT-APP-INTEGRATION.5`, `AGENT-APP-INTEGRATION.6`, `AGENT-APP-INTEGRATION.7`
 
 - ID: `AGENT-APP-INTEGRATION.0`
-  Status: `pending`
+  Status: `done`
   Goal: `A dated requirement matrix per host, from primary sources only.`
   Acceptance: `For ChatGPT and Codex, Claude Code, Claude apps, Kimi Code CLI, the Kimi app, and any other host found: transports, authentication, required tool metadata, local versus remote, how a user installs, review and legal requirements. Cite the page and the date read. Third-party blogs do not count. Name what could not be established, and resolve the Kimi app question by reading Moonshot pages or say it is unanswered. Host rules move, so record how the matrix is re-read.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Read current vendor sources and updated the book matrix. OpenAI documents direct stdio registration in ChatGPT Desktop and a partner-allowlisted desktop-only directory route. Moonshot documents MCP plugins in Kimi web and a personal plugin builder in Kimi Work. The Kimi Code CLI and desktop use the active project and user mcp.json contract. Anthropic documents a separate Claude Desktop extension submission form. Cursor's November 30 announcement and its redirected MCP documentation establish the Grok Build name and retained .cursor configuration path. This desktop has Codex CLI 0.174.0, Claude Code 2.1.335 and Kimi Code CLI 2.8.1. The next slice owns actual ANVIL installation trials. The pinned mdBook built and tested.`
+  Commit: `AGENT-APP-INTEGRATION.0 — verify MCP host requirements`
 
 - ID: `AGENT-APP-INTEGRATION.1`
-  Status: `pending`
+  Status: `active`
   Goal: `Local integration first: a package a user installs and uses.`
   Acceptance: `Package anvil-mcp for local stdio hosts: a Claude Code plugin through an unlisted marketplace first, the plugin bundle form the Claude directory now takes, and a config snippet for Kimi Code CLI. Report clearly when a downstream tool is absent rather than failing obscurely. Prove each by running it in the real host on a clean setup, recording what was done, not just by validating the manifest.`
   Verification: `pending`
@@ -99,8 +97,8 @@ The owner proposed integrating ANVIL through the plugin systems of ChatGPT, Clau
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `AGENT-APP-INTEGRATION.0` | `pending` | Everything below depends on it, and these rules change quickly. |
-| 2 | `AGENT-APP-INTEGRATION.1` | `pending` | Cheapest path, most of the value, and no hosting. |
+| 1 | `AGENT-APP-INTEGRATION.0` | `done` | The dated mdBook matrix has current primary sources and explicit gaps. |
+| 2 | `AGENT-APP-INTEGRATION.1` | `active` | Prove local packaging and installation in the current clients. |
 | 3 | `AGENT-APP-INTEGRATION.2` | `pending` | A plugin is only as good as its install. |
 | 4 | `AGENT-APP-INTEGRATION.3` | `pending` | A design question to settle before any code. |
 | 5 | `AGENT-APP-INTEGRATION.4` | `pending` | Needs `.3` and the MCP-side leaves. |
@@ -110,11 +108,12 @@ The owner proposed integrating ANVIL through the plugin systems of ChatGPT, Clau
 
 ## Decisions
 
-- `2026-11-06`: **Local before remote.** Recommended because the EDA tools already live on the user's machine. Remote is still tracked in full, because ChatGPT's directory path needs it.
+- `2026-11-06`: **Local before remote.** The EDA tools already live on the user's machine.
+- `2026-12-06`: Direct local MCP registration in ChatGPT Desktop expands the available installation routes. Review through the public directories remains a separate owner decision.
 
 ## Open Questions
 
-- Does the Kimi app have a third-party plugin path? Unanswered on `2026-11-06`; `.0` resolves it.
+- Which Kimi web and mobile accounts can install a given personal plugin, and where does its MCP server execute? The vendor documents support by surface and leaves those details for an installation trial. The local Kimi Code CLI path is independently documented.
 - Should ANVIL be offered as a public service at all? That is a question of cost, liability and identity for the owner. `.3` prepares the decision.
 
 ## Blockers
@@ -125,11 +124,13 @@ The owner proposed integrating ANVIL through the plugin systems of ChatGPT, Clau
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `AGENT-APP-INTEGRATION.0` | Vendor setup and publication sources, installed client versions and pinned mdBook. | The host matrix distinguishes direct registration, personal plugins and public review. Kimi web MCP plugins and ChatGPT Desktop local setup are documented. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `AGENT-APP-INTEGRATION.0` | `AGENT-APP-INTEGRATION.0 — verify MCP host requirements` | Owns the sourced integration matrix in the mdBook. |
 
 ## Changelog
 

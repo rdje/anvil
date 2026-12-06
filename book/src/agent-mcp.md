@@ -29,7 +29,7 @@ never use these features, nothing changes.
 | Surface | What it is | Use it when |
 | --- | --- | --- |
 | `anvil --introspect` | A one-shot CLI flag that prints a structured JSON **introspection document** instead of SystemVerilog. | You want construction-truth for one `(seed, knobs)` from a script. |
-| `anvil-mcp` | A separate binary: a small [MCP][mcp] server (JSON-RPC over **stdio** by default, or **HTTP** with `--http`) exposing tools, resources, and workflow prompts. | You want an AI agent (Claude Code, Cursor, …) to drive the loop. |
+| `anvil-mcp` | A separate binary: a small [MCP][mcp] server (JSON-RPC over **stdio** by default, or **HTTP** with `--http`) exposing tools, resources, and workflow prompts. | You want an AI agent (Claude Code, Codex, Grok Build, …) to drive the loop. |
 
 Both read the **same facts** ANVIL already records — metrics, the effective
 config, coverage. Neither computes anything new. (The full field-by-field
@@ -115,7 +115,7 @@ before.
 ## `anvil-mcp`: the MCP server
 
 `anvil-mcp` is a separate binary that speaks newline-delimited JSON-RPC 2.0 on
-stdio — the transport Claude Code and Cursor use. Build it and run it:
+stdio. Build it and run it:
 
 <!-- book-test: skip — builds/runs the separate anvil-mcp binary (a long-lived stdio server), not the generator CLI -->
 ```bash
@@ -134,12 +134,43 @@ claude mcp add anvil -- /path/to/anvil/target/release/anvil-mcp
 Once connected, the agent sees three kinds of capability: **tools** (actions),
 **resources** (read-only data), and **prompts** (packaged workflows).
 
+### MCP host requirements
+
+Primary sources checked on **2026-12-06**. The project starts with local
+registration and installation tests. Directory publication is tracked
+separately and requires the project owner's approval.
+
+| Host | Connection and setup | Credentials and tool discovery |
+| --- | --- | --- |
+| ChatGPT Desktop | In **Settings → MCP servers**, add a local STDIO command or a Streamable HTTP URL. Select a local thread to use a local server. | HTTP supports bearer credentials and OAuth. Check the workspace's MCP controls and `/mcp` availability. [ChatGPT and Codex setup](https://learn.chatgpt.com/docs/extend/mcp) |
+| ChatGPT web and hosted Work | Connect a Streamable HTTP endpoint from Plugins. Secure MCP Tunnel supports private development connections to a local stdio or HTTP server. A published remote MCP plugin needs a public HTTPS endpoint. | Set up the endpoint's advertised authentication and review the tools shown in the plugin. Verify local and cloud executor access separately. [Connect and test](https://developers.openai.com/plugins/deploy/connect-chatgpt) [Local and cloud setup](https://learn.chatgpt.com/docs/extend/mcp) |
+| Codex CLI and IDE | Run `codex mcp add` or add an `mcp_servers` table in `config.toml`. A trusted project can use `.codex/config.toml`. A local marketplace can distribute a plugin. | Local stdio launches the configured command. Streamable HTTP supports bearer tokens and OAuth. Project and organization controls apply. Codex defaults tool calls to 60 seconds and supports a per-server `tool_timeout_sec`. [MCP configuration](https://learn.chatgpt.com/docs/extend/mcp) [Plugin packaging](https://developers.openai.com/plugins/build/plugins) |
+| Claude Code | Register the binary with `claude mcp add` or use `.mcp.json`. Plugins can declare MCP servers and install through a private marketplace. Claude Code documents stdio, Streamable HTTP, legacy SSE and WebSocket. | Remote HTTP supports OAuth and configured headers. WebSocket uses headers. Project-scope servers require workspace approval. [MCP setup](https://code.claude.com/docs/en/mcp) [Create a marketplace](https://code.claude.com/docs/en/plugins/create-marketplace) |
+| Claude web, mobile, Desktop and Cowork | Add a custom remote connector through Claude's connector settings. Anthropic's cloud reaches the endpoint. Claude Desktop also installs local `.mcpb` extensions, and a plugin with local MCP can run in Cowork and Claude Code. | Custom remote connectors can use OAuth or configured request headers where the host permits them. Directory rules for authenticated remote connectors require OAuth 2.0. [Remote connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) [Connector settings](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities) [Local and remote surfaces](https://support.claude.com/en/articles/11725091-when-to-use-desktop-and-web-connectors) |
+| Kimi Code CLI and Kimi Code Desktop | Register local stdio, HTTP or legacy SSE in `.kimi-code/mcp.json` or the user `mcp.json`. The CLI also offers `/mcp-config`. The desktop application reads the same configuration. | Remote entries support headers, a bearer token from an environment variable or interactive OAuth. Project stdio requires workspace trust. New sessions load config changes. [CLI MCP](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/mcp) [Desktop settings](https://www.kimi.com/code/docs/en/kimi-code-desktop/settings-and-extensions.html) |
+| Kimi web, mobile and Kimi Work | The web app supports MCP and skills in plugins. Kimi lists plugin use on web, mobile and Work, with availability varying by surface. In Kimi Work, Plugin Builder imports an MCP service or plugin into the Personal catalog. | Some plugins prompt for OAuth. The reviewed web and mobile guides establish plugin use. They leave the execution location of arbitrary stdio entries unspecified. [Plugin overview](https://www.kimi.com/en/help/plugins-and-skills/overview) [Kimi plugin surfaces](https://www.kimi.com/features/plugins) [Create a personal plugin](https://www.kimi.com/en/help/plugins-and-skills/create) |
+| Grok Build (formerly Cursor) | In the Agents Window, set up stdio, Streamable HTTP or SSE through Customize or `.cursor/mcp.json`. The Terminal UI supports its own config and reads the project JSON for compatibility. Hosted agents use their configured servers. | HTTP supports OAuth and configured headers. Team policy controls availability. Local registration and private marketplaces support a rollout within a team. [Product announcement](https://forum.cursor.com/t/cursor-is-now-grok-build/179623) [MCP setup](https://docs.grok.com/build/agents-window/mcp) [Plugins](https://docs.grok.com/build/agents-window/plugins) |
+
+#### Directory review requirements
+
+| Route | Requirements and known limits |
+| --- | --- |
+| OpenAI remote MCP plugin | Submit a plugin ZIP with a verified developer or business identity. The portal verifies the HTTPS domain and scans the actual tool descriptors, schemas and annotations. Unauthenticated and OAuth connections have portal flows. API-key submissions require contacting OpenAI. Prepare publisher site and support information, privacy and terms URLs, five positive and three negative review cases, a walkthrough video and reviewer access when sign-in is required. [Submission](https://developers.openai.com/plugins/deploy/submission) [MCP review](https://developers.openai.com/plugins/deploy/app-review) |
+| OpenAI desktop-only MCP plugin | Directory submission of a local MCP package requires partner allowlisting and the standard publisher verification. The plugin uses an stdio `mcp.json` entry and is installed through the ChatGPT desktop app for local threads. [Desktop-only submissions](https://developers.openai.com/plugins/deploy/desktop-only) |
+| Anthropic directory | Developers on paid plans can submit a remote connector or a GitHub-hosted plugin through the developer portal. Claude Desktop also documents a dedicated extension submission form. The software policy calls for verified contact and support, working examples, testing access where applicable, privacy information for data or remote services, agreed terms and accurate tool titles and annotations, including `readOnlyHint` and `destructiveHint`. [Developer portal](https://claude.com/changelog/claude-directory-submission-portal) [Desktop extensions](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) [Directory policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) |
+| Kimi marketplace | Create and test a personal plugin, submit it from its details page and give a contact email. Moonshot reviews the plugin and its tests. The public instructions leave a detailed publisher checklist and mandatory MCP tool metadata unspecified. [Kimi publication process](https://www.kimi.com/en/help/plugins-and-skills/publish) |
+| Grok Build Marketplace | Public plugins are open source and pass a curated review. Updates are reviewed as well. The vendor leaves a detailed publisher legal checklist unspecified in the reviewed pages. [Marketplace security and review](https://docs.grok.com/build/agents-window/help/security-and-privacy/marketplace-security) |
+
+Before an installation or submission trial, re-read the linked setup and
+review pages for that host. Record the date, the client version, and any
+changed transport, authentication, required metadata or review fields.
+
 ### Transports: stdio (default) and HTTP
 
 `anvil-mcp` speaks the same JSON-RPC protocol over two transports:
 
 - **stdio** (the default) — newline-delimited JSON-RPC on stdin/stdout, the
-  transport Claude Code and Cursor register. Nothing extra to enable.
+  transport local hosts use when they launch the binary.
 - **HTTP** (opt-in, `--http <addr>`) — one JSON-RPC request per HTTP `POST`,
   for agents or scripts that prefer a socket. Current clients use `/mcp`
   and send routing headers to the shared dispatcher.

@@ -2765,7 +2765,7 @@ touched.
 ### `anvil-mcp` (Model Context Protocol server)
 
 `anvil-mcp` is a separate binary speaking newline-delimited JSON-RPC 2.0 over
-stdio — the transport Claude Code and Cursor use:
+stdio:
 
 ```bash
 cargo build --bin anvil-mcp
@@ -2773,6 +2773,9 @@ cargo build --bin anvil-mcp
 # Register it with an agent, e.g. Claude Code:
 claude mcp add anvil -- /path/to/anvil/target/debug/anvil-mcp
 ```
+
+The book lists current setup and directory requirements for the MCP hosts
+in the integration plan. [MCP host requirements](book/src/agent-mcp.md#mcp-host-requirements)
 
 The handshake reports the Cargo package version in `serverInfo.version` and
 the wire protocol in `protocolVersion`. [API versioning](book/src/api-reference.md#versioning--stability)

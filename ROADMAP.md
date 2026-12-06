@@ -1470,6 +1470,10 @@ route or a recorded reason for local operation. Artifact discovery advertises
 the URI templates for cached artifacts. `MCP-COMPLETENESS.9` closed the tree
 after the pinned Rust and mdBook gates and the final live release checks passed.
 
+[`AGENT-APP-INTEGRATION`](docs/tasks/AGENT-APP-INTEGRATION.md) carries the next
+work on host packaging and installation trials. The book records the current
+[MCP host requirements](book/src/agent-mcp.md#mcp-host-requirements).
+
 The seven lanes (north-star-ordered). Lanes 1, 2, and 6 are
 **delivered** (trees closed: lanes 1+2 `2026-06-17`, lane 6
 `2026-06-22`); lanes 3, 4, 5, and 7 have each shipped substantial
