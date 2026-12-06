@@ -25,33 +25,61 @@
 # Re-run verdict at promotion: 10 rows, 0 failed, unchanged from `.cache/`.
 #
 set -uo pipefail
-cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
+
+broken() { printf 'BROKEN %s\n' "$1" >&2; exit 2; }
 
 VICTIM="book/src/faq.md"
-BACKUP=".cache/faq.md.control-backup"
 CHECK="scripts/check_book_link_targets.sh"
 pass=0; fail=0
 
-cleanup() { cp "$BACKUP" "$VICTIM"; }
-trap cleanup EXIT
+# The check looks up tracked chapter paths through Git and reads their contents
+# relative to its own checkout. Use the same index with copies of those files.
+git_dir=$(git rev-parse --absolute-git-dir) || broken "cannot locate repository"
+git_index=$(git rev-parse --path-format=absolute --git-path index) || broken "cannot locate Git index"
+mkdir -p .cache/scratch || broken "cannot create book-link fixture directory"
+fixture=$(mktemp -d "$PWD/.cache/scratch/book-link-control.XXXXXXXX") || broken "cannot create book-link fixture"
+trap 'rm -rf -- "$fixture"' EXIT
 
-cp "$VICTIM" "$BACKUP"
+git ls-files -z -- book/src > "$fixture/paths" || broken "cannot list tracked book files"
+while IFS= read -r -d '' path; do
+  mkdir -p "$fixture/$(dirname -- "$path")" || broken "cannot prepare fixture for $path"
+  cp -- "$path" "$fixture/$path" || broken "cannot copy $path"
+done < "$fixture/paths"
+mkdir -p "$fixture/scripts" || broken "cannot prepare fixture scripts"
+cp -- "$CHECK" "$fixture/$CHECK" || broken "cannot copy book-link check"
+cp -- "$fixture/$VICTIM" "$fixture/faq.baseline" || broken "cannot copy baseline chapter"
+
+export GIT_DIR="$git_dir" GIT_INDEX_FILE="$git_index" GIT_WORK_TREE="$fixture" GIT_OPTIONAL_LOCKS=0
+cd "$fixture" || broken "cannot enter book-link fixture"
+BACKUP="faq.baseline"
+bash "$CHECK" || broken "book-link fixture failed before its first test"
 
 # probe <name> <expect: FIRE|SILENT> <marker-that-must-appear> <text-to-append>
 probe() {
   local name="$1" expect="$2" marker="$3" body="$4"
-  cp "$BACKUP" "$VICTIM"
-  printf '%s\n' "$body" >> "$VICTIM"
+  cp -- "$BACKUP" "$VICTIM" || broken "cannot reset fixture chapter"
+  printf '%s\n' "$body" >> "$VICTIM" || broken "cannot write fixture chapter"
 
   # (3) prove the sabotage landed before reading any verdict.
-  if ! grep -qF "$marker" "$VICTIM"; then
+  if ! grep -qF -- "$marker" "$VICTIM"; then
     printf 'BROKEN  %-42s mutation did NOT land — experiment never ran\n' "$name"
     fail=$((fail+1)); return
   fi
 
   local out rc
   out="$(bash "$CHECK" 2>&1)"; rc=$?
-  local got; if [ "$rc" -ne 0 ]; then got=FIRE; else got=SILENT; fi
+  local got=BROKEN
+  if [ "$rc" -eq 0 ]; then
+    got=SILENT
+  elif [ "$rc" -eq 1 ] && grep -qF "[book-links] FAIL: $VICTIM:" <<< "$out" \
+      && grep -qF -- "$marker" <<< "$out"; then
+    got=FIRE
+  fi
+  if [ "$got" = BROKEN ]; then
+    printf '%s\n' "$out" >&2
+    broken "$name did not produce the expected link diagnostic (exit $rc)"
+  fi
 
   if [ "$got" = "$expect" ]; then
     printf 'ok      %-42s %s (exit %d)\n' "$name" "$got" "$rc"
@@ -77,7 +105,7 @@ probe "missing: dead in-book chapter" FIRE 'does-not-exist-xyz.md' \
 '
 [missing probe](does-not-exist-xyz.md)'
 
-probe "escape: link TEXT WRAPPED across a newline" FIRE 'wrapped escape' \
+probe "escape: link TEXT WRAPPED across a newline" FIRE '../../ROADMAP.md' \
 '
 [a wrapped escape
 probe](../../ROADMAP.md)'
@@ -108,18 +136,19 @@ probe "image is not a link" SILENT 'no-such-image-xyz.png' \
 '
 ![alt text](no-such-image-xyz.png)'
 
-cleanup
+cp -- "$BACKUP" "$VICTIM" || broken "cannot reset fixture for the extractor control"
 echo
 echo "=== count-floor control: a broken extractor must FAIL, not pass ==="
 # Neuter the inline-link regex so it matches nothing, exactly as a bad edit would.
-tmp=".cache/check_floor_probe.sh"
-sed 's/(?<!!)\\\[(?:\[^\\\]\\\\\]|\\\\.)\*\\\]/(?<!!)\\[ZZZ_NEVER_MATCHES/' "$CHECK" > "$tmp"
-if diff -q "$CHECK" "$tmp" >/dev/null; then
+tmp="scripts/check_floor_probe.sh"
+sed 's/(?<!!)\\\[(?:\[^\\\]\\\\\]|\\\\.)\*\\\]/(?<!!)\\[ZZZ_NEVER_MATCHES/' "$CHECK" > "$tmp" \
+  || broken "cannot prepare extractor control"
+if cmp -s "$CHECK" "$tmp"; then
   echo "BROKEN  count-floor probe                    mutation did NOT land"
   fail=$((fail+1))
 else
   out="$(bash "$tmp" 2>&1)"; rc=$?
-  if [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -q "BROKEN EXTRACTOR"; then
+  if [ "$rc" -eq 1 ] && grep -qF "BROKEN EXTRACTOR" <<< "$out"; then
     printf 'ok      %-42s FIRE on the floor, not a vacuous pass (exit %d)\n' "count-floor: extractor neutered" "$rc"
     pass=$((pass+1))
   else
@@ -128,11 +157,10 @@ else
     fail=$((fail+1))
   fi
 fi
-rm -f "$tmp"
 
 echo
-echo "=== baseline restored ==="
-bash "$CHECK" && echo "baseline: clean"
+echo "=== clean fixture check ==="
+bash "$CHECK" || broken "book-link fixture failed its final baseline"
 echo
 echo "passed=$pass failed=$fail"
 [ "$fail" -eq 0 ]

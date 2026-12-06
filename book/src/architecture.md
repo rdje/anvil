@@ -875,6 +875,11 @@ traceback on stderr with the same exit code is `BROKEN`. A timed-out process
 is `UNKNOWN` with exit `124`, and its transcript keeps output produced before
 the deadline.
 
+Run `bash scripts/control_book_link_targets.sh` to check the book's link rules.
+It copies the tracked chapters into a temporary directory under `.cache/scratch/`,
+applies the test links to the copy and checks the clean copy before and after
+the cases. The control creates the scratch directory when needed.
+
 The pass-order control checks the reported reason alongside the exit status.
 A disagreement between the generator lanes and a missing definition both
 return status 2. The control checks the diagnostic for each case. Its

@@ -29056,3 +29056,10 @@ status 1. The traceback marker on stderr distinguishes them in the sweep.
 completion supplies text. Decode those streams before recording a deadline.
 The replication scanner's argumentless check and corpus command now exercise
 the same module-scoped matching rule.
+
+## 2026-12-06 — CONTROL-SURFACE-HEALTH.6a book-link fixtures
+
+The link checker gets its chapter inventory from Git and reads the files
+under its own checkout root. The control reuses that read-only inventory
+and supplies a private copy of the book. Each failing link must produce a
+diagnostic naming that link in the copied FAQ.
