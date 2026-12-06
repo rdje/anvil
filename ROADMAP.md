@@ -1476,6 +1476,8 @@ work on host packaging and installation trials. The book records the current
 [private Claude Code marketplace](book/src/agent-mcp.md#install-from-a-private-claude-code-marketplace),
 [local Kimi Code registration](book/src/agent-mcp.md#set-up-kimi-code),
 and [local Codex registration](book/src/agent-mcp.md#set-up-codex-and-chatgpt-desktop).
+The [installation guide](book/src/getting-started.md#install) covers
+unreleased source builds, tagged packages, and optional validators.
 
 The seven lanes (north-star-ordered). Lanes 1, 2, and 6 are
 **delivered** (trees closed: lanes 1+2 `2026-06-17`, lane 6

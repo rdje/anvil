@@ -28858,3 +28858,14 @@ trial separately exercised live discovery, a tool call and a resource read.
 The app-server trial needed a writable Codex profile before it could
 start an ephemeral thread. It used a fresh child-process profile on the
 repository volume and kept its SQLite state and logs there.
+
+## 2026-12-06 — AGENT-APP-INTEGRATION.2 native installation
+
+The install trial ran the Unix packaging commands extracted from
+`release.yml` so both archive checks exercised the published layout.
+The clean Linux guest booted the existing local kernel and matching
+GNU libc runtime without a network or disk. The Rust Linux target
+library was checksum-verified and used from a project-local sysroot.
+The macOS trial isolated PATH to show what the installed validator
+executables add. An incompatible-option fixture exposed the missing
+MCP diagnostic tracked in `AGENT-APP-INTEGRATION.8`.

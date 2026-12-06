@@ -6,33 +6,99 @@ comes out.
 
 ## Install
 
-`anvil` is a Rust crate. Clone, build, run:
+The source build is the install route before the first tagged release.
+It requires Rust 1.95 or later and the platform's native linker.
+Build the generator and MCP server together.
 
 <!-- book-test: skip — install instructions (placeholder git URL; not a generator example) -->
 ```bash
 git clone <repo-url> anvil
 cd anvil
-cargo build --release
+mkdir -p .cache/scratch/install/tmp
+export CARGO_HOME="$PWD/.cache/cargo"
+export TMPDIR="$PWD/.cache/scratch/install/tmp"
+cargo build --release --locked --bin anvil --bin anvil-mcp
 ```
 
-The binary lands at `target/release/anvil`.
+The executables are `target/release/anvil` and
+`target/release/anvil-mcp`. To use them by name in your current shell,
+run `export PATH="$PWD/target/release:$PATH"` from the checkout.
 
-**Every example in this book uses `cargo run --release -- …`** so it
-works immediately after `git clone`, with zero extra setup — just
-copy, paste, run. Cargo's default run target is `anvil`, so this
-invokes the generator even though the repository also contains the
-auxiliary `tool_matrix` binary (run that one with `cargo run --bin
-tool_matrix -- …`).
+The examples below use `cargo run --release -- …`. Cargo's default
+run target is `anvil`, so the command launches the generator.
+Use `cargo run --bin tool_matrix -- …` for the matrix harness.
 
-> **Optional shorthand.** If you'd rather type `anvil …` than `cargo
-> run --release -- …`, install it once and use the short form
-> everywhere instead:
->
-> <!-- book-test: skip — optional install shorthand; not a generator example -->
-> ```bash
-> cargo install --path .
-> anvil --seed 42 --max-depth 2
-> ```
+### Install a tagged release
+
+Once a release is available, download the matching archive and
+`SHA256SUMS` from the same release. The archive names use the release
+tag and the platform target below. Linux archives use GNU libc.
+[ANVIL releases](https://github.com/rdje/anvil/releases)
+
+| Platform | Target suffix |
+| --- | --- |
+| macOS, Apple silicon | `aarch64-apple-darwin` |
+| macOS, Intel | `x86_64-apple-darwin` |
+| Linux, x86-64 | `x86_64-unknown-linux-gnu` |
+| Linux, ARM64 | `aarch64-unknown-linux-gnu` |
+
+Keep the two downloads together in `.cache/scratch/install/downloads`.
+Set the release tag and target to match your archive, then verify its
+entry and extract it to a fresh directory.
+
+<!-- book-test: skip — verifies and unpacks a platform release archive chosen by the reader -->
+```bash
+cd .cache/scratch/install/downloads
+anvil_release_tag='vX.Y.Z'
+anvil_target='aarch64-apple-darwin'
+anvil_archive="anvil-${anvil_release_tag}-${anvil_target}.tar.gz"
+awk -v archive="$anvil_archive" '$2 == archive { print }' SHA256SUMS |
+  shasum -a 256 -c - &&
+  anvil_bin_dir=$(mktemp -d "$PWD/bin.XXXXXX") &&
+  tar -xzf "$anvil_archive" -C "$anvil_bin_dir" &&
+  export PATH="$anvil_bin_dir:$PATH" &&
+  anvil --version
+```
+
+GNU `sha256sum -c -` can replace `shasum -a 256 -c -` on Linux.
+`anvil-mcp` announces its build version in the MCP initialization response.
+Use the [local agent setup](agent-mcp.md) to connect
+to the extracted executable.
+
+### Install downstream validators
+
+Generation and local MCP discovery work with ANVIL alone. Install the
+validators you plan to invoke and make sure the server can find their
+executables on PATH. The common adapters are Verilator, Yosys and Icarus
+Verilog.
+
+<!-- book-test: skip — installs optional tools through the host's package manager -->
+```bash
+# macOS with Homebrew
+brew install verilator yosys icarus-verilog
+
+# Debian or Ubuntu
+sudo apt install verilator yosys iverilog
+```
+
+[Homebrew Verilator](https://formulae.brew.sh/formula/verilator),
+[Homebrew Yosys](https://formulae.brew.sh/formula/yosys),
+[Homebrew Icarus](https://formulae.brew.sh/formula/icarus-verilog),
+and [Debian packages](https://blends.debian.org/electronics/tasks/fpga-dev.en.html).
+
+For the optional `sv2v` and `slang` adapters, put the `sv2v` and `slang`
+executables from their upstream distributions on the same PATH.
+[sv2v releases](https://github.com/zachjs/sv2v/releases) ·
+[slang installation](https://sv-lang.com/building.html)
+
+Fixed-binary validation passes the adapter's required options to the
+installed version. The macOS installation trial accepted the small
+first-module example below with Verilator 5.054, Yosys 0.68+post
+(`c12172f`), and Icarus 13.0. These are tested versions for that example.
+A running tool that rejects an option returns a failed tool entry with
+its exit code. A tool that cannot start is listed in `tools_not_run`.
+Read [the validation report](api-tools.md#validate) for how to inspect
+the failing command and captured output.
 
 ## Your first module
 

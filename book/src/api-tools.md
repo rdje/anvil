@@ -508,7 +508,9 @@ vetted tools on it; return structured per-tool reports + an overall verdict.
 **Result** — a `ValidateReport`: `run_id`, `lane`, `kind`, `top`, `sandbox`, a
 `tools` array of per-tool `ToolInvocation`s (`tool`, `argv`, `success`,
 `exit_code`, `stdout_log`/`stderr_log`, `error`), the overall `ok`, and a
-`declined` reason if the RAM guard stopped early. Yosys `both` yields two entries.
+`declined` reason if the RAM guard stopped early or no selected tool could run.
+Yosys `both` yields two entries. Check `tools_not_run` for selected adapters
+that did not start or could not read the artifact format.
 
 > **Where the sandbox lands.** ANVIL writes its working data on **your
 > project's own filesystem volume**, never the OS temp directory: it uses
@@ -518,7 +520,9 @@ vetted tools on it; return structured per-tool reports + an overall verdict.
 > current directory). A temp directory would sit on a different volume
 > whenever the project lives on a mounted disk, and is purged behind your
 > back — which is fatal for an artifact you intended to keep. The
-> directory is removed after each run unless you ask to keep it.
+> MCP removes the run directory before returning the reply. The log names
+> describe files produced during the run. To inspect ordinary tool output,
+> read the generated artifact and run the same validator locally.
 >
 > **Why the directory ends in `-p<pid>`.** `run_id` is a *content address*, so
 > two runs of the same `(seed, knobs)` agree on it by design — and would

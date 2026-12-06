@@ -115,7 +115,8 @@ before.
 ## `anvil-mcp`: the MCP server
 
 `anvil-mcp` is a separate binary that speaks newline-delimited JSON-RPC 2.0 on
-stdio. Build it and run it:
+stdio. The [installation guide](getting-started.md#install) covers source
+builds, tagged packages, and optional validators. To build just the server:
 
 <!-- book-test: skip — builds/runs the separate anvil-mcp binary (a long-lived stdio server), not the generator CLI -->
 ```bash

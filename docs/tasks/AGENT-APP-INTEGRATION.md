@@ -35,7 +35,7 @@ details. The local installation trials use that matrix to select their setup.
 - ID: `AGENT-APP-INTEGRATION`
   Status: `active`
   Goal: `let people and agents use ANVIL from inside ChatGPT, Claude, Kimi and similar apps`
-  Children: `AGENT-APP-INTEGRATION.0`, `AGENT-APP-INTEGRATION.1`, `AGENT-APP-INTEGRATION.2`, `AGENT-APP-INTEGRATION.3`, `AGENT-APP-INTEGRATION.4`, `AGENT-APP-INTEGRATION.5`, `AGENT-APP-INTEGRATION.6`, `AGENT-APP-INTEGRATION.7`
+  Children: `AGENT-APP-INTEGRATION.0`, `AGENT-APP-INTEGRATION.1`, `AGENT-APP-INTEGRATION.2`, `AGENT-APP-INTEGRATION.3`, `AGENT-APP-INTEGRATION.4`, `AGENT-APP-INTEGRATION.5`, `AGENT-APP-INTEGRATION.6`, `AGENT-APP-INTEGRATION.7`, `AGENT-APP-INTEGRATION.8`
 
 - ID: `AGENT-APP-INTEGRATION.0`
   Status: `done`
@@ -81,11 +81,11 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `AGENT-APP-INTEGRATION.1.3 — verify local Codex registration`
 
 - ID: `AGENT-APP-INTEGRATION.2`
-  Status: `active`
+  Status: `done`
   Goal: `A clean install story for the server and its tools.`
   Acceptance: `How a user gets the binary and the EDA tools on macOS and Linux, including version requirements and what happens on an unsupported tool version. Builds on CI-PACKAGING-DISTRIBUTION, which ships the release workflow. Test from a clean environment.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Ran the Unix packaging commands from release.yml for macOS arm64 and Linux GNU x86-64. Both checksum-verified archives unpacked anvil, the MCP server and README. In a clean macOS PATH and a networkless Linux x86-64 QEMU guest with Debian GNU libc 2.41, the extracted CLI reported 0.1.0, the MCP server initialized and all five optional adapters were absent. Both platforms produced the same SHA-256 for the 80383-byte default seed-42 DUT and declined a requested missing Verilator without residue. The Linux native binaries were built with Rust 1.95.0 and the locked dependencies. On macOS, installed Verilator 5.054, Yosys 0.68+post c12172f and Icarus 13.0 each accepted the small book DUT. The incompatible-option fixture reported exit code 2 and a transient log filename. Follow-up .8 owns the missing diagnostic. Package manager instructions are sourced, and the trial did not run system package installs or publish a release.`
+  Commit: `AGENT-APP-INTEGRATION.2 — verify native installation`
 
 - ID: `AGENT-APP-INTEGRATION.3`
   Status: `pending`
@@ -122,6 +122,13 @@ details. The local installation trials use that matrix to select their setup.
   Verification: `pending`
   Commit: `pending`
 
+- ID: `AGENT-APP-INTEGRATION.8`
+  Status: `active`
+  Goal: `Make ordinary MCP validation failures actionable after the sandbox is removed.`
+  Acceptance: `Return bounded diagnostic text for a started validator that rejects an option or source. Preserve existing verdict fields, leave no sandbox residue, and cover a harmless adapter fixture that prints a brief stderr diagnostic and exits nonzero. Document where the client can see the diagnostic.`
+  Verification: `Discovered 2026-12-06 in .2. Put a local mock executable named verilator on the test server PATH. Its version probe succeeds and its --lint-only invocation writes an unsupported-option message to stderr and exits 2. The seed-42 MCP validate reply has exit_code=2, error=null and a stderr_log name, while the named sandbox is already gone. run_tool_within records the output as a sandbox file and ValidateOptions defaults to removing the directory when downstream::validate returns. The client can see the failure but loses its explanation. Scheduled before the remote design slice.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -131,7 +138,8 @@ details. The local installation trials use that matrix to select their setup.
 | 2.1 | `AGENT-APP-INTEGRATION.1.1` | `done` | Claude Code installed the private package, launched the bundled binary and called generate. |
 | 2.2 | `AGENT-APP-INTEGRATION.1.2` | `done` | Kimi Code reached the local stdio server and successfully called generate and validate. |
 | 2.3 | `AGENT-APP-INTEGRATION.1.3` | `done` | Codex discovered the app-server tools, generated RTL and read it back by URI. |
-| 3 | `AGENT-APP-INTEGRATION.2` | `active` | Verify the clean installation path for the native server and optional adapters. |
+| 3 | `AGENT-APP-INTEGRATION.2` | `done` | Verified clean native packages and documented optional validator installation. |
+| 3.1 | `AGENT-APP-INTEGRATION.8` | `active` | Show the reason for an ordinary downstream failure before expanding the host surface. |
 | 4 | `AGENT-APP-INTEGRATION.3` | `pending` | A design question to settle before any code. |
 | 5 | `AGENT-APP-INTEGRATION.4` | `pending` | Needs `.3` and the MCP-side leaves. |
 | 6 | `AGENT-APP-INTEGRATION.5` | `pending` | Outward-facing, so the owner decides each one. |
@@ -156,6 +164,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `AGENT-APP-INTEGRATION.2` | macOS arm64 and Linux GNU x86-64 clean archive installs, real macOS validator runs, incompatible-option control, and pinned mdBook. | Both installed servers initialized, and absent Verilator was explicit. The installed CLIs matched seed-42 source by SHA-256. Three real validators accepted the small book DUT. The control exposed the missing diagnostic owned by .8. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.1.3` | Installed Codex CLI configuration query, fresh app-server discovery, ephemeral generation and resource read, pinned mdBook. | 13 tools, five templates and a byte-for-byte match to the seed-42 CLI output. The book gives the desktop setup separately from observed CLI behavior. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.1.2` | Fresh Kimi Code CLI config, loopback model trial with installed and absent Verilator, and pinned mdBook. | Kimi saw all 13 tools and received the expected seed-42 descriptor. Validation reported a successful lint check and, in the isolated PATH trial, named the missing validator. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.1.1` | Marketplace staging, input failures, live Claude Code install, relocation and scripted loopback tool trial. | Version matches the bundled native binary. The relocated installation connected and returned the expected seed-42 artifact. |
@@ -166,6 +175,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `AGENT-APP-INTEGRATION.2` | `AGENT-APP-INTEGRATION.2 — verify native installation` | Records the package checks, version expectations and install steps. |
 | `AGENT-APP-INTEGRATION.1.3` | `AGENT-APP-INTEGRATION.1.3 — verify local Codex registration` | Records the direct Codex route and closes the local host trials. |
 | `AGENT-APP-INTEGRATION.1.2` | `AGENT-APP-INTEGRATION.1.2 — verify local Kimi Code registration` | Adds the authored config and the verified local install instructions. |
 | `AGENT-APP-INTEGRATION.1.1` | `AGENT-APP-INTEGRATION.1.1 — package the Claude Code marketplace` | Adds authored marketplace manifests, a staging recipe and the installed-host proof. |

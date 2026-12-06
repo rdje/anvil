@@ -2764,6 +2764,9 @@ touched.
 
 ### `anvil-mcp` (Model Context Protocol server)
 
+`anvil-mcp` is available from the source build and is included in tagged
+release packages. See [installation and validators](book/src/getting-started.md#install).
+
 `anvil-mcp` is a separate binary speaking newline-delimited JSON-RPC 2.0 over
 stdio:
 
