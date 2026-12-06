@@ -47,6 +47,7 @@ use std::collections::BTreeMap;
 /// (`AGENT-MCP-EXPANSION.4b`). It drives the same [`McpServer::handle_line`]
 /// dispatcher; see the module for the framing/security contract.
 mod http;
+mod result_schema;
 pub use http::{resolve_http_addr, serve_http, HttpPolicy, HTTP_TOKEN_ENV};
 
 /// Default `n_params` for the non-DUT lanes over MCP, matching the
@@ -528,10 +529,20 @@ impl McpServer {
             },
             "additionalProperties": false
         });
+        let pure_annotations = json!({ "readOnlyHint": true, "openWorldHint": false });
+        let controlled_annotations = json!({
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": false,
+            "openWorldHint": true,
+        });
         json!({
             "tools": [
                 {
                     "name": "generate",
+                    "title": "Generate Artifact",
+                    "annotations": pure_annotations,
+                    "outputSchema": result_schema::generate(),
                     "description": "Generate an artifact for (seed, lane, knobs) and cache it; \
                                     returns its content-addressed run_id and resource URIs. \
                                     lane=dut (default) uses config; lane=microdesign/frontend use \
@@ -540,6 +551,9 @@ impl McpServer {
                 },
                 {
                     "name": "introspect",
+                    "title": "Inspect Artifact",
+                    "annotations": pure_annotations,
+                    "outputSchema": result_schema::document("introspection"),
                     "description": "Return the versioned introspection document for \
                                     (seed, lane, knobs): config echo + metrics (dut), or the lane \
                                     manifest resource pointer (microdesign/frontend). Derived from \
@@ -548,11 +562,17 @@ impl McpServer {
                 },
                 {
                     "name": "dump_config",
+                    "title": "Read Effective Configuration",
+                    "annotations": pure_annotations,
+                    "outputSchema": result_schema::config(),
                     "description": "Return the effective Config for (seed, config) after validation.",
                     "inputSchema": knob_schema,
                 },
                 {
                     "name": "validate",
+                    "title": "Validate Artifact",
+                    "annotations": controlled_annotations,
+                    "outputSchema": result_schema::validate(),
                     "description": format!(
                         "Generate the (seed, config) DUT artifact into a sandboxed temp dir \
                          and run the selected vetted downstream tools \
@@ -565,6 +585,9 @@ impl McpServer {
                 },
                 {
                     "name": "minimize",
+                    "title": "Minimize Failing Artifact",
+                    "annotations": controlled_annotations,
+                    "outputSchema": result_schema::minimize(),
                     "description": "Delta-debug a failing (seed, config) to a smaller failing reproducer \
                                     using validate as the failure oracle: shrink size bounds and disable \
                                     optional motifs while a downstream tool still rejects the artifact. \
@@ -575,6 +598,9 @@ impl McpServer {
                 },
                 {
                     "name": "coverage_gaps",
+                    "title": "Read Coverage Gaps",
+                    "annotations": { "readOnlyHint": true, "openWorldHint": true },
+                    "outputSchema": result_schema::coverage_gaps(),
                     "description": "Project the already-computed coverage-gap list from a recorded \
                                     tool_matrix_report.json (inline `report` or `report_path`): returns \
                                     the recorded coverage_gaps array, a gap_count, the dark `saw_*` \
@@ -585,6 +611,9 @@ impl McpServer {
                 },
                 {
                     "name": "analyze",
+                    "title": "Analyze Artifact Structure",
+                    "annotations": pure_annotations,
+                    "outputSchema": result_schema::document("analysis"),
                     "description": "Answer a derived-RELATION query over the DUT (seed, config) IR by \
                                     pure post-hoc graph traversal — relations, not behaviour (no shadow \
                                     simulator). query=output_support (default) returns each target's \
@@ -656,6 +685,9 @@ impl McpServer {
                 },
                 {
                     "name": "coverage",
+                    "title": "Measure Artifact Coverage",
+                    "annotations": pure_annotations,
+                    "outputSchema": result_schema::document("coverage"),
                     "description": "Return the achieved-coverage readout for the DUT (seed, config): the \
                                     per-knob AND per-category empirical fire rates (fires/attempts) from \
                                     the run's construction-time roll telemetry, plus the gate-kind, \
@@ -671,6 +703,9 @@ impl McpServer {
                 },
                 {
                     "name": "hunt",
+                    "title": "Run Seed Sweep",
+                    "annotations": controlled_annotations,
+                    "outputSchema": result_schema::hunt(),
                     "description": "Turnkey downstream bug-hunt: fuzz a deterministic seed sweep over the \
                                     DUT (seed, config) knob profile, run the vetted tools on each artifact, \
                                     detect any reject/warning (and, with diff_sim, a cross-simulator trace \
@@ -684,6 +719,9 @@ impl McpServer {
                 },
                 {
                     "name": "divergence",
+                    "title": "Compare Tool Acceptance",
+                    "annotations": controlled_annotations,
+                    "outputSchema": result_schema::divergence(),
                     "description": "Acceptance-divergence detector: generate the (seed, config) DUT \
                                     artifact, run the selected vetted tools on it, and classify whether \
                                     they DISAGREE on its legality (one accepts while another warns/rejects \
@@ -708,7 +746,7 @@ impl McpServer {
         // dispatched before the knob parse those tools share.
         if name == "coverage_gaps" {
             return match project_coverage_gaps(&args, self.network_client) {
-                Ok(text) => ok(id, tool_text(&text)),
+                Ok(text) => ok(id, tool_json(&text)),
                 Err(e) => ok(id, tool_error(&e)),
             };
         }
@@ -725,7 +763,7 @@ impl McpServer {
             .unwrap_or(introspect::LANE_DUT);
         if name == "generate" {
             return match self.run_generate(lane, &args) {
-                Ok(text) => ok(id, tool_text(&text)),
+                Ok(text) => ok(id, tool_json(&text)),
                 Err(e) => ok(id, tool_error(&e)),
             };
         }
@@ -733,7 +771,7 @@ impl McpServer {
             let seed = args.get("seed").and_then(Value::as_u64).unwrap_or(0);
             return match self.build_and_cache_lane(lane, seed, &args) {
                 Ok((_run_id, doc)) => match serde_json::to_string_pretty(&doc) {
-                    Ok(t) => ok(id, tool_text(&t)),
+                    Ok(t) => ok(id, tool_json(&t)),
                     Err(e) => ok(id, tool_error(&format!("serialize: {e}"))),
                 },
                 Err(e) => ok(id, tool_error(&e)),
@@ -773,31 +811,31 @@ impl McpServer {
             "analyze" => self.run_analyze(id, seed, &cfg, &args),
             "coverage" => self.run_coverage(id, seed, &cfg),
             "dump_config" => match serde_json::to_string_pretty(&cfg) {
-                Ok(text) => ok(id, tool_text(&text)),
+                Ok(text) => ok(id, tool_json(&text)),
                 Err(e) => ok(id, tool_error(&format!("serialize config: {e}"))),
             },
             "introspect" => {
                 let (sv, _kind, _top, doc) = build_artifact(seed, &cfg);
                 self.cache_artifact_with_sv(&doc, || sv);
                 match serde_json::to_string_pretty(&doc) {
-                    Ok(text) => ok(id, tool_text(&text)),
+                    Ok(text) => ok(id, tool_json(&text)),
                     Err(e) => ok(id, tool_error(&format!("serialize document: {e}"))),
                 }
             }
             "validate" => match self.run_validate(seed, &cfg, &args) {
-                Ok(text) => ok(id, tool_text(&text)),
+                Ok(text) => ok(id, tool_json(&text)),
                 Err(e) => ok(id, tool_error(&e)),
             },
             "minimize" => match self.run_minimize(seed, &cfg, &args) {
-                Ok(text) => ok(id, tool_text(&text)),
+                Ok(text) => ok(id, tool_json(&text)),
                 Err(e) => ok(id, tool_error(&e)),
             },
             "hunt" => match self.run_hunt(seed, &cfg, &args) {
-                Ok(text) => ok(id, tool_text(&text)),
+                Ok(text) => ok(id, tool_json(&text)),
                 Err(e) => ok(id, tool_error(&e)),
             },
             "divergence" => match self.run_divergence(seed, &cfg, &args) {
-                Ok(text) => ok(id, tool_text(&text)),
+                Ok(text) => ok(id, tool_json(&text)),
                 Err(e) => ok(id, tool_error(&e)),
             },
             other => ok(id, tool_error(&format!("unknown tool: {other}"))),
@@ -1276,7 +1314,7 @@ impl McpServer {
             art.analyses.insert(query.to_string(), analysis_value);
         }
         match analysis_doc.to_json_pretty() {
-            Ok(text) => ok(id, tool_text(&text)),
+            Ok(text) => ok(id, tool_json(&text)),
             Err(e) => ok(id, tool_error(&format!("serialize analysis: {e}"))),
         }
     }
@@ -1304,7 +1342,7 @@ impl McpServer {
         let coverage_doc = introspect::coverage_document(&doc, readout);
         self.cache_artifact(&doc);
         match coverage_doc.to_json_pretty() {
-            Ok(text) => ok(id, tool_text(&text)),
+            Ok(text) => ok(id, tool_json(&text)),
             Err(e) => ok(id, tool_error(&format!("serialize coverage: {e}"))),
         }
     }
@@ -2222,9 +2260,18 @@ fn err(id: Value, code: i64, message: &str) -> Value {
     json!({ "jsonrpc": "2.0", "id": id, "error": { "code": code, "message": message } })
 }
 
-/// MCP tool success: a single text-content block.
-fn tool_text(text: &str) -> Value {
-    json!({ "content": [ { "type": "text", "text": text } ], "isError": false })
+/// MCP tool success: the canonical JSON text and its structured object.
+fn tool_json(text: &str) -> Value {
+    let data: serde_json::Map<String, Value> = match serde_json::from_str(text) {
+        Ok(data) => data,
+        Err(e) => return tool_error(&format!("tool result is not a JSON object: {e}")),
+    };
+    let mut result = json!({
+        "content": [ { "type": "text", "text": text } ],
+        "isError": false,
+    });
+    result["structuredContent"] = Value::Object(data);
+    result
 }
 
 /// MCP tool failure: text content with `isError: true` (a tool-level error,
@@ -2404,6 +2451,58 @@ mod tests {
                 "divergence"
             ]
         );
+    }
+
+    #[test]
+    fn listed_tools_describe_their_structured_results() {
+        let mut server = McpServer::new();
+        let listed = server.handle(&req(1, "tools/list", json!({}))).unwrap();
+        let tools = listed["result"]["tools"].as_array().unwrap();
+        let cases = [
+            ("generate", json!({ "trace": "low" }), true),
+            ("introspect", json!({ "lane": "frontend" }), true),
+            ("dump_config", json!({}), true),
+            ("validate", json!({ "tools": [] }), false),
+            ("minimize", json!({ "tools": [] }), false),
+            (
+                "coverage_gaps",
+                json!({ "report": { "coverage_gaps": [] } }),
+                true,
+            ),
+            ("analyze", json!({}), true),
+            ("coverage", json!({}), true),
+            ("hunt", json!({ "tools": [], "seeds": 1 }), false),
+            ("divergence", json!({ "tools": [] }), false),
+        ];
+        assert_eq!(tools.len(), cases.len());
+        for (index, (name, args, read_only)) in cases.into_iter().enumerate() {
+            let tool = tools.iter().find(|tool| tool["name"] == name).unwrap();
+            assert!(!tool["title"].as_str().unwrap().trim().is_empty(), "{name}");
+            assert_eq!(tool["annotations"]["readOnlyHint"], read_only, "{name}");
+            if !read_only {
+                assert_eq!(tool["annotations"]["destructiveHint"], false, "{name}");
+            }
+            let schema = &tool["outputSchema"];
+            assert_eq!(schema["type"], "object", "{name}");
+            let required = schema["required"].as_array().unwrap();
+            assert!(!required.is_empty(), "{name}");
+
+            let response = call(&mut server, index as i64 + 2, name, args);
+            let result = &response["result"];
+            assert_eq!(result["isError"], false, "{name}: {response}");
+            let payload = &result["structuredContent"];
+            assert!(payload.is_object(), "{name}");
+            let text: Value = serde_json::from_str(&tool_text_of(&response)).unwrap();
+            assert_eq!(payload, &text, "{name}");
+            for field in required {
+                let field = field.as_str().unwrap();
+                assert!(payload.get(field).is_some(), "{name} missing {field}");
+                assert!(
+                    schema["properties"].get(field).is_some(),
+                    "{name} lacks the schema for {field}"
+                );
+            }
+        }
     }
 
     #[test]
@@ -4220,6 +4319,7 @@ mod tests {
         // Full-config deserialize fails (missing fields) OR validate fails;
         // either way it is a clean tool error, never a panic.
         assert_eq!(resp["result"]["isError"], true);
+        assert!(resp["result"].get("structuredContent").is_none());
     }
 
     #[test]

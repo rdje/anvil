@@ -3101,6 +3101,9 @@ In `ir::validate::validate_design`:
 
 ## Testing surface
 
+- The MCP metadata test invokes each listed tool and compares its
+  structured result with the original text payload and the required
+  fields in `src/mcp/result_schema.rs`.
 - `src/mcp/mod.rs` checks that generation traces are repeatable, limited
   to the current call and 256 KiB of text, and distinct at `high` and
   `debug`. CLI and MCP share `src/generation_trace.rs` for event format

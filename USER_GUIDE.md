@@ -2495,6 +2495,10 @@ The MCP `generate` tool accepts `trace` with the same levels as `--trace`.
 Read `trace.text` in the result and check `trace.truncated` for the
 256 KiB response limit. [Generation trace examples](book/src/api-tools.md#generation-trace)
 
+Successful MCP tools return a JSON object in `structuredContent`. Clients
+that read `content[0].text` can parse the same object there. `tools/list`
+supplies titles, annotations and result schemas. [MCP response examples](book/src/api-reference.md#the-error-model)
+
 ### `anvil hunt` (turnkey CLI bug-hunt)
 
 `anvil hunt` is ANVIL's first subcommand (`BUG-HUNT-ORCHESTRATION`): the whole

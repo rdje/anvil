@@ -113,7 +113,7 @@ A request with no `id` (a *notification*) is accepted but produces no response.
 | --- | --- | --- |
 | `initialize` | (client info; ignored) | `protocolVersion`, `capabilities`, `serverInfo`, `instructions` |
 | `ping` | — | `{}` |
-| `tools/list` | — | `{ "tools": [ { name, description, inputSchema } … ] }` |
+| `tools/list` | — | `{ "tools": [ { name, title, description, inputSchema, outputSchema, annotations } … ] }` |
 | `tools/call` | `{ name, arguments }` | a **tool result** (see [the error model](#the-error-model)) |
 | `resources/list` | — | `{ "resources": [ { uri, name, mimeType } … ] }` |
 | `resources/read` | `{ uri }` | `{ "contents": [ { uri, mimeType, text } ] }` |
@@ -166,14 +166,32 @@ failure in-band so the agent can read the message and react.
 ```
 
 A tool-level error fires for, e.g., a tool name off the fixed allow-list, an
-unknown tool, or a generation/serialization failure. A *successful* tool result
-has the same shape with `isError: false`; its `text` is the (stringified) JSON
-document the tool produced — parse that `text` to get the structured result.
+unknown tool, or a generation/serialization failure. A successful tool
+result sets `isError: false` and returns a JSON object in
+`structuredContent`. The same object is serialized in `content[0].text`.
+Use the advertised `outputSchema` to validate the structured object.
 
 ```json
-{ "jsonrpc": "2.0", "id": 2, "result": {
-    "content": [ { "type": "text", "text": "{\"run_id\":\"345d571d320c98b2\", …}" } ],
-    "isError": false } }
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      { "type": "text", "text": "{\"run_id\":\"345d571d320c98b2\",\"lane\":\"dut\",\"kind\":\"module\",\"top\":\"mod_42_0000\",\"resources\":{\"sv\":\"anvil://artifact/345d571d320c98b2/sv\",\"introspection\":\"anvil://artifact/345d571d320c98b2/introspection\"}}" }
+    ],
+    "structuredContent": {
+      "run_id": "345d571d320c98b2",
+      "lane": "dut",
+      "kind": "module",
+      "top": "mod_42_0000",
+      "resources": {
+        "sv": "anvil://artifact/345d571d320c98b2/sv",
+        "introspection": "anvil://artifact/345d571d320c98b2/introspection"
+      }
+    },
+    "isError": false
+  }
+}
 ```
 
 ## Content-addressing & determinism

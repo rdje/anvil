@@ -45,6 +45,12 @@ generation-event text with its artifact descriptor. The descriptor and
 trace are outside the versioned introspection envelope. See the
 [generation trace contract](../book/src/api-tools.md#generation-trace).
 
+For successful MCP tool calls, `structuredContent` carries the same JSON
+document as the serialized text block. `tools/list` advertises an
+`outputSchema` for that document, including the versioned envelope's
+required keys where applicable.
+[MCP response examples](../book/src/api-reference.md#the-error-model)
+
 ---
 
 ## 2. Design principle — derived, not re-implemented (zero new computed truth)

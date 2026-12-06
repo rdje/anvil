@@ -1,0 +1,142 @@
+//! Stable fields in MCP structured tool results.
+//!
+//! Nested reports and introspection payloads can grow additively. These
+//! schemas describe the envelope and the fields clients route on.
+
+use serde_json::{json, Value};
+
+fn object(properties: Value, optional: &[&str]) -> Value {
+    let required: Vec<_> = properties
+        .as_object()
+        .expect("schema properties must be an object")
+        .keys()
+        .filter(|field| !optional.contains(&field.as_str()))
+        .collect();
+    json!({ "type": "object", "properties": properties, "required": required })
+}
+
+pub(super) fn generate() -> Value {
+    object(
+        json!({
+            "run_id": { "type": "string" },
+            "lane": { "enum": ["dut", "microdesign", "frontend"] },
+            "kind": { "type": "string" },
+            "top": { "type": ["string", "null"] },
+            "grouped_sv_path": { "type": "string" },
+            "resources": object(json!({
+                "sv": { "type": "string" },
+                "introspection": { "type": "string" },
+                "manifest": { "type": "string" },
+                "include_files": { "type": "object", "additionalProperties": { "type": "string" } },
+            }), &["manifest", "include_files"]),
+            "trace": object(json!({
+                "text": { "type": "string" },
+                "truncated": { "type": "boolean" },
+            }), &[]),
+        }),
+        &["grouped_sv_path", "trace"],
+    )
+}
+
+pub(super) fn document(section: &str) -> Value {
+    object(
+        json!({
+            "schema_version": { "type": "string" },
+            "anvil_version": { "type": "string" },
+            "lane": { "type": "string" },
+            "request": { "type": "object" },
+            "artifact": { "type": "object" },
+            "warnings": { "type": "array", "items": { "type": "string" } },
+            (section): { "type": "object" },
+        }),
+        &[],
+    )
+}
+
+pub(super) fn config() -> Value {
+    object(json!({ "seed": { "type": "integer", "minimum": 0 } }), &[])
+}
+
+pub(super) fn coverage_gaps() -> Value {
+    // The projected metadata and gap entries keep whatever types the caller's
+    // recorded report supplies. Only the derived count and flags are typed.
+    object(
+        json!({
+            "scenario_set": {},
+            "scenario_count": {},
+            "total_modules": {},
+            "artifact_kind": {},
+            "yosys_mode": {},
+            "tool_summary": {},
+            "coverage_gaps": { "type": "array" },
+            "gap_count": { "type": "integer", "minimum": 0 },
+            "clean": { "type": "boolean" },
+            "dark_coverage_facts": { "type": "array", "items": { "type": "string" } },
+        }),
+        &[],
+    )
+}
+
+pub(super) fn validate() -> Value {
+    object(
+        json!({
+            "run_id": { "type": "string" },
+            "lane": { "type": "string" },
+            "kind": { "type": "string" },
+            "top": { "type": "string" },
+            "sandbox": { "type": "string" },
+            "tools": { "type": "array", "items": { "type": "object" } },
+            "ok": { "type": "boolean" },
+            "declined": { "type": ["string", "null"] },
+            "tools_not_run": { "type": "array", "items": { "type": "object" } },
+        }),
+        &["tools_not_run"],
+    )
+}
+
+pub(super) fn minimize() -> Value {
+    object(
+        json!({
+            "seed": { "type": "integer", "minimum": 0 },
+            "reproduced_initial": { "type": "boolean" },
+            "minimized_config": config(),
+            "reductions": { "type": "array", "items": { "type": "object" } },
+            "oracle_calls": { "type": "integer", "minimum": 0 },
+            "budget_exhausted": { "type": "boolean" },
+            "declined": { "type": ["string", "null"] },
+            "final_validation": { "anyOf": [validate(), { "type": "null" }] },
+        }),
+        &[],
+    )
+}
+
+pub(super) fn hunt() -> Value {
+    object(
+        json!({
+            "base_seed": { "type": "integer", "minimum": 0 },
+            "seeds": { "type": "integer", "minimum": 1 },
+            "lane": { "type": "string" },
+            "verdicts": { "type": "array", "items": { "type": "object" } },
+            "failures": { "type": "array", "items": { "type": "object" } },
+            "summary": { "type": "object" },
+        }),
+        &[],
+    )
+}
+
+pub(super) fn divergence() -> Value {
+    object(
+        json!({
+            "run_id": { "type": "string" },
+            "lane": { "type": "string" },
+            "kind": { "type": "string" },
+            "top": { "type": "string" },
+            "sandbox": { "type": "string" },
+            "verdicts": { "type": "array", "items": { "type": "object" } },
+            "diverged": { "type": "boolean" },
+            "divergences": { "type": "array", "items": { "type": "object" } },
+            "declined": { "type": "string" },
+        }),
+        &["declined"],
+    )
+}

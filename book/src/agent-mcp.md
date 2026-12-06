@@ -216,6 +216,10 @@ apply on both transports.
 
 ### Tools
 
+`tools/list` supplies display titles, annotations and output schemas. Tool
+results provide `structuredContent` alongside their JSON text block.
+[API response examples](api-reference.md#the-error-model)
+
 ```text
 generate · introspect · analyze · coverage · dump_config · coverage_gaps · validate · minimize · hunt · divergence
 ```

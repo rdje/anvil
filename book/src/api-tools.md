@@ -14,11 +14,19 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | anvil-mcp
   "params": { "name": "<tool>", "arguments": { … } } }
 ```
 
-A successful call returns a JSON-RPC `result` whose `content[0].text` is the
-(stringified) JSON document the tool produced, with `isError: false`; a failed
-call returns `isError: true` with a message (see [the error model](api-reference.md#the-error-model)).
-For readability the examples below show the **parsed** result document, not the
-text-content wrapper.
+A successful call returns the result document in `structuredContent`, with
+`isError: false`. `content[0].text` carries the same document serialized as
+JSON for clients that read text blocks. Tool errors return `isError: true`
+and a text message. The examples below show the result document.
+[Response examples](api-reference.md#the-error-model)
+
+Each `tools/list` entry includes a display title, tool annotations, and the
+`outputSchema` for its `structuredContent`. The schema describes stable
+envelope fields and permits additional fields in versioned payloads. The
+read-only annotation covers tools that return generated artifacts or read
+existing reports. The four controlled tools can create working files and
+audit records, and list `readOnlyHint: false` and `destructiveHint: false`.
+[MCP tool specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#structured-content)
 
 Tools are either **pure** (read-only — no generation side effects, no shell, no
 external tools) or **controlled** (they run real downstream tools through the
@@ -216,8 +224,9 @@ its resource URIs identical.
 
 Return the versioned **introspection document** for `(seed, lane, knobs)` — the
 config echo plus metrics (DUT), or the lane-manifest resource pointer
-(microdesign / frontend). Accepts the generation seed and lane arguments.
-Use [`generate`](#generate) for a trace. Every field is `SCHEMA-DERIVED`.
+(microdesign / frontend). Accepts `seed`, `lane`, and the selected lane's
+`config`/`profile` or `n_params`/`n_children` arguments. Use
+[`generate`](#generate) for a trace. Every field is `SCHEMA-DERIVED`.
 Full envelope: [Introspection & Analysis
 Schemas](api-introspection.md).
 

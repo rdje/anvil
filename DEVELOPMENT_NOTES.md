@@ -28741,3 +28741,12 @@ descriptor and holds no more than 256 KiB of whole events. Keeping it on
 the call result lets clients choose a level without changing artifact
 identity or retaining trace buffers in the artifact cache. The cache
 takes the emitted HDL from the original generation pass.
+
+## 2026-12-06 — MCP-COMPLETENESS.5 tool result contracts
+
+The JSON serializer remains the source for both structured results and
+the existing text blocks. The published output schemas validate the
+stable fields of each result. They allow additive fields in versioned
+reports and preserve the original types of projected matrix metadata.
+The four controlled tools advertise the working-file and audit-record
+side effects through their annotations.

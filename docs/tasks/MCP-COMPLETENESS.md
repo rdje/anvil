@@ -84,16 +84,38 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.4 — expose generation traces through MCP`
 
 - ID: `MCP-COMPLETENESS.5`
-  Status: `active`
+  Status: `done`
   Goal: `Titles, annotations and output schemas on every tool.`
   Acceptance: `0 of 10 tools carry any. Give each a title, readOnlyHint or destructiveHint, and an outputSchema, and add a test that fails when a tool lacks them. Anthropic directory listing requires the title and the hint, and hosts use them for approval prompts, so this helps every client whether or not ANVIL is ever listed.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. All ten live tool definitions now carry titles, annotations and output schemas. The maintained test calls all ten tools and matches the structured result, text JSON and required fields. A separate Draft 2020-12 validator accepted 18 normal release calls, including a bounded trace, a grouped design with an include, three lane documents, and controlled reports with empty tool selections. Required-field mutations failed for every tool and a string in trace.truncated failed validation. The official MCP 2024-11-05 and 2025-11-25 JSON Schemas both accepted the listing and results. Sixteen prior text responses matched byte for byte; the remaining two report values matched after ignoring their per-call scratch paths. An invalid trace kept its tool-error response and the live CLI census matched .4 byte for byte.`
+  Commit: `MCP-COMPLETENESS.5 — describe MCP tool results`
 
 - ID: `MCP-COMPLETENESS.6`
   Status: `pending`
   Goal: `Move to a current MCP protocol revision without breaking existing clients.`
   Acceptance: `The server pins 2024-11-05. Current is 2026-07-28, which removes the initialize handshake and sessions, requires server/discover and resultType, and adds CacheableResult fields. Read each revision between them, tabulate what ANVIL must change, and decide which revisions to support and how negotiation works. Decide with evidence whether to keep the hand-rolled transport or adopt an SDK, measuring dependency and binary cost. Test against the official conformance tooling and at least one real host client. [ADDED 2026-11-06, read from the 2026-07-28 Streamable HTTP page: a notification answers 202 where this transport says 204; clients send MCP-Protocol-Version, Mcp-Method and Mcp-Name, and a server must check them against the body; Accept must list both JSON and event-stream; an unknown method answers 404, and GET answers 405, which this already does.]`
+  Children: `MCP-COMPLETENESS.6.1`, `MCP-COMPLETENESS.6.2`, `MCP-COMPLETENESS.6.3`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.6.1`
+  Status: `active`
+  Goal: `Establish the compatibility contract for the protocol upgrade.`
+  Acceptance: `Read the published protocol revisions and test the current binary at ordinary lifecycle and discovery entry points. Record the supported-revision and SDK decision using measured build and dependency costs. Identify the smallest wire changes and pick the official conformance and host-client checks.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.6.2`
+  Status: `pending`
+  Goal: `Implement the chosen protocol contract on the shipped transports.`
+  Acceptance: `Land the lifecycle, discovery, result-shape and transport changes required by .6.1. Verify the supported legacy calls and the new normal client entry points as each slice lands.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.6.3`
+  Status: `pending`
+  Goal: `Verify the supported protocol revisions with ordinary clients.`
+  Acceptance: `Run the applicable official conformance checks and at least one supported host client against the shipped entry points. Recheck the older client path and record the coverage and limits in the mdBook.`
   Verification: `pending`
   Commit: `pending`
 
@@ -119,8 +141,10 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 1.2 | `MCP-COMPLETENESS.2.2` | `done` | All entries are classified and the independent controls fail as expected. |
 | 2 | `MCP-COMPLETENESS.3` | `deferred` | The 47 batch and matrix entries need `.7` long-call handling. |
 | 3 | `MCP-COMPLETENESS.4` | `done` | The generator returns a bounded trace on demand. |
-| 4 | `MCP-COMPLETENESS.5` | `active` | Advertise tool metadata and verify it against results. |
-| 5 | `MCP-COMPLETENESS.6` | `pending` | Several revisions behind, and hosts move with the specification. |
+| 4 | `MCP-COMPLETENESS.5` | `done` | All ten tools advertise metadata and a verified result schema. |
+| 5.1 | `MCP-COMPLETENESS.6.1` | `active` | Establish the expected behavior at the supported protocol revisions. |
+| 5.2 | `MCP-COMPLETENESS.6.2` | `pending` | Implement the contract recorded in `.6.1`. |
+| 5.3 | `MCP-COMPLETENESS.6.3` | `pending` | Exercise the completed support through official checks and a client host. |
 | 6 | `MCP-COMPLETENESS.7` | `pending` | Gates and sweeps over MCP need it. |
 | 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
 | — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
@@ -143,6 +167,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.5` | Maintained metadata test, release stdio calls, Draft 2020-12 schema validation, both published MCP wire schemas, text comparison and census. | 18 calls across all ten tools validate. Missing required fields and a mistyped trace flag fail. Text and structured payloads agree on every call that succeeded. |
 | `2026-12-06` | `MCP-COMPLETENESS.4` | MCP trace unit test, CLI trace tests, previous and current release binaries, stdio and loopback HTTP calls, live census, pinned lint and book build. | All four trace levels match generator events from CLI. High and debug truncate within 256 KiB on whole-event boundaries. Five requests retain the same artifact resources and repeated traces match. |
 | `2026-12-06` | `MCP-COMPLETENESS.2.2` | Live classification, 13 non-default config round-trips, `--self-test` and output comparisons. | 158 MCP paths, 20 local entries and 49 gaps across 227 entries. Both failure controls respond to the intended change. The surface-only output matches the original census byte for byte. |
 | `2026-12-06` | `MCP-COMPLETENESS.2.1` | Release help, local MCP schema queries, configuration round-trip and malformed help controls. | Three binaries and four help surfaces expose 220 options. The live MCP response has 10 tools and 120 catalog entries. |
@@ -153,6 +178,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.5` | `MCP-COMPLETENESS.5 — describe MCP tool results` | Publishes tool metadata and adds structured results beside the JSON text. |
 | `MCP-COMPLETENESS.4` | `MCP-COMPLETENESS.4 — expose generation traces through MCP` | Shares CLI formatting and bounds the optional request trace. |
 | `MCP-COMPLETENESS.2.2` | `MCP-COMPLETENESS.2.2 — verify CLI entries against MCP` | Connects each live entry to a schema route, local reason or task. |
 | `MCP-COMPLETENESS.2.1` | `MCP-COMPLETENESS.2.1 — collect the live API surface` | Establishes the CLI and MCP inputs for the completeness check. |
