@@ -20,4 +20,7 @@ rows
 
 ## Output
 
-15 rows PASS/FAIL + exit status; sandbox under `.cache/`, rebuilt per run
+The copied checker gets its tracked-file list from a fixture Git command.
+It ignores an invalid document omitted from that list and reports a floor
+error when the list is empty. The private `.cache/scratch/` directory is
+removed on exit. The control reports 16 rows and an exit status.

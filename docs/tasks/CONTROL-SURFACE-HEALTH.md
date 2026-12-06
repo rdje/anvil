@@ -137,9 +137,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.7a — isolate knowledge map fixtures`
 
 - ID: `CONTROL-SURFACE-HEALTH.7b`
-  Status: `pending`
+  Status: `done`
   Goal: `Exercise Markdown table checks with a constructed tracked-file inventory.`
   Acceptance: `Preserve table grammar checks and the tracked-only control without creating a Git repository or staging the constructed document.`
+  Verification: `2026-12-06. Copy the unchanged checker into private scratch. A fixture command supports git ls-files and applies the supplied path patterns to a file manifest. All 16 selected sweep rows passed, including grammar, pinned exceptions, an invalid file outside the manifest and the explicit empty-inventory floor. On paired direct checks, the same malformed document was accepted by omission and reported when listed. The real checker passed over tracked chapters and docs. Git index bytes and mtime held, and the fixture directory was removed. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.7b — isolate Markdown table fixtures`
 
 - ID: `CONTROL-SURFACE-HEALTH.7c`
   Status: `pending`
@@ -163,7 +165,7 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.2` | `done` | The historical mismatch reproduces and the landed extraction repair passes both directions today. |
 | — | `CONTROL-SURFACE-HEALTH.1` | `done` | All 20 rows pass with measured cases and diagnostic checks for G and M. |
 | — | `CONTROL-SURFACE-HEALTH.7a` | `done` | All 15 controls pass using the bundle's filesystem scan. |
-| 5.2 | `CONTROL-SURFACE-HEALTH.7b` | `pending` | The Markdown table control stages its generated document in a fixture repository. |
+| — | `CONTROL-SURFACE-HEALTH.7b` | `done` | All 16 checks pass with a private tracked-file inventory. |
 | 5.3 | `CONTROL-SURFACE-HEALTH.7c` | `pending` | The workflow control stages generated workflow inputs in a fixture repository. |
 | 5.4 | `CONTROL-SURFACE-HEALTH.7d` | `pending` | The commit-wrapper probe initializes and commits fixture payloads. |
 | — | `CONTROL-SURFACE-HEALTH.5` | `blocked` | The full sweep awaits the four fixture repairs in .7. |
@@ -210,6 +212,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.7b` | Selected sweep, paired tracked-file check, live table gate, index comparison and pinned mdBook. | 16/16 with the fixture inventory. Real Git index unchanged. |
 | `2026-12-06` | `.7a` | Direct run, selected sweep, inherited Git and map overrides, live checksum and mtime comparison, and pinned mdBook. | 15/15 with no fixture repository. Git index and 341 live map files stayed intact. |
 | `2026-12-06` | `.1` | Private checkout A/B, exact G and M diagnostics, Bash syntax and pinned mdBook. | 18/20 to 20/20. Both stale premises repaired. The registry was restored byte-for-byte. |
 | `2026-12-06` | `.2` | Replayed the historical parser and M1 against two Git snapshots. Checked the repairing diff, current M1 and enumeration parity. | The missing backlink reproduced at both snapshots. The repaired current view resolves all five links both ways. |
@@ -224,6 +227,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.7b` | `CONTROL-SURFACE-HEALTH.7b — isolate Markdown table fixtures` | Uses a private file inventory and checks both inclusion and omission. |
 | `.7a` | `CONTROL-SURFACE-HEALTH.7a — isolate knowledge map fixtures` | Uses the existing filesystem scanner in a controlled directory. |
 | `.7` | `CONTROL-SURFACE-HEALTH.7 — track repository-safe control fixtures` | Registers the four direct fixture commands that block an unrestricted sweep. |
 | `.1` | `CONTROL-SURFACE-HEALTH.1 — derive the debt control fixtures` | Derives the navigation mismatch and empty-debt cases from current records and makes each diagnostic an assertion. |

@@ -22,41 +22,46 @@
 # row (the spec pads it — nothing is lost), and a blockquoted row (out of scope,
 # stated at the check's head). Each of those would be a plausible false positive.
 #
-# It builds a throwaway git repository under .cache/ — repo-relative, on the
-# repository volume, never the OS temp dir (decision 0031) — copies the real
-# check into it, and runs it there. The check resolves its root from its own
-# location and reads `git ls-files`, so the fixture is the whole tree it sees.
+# It copies the real check into a private directory under `.cache/scratch/`.
+# A local Git stand-in supplies the fixture's tracked-file inventory.
 #
 # EXIT 0 iff every row's observed verdict matched its declared expectation.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CHECK="${ROOT}/scripts/check_markdown_tables.sh"
-SANDBOX="${ROOT}/.cache/control-markdown-tables"
 
 pass=0; fail=0
 say() { printf 'control-md-tables: %s\n' "$1"; }
 
 [ -x "${CHECK}" ] || { say "FAIL: ${CHECK} is missing or not executable"; exit 1; }
 
-rm -rf "${SANDBOX}"
-mkdir -p "${SANDBOX}/scripts"
-cp "${CHECK}" "${SANDBOX}/scripts/check_markdown_tables.sh"
-( cd "${SANDBOX}" && git init -q . && git config user.email c@example.invalid && git config user.name control )
+mkdir -p "${ROOT}/.cache/scratch" || exit 2
+SANDBOX=$(mktemp -d "${ROOT}/.cache/scratch/control-markdown-tables.XXXXXXXX") || exit 2
+trap 'rm -rf -- "$SANDBOX"' EXIT
+mkdir -p "${SANDBOX}/scripts" "${SANDBOX}/bin" || exit 2
+cp "${CHECK}" "${SANDBOX}/scripts/check_markdown_tables.sh" || exit 2
+cp "${ROOT}/scripts/fixture_git_inventory.sh" "${SANDBOX}/bin/git" || exit 2
+chmod +x "${SANDBOX}/bin/git" || exit 2
+
+run_check() (
+  cd "${SANDBOX}" || exit 2
+  PATH="${SANDBOX}/bin:${PATH}" bash scripts/check_markdown_tables.sh
+)
 
 # case <name> <fires|silent> <file-body>
 case_run() {
   local name="$1" expect="$2" body="$3" status
   printf '%s' "${body}" > "${SANDBOX}/case.md"
-  ( cd "${SANDBOX}" && git add case.md >/dev/null 2>&1 )
+  printf 'case.md\n' > "${SANDBOX}/.fixture-tracked"
   # THE PIN IS NEUTRALISED FOR THE FIXTURE, NOT DISABLED. The live check pins the 4
   # short rows that cannot be repaired (two in a `sealed` task file, two in a `done`
   # one); this sandbox has neither, so the fixture's pin is the EMPTY set — 0 rows and
   # the digest of the empty listing. Row `M` below sweeps it back to prove the pin
   # itself can fire.
-  ( cd "${SANDBOX}" && MD_TABLES_SHORT_COUNT=0 \
+  MD_TABLES_SHORT_COUNT=0 \
       MD_TABLES_SHORT_SHA256=01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b \
-      bash scripts/check_markdown_tables.sh >/dev/null 2>&1 )
+      run_check >/dev/null 2>&1
   status=$?
   # A NONZERO EXIT IS NOT AUTOMATICALLY "THE CHECK FIRED", and conflating the two
   # is how this control first reported 4 PASSes it had not earned. The check exits
@@ -70,7 +75,7 @@ case_run() {
     observed="fires"
   elif [ "${status}" -ne 0 ]; then
     say "FAIL  ${name}  (the CHECK IS BROKEN — exit ${status}, not a verdict)"
-    ( cd "${SANDBOX}" && bash scripts/check_markdown_tables.sh 2>&1 >/dev/null | head -3 | sed 's/^/control-md-tables:        /' )
+    run_check 2>&1 >/dev/null | head -3 | sed 's/^/control-md-tables:        /'
     fail=$((fail + 1))
     return
   fi
@@ -161,12 +166,15 @@ case_run 'a paragraph that merely mentions a pipe' silent \
 Use `a | b` in a shell, not in a cell.
 '
 
-# --- anti-vacuity: an EMPTY tree must not read as a clean one --------------
-rm -f "${SANDBOX}/case.md"
-( cd "${SANDBOX}" && git rm -q --cached case.md >/dev/null 2>&1 )
-( cd "${SANDBOX}" && bash scripts/check_markdown_tables.sh >/dev/null 2>&1 )
+# A malformed file on disk stays outside the tracked inventory.
+printf '%s\n' '| orphan | untracked |' > "${SANDBOX}/untracked.md"
+case_run 'an untracked malformed table is ignored' silent "${HDR}"
+
+# An empty inventory must hit the floor even while the files exist on disk.
+: > "${SANDBOX}/.fixture-tracked"
+empty_out=$(run_check 2>&1)
 empty_status=$?
-if [ "${empty_status}" -eq 1 ]; then
+if [ "${empty_status}" -eq 1 ] && grep -qF 'no tracked *.md found' <<< "${empty_out}"; then
   say "PASS  empty tree fails rather than passing vacuously"
   pass=$((pass + 1))
 elif [ "${empty_status}" -eq 0 ]; then
@@ -189,9 +197,9 @@ pin_row() {
 | --- | --- |
 | two |
 ' > "${SANDBOX}/case.md"
-  ( cd "${SANDBOX}" && git add case.md >/dev/null 2>&1 )
-  ( cd "${SANDBOX}" && MD_TABLES_SHORT_COUNT="${count}" MD_TABLES_SHORT_SHA256="${digest}" \
-      bash scripts/check_markdown_tables.sh >/dev/null 2>&1 )
+  printf 'case.md\n' > "${SANDBOX}/.fixture-tracked"
+  MD_TABLES_SHORT_COUNT="${count}" MD_TABLES_SHORT_SHA256="${digest}" \
+      run_check >/dev/null 2>&1
   status=$?
   if [ "${status}" -eq 1 ]; then observed="fires"
   elif [ "${status}" -ne 0 ]; then

@@ -29090,3 +29090,9 @@ derive their cases from current records and require the precise diagnostic.
 The Knowledge Map bundle can scan a directory without a Git root. The
 control limits Git discovery to the fixture and clears inherited output
 settings so the generator uses only its copied facts and local destination.
+
+## 2026-12-06 — CONTROL-SURFACE-HEALTH.7b Markdown fixture inventory
+
+The table check reads the inventory through `git ls-files`. The control
+supplies that command from its private fixture and keeps the checker itself
+unchanged. A malformed document on disk exercises tracked-only selection.

@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `CONTROL-SURFACE-HEALTH`
-- next_action: `CONTROL-SURFACE-HEALTH.7b` — exercise table grammar and tracked-file selection without a fixture Git repository.
+- next_action: `CONTROL-SURFACE-HEALTH.7c` — exercise workflow parsing and tracked-file selection without a fixture Git repository.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.
