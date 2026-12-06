@@ -35,6 +35,7 @@ fixed allow-list, sandboxed + RAM-guarded + audit-logged).
 | Tool | Class | One line |
 | --- | --- | --- |
 | [`generate`](#generate) | pure | build + cache the `(seed, lane, knobs)` artifact, return its `run_id` + resource URIs |
+| [`generate_batch`](#generate_batch) | pure | advance one seeded DUT stream and return each position's resource URIs |
 | [`introspect`](#introspect) | pure | the versioned introspection document for `(seed, lane, knobs)` |
 | [`dump_config`](#dump_config) | pure | the effective `Config` after validation |
 | [`analyze`](#analyze) | pure | a derived-relation query over the DUT IR graph |
@@ -198,11 +199,11 @@ See [Grouped design files](hierarchy.md#grouped-design-files).
 { "name": "generate", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "run_id": "345d571d320c98b2", "lane": "dut", "kind": "module",
+{ "run_id": "494072a81212846d", "lane": "dut", "kind": "module",
   "top": "mod_42_0000",
   "resources": {
-    "sv": "anvil://artifact/345d571d320c98b2/sv",
-    "introspection": "anvil://artifact/345d571d320c98b2/introspection" } }
+    "sv": "anvil://artifact/494072a81212846d/sv",
+    "introspection": "anvil://artifact/494072a81212846d/introspection" } }
 ```
 
 #### Generation trace
@@ -225,6 +226,36 @@ file. The CLI's `--trace-file` writes the full trace to a local destination.
 Tracing is scoped to the call and leaves the artifact, its `run_id`, and
 its resource URIs identical.
 
+### `generate_batch`
+
+Generate between 1 and 8 DUT artifacts from one seeded generator. The sequence
+matches CLI `--count`. Request a larger count to extend the same sequence.
+
+```json
+{ "jsonrpc": "2.0", "id": 3, "method": "tools/call",
+  "params": { "name": "generate_batch", "arguments": { "seed": 42, "count": 2 } } }
+```
+
+| Name | Type | Required | Default |
+| --- | --- | --- | --- |
+| `count` | integer from 1 to 8 | yes | |
+| `seed` | integer ≥ 0 | no | effective config seed |
+| `config` | object | no | defaults |
+| `profile` | string | no | none |
+
+The result contains `seed` and an ordered `artifacts` array. Each entry
+has the DUT [`generate`](#generate) fields and a zero-based `stream_index`.
+Position zero shares the single-artifact `run_id`. Later positions have
+their own addresses, and a larger count preserves the earlier ones. For
+a hierarchical config, each position is a complete design. Its `sv`
+resource contains the combined design in module order.
+
+Read each entry's resource URIs with `resources/read`. The server retains
+the latest completed batch and replaces its resources as a unit. The
+combined SystemVerilog and introspection text for a batch is limited to
+16 MiB. A count or size error leaves the previous batch available. The tool
+uses the generation workload slot and its 120-second request budget.
+
 ### `introspect`
 
 Return the versioned **introspection document** for `(seed, lane, knobs)` — the
@@ -239,11 +270,11 @@ Schemas](api-introspection.md).
 { "name": "introspect", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "schema_version": "1.73", "anvil_version": "0.1.0", "lane": "dut",
+{ "schema_version": "1.74", "anvil_version": "0.1.0", "lane": "dut",
   "request": { "seed": 42, "lane": "dut", "knobs": { "…": "Config" },
-               "run_id": "345d571d320c98b2" },
+               "run_id": "494072a81212846d" },
   "artifact": { "kind": "module", "top": "mod_42_0000",
-                "sv": { "uri": "anvil://artifact/345d571d320c98b2/sv",
+                "sv": { "uri": "anvil://artifact/494072a81212846d/sv",
                         "bytes": 80383 } },
   "introspection": { "module_metrics": { "…": "Metrics" },
                      "coverage_readout": { "…": "achieved coverage readout" } },
@@ -307,7 +338,7 @@ forward complement to `longest_path` and the path-witness for `node_reach`). Omi
   "arguments": { "seed": 7, "query": "output_support", "target": "o_0" } }
 ```
 ```json
-{ "schema_version": "1.73", "lane": "dut", "request": { "seed": 7, "run_id": "…" },
+{ "schema_version": "1.74", "lane": "dut", "request": { "seed": 7, "run_id": "…" },
   "analysis": { "query": "output_support",
     "results": [ { "target": "o_0", "support_inputs": ["i_1"],
                    "support_flops": [], "support_instance_outputs": [],
@@ -337,7 +368,7 @@ byte-stable; `attempts`/`fires` are the exact integers.
 { "name": "coverage", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "schema_version": "1.73", "lane": "dut", "request": { "seed": 42, "run_id": "…" },
+{ "schema_version": "1.74", "lane": "dut", "request": { "seed": 42, "run_id": "…" },
   "coverage": {
     "knob_fire_rates": { "flop_prob": { "attempts": 295, "fires": 36, "fire_rate": 0.122034 } },
     "category_fire_rates": { "state": { "attempts": 331, "fires": 53, "fire_rate": 0.160121 } },

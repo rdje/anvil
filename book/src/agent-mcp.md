@@ -47,19 +47,19 @@ cargo run --release -- --seed 42 --introspect
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
     "seed": 42,
     "lane": "dut",
     "knobs": { "...": "the full effective Config" },
-    "run_id": "345d571d320c98b2"
+    "run_id": "494072a81212846d"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/345d571d320c98b2/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/494072a81212846d/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -85,10 +85,10 @@ cargo run --release -- --seed 42 --introspect
 
 Things worth knowing:
 
-- **`run_id` is a content address**, not a random nonce. It is a hash of
-  `(schema_version, anvil_version, lane, seed, knobs)`. Same inputs ⇒ same
-  `run_id` ⇒ the document is reproducible and cacheable. Re-run the command and
-  you get the exact same bytes.
+- **`run_id` is a content address.** It hashes the schema version, ANVIL
+  version, lane, seed and effective knobs. Later DUT batch positions also
+  include the stream index. Repeating the same inputs reproduces the address
+  and document bytes.
 - **The `.sv` is a pointer, not inlined.** Bulk output is fetched deliberately
   (as a resource over MCP, or just generate it directly without `--introspect`).
 - **`module_metrics`** here *is* `metrics::compute(&module)` — the same metrics
@@ -233,12 +233,13 @@ results provide `structuredContent` alongside their JSON text block.
 [API response examples](api-reference.md#the-error-model)
 
 ```text
-generate · introspect · analyze · coverage · dump_config · coverage_gaps · validate · minimize · hunt · divergence
+generate · generate_batch · introspect · analyze · coverage · dump_config · coverage_gaps · validate · minimize · hunt · divergence
 ```
 
 | Tool | Pure? | What it does |
 | --- | --- | --- |
 | `generate` | ✅ pure | Build the `(seed, config)` artifact for a `lane` (default `dut`), cache it, return its `run_id` + resource URIs. Set `trace` to include a [bounded generation trace](api-tools.md#generation-trace). |
+| `generate_batch` | ✅ pure | Advance one seeded DUT stream and return up to eight artifacts in order. [Batch generation](api-tools.md#generate_batch) |
 | `introspect` | ✅ pure | Return the versioned introspection document (config echo + metrics + the `coverage_readout`) for that `lane`. |
 | `analyze` | ✅ pure | Answer a derived-**relation** query over the DUT `(seed, config)` IR by pure graph traversal — the fourteen `query` kinds are listed under [Derived-relation queries](#derived-relation-queries-analyze). Relations, not behaviour. |
 | `coverage` | ✅ pure | Return the DUT `(seed, config)` run's **achieved-coverage readout** — per-knob **and** per-category empirical fire rates (`fires / attempts`) plus the gate-kind / operand-arity / depth histograms (for a hierarchy design, aggregated across child modules). The **read** half of [coverage steering](#coverage-steered-generation): read what was exercised, then steer the next run. SCHEMA-DERIVED from the metrics ANVIL already records — no new truth, no tool spawn. The same readout is also embedded in `introspect`'s `coverage_readout`. |
@@ -300,8 +301,7 @@ version-binary registry, never an agent-supplied path). The agent-facing
 
 ### Resources
 
-Static catalogs, the audit log, and every artifact you've generated this
-session:
+Static catalogs, the audit log, and the cached artifacts:
 
 ```text
 anvil://catalog/knobs          the default Config (the knob taxonomy)
@@ -313,11 +313,12 @@ anvil://audit/log              the append-only validate/minimize/hunt/divergence
 anvil://artifact/<run_id>/sv               the emitted SystemVerilog
 anvil://artifact/<run_id>/introspection    the introspection document
 anvil://artifact/<run_id>/manifest         the lane's expected-facts manifest (microdesign / frontend)
+anvil://artifact/<run_id>/include/anvil_dut_assign.svh    the companion header for DUTs that use it
 anvil://artifact/<run_id>/analysis/<query> a derived-relation analysis (output_support / input_reach / flop_reset_provenance / module_reachability / flop_dependencies / memory_provenance / fsm_provenance / node_drivers / node_readers / instance_provenance / instance_input_bindings / longest_path / node_reach / reach_path)
 ```
 
-Because artifacts are content-addressed, `generate` then `resources/read
-anvil://artifact/<run_id>/sv` always returns the same bytes.
+While an artifact is cached, reads of its content address return the same
+bytes. The batch cache holds the latest completed batch.
 
 ### Derived-relation queries: `analyze`
 
@@ -388,7 +389,7 @@ A reply (a `DerivedAnalysisDocument` — the same envelope as `introspect`, with
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -436,7 +437,7 @@ source):
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -479,7 +480,7 @@ for every flop):
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -536,7 +537,7 @@ shown are what make the artifact a design:
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "lane": "dut",
   "request": { "seed": 42, "run_id": "…" },
   "artifact": { "kind": "design", "top": "top" },
@@ -605,7 +606,7 @@ registers to relate:
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -647,7 +648,7 @@ get a `port_b` object with the second address, write data and enable cones.
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -704,7 +705,7 @@ Pair it with `fsm_prob` high so there is an FSM:
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -764,7 +765,7 @@ every node; a leaf node is a known-but-empty entry, not an error):
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -820,7 +821,7 @@ every node; a node no gate reads is a known-but-empty entry, not an error):
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -877,7 +878,7 @@ is a child instance **name** (omit for every instance).
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "artifact": { "kind": "design", "top": "mod_42_0002" },
   "analysis": {
     "query": "instance_provenance",
@@ -930,7 +931,7 @@ instance).
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "artifact": { "kind": "design", "top": "mod_42_0002" },
   "analysis": {
     "query": "instance_input_bindings",
@@ -983,7 +984,7 @@ model). `target` is an output port name or `"flop:<id>"` — the same namespace 
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "longest_path",
@@ -1038,7 +1039,7 @@ records a reached data or enable input and stops at that flop boundary. `target`
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "node_reach",
@@ -1087,7 +1088,7 @@ target namespace (an output port name, or `"flop:<id>"`), so it chains straight 
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "reach_path",

@@ -24,3 +24,7 @@ entries, including 220 options, five actions and two environment
 settings. It found 159 MCP paths, 21 local entries and 47 assigned
 follow-ups. MCP returns trace text through `generate.trace`; local CLI
 file routing is a client-side choice.
+
+After `MCP-COMPLETENESS.3.2`, the same 227 entries include 160 MCP
+paths and 46 follow-ups. The 21 local entries are unchanged. The census
+checks `--count` against the live `generate_batch.count` property.

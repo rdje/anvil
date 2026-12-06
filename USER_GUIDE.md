@@ -2495,6 +2495,11 @@ The MCP `generate` tool accepts `trace` with the same levels as `--trace`.
 Read `trace.text` in the result and check `trace.truncated` for the
 256 KiB response limit. [Generation trace examples](book/src/api-tools.md#generation-trace)
 
+Use MCP `generate_batch` with `{"seed":42,"count":2}` for the same two
+DUT positions as CLI `anvil --seed 42 --count 2 --out generated`.
+Fetch their SystemVerilog and introspection from the returned URIs.
+[Batch limits and resource retention](book/src/api-tools.md#generate_batch)
+
 Successful MCP tools return a JSON object in `structuredContent`. Clients
 that read `content[0].text` can parse the same object there. `tools/list`
 supplies titles, annotations and result schemas. [MCP response examples](book/src/api-reference.md#the-error-model)
@@ -2764,7 +2769,7 @@ the wire protocol in `protocolVersion`. [API versioning](book/src/api-reference.
 
 It exposes three MCP primitives:
 
-- **Tools** — the pure `generate`, `introspect`, `analyze`, `dump_config`, and
+- **Tools** — the pure `generate`, `generate_batch`, `introspect`, `analyze`, `dump_config`, and
   `coverage_gaps`, plus the controlled `validate` and `minimize`. `generate` /
   `introspect` take an optional `lane` (`dut` — the default — `microdesign`, or
   `frontend`), so the agent can drive all three artifact families; the non-DUT

@@ -91,23 +91,27 @@ chooses which of their outputs to place under which envelope key.
 
 ## 3. Determinism and identity
 
-ANVIL artifacts are pure functions of `(seed, knobs, lane, version)`
+ANVIL artifacts are pure functions of `(seed, knobs, lane, version, stream_index)`
 (`README.md` principle 3; `0004` "determinism collapses the service session
 into a content-addressed cache"). The schema makes that tuple explicit so a
 document is self-identifying and reproducible:
 
 - An introspection document is itself a deterministic function of
-  `(schema_version, anvil_version, lane, seed, canonicalized knobs)`. Two runs
+  `(schema_version, anvil_version, lane, seed, canonicalized knobs, stream_index)`. Two runs
   of a conforming emitter with the same inputs MUST produce byte-identical
   documents (modulo any field the schema explicitly marks volatile — there are
   none in v1.0; wall-clock, host names, and absolute paths are forbidden in
   the envelope, mirroring the determinism rules ANVIL already enforces).
 - `request.run_id` is a **content address**: a hash over the canonical
-  encoding of `(schema_version, anvil_version, lane, seed, knobs)`. It is *not*
-  a random nonce. Identical inputs ⇒ identical `run_id` ⇒ the cache hit `0004`
+  encoding of `(schema_version, anvil_version, lane, seed, knobs)` and the
+  stream index when greater than zero. Identical inputs ⇒ identical `run_id` ⇒ the cache hit `0004`
   relies on. (The exact hash function is an implementation detail fixed by
   `.4`; the schema only requires that it is a pure function of those inputs and
   is recorded as a hex string.)
+- `stream_index` defaults to zero when absent. In a DUT batch it is the
+  position reached by advancing one generator seeded with `seed`. A standalone
+  DUT and the first batch artifact share an address. The batch count is outside
+  the tuple, so changing the count preserves the preceding addresses.
 
 ---
 
@@ -128,6 +132,7 @@ IntrospectionDocument {
     knobs:  object              // see §6.1 — the effective Config (dut) OR
                                 //   the lane param echo (microdesign/frontend).
     run_id: string              // content address (hex), see §3. REQUIRED.
+    stream_index?: integer      // zero-based DUT position. Present only for positions ≥ 1.
   }
   artifact: {                   // descriptor of the produced artifact. REQUIRED.
     kind:   "module" | "design" | "microdesign" | "frontend"
@@ -919,17 +924,17 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.73"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.74"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
   explicitly (a typed error), never silently emit a different shape.
 - **Determinism preserved across versions.** A version bump never introduces
   wall-clock, randomness, or host-specific data into the envelope; documents
-  stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
+  stay pure functions of `(schema_version, anvil_version, lane, seed, knobs, stream_index)`
   (§3).
 
-This document defines **`schema_version = "1.73"`**.
+This document defines **`schema_version = "1.74"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1190,6 +1195,9 @@ This document defines **`schema_version = "1.73"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.73` → `1.74` (`MCP-COMPLETENESS.3.2`).** Adds the optional
+  `request.stream_index` for DUT positions after zero. The schema version
+  participates in content addressing, so addresses advance together.
 - **`1.72` → `1.73` (`CAPABILITY-BREADTH-EXPANSION.7k.1`).** Adds the
   `if_chain_qualifier` setting and emitted procedural qualifier counts.
 - **`1.71` → `1.72` (`CAPABILITY-BREADTH-EXPANSION.7j.3`).** Adds the
@@ -1578,5 +1586,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.73"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.74"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

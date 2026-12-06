@@ -50,11 +50,12 @@ use crate::ir::{Design, Module};
 use crate::metrics::{compute, compute_design, compute_design_modules, DesignMetrics, Metrics};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use std::num::NonZeroUsize;
 
 /// The schema version this surface emits. Bumped per the policy in
-/// `docs/AGENT_INTROSPECTION_SCHEMA.md` §7 (`MAJOR.MINOR`). Version 1.73
-/// adds counts of procedural if chain qualifiers.
-pub const SCHEMA_VERSION: &str = "1.73";
+/// `docs/AGENT_INTROSPECTION_SCHEMA.md` §7 (`MAJOR.MINOR`). Version 1.74
+/// identifies DUT artifacts after the first position in a generation stream.
+pub const SCHEMA_VERSION: &str = "1.74";
 
 /// The `anvil://artifact/<run_id>/<part>` resource-URI scheme, minted in ONE place.
 ///
@@ -114,15 +115,30 @@ pub struct ResourceRef {
     pub bytes: Option<usize>,
 }
 
-/// Echo of the determinism tuple `(seed, knobs, lane)` plus the
-/// content-addressed `run_id`. `knobs` is the effective [`Config`] — the
-/// `config` section of the schema lives here (schema §4 / §6.1).
+/// Echo of the determinism tuple plus the content-addressed `run_id`.
+/// `knobs` is the effective [`Config`] (schema §4 / §6.1).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RequestEcho {
     pub seed: u64,
     pub lane: String,
     pub knobs: Config,
     pub run_id: String,
+    /// Zero-based position in the seeded stream. Absence means position zero.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stream_index: Option<NonZeroUsize>,
+}
+
+impl RequestEcho {
+    fn for_dut(seed: u64, knobs: &Config, stream_index: usize) -> Self {
+        let stream_index = NonZeroUsize::new(stream_index);
+        Self {
+            seed,
+            lane: LANE_DUT.to_string(),
+            knobs: knobs.clone(),
+            run_id: content_run_id_at(LANE_DUT, seed, knobs, stream_index),
+            stream_index,
+        }
+    }
 }
 
 /// Descriptor of the produced artifact. `sv` is a [`ResourceRef`] (not
@@ -299,7 +315,7 @@ pub fn coverage_document(
 
 /// Content address for a request: a pure FNV-1a 64-bit hash over the
 /// canonical encoding of `(schema_version, anvil_version, lane, seed,
-/// knobs)`. It is **not** a random nonce — identical inputs yield an
+/// knobs)` at position zero. Identical inputs yield an
 /// identical `run_id`, which is exactly the content-addressed cache key
 /// decision `0004` relies on. The hash function is an implementation detail
 /// (the schema only requires purity + a hex string), free to change in a
@@ -309,10 +325,19 @@ pub fn coverage_document(
 /// stamps each run with the **same** content address `generate`/`introspect`
 /// use — one deterministic `run_id` per `(seed, knobs)`, not a second scheme.
 pub fn content_run_id(lane: &str, seed: u64, knobs: &Config) -> String {
+    content_run_id_at(lane, seed, knobs, None)
+}
+
+fn content_run_id_at(
+    lane: &str,
+    seed: u64,
+    knobs: &Config,
+    stream_index: Option<NonZeroUsize>,
+) -> String {
     // `serde_json::to_string(Config)` is deterministic (declaration field
     // order; BTreeMap-sorted nested maps), so the canonical string is stable.
     let knobs_json = serde_json::to_string(knobs).unwrap_or_default();
-    content_run_id_for_knobs(lane, seed, &knobs_json)
+    stream_run_id(lane, seed, &knobs_json, stream_index)
 }
 
 /// The generalized content address over an already-canonical knobs string.
@@ -321,14 +346,25 @@ pub fn content_run_id(lane: &str, seed: u64, knobs: &Config) -> String {
 /// (`AGENT-MCP-EXPANSION.3b`) pass their own deterministic scoped-knob
 /// encoding (e.g. `{"n_params":5}`), so a `microdesign` run and a `dut` run
 /// with the same `seed` get distinct content addresses (the `lane` field
-/// already separates them, and differing scoped knobs now differ too). The
-/// DUT call path is byte-identical: it produces exactly the same canonical
-/// string this function always built.
+/// already separates them, and differing scoped knobs differ too).
 pub fn content_run_id_for_knobs(lane: &str, seed: u64, knobs_json: &str) -> String {
-    let canonical = format!(
+    stream_run_id(lane, seed, knobs_json, None)
+}
+
+fn stream_run_id(
+    lane: &str,
+    seed: u64,
+    knobs_json: &str,
+    stream_index: Option<NonZeroUsize>,
+) -> String {
+    let mut canonical = format!(
         "{SCHEMA_VERSION}\u{1f}{}\u{1f}{lane}\u{1f}{seed}\u{1f}{knobs_json}",
         anvil_version(),
     );
+    if let Some(index) = stream_index {
+        canonical.push('\u{1f}');
+        canonical.push_str(&index.to_string());
+    }
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325; // FNV-1a 64-bit offset basis
     for byte in canonical.as_bytes() {
         hash ^= u64::from(*byte);
@@ -343,36 +379,42 @@ pub fn content_run_id_for_knobs(lane: &str, seed: u64, knobs_json: &str) -> Stri
 /// already-generated module (this function does not generate — it
 /// re-projects). Pure: byte-identical for the same `(seed, cfg, m)`.
 pub fn module_document(seed: u64, cfg: &Config, m: &Module) -> IntrospectionDocument {
+    let sv_len = emit::to_sv_versioned(m, cfg.sv_version).len();
+    module_document_at(seed, cfg, m, 0, sv_len)
+}
+
+pub(crate) fn module_document_at(
+    seed: u64,
+    cfg: &Config,
+    m: &Module,
+    stream_index: usize,
+    sv_len: usize,
+) -> IntrospectionDocument {
     let metrics = compute(m);
     let coverage_readout = coverage::module_coverage(&metrics);
-    let sv_len = emit::to_sv_versioned(m, cfg.sv_version).len();
-    let run_id = content_run_id(LANE_DUT, seed, cfg);
+    let request = RequestEcho::for_dut(seed, cfg, stream_index);
+    let run_id = request.run_id.as_str();
     IntrospectionDocument {
         schema_version: SCHEMA_VERSION.to_string(),
         anvil_version: anvil_version().to_string(),
         lane: LANE_DUT.to_string(),
-        request: RequestEcho {
-            seed,
-            lane: LANE_DUT.to_string(),
-            knobs: cfg.clone(),
-            run_id: run_id.clone(),
-        },
         artifact: ArtifactDescriptor {
             kind: "module".to_string(),
             top: Some(m.name.clone()),
             sv: ResourceRef {
-                uri: artifact_resource_uri(&run_id, ARTIFACT_PART_SV),
+                uri: artifact_resource_uri(run_id, ARTIFACT_PART_SV),
                 bytes: Some(sv_len),
             },
             sv_sha256: None,
             manifest: None,
             grouped_sv_path: None,
             include_files: output_assignment_include_files(
-                &run_id,
+                run_id,
                 metrics.num_emitted_output_assignment_includes,
                 false,
             ),
         },
+        request,
         introspection: IntrospectionPayload {
             module_metrics: Some(metrics),
             coverage_readout: Some(coverage_readout),
@@ -386,9 +428,20 @@ pub fn module_document(seed: u64, cfg: &Config, m: &Module) -> IntrospectionDocu
 ///
 /// `seed` and `cfg` are the request that produced `design`. Pure.
 pub fn design_document(seed: u64, cfg: &Config, design: &Design) -> IntrospectionDocument {
-    let design_metrics = compute_design(design);
     let sv_len = emit::to_sv_design_versioned(design, cfg.sv_version).len();
-    let run_id = content_run_id(LANE_DUT, seed, cfg);
+    design_document_at(seed, cfg, design, 0, sv_len)
+}
+
+pub(crate) fn design_document_at(
+    seed: u64,
+    cfg: &Config,
+    design: &Design,
+    stream_index: usize,
+    sv_len: usize,
+) -> IntrospectionDocument {
+    let design_metrics = compute_design(design);
+    let request = RequestEcho::for_dut(seed, cfg, stream_index);
+    let run_id = request.run_id.as_str();
     let modules: Vec<ModuleMetricsEntry> = compute_design_modules(design)
         .map(|(m, metrics)| ModuleMetricsEntry {
             name: m.name.clone(),
@@ -405,17 +458,11 @@ pub fn design_document(seed: u64, cfg: &Config, design: &Design) -> Introspectio
         schema_version: SCHEMA_VERSION.to_string(),
         anvil_version: anvil_version().to_string(),
         lane: LANE_DUT.to_string(),
-        request: RequestEcho {
-            seed,
-            lane: LANE_DUT.to_string(),
-            knobs: cfg.clone(),
-            run_id: run_id.clone(),
-        },
         artifact: ArtifactDescriptor {
             kind: "design".to_string(),
             top: Some(design.top.clone()),
             sv: ResourceRef {
-                uri: artifact_resource_uri(&run_id, ARTIFACT_PART_SV),
+                uri: artifact_resource_uri(run_id, ARTIFACT_PART_SV),
                 bytes: Some(sv_len),
             },
             sv_sha256: None,
@@ -424,11 +471,12 @@ pub fn design_document(seed: u64, cfg: &Config, design: &Design) -> Introspectio
                 .group_design_modules
                 .then(|| crate::manifest::grouped_design_sv_path(&design.top)),
             include_files: output_assignment_include_files(
-                &run_id,
+                run_id,
                 design_metrics.num_emitted_output_assignment_includes,
                 cfg.group_design_modules,
             ),
         },
+        request,
         introspection: IntrospectionPayload {
             design_metrics: Some(design_metrics),
             modules,
@@ -574,7 +622,7 @@ mod tests {
         let m = gen.generate_module();
         let doc = module_document(7, &cfg, &m);
 
-        assert_eq!(doc.schema_version, "1.73");
+        assert_eq!(doc.schema_version, "1.74");
         assert_eq!(doc.anvil_version, env!("CARGO_PKG_VERSION"));
         assert_eq!(doc.lane, "dut");
         assert_eq!(doc.request.seed, 7);
@@ -731,7 +779,7 @@ mod tests {
         let analysis = analyze::module_support_cones(&m, None);
         let doc = derived_analysis_document(&base, analysis.clone());
 
-        assert_eq!(doc.schema_version, "1.73");
+        assert_eq!(doc.schema_version, "1.74");
         assert_eq!(doc.lane, base.lane);
         assert_eq!(doc.request.run_id, base.request.run_id); // same content address
         assert_eq!(doc.analysis.query, "output_support");
@@ -774,7 +822,7 @@ mod tests {
         let readout = coverage::module_coverage(&compute(&m));
         let doc = coverage_document(&base, readout.clone());
 
-        assert_eq!(doc.schema_version, "1.73");
+        assert_eq!(doc.schema_version, "1.74");
         assert_eq!(doc.lane, base.lane);
         assert_eq!(doc.request.run_id, base.request.run_id); // same content address
                                                              // The payload IS the embedded readout, byte-for-byte.

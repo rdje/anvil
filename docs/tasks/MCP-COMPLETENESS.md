@@ -92,14 +92,14 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.3.1 — repair bounded stdio census witnesses`
 
 - ID: `MCP-COMPLETENESS.3.2`
-  Status: `active`
+  Status: `done`
   Goal: `Expose bounded DUT batch generation over MCP.`
   Acceptance: `Preserve the CLI seeded stream, give each position a deterministic artifact identity, and expose its RTL and introspection resources. Apply request and retention bounds, verify flat and hierarchical batch parity, and document any wire schema transition.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. generate_batch bounds one request to eight positions and 16 MiB of retained RTL and introspection text. In schema 1.74, position zero shares the single-artifact address; later positions carry request.stream_index. The Rust CLI parity test and live stdio probe matched flat and grouped CLI RTL, including the grouped companion header in the live probe. Increasing count from two to three preserved both addresses and RTL for the prefix. The unit test passed replay, admission, cancellation before publication, and complete replacement. Existing trace, HTTP and stdio lifecycle tests passed. Census --self-test found 160 MCP paths, 21 local controls and 46 gaps across 227 entries. Both independent census controls passed.`
+  Commit: `MCP-COMPLETENESS.3.2 — serve bounded seeded DUT batches`
 
 - ID: `MCP-COMPLETENESS.3.3`
-  Status: `pending`
+  Status: `active`
   Goal: `Expose the matrix scenario and gate plan over MCP.`
   Acceptance: `Reuse the CLI's scenario selector and gate registry to describe the available plans and effective counts. Verify the scenario names and floors through both entry points.`
   Verification: `pending`
@@ -288,8 +288,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 1.2 | `MCP-COMPLETENESS.2.2` | `done` | All entries are classified and the independent controls fail as expected. |
 | 2.0 | `MCP-COMPLETENESS.3.0` | `done` | The CLI stream and census admission defect are measured. |
 | 2.1 | `MCP-COMPLETENESS.3.1` | `done` | All 13 independent witnesses and both negative controls pass. |
-| 2.2 | `MCP-COMPLETENESS.3.2` | `active` | Implement and verify the DUT batch stream. |
-| 2.3 | `MCP-COMPLETENESS.3.3` | `pending` | Expose matrix scenario plans and registered gates. |
+| 2.2 | `MCP-COMPLETENESS.3.2` | `done` | Bounded batches match CLI RTL and preserve addresses by stream position. |
+| 2.3 | `MCP-COMPLETENESS.3.3` | `active` | Expose matrix scenario plans and registered gates. |
 | 2.4 | `MCP-COMPLETENESS.3.4` | `pending` | Expose eligible bounded matrix execution and reporting. |
 | 2.5 | `MCP-COMPLETENESS.3.5` | `pending` | Verify each action gap and its documentation. |
 | 3 | `MCP-COMPLETENESS.4` | `done` | The generator returns a bounded trace on demand. |
@@ -327,6 +327,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.3.2` | Focused release Rust tests, live CLI/MCP byte comparisons, and release census `--self-test`. | All six live RTL comparisons and grouped headers matched. Stable addresses, retry, cancellation, and transport tests passed. `--count` maps to `generate_batch.count`. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.1` | Release surface census with `--self-test` after reproducing the oversized request burst. | All 13 complete-config echoes and both negative controls pass. Classification remains 159 MCP paths, 21 local controls and 47 gaps. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.0` | Release count-two and count-three prefix comparison, standalone seed comparison, full census and raw witness admission. | Seed 42 preserves its batch prefix as count grows. The second artifact differs from standalone seed 43. The 14-message witness burst hit the eight-message stdio queue. |
 | `2026-12-06` | `MCP-COMPLETENESS.7.3.3.2` | `scripts/hygiene.sh --with-tests`, `scripts/book_gate.sh` and native host RAM readings. | Rust 1.98.0 passed 1,425 tests, with 33 ignored. Pipeline passed 144 and book examples passed five. mdBook 0.4.40 built and tested. |
@@ -352,6 +353,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.3.2` | `MCP-COMPLETENESS.3.2 — serve bounded seeded DUT batches` | Publishes ordered DUT positions, versioned identities and bounded batch resources. |
 | `MCP-COMPLETENESS.3.1` | `MCP-COMPLETENESS.3.1 — repair bounded stdio census witnesses` | Runs independent witnesses within stdio admission and surfaces JSON-RPC errors directly. |
 | `MCP-COMPLETENESS.3.0` | `MCP-COMPLETENESS.3.0 — define MCP batch and matrix slices` | Records the stream contract and assigns the census, batch, matrix, and verification work. |
 | `MCP-COMPLETENESS.7.3.3.2` | `MCP-COMPLETENESS.7.3.3.2 — verify pinned MCP lifecycle gate` | Closes request lifecycle verification and activates the remaining action gaps. |

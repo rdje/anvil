@@ -38,6 +38,26 @@ pub(super) fn generate() -> Value {
     )
 }
 
+pub(super) fn generate_batch(max_artifacts: usize) -> Value {
+    let mut artifact = generate();
+    artifact["properties"]["lane"] = json!({ "const": "dut" });
+    artifact["properties"]["stream_index"] =
+        json!({ "type": "integer", "minimum": 0, "maximum": max_artifacts - 1 });
+    artifact["required"]
+        .as_array_mut()
+        .expect("generate schema required fields")
+        .push(json!("stream_index"));
+    object(
+        json!({
+            "seed": { "type": "integer", "minimum": 0 },
+            "artifacts": {
+                "type": "array", "minItems": 1, "maxItems": max_artifacts, "items": artifact,
+            },
+        }),
+        &[],
+    )
+}
+
 pub(super) fn document(section: &str) -> Value {
     object(
         json!({

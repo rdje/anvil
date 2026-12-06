@@ -36,7 +36,7 @@ Use `--self-test` to check the missing-option and missing-route controls.
 | Page | Covers |
 | --- | --- |
 | Overview & Protocol (this page) | the JSON-RPC envelope, transports, lifecycle methods, the error model, content-addressing, versioning |
-| [Tools](api-tools.md) | the tools: `generate`, `introspect`, `dump_config`, `analyze`, `coverage`, `coverage_gaps`, `validate`, `minimize`, `hunt`, `divergence` |
+| [Tools](api-tools.md) | generation, introspection, coverage and validation calls |
 | [Resources & Prompts](api-resources-prompts.md) | the `anvil://…` resource URIs and the workflow prompts |
 | [Introspection & Analysis Schemas](api-introspection.md) | the `--introspect` document, the `analyze` query result schemas, the wire contract |
 
@@ -121,7 +121,7 @@ and reply transfers have the separate limits above.
 | Request | Time budget |
 | --- | ---: |
 | Discovery, catalog and resource reads, prompts and `dump_config` | 30 seconds |
-| `generate`, `introspect`, `analyze`, `coverage`, `coverage_gaps` | 120 seconds |
+| `generate`, `generate_batch`, `introspect`, `analyze`, `coverage`, `coverage_gaps` | 120 seconds |
 | `validate`, `minimize`, `hunt`, `divergence` | 600 seconds |
 
 Each downstream program receives the smaller of its configured limit and
@@ -316,16 +316,16 @@ Use the advertised `outputSchema` to validate the structured object.
   "id": 2,
   "result": {
     "content": [
-      { "type": "text", "text": "{\"run_id\":\"345d571d320c98b2\",\"lane\":\"dut\",\"kind\":\"module\",\"top\":\"mod_42_0000\",\"resources\":{\"sv\":\"anvil://artifact/345d571d320c98b2/sv\",\"introspection\":\"anvil://artifact/345d571d320c98b2/introspection\"}}" }
+      { "type": "text", "text": "{\"run_id\":\"494072a81212846d\",\"lane\":\"dut\",\"kind\":\"module\",\"top\":\"mod_42_0000\",\"resources\":{\"sv\":\"anvil://artifact/494072a81212846d/sv\",\"introspection\":\"anvil://artifact/494072a81212846d/introspection\"}}" }
     ],
     "structuredContent": {
-      "run_id": "345d571d320c98b2",
+      "run_id": "494072a81212846d",
       "lane": "dut",
       "kind": "module",
       "top": "mod_42_0000",
       "resources": {
-        "sv": "anvil://artifact/345d571d320c98b2/sv",
-        "introspection": "anvil://artifact/345d571d320c98b2/introspection"
+        "sv": "anvil://artifact/494072a81212846d/sv",
+        "introspection": "anvil://artifact/494072a81212846d/introspection"
       }
     },
     "isError": false

@@ -221,6 +221,7 @@ def classifications(cli: dict, mcp: dict) -> dict:
         "hunt": ("hunt",),
         "--artifact": ("generate.lane", "introspect.lane"),
         "--config": ("generate.config",),
+        "--count": ("generate_batch.count",),
         "--dump-config": ("dump_config",),
         "--introspect": ("introspect",),
         "--lane-n-children": ("generate.n_children", "introspect.n_children"),
@@ -236,8 +237,6 @@ def classifications(cli: dict, mcp: dict) -> dict:
         add("anvil", [entry], "mcp", paths=list(paths))
     add("anvil", ["help"], "local", reason="Command-line documentation")
     add("anvil", ["--out"], "local", reason="CLI filesystem export; MCP publishes artifact resources")
-    add("anvil", ["--count"], "gap", owner="MCP-COMPLETENESS.3",
-        reason="A single MCP generation call produces one artifact rather than a generator batch")
     add("anvil", ["--trace-file"], "local",
         reason="CLI filesystem export; MCP clients can save the returned trace text")
 

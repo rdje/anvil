@@ -926,7 +926,7 @@ mod tests {
             &format!("{MODERN_HEADERS}mcp-method: tools/list\r\n"),
         );
         assert_eq!(status, 200);
-        assert_eq!(reply["result"]["tools"].as_array().unwrap().len(), 10);
+        assert_eq!(reply["result"]["tools"].as_array().unwrap().len(), 11);
 
         let read = modern_body("resources/read", json!({"uri": sv_uri}));
         let (status, reply) = modern_response(
@@ -991,7 +991,13 @@ mod tests {
             assert_eq!(status, 504);
             assert_eq!(read["error"]["code"], REQUEST_TIMED_OUT);
             assert_eq!(read["error"]["message"], request_budget::EXPIRED);
-            assert!(connection.shared.cache.lock().unwrap().is_empty());
+            assert!(connection
+                .shared
+                .cache
+                .lock()
+                .unwrap()
+                .standalone
+                .is_empty());
         });
         assert_eq!(result.unwrap_err().kind(), io::ErrorKind::TimedOut);
         let (status, next) = modern_response(&mut connection, &generate, &generate_headers);
@@ -1024,7 +1030,7 @@ mod tests {
         );
         assert_eq!(status, 400);
         assert_eq!(reply["error"]["code"], -32602);
-        assert!(server.shared.cache.lock().unwrap().is_empty());
+        assert!(server.shared.cache.lock().unwrap().standalone.is_empty());
     }
 
     #[test]

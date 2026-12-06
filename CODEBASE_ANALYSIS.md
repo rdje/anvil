@@ -2169,8 +2169,7 @@ src/
 │                     `coverage_readout` already embedded in its introspection
 │                     document (one projection, not two), wraps it in a
 │                     `CoverageDocument`, caches the base artifact. No FS/spawn —
-│                     pure. Registered in `tools/list` (the tool-list assertion
-│                     bumped to 10 tools).
+│                     pure. Registered in `tools/list`.
 │                     `BUG-HUNT-ORCHESTRATION.2c` adds the controlled `hunt`
 │                     tool (`run_hunt`): a thin shim over `anvil::hunt::run`
 │                     parsing `seeds`/`minimize`/`max_oracle_calls`/`diff_sim`
@@ -3131,6 +3130,10 @@ In `ir::validate::validate_design`:
 - The MCP metadata test invokes each listed tool and compares its
   structured result with the original text payload and the required
   fields in `src/mcp/result_schema.rs`.
+- `tests/mcp_batch.rs` compares the RTL of a flat and a grouped
+  hierarchical DUT batch against CLI `--count`. The MCP unit test
+  checks stable stream identities, replay, and full-batch replacement
+  in the shared resource cache.
 - `src/mcp/mod.rs` checks that generation traces are repeatable, limited
   to the current call and 256 KiB of text, and distinct at `high` and
   `debug`. CLI and MCP share `src/generation_trace.rs` for event format

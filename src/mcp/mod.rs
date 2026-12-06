@@ -37,6 +37,7 @@ use crate::downstream::{self, AcceptanceTool, MinimizeOptions, ValidateOptions, 
 use crate::generation_trace::{self, TraceLevel};
 use crate::hunt::{self, HuntReport, HuntRequest};
 use crate::introspect;
+use crate::mem_guard::MemGuard;
 use crate::request_budget;
 use crate::umbrella::{self, ArtifactLane};
 use crate::{emit, Generator};
@@ -77,6 +78,8 @@ const REQUEST_TIMED_OUT: i64 = 1002;
 const BUSY_MESSAGE: &str = "server busy. Retry after the active workload completes.";
 const MAX_HUNT_SEEDS: u32 = 256;
 const DEFAULT_HUNT_SEEDS: u32 = 16;
+const MAX_BATCH_ARTIFACTS: usize = 8;
+const MAX_BATCH_BYTES: usize = 16 * 1024 * 1024;
 
 enum RequestClass {
     Metadata,
@@ -87,7 +90,8 @@ enum RequestClass {
 impl RequestClass {
     fn for_tool(name: &str) -> Self {
         match name {
-            "generate" | "introspect" | "analyze" | "coverage" | "coverage_gaps" => Self::Artifact,
+            "generate" | "generate_batch" | "introspect" | "analyze" | "coverage"
+            | "coverage_gaps" => Self::Artifact,
             "validate" | "minimize" | "hunt" | "divergence" => Self::Downstream,
             _ => Self::Metadata,
         }
@@ -109,7 +113,7 @@ struct CachedArtifact {
     top: String,
     sv: Arc<String>,
     /// The full introspection document (schema-conformant), as a JSON value.
-    document: Arc<Value>,
+    document: Arc<String>,
     /// The lane's expected-facts manifest JSON, for the non-DUT lanes
     /// (`AGENT-MCP-EXPANSION.3b`). `None` for the DUT lane (it has no
     /// semantic manifest — its check plan is synth-acceptance, not parity).
@@ -124,9 +128,39 @@ struct CachedArtifact {
     analyses: BTreeMap<String, Arc<Value>>,
 }
 
+impl CachedArtifact {
+    fn dut(sv: String, doc: &introspect::IntrospectionDocument) -> io::Result<Self> {
+        Ok(Self {
+            kind: doc.artifact.kind.clone(),
+            top: doc.artifact.top.clone().unwrap_or_default(),
+            sv: Arc::new(sv),
+            document: Arc::new(serde_json::to_string_pretty(&serde_json::to_value(doc)?)?),
+            manifest: None,
+            has_output_assignment_header: !doc.artifact.include_files.is_empty(),
+            analyses: BTreeMap::new(),
+        })
+    }
+}
+
+#[derive(Debug, Default)]
+struct ArtifactCache {
+    standalone: BTreeMap<String, CachedArtifact>,
+    // Atomically replaced by each complete batch.
+    batch: BTreeMap<String, CachedArtifact>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct GenerateBatchArgs {
+    count: usize,
+    seed: Option<u64>,
+    config: Option<Config>,
+    profile: Option<String>,
+}
+
 #[derive(Debug, Default)]
 struct SharedState {
-    cache: Mutex<BTreeMap<String, CachedArtifact>>,
+    cache: Mutex<ArtifactCache>,
     /// Append-only audit records for controlled tool calls, exposed through
     /// the `anvil://audit/log` resource.
     audit: Mutex<Vec<Arc<Value>>>,
@@ -183,11 +217,11 @@ impl McpServer {
     }
 
     fn cached_artifact(&self, run_id: &str) -> Option<CachedArtifact> {
-        self.shared
-            .cache
-            .lock()
-            .expect("cache lock")
+        let cache = self.shared.cache.lock().expect("cache lock");
+        cache
+            .standalone
             .get(run_id)
+            .or_else(|| cache.batch.get(run_id))
             .cloned()
     }
 
@@ -298,7 +332,7 @@ impl McpServer {
         json!({
                 "capabilities": { "tools": {}, "resources": {}, "prompts": {} },
                 "instructions": format!(
-                    "ANVIL agent-introspection. Pure tools: generate, introspect, \
+                    "ANVIL agent-introspection. Pure tools: generate, generate_batch, introspect, \
                      dump_config (construction-truth derived from existing \
                      metrics/config; no side effects); coverage_gaps projects the \
                      already-computed coverage-gap list out of a recorded \
@@ -368,6 +402,12 @@ impl McpServer {
             },
             "additionalProperties": false
         });
+        let mut batch_schema = knob_schema.clone();
+        batch_schema["properties"]["count"] = json!({
+            "type": "integer", "minimum": 1, "maximum": MAX_BATCH_ARTIFACTS,
+            "description": "Number of positions to generate from one seeded DUT stream."
+        });
+        batch_schema["required"] = json!(["count"]);
         // generate/introspect accept a `lane` arg (`AGENT-MCP-EXPANSION.3b`):
         // `dut` (default) takes `config`; the non-DUT lanes take scoped knobs
         // (`n_params`/`n_children`) instead. `dump_config`/`validate`/
@@ -656,6 +696,19 @@ impl McpServer {
                     "inputSchema": generate_schema,
                 },
                 {
+                    "name": "generate_batch",
+                    "title": "Generate DUT Batch",
+                    "annotations": pure_annotations,
+                    "outputSchema": result_schema::generate_batch(MAX_BATCH_ARTIFACTS),
+                    "description": format!(
+                        "Advance one seeded DUT generator through count positions, like CLI --count. \
+                         Returns ordered artifact summaries with stream indices and resource URIs. \
+                         Each complete batch replaces the previous batch. SystemVerilog and \
+                         introspection together are limited to {MAX_BATCH_BYTES} bytes."
+                    ),
+                    "inputSchema": batch_schema,
+                },
+                {
                     "name": "introspect",
                     "title": "Inspect Artifact",
                     "annotations": pure_annotations,
@@ -854,6 +907,13 @@ impl McpServer {
         };
         let args = params.get("arguments").cloned().unwrap_or(json!({}));
 
+        if name == "generate_batch" {
+            return match self.run_generate_batch(&args) {
+                Ok(text) => ok(id, tool_json(&text)),
+                Err(e) => ok(id, tool_error(&e)),
+            };
+        }
+
         // `coverage_gaps` (`AGENT-MCP-EXPANSION.2`) is a pure projection of a
         // recorded tool_matrix report; it takes no `(seed, config)`, so it is
         // dispatched before the knob parse those tools share.
@@ -928,7 +988,7 @@ impl McpServer {
                 Err(e) => ok(id, tool_error(&format!("serialize config: {e}"))),
             },
             "introspect" => {
-                let artifact = build_artifact(seed, &cfg).and_then(|(sv, _, _, doc)| {
+                let artifact = build_artifact(seed, &cfg).and_then(|(sv, doc)| {
                     self.cache_artifact_with_sv(&doc, || Ok(sv))?;
                     Ok(doc)
                 });
@@ -987,36 +1047,61 @@ impl McpServer {
         }
 
         let (seed, cfg) = config_from_args(args)?;
-        let (sv, kind, top, doc) = build_artifact(seed, &cfg).map_err(|e| e.to_string())?;
-        let run_id = self
-            .cache_artifact_with_sv(&doc, || Ok(sv))
+        let (sv, doc) = build_artifact(seed, &cfg).map_err(|e| e.to_string())?;
+        self.cache_artifact_with_sv(&doc, || Ok(sv))
             .map_err(|e| e.to_string())?;
-        let mut summary = json!({
-            "run_id": run_id,
-            "lane": "dut",
-            "kind": kind,
-            "top": top,
-            "resources": {
-                "sv": introspect::artifact_resource_uri(&run_id, introspect::ARTIFACT_PART_SV),
-                "introspection": introspect::artifact_resource_uri(
-                    &run_id,
-                    introspect::ARTIFACT_PART_INTROSPECTION,
-                ),
+        Ok(dut_generate_summary(&doc))
+    }
+
+    fn run_generate_batch(&self, args: &Value) -> Result<String, String> {
+        let args = GenerateBatchArgs::deserialize(args)
+            .map_err(|e| format!("invalid batch arguments: {e}"))?;
+        if !(1..=MAX_BATCH_ARTIFACTS).contains(&args.count) {
+            return Err(format!("count must be between 1 and {MAX_BATCH_ARTIFACTS}"));
+        }
+        let (seed, cfg) = resolve_tool_config(
+            args.config.unwrap_or_default(),
+            args.profile.as_deref(),
+            args.seed,
+        )?;
+        let mut generator = Generator::new(cfg.clone());
+        let guard = MemGuard::from_config(&cfg);
+        let mut batch = BTreeMap::new();
+        let mut summary = Vec::with_capacity(args.count);
+        let mut bytes = 0;
+        for index in 0..args.count {
+            if let Some(reason) = guard.check() {
+                return Err(format!(
+                    "batch generation stopped before position {index}: {reason}"
+                ));
             }
-        });
-        if let Some(path) = &doc.artifact.grouped_sv_path {
-            summary["grouped_sv_path"] = json!(path);
+            let (sv, doc) =
+                build_artifact_at(seed, &cfg, &mut generator, index).map_err(|e| e.to_string())?;
+            let artifact = CachedArtifact::dut(sv, &doc).map_err(|e| e.to_string())?;
+            bytes += artifact.sv.len() + artifact.document.len();
+            if bytes > MAX_BATCH_BYTES {
+                return Err(format!(
+                    "batch resource size exceeds {MAX_BATCH_BYTES} bytes"
+                ));
+            }
+            let mut item = dut_generate_summary(&doc);
+            item["stream_index"] = json!(index);
+            summary.push(item);
+            batch.insert(doc.request.run_id, artifact);
+            request_budget::progress("Generated a batch artifact.");
         }
-        if !doc.artifact.include_files.is_empty() {
-            let includes: BTreeMap<_, _> = doc
-                .artifact
-                .include_files
-                .iter()
-                .map(|(name, resource)| (name, &resource.uri))
-                .collect();
-            summary["resources"]["include_files"] = json!(includes);
-        }
-        Ok(summary)
+        let text = serde_json::to_string_pretty(&json!({
+            "seed": seed,
+            "artifacts": summary,
+        }))
+        .map_err(|e| format!("serialize batch summary: {e}"))?;
+        request_budget::check().map_err(|e| e.to_string())?;
+        let previous = std::mem::replace(
+            &mut self.shared.cache.lock().expect("cache lock").batch,
+            batch,
+        );
+        drop(previous);
+        Ok(text)
     }
 
     /// The controlled `validate` tool (`AGENT-INTROSPECTION-MCP.5.2`): run the
@@ -1455,6 +1540,7 @@ impl McpServer {
             .cache
             .lock()
             .expect("cache lock")
+            .standalone
             .get_mut(&run_id)
             .expect("base artifact just cached")
             .analyses
@@ -1476,7 +1562,7 @@ impl McpServer {
     /// cached so its `sv` / `introspection` resources resolve. No filesystem, no
     /// spawn (unlike `validate` / `minimize`).
     fn run_coverage(&self, id: Value, seed: u64, cfg: &Config) -> Value {
-        let (sv, _, _, doc) = match build_artifact(seed, cfg) {
+        let (sv, doc) = match build_artifact(seed, cfg) {
             Ok(artifact) => artifact,
             Err(e) => return ok(id, tool_error(&e.to_string())),
         };
@@ -1519,22 +1605,16 @@ impl McpServer {
             .cache
             .lock()
             .expect("cache lock")
+            .standalone
             .contains_key(&run_id)
         {
-            let artifact = CachedArtifact {
-                kind: doc.artifact.kind.clone(),
-                top: doc.artifact.top.clone().unwrap_or_default(),
-                sv: Arc::new(sv()?),
-                document: Arc::new(serde_json::to_value(doc).unwrap_or(Value::Null)),
-                manifest: None, // DUT lane carries no semantic manifest.
-                has_output_assignment_header: !doc.artifact.include_files.is_empty(),
-                analyses: BTreeMap::new(),
-            };
+            let artifact = CachedArtifact::dut(sv()?, doc)?;
             request_budget::check()?;
             self.shared
                 .cache
                 .lock()
                 .expect("cache lock")
+                .standalone
                 .insert(run_id.clone(), artifact);
         }
         request_budget::progress("Generated artifact is available.");
@@ -1583,17 +1663,23 @@ impl McpServer {
             kind: kind.to_string(),
             top: top.unwrap_or_default(),
             sv: Arc::new(artifact.sv),
-            document: Arc::new(doc.clone()),
+            document: Arc::new(
+                serde_json::to_string_pretty(&doc)
+                    .map_err(|e| format!("serialize document: {e}"))?,
+            ),
             manifest: Some(Arc::new(manifest)),
             has_output_assignment_header: false,
             analyses: BTreeMap::new(),
         };
         request_budget::check().map_err(|e| e.to_string())?;
         {
-            let mut cache = self.shared.cache.lock().expect("cache lock");
-            if let std::collections::btree_map::Entry::Vacant(entry) = cache.entry(run_id.clone()) {
-                entry.insert(artifact);
-            }
+            self.shared
+                .cache
+                .lock()
+                .expect("cache lock")
+                .standalone
+                .entry(run_id.clone())
+                .or_insert(artifact);
         }
         request_budget::progress("Generated artifact is available.");
         Ok((run_id, doc))
@@ -1632,7 +1718,12 @@ impl McpServer {
                 "mimeType": "application/json",
             }),
         ];
-        let artifacts = self.shared.cache.lock().expect("cache lock").clone();
+        let artifacts = {
+            let cache = self.shared.cache.lock().expect("cache lock");
+            let mut artifacts = cache.batch.clone();
+            artifacts.extend(cache.standalone.clone());
+            artifacts
+        };
         for (run_id, art) in &artifacts {
             resources.push(json!({
                 "uri": introspect::artifact_resource_uri(run_id, introspect::ARTIFACT_PART_SV),
@@ -1761,7 +1852,7 @@ impl McpServer {
                     }
                     Some(art) if part == introspect::ARTIFACT_PART_INTROSPECTION => (
                         "application/json",
-                        serde_json::to_string_pretty(art.document.as_ref()).unwrap_or_default(),
+                        art.document.as_ref().clone(),
                     ),
                     Some(art) if part == introspect::ARTIFACT_PART_MANIFEST => match &art.manifest {
                         Some(m) => ("application/json", m.as_ref().clone()),
@@ -1802,7 +1893,7 @@ impl McpServer {
                         return err(
                             id,
                             INVALID_PARAMS,
-                            &format!("no cached artifact for `{other}` (call generate first)"),
+                            &format!("no cached artifact for `{other}` (generate or replay it first)"),
                         )
                     }
                 },
@@ -1827,16 +1918,24 @@ fn config_from_args(args: &Value) -> Result<(u64, Config), String> {
             .map_err(|e| format!("invalid config: {e}"))?,
         _ => Config::default(),
     };
-    let seed = args
-        .get("seed")
-        .and_then(Value::as_u64)
-        .unwrap_or(base.seed);
+    resolve_tool_config(
+        base,
+        args.get("profile").and_then(Value::as_str),
+        args.get("seed").and_then(Value::as_u64),
+    )
+}
+
+fn resolve_tool_config(
+    base: Config,
+    profile: Option<&str>,
+    seed: Option<u64>,
+) -> Result<(u64, Config), String> {
+    let seed = seed.unwrap_or(base.seed);
     // KNOB-ERGONOMICS-AND-PRESETS.2b.2a — the MCP `profile` input routes through
     // the SAME shared resolver the CLI uses (`resolve_config`): `config` is the
     // full base, the named preset layers on top. The MCP first cut has no
     // per-knob explicit overrides above the preset (so `Overrides::default()`),
     // matching decision `0021`. An unknown profile surfaces as a tool error.
-    let profile = args.get("profile").and_then(Value::as_str);
     let cfg =
         crate::config::resolve_config(base, profile, &crate::config::Overrides::default(), seed)
             .map_err(|e| e.to_string())?;
@@ -1927,36 +2026,89 @@ fn lane_generate_summary(lane: &str, run_id: &str, doc: &Value) -> Value {
     })
 }
 
+fn dut_generate_summary(doc: &introspect::IntrospectionDocument) -> Value {
+    let run_id = &doc.request.run_id;
+    let mut summary = json!({
+        "run_id": run_id,
+        "lane": doc.lane,
+        "kind": doc.artifact.kind,
+        "top": doc.artifact.top,
+        "resources": {
+            "sv": doc.artifact.sv.uri,
+            "introspection": introspect::artifact_resource_uri(
+                run_id,
+                introspect::ARTIFACT_PART_INTROSPECTION,
+            ),
+        },
+    });
+    if let Some(path) = &doc.artifact.grouped_sv_path {
+        summary["grouped_sv_path"] = json!(path);
+    }
+    if !doc.artifact.include_files.is_empty() {
+        let includes: BTreeMap<_, _> = doc
+            .artifact
+            .include_files
+            .iter()
+            .map(|(name, resource)| (name, &resource.uri))
+            .collect();
+        summary["resources"]["include_files"] = json!(includes);
+    }
+    summary
+}
+
 /// Build the DUT artifact and its introspection document for `(seed, cfg)`.
 /// Mirrors the CLI single-artifact dispatch (`hierarchical` ⇒ design).
 fn build_artifact(
     seed: u64,
     cfg: &Config,
-) -> io::Result<(String, String, String, introspect::IntrospectionDocument)> {
+) -> io::Result<(String, introspect::IntrospectionDocument)> {
+    build_artifact_at(seed, cfg, &mut Generator::new(cfg.clone()), 0)
+}
+
+fn build_artifact_at(
+    seed: u64,
+    cfg: &Config,
+    generator: &mut Generator,
+    stream_index: usize,
+) -> io::Result<(String, introspect::IntrospectionDocument)> {
     request_budget::check()?;
-    let mut gen = Generator::new(cfg.clone());
     if cfg.effective_hierarchy_depth_range().is_some() {
-        let design = gen.generate_design();
+        let design = generator.generate_design();
         request_budget::check()?;
+        crate::ir::validate::validate_design(&design)
+            .map_err(|e| io::Error::other(e.to_string()))?;
         let sv = emit::to_sv_design_versioned(&design, cfg.sv_version);
         request_budget::check()?;
-        let doc = introspect::design_document(seed, cfg, &design);
-        Ok((sv, "design".to_string(), design.top.clone(), doc))
+        let doc = introspect::design_document_at(seed, cfg, &design, stream_index, sv.len());
+        Ok((sv, doc))
     } else {
-        let m = gen.generate_module();
+        let m = generator.generate_module();
         request_budget::check()?;
         let sv = emit::to_sv_versioned(&m, cfg.sv_version);
         request_budget::check()?;
-        let doc = introspect::module_document(seed, cfg, &m);
-        Ok((sv, "module".to_string(), m.name.clone(), doc))
+        let doc = introspect::module_document_at(seed, cfg, &m, stream_index, sv.len());
+        Ok((sv, doc))
     }
 }
 
 /// Re-derive the emitted SV for a cached document by regenerating from its
-/// request echo. Deterministic: `(seed, knobs)` ⇒ byte-identical SV, so this
-/// is the same artifact the document describes.
+/// request echo. Replay the preceding generator positions when needed.
 fn rebuild_sv_for(doc: &introspect::IntrospectionDocument) -> io::Result<String> {
-    let (sv, _, _, _) = build_artifact(doc.request.seed, &doc.request.knobs)?;
+    let cfg = &doc.request.knobs;
+    let index = doc
+        .request
+        .stream_index
+        .map_or(0, std::num::NonZeroUsize::get);
+    let mut generator = Generator::new(cfg.clone());
+    for _ in 0..index {
+        request_budget::check()?;
+        if cfg.effective_hierarchy_depth_range().is_some() {
+            generator.generate_design();
+        } else {
+            generator.generate_module();
+        }
+    }
+    let (sv, _) = build_artifact_at(doc.request.seed, cfg, &mut generator, index)?;
     Ok(sv)
 }
 
@@ -2768,6 +2920,7 @@ mod tests {
             names,
             vec![
                 "generate",
+                "generate_batch",
                 "introspect",
                 "dump_config",
                 "validate",
@@ -2788,6 +2941,7 @@ mod tests {
         let tools = listed["result"]["tools"].as_array().unwrap();
         let cases = [
             ("generate", json!({ "trace": "low" }), true),
+            ("generate_batch", json!({ "count": 2 }), true),
             ("introspect", json!({ "lane": "frontend" }), true),
             ("dump_config", json!({}), true),
             ("validate", json!({ "tools": [] }), false),
@@ -2839,7 +2993,7 @@ mod tests {
         // A default comb DUT module ⇒ a coverage readout over its roll telemetry.
         let resp = call(&mut s, 1, "coverage", json!({ "seed": 7 }));
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["lane"], "dut");
         // The readout carries the per-knob + per-category rates and the three
         // construct histograms.
@@ -2897,7 +3051,7 @@ mod tests {
         // A default comb DUT module ⇒ a support cone per output.
         let resp = call(&mut s, 1, "analyze", json!({ "seed": 7 }));
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["lane"], "dut");
         assert_eq!(doc["analysis"]["query"], "output_support");
         let results = doc["analysis"]["results"].as_array().unwrap();
@@ -2943,7 +3097,7 @@ mod tests {
             json!({ "seed": 7, "query": "input_reach" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["analysis"]["query"], "input_reach");
         // input_reach populates reach_results, not results.
         assert!(doc["analysis"]["results"].as_array().unwrap().is_empty());
@@ -2984,7 +3138,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "flop_reset_provenance" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["analysis"]["query"], "flop_reset_provenance");
         // The other queries' vecs are not populated by this kind.
         assert!(doc["analysis"]["results"].as_array().unwrap().is_empty());
@@ -3034,7 +3188,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "flop_dependencies" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["analysis"]["query"], "flop_dependencies");
         // The other queries' vecs are not populated by this kind.
         assert!(doc["analysis"]["results"].as_array().unwrap().is_empty());
@@ -3085,7 +3239,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "memory_provenance" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["analysis"]["query"], "memory_provenance");
         // The other queries' vecs are not populated by this kind.
         assert!(doc["analysis"]["results"].as_array().unwrap().is_empty());
@@ -3142,7 +3296,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "fsm_provenance" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["analysis"]["query"], "fsm_provenance");
         // The other queries' vecs are not populated by this kind.
         assert!(doc["analysis"]["results"].as_array().unwrap().is_empty());
@@ -3197,7 +3351,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "node_drivers" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["analysis"]["query"], "node_drivers");
         let nds = doc["analysis"]["node_drivers"].as_array().unwrap();
         assert!(!nds.is_empty()); // a real DUT has nodes
@@ -3261,7 +3415,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "node_readers" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["analysis"]["query"], "node_readers");
         let nrs = doc["analysis"]["node_readers"].as_array().unwrap();
         assert!(!nrs.is_empty()); // a real DUT has nodes
@@ -3524,7 +3678,7 @@ mod tests {
             json!({ "seed": 42, "config": cfg_json, "query": "module_reachability" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["artifact"]["kind"], "design");
         assert_eq!(doc["analysis"]["query"], "module_reachability");
         // module_reachability populates its own vec; the others are empty/omitted.
@@ -3593,7 +3747,7 @@ mod tests {
             json!({ "seed": 42, "config": cfg_json, "query": "instance_provenance" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["artifact"]["kind"], "design");
         assert_eq!(doc["analysis"]["query"], "instance_provenance");
         // instance_provenance populates its own vec; the others are empty/omitted.
@@ -3670,7 +3824,7 @@ mod tests {
             json!({ "seed": 42, "config": cfg_json, "query": "instance_input_bindings" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["artifact"]["kind"], "design");
         assert_eq!(doc["analysis"]["query"], "instance_input_bindings");
         // instance_input_bindings populates its own vec; the others are empty/omitted.
@@ -3752,7 +3906,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "longest_path" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["artifact"]["kind"], "module");
         assert_eq!(doc["analysis"]["query"], "longest_path");
         // longest_path populates its own vec; the others are empty/omitted.
@@ -3833,7 +3987,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "node_reach" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["artifact"]["kind"], "module");
         assert_eq!(doc["analysis"]["query"], "node_reach");
         // node_reach populates its own vec; the others are empty/omitted.
@@ -3911,7 +4065,7 @@ mod tests {
             json!({ "seed": 7, "config": cfg_json, "query": "reach_path" }),
         );
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["artifact"]["kind"], "module");
         assert_eq!(doc["analysis"]["query"], "reach_path");
         // reach_path populates its own vec; the others are empty/omitted.
@@ -4223,7 +4377,7 @@ mod tests {
         );
         assert_eq!(resp["result"]["isError"], false);
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["lane"], "frontend");
         assert_eq!(doc["artifact"]["kind"], "frontend");
         assert_eq!(
@@ -4324,7 +4478,7 @@ mod tests {
         let resp = call(&mut s, 2, "introspect", json!({ "seed": 42 }));
         assert_eq!(resp["result"]["isError"], false);
         let doc: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
         assert_eq!(doc["lane"], "dut");
         assert_eq!(doc["request"]["seed"], 42);
         // Matches the introspect surface exactly (same construction-truth).
@@ -4380,7 +4534,118 @@ mod tests {
         );
         assert_eq!(invalid["result"]["isError"], true);
         assert!(tool_text_of(&invalid).contains("invalid trace level"));
-        assert_eq!(server.shared.cache.lock().unwrap().len(), 1);
+        assert_eq!(server.shared.cache.lock().unwrap().standalone.len(), 1);
+    }
+
+    #[test]
+    fn generate_batch_preserves_stream_identity_and_replaces_only_complete_batches() {
+        let mut server = McpServer::new();
+        let single = call(&mut server, 1, "generate", json!({ "seed": 42 }));
+        let batch = call(
+            &mut server,
+            2,
+            "generate_batch",
+            json!({ "seed": 42, "count": 2 }),
+        );
+        assert_eq!(batch["result"]["isError"], false, "{batch}");
+        let items = batch["result"]["structuredContent"]["artifacts"]
+            .as_array()
+            .unwrap();
+        assert_eq!(items.len(), 2);
+        assert_eq!(items[0]["stream_index"], 0);
+        assert_eq!(
+            items[0]["run_id"],
+            single["result"]["structuredContent"]["run_id"]
+        );
+        assert_eq!(items[1]["stream_index"], 1);
+        assert_ne!(items[0]["run_id"], items[1]["run_id"]);
+        let get_resource = |server: &mut McpServer, uri: &Value| {
+            server
+                .handle(&req(3, "resources/read", json!({ "uri": uri })))
+                .unwrap()
+        };
+        let uri = &items[1]["resources"]["introspection"];
+        let resource = get_resource(&mut server, uri);
+        let document: introspect::IntrospectionDocument =
+            serde_json::from_str(resource["result"]["contents"][0]["text"].as_str().unwrap())
+                .unwrap();
+        assert_eq!(document.request.seed, 42);
+        assert_eq!(document.request.stream_index.unwrap().get(), 1);
+        assert_eq!(
+            document.request.run_id,
+            items[1]["run_id"].as_str().unwrap()
+        );
+        assert_eq!(
+            document.artifact.sv.uri,
+            items[1]["resources"]["sv"].as_str().unwrap()
+        );
+        let sv = get_resource(&mut server, &items[1]["resources"]["sv"]);
+        assert_eq!(
+            rebuild_sv_for(&document).unwrap(),
+            sv["result"]["contents"][0]["text"].as_str().unwrap(),
+        );
+
+        let larger = call(
+            &mut server,
+            4,
+            "generate_batch",
+            json!({ "seed": 42, "count": 3 }),
+        );
+        assert_eq!(larger["result"]["isError"], false, "{larger}");
+        assert_eq!(
+            &larger["result"]["structuredContent"]["artifacts"]
+                .as_array()
+                .unwrap()[..2],
+            items,
+        );
+        for args in [
+            json!({}),
+            json!({ "count": 0 }),
+            json!({ "count": MAX_BATCH_ARTIFACTS + 1 }),
+            json!({ "count": 2, "lane": "frontend" }),
+        ] {
+            let invalid = call(&mut server, 5, "generate_batch", args);
+            assert_eq!(invalid["result"]["isError"], true, "{invalid}");
+        }
+        let control = Arc::new(request_budget::RequestControl::default());
+        let cancelled = request_budget::with_control(
+            Arc::clone(&control),
+            Some(Box::new(move |_, _| {
+                control.cancel();
+                Ok(())
+            })),
+            || {
+                call(
+                    &mut server,
+                    6,
+                    "generate_batch",
+                    json!({ "seed": 43, "count": 2 }),
+                )
+            },
+        )
+        .unwrap();
+        assert_eq!(cancelled["result"]["isError"], true, "{cancelled}");
+        assert_eq!(get_resource(&mut server, uri), resource);
+
+        let list = server.handle(&req(7, "resources/list", json!({}))).unwrap();
+        assert_eq!(
+            list["result"]["resources"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|resource| resource["uri"] == items[0]["resources"]["sv"])
+                .count(),
+            1,
+        );
+        let replacement = call(
+            &mut server,
+            8,
+            "generate_batch",
+            json!({ "seed": 43, "count": 1 }),
+        );
+        assert_eq!(replacement["result"]["isError"], false, "{replacement}");
+        assert!(get_resource(&mut server, uri)["error"].is_object());
+        assert!(get_resource(&mut server, &items[0]["resources"]["sv"])["result"].is_object());
     }
 
     #[test]
@@ -4424,7 +4689,7 @@ mod tests {
         let doc: Value =
             serde_json::from_str(doc_resp["result"]["contents"][0]["text"].as_str().unwrap())
                 .unwrap();
-        assert_eq!(doc["schema_version"], "1.73");
+        assert_eq!(doc["schema_version"], "1.74");
     }
 
     #[test]

@@ -47,7 +47,7 @@ workload completes. [MCP transport limits](api-reference.md#transports)
 
 ### Artifact resources (per cached `run_id`)
 
-When you `generate` an artifact (or it is cached by `hunt` / `divergence` /
+When you `generate` or `generate_batch` (or an artifact is cached by `hunt` / `divergence` /
 `analyze`), it becomes addressable by its content-addressed `run_id`. These
 appear in `resources/list` once cached:
 
@@ -56,12 +56,16 @@ appear in `resources/list` once cached:
 | `anvil://artifact/<run_id>/sv` | `text/x-systemverilog` | the emitted SystemVerilog | always (any cached artifact) |
 | `anvil://artifact/<run_id>/introspection` | `application/json` | the introspection document for the artifact | always |
 | `anvil://artifact/<run_id>/manifest` | `application/json` | the lane's expected-facts manifest | **microdesign / frontend** lanes only |
+| `anvil://artifact/<run_id>/include/anvil_dut_assign.svh` | `text/x-systemverilog` | companion output-assignment header | DUT artifacts that use the header |
 | `anvil://artifact/<run_id>/analysis/<query>` | `application/json` | a derived-relation analysis (one of the fourteen `analyze` queries: `output_support` / `input_reach` / `flop_reset_provenance` / `module_reachability` / `flop_dependencies` / `memory_provenance` / `fsm_provenance` / `node_drivers` / `node_readers` / `instance_provenance` / `instance_input_bindings` / `longest_path` / `node_reach` / `reach_path`) | once that `analyze` `query` has run on the artifact |
 
-**These four `<part>` names are the whole vocabulary, and the server mints them from the same constants it matches on** (`introspect::artifact_resource_uri`). A URI a document publishes is therefore readable **verbatim** — no consumer should rewrite one. Until `2026-08-30` the `artifact.sv` descriptor published `…/<top>.sv` instead, which resolved nowhere; `MCP-ARTIFACT-URI-RESOLUTION.1` repaired it and added a test that *follows* every published URI rather than reconstructing it.
+Use the URI the server returns verbatim. It includes the artifact address
+and the resource part the reader expects. [Artifact URI contract](api-introspection.md#the-introspection-document-envelope)
 
-Because artifacts are content-addressed, `resources/read` on an artifact URI
-always returns the same bytes for the same `(seed, knobs)`. This is how an agent
+For a cached artifact, `resources/read` returns the same bytes for the same
+address. The next completed batch replaces resources retained only by the
+previous batch. Replay the same seed, config and stream position to restore
+an expired batch resource. This is how an agent
 reads a reproducer back without ever handling a filesystem path — the MCP path
 never exposes one (decision `0004`).
 

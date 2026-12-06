@@ -31,19 +31,19 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.73",
+  "schema_version": "1.74",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
     "seed": 42,
     "lane": "dut",
     "knobs": { "…": "the full effective Config" },
-    "run_id": "345d571d320c98b2"
+    "run_id": "494072a81212846d"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/345d571d320c98b2/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/494072a81212846d/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -64,13 +64,17 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.73`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.74`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
-| `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
+| `request` | the echoed `seed` / `lane` / `knobs`, the content-addressed `run_id`, and the DUT `stream_index` when greater than zero |
 | `artifact` | the descriptor: `kind` (`module` / `design`), `top`, the `sv` resource pointer (`uri` + byte length — never inlined), optional `sv_sha256`, and the lane `manifest` pointer |
 | `introspection` | the payload (below) |
 | `warnings` | non-fatal notes (e.g. coverage is absent for a single artifact) |
+
+An absent `request.stream_index` means position zero. To replay a DUT
+at position `i`, call [`generate_batch`](api-tools.md#generate_batch) with
+the echoed seed and knobs and a count of at least `i + 1`.
 
 A hierarchical DUT with `group_design_modules` enabled carries
 `artifact.grouped_sv_path`, the relative destination used by directory
@@ -490,9 +494,13 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.73`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.74`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
+
+Schema 1.74 adds the optional batch stream index. Since the version is part
+of each content address, existing request tuples receive new addresses when
+the server starts emitting 1.74.
 
 - A **MINOR** bump adds fields or payload arrays and preserves the JSON
   types of existing fields. A counter can cover more shapes as the IR
