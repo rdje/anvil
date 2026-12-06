@@ -1207,11 +1207,12 @@ widths up if you want to see one.
   single-level loop — under a text predicate the second surface's coverage fact would have lit on a
   run where that surface emitted nothing. Both are now read off their exact metrics, which are over
   disjoint gate sets by construction.
-- Behaviour preservation is measured, not asserted: across a forced 12-seed corpus, Yosys
-  synthesized cell counts are **identical** with the knob on and off for 12 of 12 modules, Icarus
-  simulation agrees on 12 of 12 at 20,000 vectors per module with a negative control that fails as
-  it must, and the `verilator -Wall` warning delta is **0** across 36 legs (12 seeds × three
-  language modes).
+- Across a forced 12-seed corpus, the final Yosys cell counts by type and the
+  port totals agree for all 12 modules with the knob on and off. The check
+  reads the structured statistics report. Internal wire widths can differ.
+  Icarus simulation agrees on 12 of 12 at 20,000 vectors per module, and a
+  deliberately changed loop bound fails the comparison. The `verilator -Wall`
+  warning delta is **0** across 36 legs (12 seeds × three language modes).
 - Library tests pin the marking and the arithmetic, including a tiling proof that the doubly
   unrolled loop covers `[0, K·LW)` **exactly once** for every factorable `K < 64` and `LW < 6`, and
   an exclusion proof over all nine sibling marks.

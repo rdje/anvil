@@ -107,9 +107,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.5b — verify standalone clock promotion`
 
 - ID: `CONTROL-SURFACE-HEALTH.5c`
-  Status: `pending`
+  Status: `done`
   Goal: `Compare the claimed synthesis cell population without binding it to private wire widths.`
   Acceptance: `reverify_0105.sh leg 4 reports a cell-count change on seed 4 at 96dca446. Both explicit stat tables show 2,480 cells with the same per-type counts and port bits. Only internal wire bits differ, 5,408 versus 5,407. Compare the intended synthesis evidence, require a nonempty report and show that a real histogram difference still fails. Repeat the ordinary nested-generate corpus check.`
+  Verification: `2026-12-06. Read final stat JSON after synth -noabc and require a complete flat module report. Cell counts must sum to the histogram, and comparison includes cell types, port count and port bits. Five helper controls passed. Seed 4 actual reports retain the one-bit internal difference and agree at 2,480 cells. Changing one AND cell and one OR cell in a copy held the total while producing exit 1. Removing the report content produced exit 2. All six legs of the selected corpus passed in 125.0 s on Yosys 0.68+post, including 12 identical cell and port signatures, 36 unchanged Verilator warning comparisons and all 12 Icarus simulations with a failing bound-mutation control. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.5c — compare synthesized cell histograms`
 
 - ID: `CONTROL-SURFACE-HEALTH.5d`
   Status: `pending`
@@ -250,8 +252,9 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.8` | `done` | All 19 shard cases passed without changing the live views or index. |
 | — | `CONTROL-SURFACE-HEALTH.5a` | `done` | The 114-command baseline ran and every remaining finding has a repair leaf. |
 | — | `CONTROL-SURFACE-HEALTH.5b` | `done` | The hierarchy checks and paired standalone clock control passed all 24 rows. |
-| 5 | `CONTROL-SURFACE-HEALTH.5c` | `pending` | Measure the synthesized cell histogram independently of wire-width statistics. |
-| 6 | `CONTROL-SURFACE-HEALTH.5d`–`.5l` | `pending` | Repair the remaining independently measured findings. |
+| — | `CONTROL-SURFACE-HEALTH.5c` | `done` | Final Yosys cell and port statistics agreed on all 12 pairs. |
+| 5 | `CONTROL-SURFACE-HEALTH.5d` | `pending` | Restore the constant-root measurement at the current initial picker call. |
+| 6 | `CONTROL-SURFACE-HEALTH.5e`–`.5l` | `pending` | Repair the remaining independently measured findings. |
 | 7 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
 
 ## Decisions
@@ -297,6 +300,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.5c` | Helper controls, paired actual seed-4 reports and modified copy, the selected 12-seed corpus and pinned mdBook. | 5/5 controls and all six corpus legs passed. A change to cell types with the same total was detected. |
 | `2026-12-06` | `.5b` | Two 40-seed profile comparisons, selected sweep, paired CLI generation and manifest metrics, Icarus, pinned mdBook. | 24/24. Seed 42 reported 2 domains and 1 chain when enabled, 0 and 0 when disabled. |
 | `2026-12-06` | `.5a` | Complete serial control baseline, live CI control rerun, private linked-worktree census, historical seal records and pinned mdBook. | 114 commands in 1,201.2 s, zero dirty. Two runner-only findings cleared. Eight RED, two BROKEN and one reporting disagreement are now assigned. |
 | `2026-12-06` | `.8` | Direct run, selected sweep with read-only Git guard, index and view comparison, and pinned mdBook. | 19/19. The Git index and 70 live task-index views held their bytes and mtimes. |
@@ -317,6 +321,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.5c` | `CONTROL-SURFACE-HEALTH.5c — compare synthesized cell histograms` | Compare complete structured statistics and preserve detection of equal-total cell-type changes. |
 | `.5b` | `CONTROL-SURFACE-HEALTH.5b — verify standalone clock promotion` | Pair the real promotion conditions with the disabled control and keep the hierarchy motif check. |
 | `.5a` | `CONTROL-SURFACE-HEALTH.5a — record the quiescent control baseline` | Records measured verdicts and separates fixture limitations from repair work. |
 | `.8` | `CONTROL-SURFACE-HEALTH.8 — isolate task-index shard checks` | Exercise both checkers on private generated views without staging. |

@@ -136,28 +136,31 @@ if ! command -v verilator >/dev/null 2>&1; then skip "leg 3 (verilator)"; else
 fi
 
 # --------------------------------------------------------------- leg 4: §(c).2
-# YOSYS: identical synthesized cell counts ON and OFF. A re-rendering that
-# preserved behaviour cannot move the netlist, so this is the synthesis-side
-# confirmation of the by-construction argument (the lane's method, 0028/0029).
+# YOSYS: compare the final synthesized cell histogram and port totals.
+# Wire widths are bookkeeping inside each netlist. Simulation checks behavior
+# separately in leg 5.
 if ! command -v yosys >/dev/null 2>&1; then skip "leg 4 (yosys)"; else
-  same=0; moved=0
+  same=0
   for s in $(seq 1 "$SEEDS"); do
+    complete=1
     for m in off on; do
-      # NOT `yosys -q`: that suppresses the stat report, and two EMPTY reports
-      # compare equal — a vacuous pass, which is exactly what this leg's floor
-      # below exists to refuse (DOCTRINE_ENFORCEMENT.md §9). Measured: a hand-run
-      # of this comparison with `-q` reported "identical 12/12" while comparing
-      # nothing at all.
-      yosys -p "read_verilog -sv $WORK/$m$s/mod_${s}_0000.sv; synth -noabc; stat" >"$WORK/$m$s/stat.log" 2>&1 \
-        || note "leg 4: yosys rejected the $m emission of seed $s"
-      awk '/^=== / { keep = 1 } keep && /cells|wire bits|port bits/ { print }' \
-        "$WORK/$m$s/stat.log" >"$WORK/$m$s/cells.txt" || true
+      path="$WORK/$m$s"
+      if ! yosys -p "read_verilog -sv $path/mod_${s}_0000.sv; synth -noabc; tee -q -o $path/stat.json stat -json" \
+            >"$path/stat.log" 2>&1; then
+        note "leg 4: yosys rejected the $m emission of seed $s"
+        complete=0
+      fi
     done
-    if [ ! -s "$WORK/on$s/cells.txt" ]; then note "leg 4 extractor is broken: empty cell report for seed $s"
-    elif cmp -s "$WORK/off$s/cells.txt" "$WORK/on$s/cells.txt"; then same=$((same + 1))
-    else moved=$((moved + 1)); note "leg 4: seed $s synthesized cell counts MOVED"; fi
+    [ "$complete" -eq 1 ] || continue
+    python3 scripts/reverify_0105_leg4.py "$WORK/off$s/stat.json" "$WORK/on$s/stat.json"
+    case "$?" in
+      0) same=$((same + 1)) ;;
+      1) note "leg 4: seed $s synthesized cell histogram or port totals differ" ;;
+      *) note "leg 4: seed $s has an unusable report" ;;
+    esac
   done
-  [ "$moved" -eq 0 ] && [ "$same" -gt 0 ] && ok "leg 4: yosys cell counts identical ON and OFF for $same/$SEEDS modules"
+  [ "$same" -gt 0 ] && [ "$same" -eq "$SEEDS" ] \
+    && ok "leg 4: yosys cell histograms and port totals identical ON and OFF for $same/$SEEDS modules"
 fi
 
 # --------------------------------------------------------------- leg 5: §(c).3
