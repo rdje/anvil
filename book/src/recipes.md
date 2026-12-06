@@ -59,6 +59,9 @@ or a whole hierarchical design, as indicated by the scenario. Reused
 checkpoints contribute the recorded verdict for their artifact. The matrix
 reports those concrete results for its selected scenarios.
 
+Scenario listings and matrix runs use the same named recipes. A gate
+listing shows the scenario names and descriptions in run order.
+
 Useful variants:
 
 <!-- book-test: skip — tool_matrix matrix run invokes Verilator/Yosys (external; not the generator surface) -->

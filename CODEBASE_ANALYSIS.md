@@ -2218,6 +2218,10 @@ src/
 │   └── stdio.rs     An input reader handles cancellation notices while the
 │                     dispatcher consumes an ordered, eight-message queue.
 │                     Progress and responses are flushed as JSON-RPC lines.
+├── matrix_scenarios.rs
+│                     Matrix scenario sets and construction recipes.
+│                     The CLI uses these for listings and corpus generation.
+│                     Coverage checks use the same emission-count cases.
 ├── bin/
 │   ├── anvil_mcp.rs Thin transport shell over `mcp::McpServer` (the `anvil-mcp`
 │   │                target, `AGENT-INTROSPECTION-MCP.4`). Default: the stdio

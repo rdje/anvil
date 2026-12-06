@@ -74,6 +74,9 @@ pub mod ir;
 /// byte-identical to the previous accumulate-then-`to_string_pretty`
 /// path. See `src/manifest.rs`.
 pub mod manifest;
+/// Scenario recipes used by the matrix runner.
+#[doc(hidden)]
+pub mod matrix_scenarios;
 /// Read-only in-process MCP server (`AGENT-INTROSPECTION-MCP.4`).
 /// A thin, dependency-light JSON-RPC 2.0 dispatcher (newline-delimited
 /// stdio, driven by the `anvil-mcp` bin) that exposes the deterministic
