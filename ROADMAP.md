@@ -1463,6 +1463,12 @@ structure-first / no-shadow-simulator ceiling (decision `0004`, steering gap 4)
 is unchanged. `SEMANTIC-INTROSPECTION-EXPANSION` + `AGENT-MCP-EXPANSION` are the
 cross-cutting homes for this deepening.
 
+[`MCP-COMPLETENESS.3`](docs/tasks/MCP-COMPLETENESS.md) verifies the shipped
+action surface. MCP can generate seeded batches, preview matrix plans and run
+bounded matrix validation. The live census maps every CLI entry to an MCP
+route or a recorded reason for local operation. Artifact resource discovery
+and final milestone verification are the remaining leaves in that tree.
+
 The seven lanes (north-star-ordered). Lanes 1, 2, and 6 are
 **delivered** (trees closed: lanes 1+2 `2026-06-17`, lane 6
 `2026-06-22`); lanes 3, 4, 5, and 7 have each shipped substantial

@@ -31,7 +31,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 - ID: `MCP-COMPLETENESS`
   Status: `active`
   Goal: `make decision 0017 true: everything in ANVIL controllable, invocable and queryable over MCP, and safe to expose`
-  Children: `MCP-COMPLETENESS.0`, `MCP-COMPLETENESS.1`, `MCP-COMPLETENESS.2`, `MCP-COMPLETENESS.3`, `MCP-COMPLETENESS.4`, `MCP-COMPLETENESS.5`, `MCP-COMPLETENESS.6`, `MCP-COMPLETENESS.7`, `MCP-COMPLETENESS.8`
+  Children: `MCP-COMPLETENESS.0`, `MCP-COMPLETENESS.1`, `MCP-COMPLETENESS.2`, `MCP-COMPLETENESS.3`, `MCP-COMPLETENESS.4`, `MCP-COMPLETENESS.5`, `MCP-COMPLETENESS.6`, `MCP-COMPLETENESS.7`, `MCP-COMPLETENESS.8`, `MCP-COMPLETENESS.9`
 
 - ID: `MCP-COMPLETENESS.0`
   Status: `done`
@@ -70,12 +70,12 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.2.2 — verify CLI entries against MCP`
 
 - ID: `MCP-COMPLETENESS.3`
-  Status: `active`
+  Status: `done`
   Goal: `Close the action gaps the census names.`
   Acceptance: `Address the 47 gaps assigned by .2.2. They cover batch generation and matrix execution, including 34 focused gate switches. Each gets an MCP path with the existing bounded execution discipline or a recorded product reason for local operation. Activate after .7 establishes long-call behavior.`
   Children: `MCP-COMPLETENESS.3.0`, `MCP-COMPLETENESS.3.1`, `MCP-COMPLETENESS.3.2`, `MCP-COMPLETENESS.3.3`, `MCP-COMPLETENESS.3.4`, `MCP-COMPLETENESS.3.5`
-  Verification: `2026-12-06. The live census confirms that hunt --budget already maps to hunt.max_oracle_calls. CLI artifact destinations are classified as local because MCP publishes artifact resources for clients to save. The matrix-specific orchestrator and multi-artifact generator stream are the remaining action gaps in this leaf. CLI --count reuses one seeded Generator across stream positions. Preserve that sequence and give each batch artifact an identity that distinguishes its position.`
-  Commit: `pending`
+  Verification: `2026-12-06. Across the same 227 entries, all 47 assigned gaps now have a live route or a recorded local reason. Forty were verified through batch, plan and matrix execution routes. The seven local controls govern persistent output, checkpoints and optional instrumented columns. Full milestone verification follows resource discovery in .9.`
+  Commit: `Closed by MCP-COMPLETENESS.3.5 — verify the completed action census`
 
 - ID: `MCP-COMPLETENESS.3.0`
   Status: `done`
@@ -171,11 +171,11 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.3.4.3 — expose ordinary matrix validation`
 
 - ID: `MCP-COMPLETENESS.3.5`
-  Status: `active`
+  Status: `done`
   Goal: `Verify the census against the completed batch and matrix surface.`
   Acceptance: `Account for all 47 assignments using exercised MCP routes or recorded reasons for local operation. Verify release behavior and the mdBook before closing the action gaps.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Compared the final release census against the 47 previously assigned rows. The key set still has 227 entries. Forty assigned rows now map to exercised MCP routes and seven have local reasons. Totals are 199 MCP routes and 28 local controls. All 13 config witnesses and three negative controls passed. Rechecked six flat and grouped batch artifacts against CLI bytes, 35 lists and 461 scenarios against CLI listings, and the 17-unit report on both stdio versions and HTTP/SSE. The pinned mdBook built and tested.`
+  Commit: `MCP-COMPLETENESS.3.5 — verify the completed action census`
 
 - ID: `MCP-COMPLETENESS.4`
   Status: `done`
@@ -332,9 +332,16 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.7.3.3.2 — verify pinned MCP lifecycle gate`
 
 - ID: `MCP-COMPLETENESS.8`
-  Status: `pending`
+  Status: `active`
   Goal: `Decide whether artifacts and catalog entries should be resource templates.`
   Acceptance: `0 resource templates are registered while the server mints artifact URIs. Decide from what clients do with them, and if templates help, add them with the URI resolver as the one source.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.9`
+  Status: `pending`
+  Goal: `Run the full milestone checks after the MCP feature set is complete.`
+  Acceptance: `After .8, run the pinned Rust and mdBook verification gates, check the release's batch, matrix and resource entry points, and record the results and any unavailable checks before closing MCP-COMPLETENESS.`
   Verification: `pending`
   Commit: `pending`
 
@@ -355,7 +362,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 2.4.1 | `MCP-COMPLETENESS.3.4.1` | `done` | The library runner matches the ordinary CLI report, RTL and listings. |
 | 2.4.2 | `MCP-COMPLETENESS.3.4.2` | `done` | The in-process runner returns the ordinary report and honors work limits. |
 | 2.4.3 | `MCP-COMPLETENESS.3.4.3` | `done` | The runtime returns the ordinary report and cleans up its workspace. |
-| 2.5 | `MCP-COMPLETENESS.3.5` | `active` | Verify each action gap and its documentation. |
+| 2.5 | `MCP-COMPLETENESS.3.5` | `done` | All original action assignments have a verified route or a local reason. |
 | 3 | `MCP-COMPLETENESS.4` | `done` | The generator returns a bounded trace on demand. |
 | 4 | `MCP-COMPLETENESS.5` | `done` | All ten tools advertise metadata and a verified result schema. |
 | 5.1 | `MCP-COMPLETENESS.6.1` | `done` | Decision `0142` records the measured tradeoff and supported revisions. |
@@ -370,7 +377,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 6.3.2 | `MCP-COMPLETENESS.7.3.2` | `done` | The release stream delivers progress and cancels validation on closure. |
 | 6.3.3.1 | `MCP-COMPLETENESS.7.3.3.1` | `done` | The release protocol and Inspector checks are recorded. |
 | 6.3.3.2 | `MCP-COMPLETENESS.7.3.3.2` | `done` | The complete pinned Rust and mdBook gate passed. |
-| 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
+| 7 | `MCP-COMPLETENESS.8` | `active` | Verify and improve artifact resource discovery. |
+| 8 | `MCP-COMPLETENESS.9` | `pending` | Run full verification after the feature set is complete. |
 | — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
 | — | `MCP-COMPLETENESS.0` | `done` | **Knobs complete, actions not, and nothing enforces it.** |
 
@@ -391,6 +399,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.3.5` | Baseline versus final census, release batch and matrix calls, CLI parity, and pinned mdBook. | All 47 assignments accounted for, with 40 exercised paths and seven local controls. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.4.3` | Release stdio and HTTP/SSE, CLI report parity, audit, inline gaps, cancellation and live census. | All 17 units match the CLI. Invalid and cancelled calls leave no workspace. The census has no unassigned entries. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.4.2` | Oversized-plan and live Verilator cancellation tests, CLI report and RTL parity, pinned checks. | The ordinary report has 17 accepted units. Cancellation stops before scenario two, and oversized plans create no workspace. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.4.1` | Mechanical source comparison, fresh release listings and ordinary Verilator report and RTL comparison. | 168 tests moved. All 35 lists, the normalized report and 17 RTL files matched. |
@@ -425,6 +434,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.3.5` | `MCP-COMPLETENESS.3.5 — verify the completed action census` | Verifies all 47 original action assignments and schedules the final milestone checks. |
 | `MCP-COMPLETENESS.3.4.3` | `MCP-COMPLETENESS.3.4.3 — expose ordinary matrix validation` | Publishes bounded matrix execution and returns its report over MCP. |
 | `MCP-COMPLETENESS.3.4.2` | `MCP-COMPLETENESS.3.4.2 — return bounded matrix reports` | Separates ordinary in-process reports from CLI saving and checks the request budget between units. |
 | `MCP-COMPLETENESS.3.4.1` | `MCP-COMPLETENESS.3.4.1 — share the matrix runner` | Moves the existing runner and tests into the library. |

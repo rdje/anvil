@@ -21,15 +21,15 @@ build and the byte-for-byte `--artifact dut` contract are unaffected.
 | `anvil --introspect` | one-shot CLI (stdout) | construction-truth for one `(seed, knobs)` from a script — see [Introspection & Analysis Schemas](api-introspection.md). |
 | `anvil-mcp` | JSON-RPC 2.0 (stdio / HTTP) | an agent driving tools, resources, and prompts — the rest of this reference. |
 
-Both return the **same facts** ANVIL already records (metrics, the effective
-config, coverage, IR relations). Neither computes anything new — the
-**`SCHEMA-DERIVED` invariant** (see [Versioning & stability](#versioning--stability)).
+Artifact introspection reads the same metrics, effective configuration,
+coverage and structural IR relations over both entry points. MCP also
+exposes the [controlled validation calls](api-tools.md#validate).
 
 From a source checkout, build the release binaries and run
 `python3 scripts/mcp_surface_census.py` to see the shipped options beside
-the current tool and configuration fields. The census checks MCP paths,
-records local options and names the task that owns each remaining gap.
-Use `--self-test` to check the missing-option and missing-route controls.
+the current tool and configuration fields. Each entry has a checked MCP
+path or a reason for local operation. Use `--self-test` to check rejection
+of an unclassified option, a missing MCP route and a missing matrix gate.
 
 ## The reference pages
 
