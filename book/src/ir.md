@@ -1,11 +1,8 @@
 # The Circuit IR
 
-> **Reading an evidence-bank citation.** A bare `anvil-<name>` below names the
-> **run** that produced a result, not a directory you can open. Banks cited
-> before decision `0030` lived under the OS temp dir and are **gone**; they are
-> listed as historical breadcrumbs in `docs/evidence/INVENTORY.md` §1, and the
-> way to re-verify one is to re-run its named gate command. Banks recorded since
-> `0030` carry a committed digest in `docs/evidence/`.
+> A name such as `anvil-<name>` identifies a recorded run. Use the command
+> beside the result to repeat the run. The records under `docs/evidence/`
+> and the evidence inventory describe the available results and older runs.
 
 The IR is the circuit. Everything else — generator, emitter, validator —
 operates on it.
@@ -748,8 +745,7 @@ sessions.
   `docs/tasks/PHASE-5B-AGGREGATES.md`, and the `ROADMAP.md` Phase 5b
   exit criteria.
 
-  **Packed-array variant delivered (`AGGREGATE-ARRAY-PACKING`,
-  2026-06-14).** The opt-in `aggregate_array_prob` knob (default `0.0`
+  **Packed-array variant.** The opt-in `aggregate_array_prob` knob (default `0.0`
   → byte-identical) selects the `AggregateKind::ArrayPacked` projection
   for a **uniform-width** group: `typedef logic [N-1:0][W-1:0] <name>;`
   with positional `<port>[i]` boundary aliases, which is
@@ -839,12 +835,12 @@ sessions.
   verified downstream-clean on the same `Phase4Hierarchy` gate —
   closing artifact `anvil-tool-matrix-phase6-fsm-p1`: 222
   scenarios / 888 designs, `coverage_gaps = []`, 888/0 Verilator
-  + both Yosys, `saw_fsm_design = true`). Multi-clock CDC remains a
-  separately-prioritised future option; every module is fully
-  synchronous to a single clock.
-- **Oracle-backed micro-design lane** — Phase 7. **Delivered
-  (Phase 7, 2026-05-20, `PHASE-7-ORACLE-MICRODESIGN` tree
-  CLOSED).** A separate top-level module `src/microdesign/`
+  + both Yosys, `saw_fsm_design = true`). Multi-clock promotion is
+  available through `--multi-clock-prob` on eligible modules. It adds a
+  second clock domain and a synchronizer for a one-bit flop-driven
+  output. [Multi-clock and CDC](sequential.md#multi-clock-and-cdc)
+- **Oracle-backed micro-design lane** — Phase 7, completed May 20, 2026.
+  A separate top-level module `src/microdesign/`
   carries its own *source-level* IR (const-expr / parameter
   dependency DAG with a construction-time evaluator), `.sv`
   emitter (parameters held symbolic), JSON manifest emitter
@@ -871,8 +867,7 @@ sessions.
   See `docs/tasks/PHASE-7-ORACLE-MICRODESIGN.md` and the
   `ROADMAP.md` Phase 7 entry.
 - **Source-level frontend / elaboration accept lane** —
-  Phase 8. **Delivered (Phase 8, 2026-05-20,
-  `PHASE-8-FRONTEND-ACCEPT` tree CLOSED).** A separate
+  Phase 8, completed May 20, 2026. A separate
   top-level module `src/frontend/` carries its own
   *source-level* AST IR (`SourceUnit` → `Package` →
   `Module` → `ModuleItem` with `Instance` and
@@ -919,11 +914,10 @@ sessions.
   load-bearing per-instance per-binding values are
   read from yosys's `.cells[<inst>].parameters`).
 
-  Top_localparams + package_constants are folded by
-  yosys. `SIGNOFF-SURFACE-EXPANSION.2` adds the richer
-  optional Verilator JSON-AST gate
-  `tests/frontend_parity.rs::parity_against_real_verilator_json_frontend_ast`
-  for local Verilator builds that support `--json-only`.
+  Yosys folds top-level localparams and package constants. The optional
+  `parity_against_real_verilator_json_frontend_ast` test in
+  `tests/frontend_parity.rs` checks those facts using Verilator builds
+  that support `--json-only`.
   That extractor reads top GPARAMs, top LPARAMs, package
   constants, specialized child-module GPARAMs reached
   through each top `CELL.modp`, and surviving
@@ -952,20 +946,15 @@ sessions.
   cargo test --test frontend_parity -- --ignored parity_against_real_yosys_hierarchy_write_json --nocapture
   cargo test --test frontend_parity -- --ignored parity_against_real_verilator_json_frontend_ast --nocapture
   ```
-- **Multi-artifact umbrella selector** — Phase 9.
-  **Delivered (Phase 9, 2026-05-20,
-  `PHASE-9-MULTI-ARTIFACT-UMBRELLA` tree CLOSED).** A new
-  top-level module `src/umbrella/` carries the
+- **Multi-artifact umbrella selector** — Phase 9, completed May 20, 2026.
+  The top-level module `src/umbrella/` carries the
   `ArtifactLane` trait (`name`/`validate_knobs`/
   `generate(seed)`/`check_plan`) + the `LaneArtifact`
-  carrier (with typed-`Option` manifest expressing "L1
-  has no semantic manifest" cleanly, and — since
-  `LANE-OUT-FILENAME.1` — a builder-truth `top` name
-  that stems `--out` filenames, so the frontend lane's
-  files are named after its top module, never its
-  first-emitted child stub) + the `CheckPlan`
-  enum (`SynthAccept` for L1; `ParityVsManifest` for
-  L2/L3).
+  carrier. The carrier stores the top module name and an optional semantic
+  manifest. `--out` uses the top module name for the filenames, including
+  when the frontend lane emits child modules first. `CheckPlan` selects
+  synthesis acceptance for the DUT lane and manifest parity for the
+  micro-design and frontend lanes.
 
   Three lane impls — `DutLane`,
   `MicrodesignLane`, `FrontendLane` — wrap the existing
@@ -1023,3 +1012,12 @@ These three extensions are orthogonal. Parameters require
 Phase 4 (hierarchy); packed aggregates and the block-emission
 modes can land independently. Order is a scheduling decision,
 not a technical one.
+
+## Provenance
+
+<!--provenance-->
+- Run records and older evidence: decision `0030`.
+- Packed arrays: `AGGREGATE-ARRAY-PACKING`.
+- Micro-design, frontend and umbrella lanes: `PHASE-7-ORACLE-MICRODESIGN`, `PHASE-8-FRONTEND-ACCEPT` and `PHASE-9-MULTI-ARTIFACT-UMBRELLA`.
+- Verilator frontend parity and artifact naming: `SIGNOFF-SURFACE-EXPANSION.2` and `LANE-OUT-FILENAME.1`.
+<!--/provenance-->
