@@ -29032,3 +29032,10 @@ padding includes two bits for each position of offset. Offsets of four
 and five on an eight-bit word meet and exceed the default limit. The test
 checks both sides so it distinguishes a declined rewrite from arithmetic
 that the matcher never considered.
+
+## 2026-12-06 — BOOK-EXPLAINS-ITSELF.2 book citation checks
+
+The book citation limit equals the observed count. Keeping it exact
+prevents a removed citation from leaving room for a later addition.
+The check reads staged chapter and limit contents during commits so
+an unstaged edit cannot conceal a reference in the actual changes.

@@ -3511,6 +3511,7 @@ In `ir::validate::validate_design`:
   `README-GROWTH` → `scripts/check_readme_growth.sh`;
   `TABLE-RENDER-FIDELITY` → `scripts/check_markdown_tables.sh`;
   `BOOK-LINK-TARGETS` → `scripts/check_book_link_targets.sh`;
+  `BOOK-CITATIONS` → `scripts/check_book_citations.py`;
   `ARCHIVE-RETRIEVAL` → `scripts/verify_changes_archive.sh`;
   `LIVE-DOC-CONTAINMENT` → `scripts/check_live_doc_containment.py` — **the first non-shell
   check**, which is why the driver now *executes* a registered check rather than running it

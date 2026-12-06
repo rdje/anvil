@@ -67,6 +67,8 @@ beside a list is a second copy of it):
   rather than in an eleventh doctrine because this doctrine already owns
   markdown well-formedness and its parser already walks every table; negative-
   controlled on a constructed fixture by `scripts/control_markdown_tables.sh`).
+- `BOOK-CITATIONS` → `scripts/check_book_citations.py` (structural, matches the
+  pinned count of repository references outside chapter provenance and permits reductions).
 - `BOOK-LINK-TARGETS` → `scripts/check_book_link_targets.sh` (structural: every
   markdown link target in `book/src` resolves to a real file **inside**
   `book/src` — decision `0046`. mdBook rewrites `.md` → `.html`, so a link out

@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Quality / documentation and continuity`
 - Created: `2026-09-01`
-- Last updated: `2026-11-06`
+- Last updated: `2026-12-06`
 - Owner: repo-local workflow (opened on an owner report: *"I do not understand your findings"*)
 
 ## Goal
@@ -83,11 +83,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.1 — the chapter stands alone, and two readers found what no gate could`
 
 - ID: `BOOK-EXPLAINS-ITSELF.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Install the ratchet: a registered doctrine that pins the current count and lets it move down only.`
   Acceptance: `THE CHECK IS LEXICAL, NOT SEMANTIC, and that is what makes it registrable where three prose predicates were refused: it asks whether a SYMBOL APPEARS outside a marked region, exactly as BOOK-LINK-TARGETS asks whether a link resolves. A DEBT RATCHET, not a wall: 140 sites cannot be repaired in one slice, so pin the measured count, fail on any INCREASE, and let the pin move DOWN only -- the pattern README-GROWTH and LIVE-DOC-CONTAINMENT already use, for the same reason. WRITE THE CONTROL: the check must be made to go RED on purpose, on a chapter that adds one citation and on a pin that is raised, and it must stay SILENT on a chapter that only removes them. Register it in the driver, the section 10 table and docs/doctrines/, or ENUMERATION-PARITY fails the commit.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. scripts/check_book_citations.py --report measured 158 occurrences across 15 of 30 chapters, including 70 whole task or leaf IDs and 88 decision references. The earlier rough count used a different, unrecorded expression. The new scan joins against the existing task ID domain and tracked decisions. It recognizes inline decision numbers, explicit decision labels and decision file paths. It skips fenced code and a final marked provenance region. The three highest counts are knobs 37, architecture 32 and structured emission 29. The check compares the actual staged text or committed tip to the authored exact limit and refuses an increase over the prior revision. Ten self-test controls passed, including an increase in book references, an increase in the limit, an agreed reduction, zero and broken provenance boundaries. Pinned mdBook build and test passed.`
+  Commit: `BOOK-EXPLAINS-ITSELF.2 — pin the book citation count`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3`
   Status: `pending`
@@ -100,8 +100,8 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK-EXPLAINS-ITSELF.2` | `pending` | The ratchet. `0128` defines the region it reads, and `.1` found that `.0`'s count was never reproducible, so this leaf defines the count before pinning it. Bare tree ids belong in the count, joined against the id domain rather than guessed by regex. |
-| 2 | `BOOK-EXPLAINS-ITSELF.3` | `pending` | Drain, heaviest chapter first. |
+| 1 | `BOOK-EXPLAINS-ITSELF.3` | `pending` | Plan chapter repairs in measured order, starting with the 37 sites in the knobs chapter. |
+| — | `BOOK-EXPLAINS-ITSELF.2` | `done` | The fixed scan counts 158 citations and requires each decrease to lower the limit. |
 | — | `BOOK-EXPLAINS-ITSELF.1` | `done` | **`0128` ruled and `by-construction.md` repaired**, 10 citations to 0 outside the region. Two context-free readers found a contradiction and two logical holes the gates could not see. |
 | — | `BOOK-EXPLAINS-ITSELF.0` | `done` | **Registered `2026-09-01`.** **16 of 30** chapters, **140** unresolvable citations. Systemic, not one bad edit. |
 
@@ -138,6 +138,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.2` | `scripts/check_book_citations.py --report` and `--self-test`, an isolated Git index, pinned mdBook build and test. | 158 occurrences across 15 chapters. Ten controls passed. The staged-only addition failed and a matching reduction in text and limit passed. |
 | `2026-09-01` | `BOOK-EXPLAINS-ITSELF.0` | A census over `git ls-files book/src` — leaf-id and decision-number token counts per chapter; `scripts/check_doctrines.sh`. | **16 of 30** chapters carry an identifier a book reader cannot resolve: **57** leaf ids + **83** decision numbers = **140**. Worst: `knobs.md` 40, `architecture.md` 25, `structured-emission.md` 21. `by-construction.md` — the chapter that produced the owner's report — carries 10 and is **mid-pack**, which is what makes the class systemic rather than a single bad edit. Explicitly **not** established: that citation count measures clarity in either direction. |
 | `2026-11-06` | `BOOK-EXPLAINS-ITSELF.1` | `mdbook build book`; `scripts/book_link_scan.py`; `scripts/reverify_run.py` on `0128`; the chapter's numbers re-derived with four instruments and `verilator`; two context-free readers; `scripts/check_doctrines.sh` via the hook. | 10 citations and 2 host links outside the region → **0**. Link scan 0 dead. Every re-run number reproduced except signals declared at the raised knob, **43,436 → 43,437**. Both readers got all four sections right and found the defects listed in the leaf. |
 
@@ -145,6 +146,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.2` | `BOOK-EXPLAINS-ITSELF.2 — pin the book citation count` | Prevents the count from growing and locates the remaining citations. |
 | `BOOK-EXPLAINS-ITSELF.0` | `BOOK-EXPLAINS-ITSELF.0 — the book explains itself in ids only the repo can resolve` | Registers the tree from an owner report. **No `src/` change.** |
 | `BOOK-EXPLAINS-ITSELF.1` | `BOOK-EXPLAINS-ITSELF.1 — the chapter stands alone, and two readers found what no gate could` | Decision `0128`, the worked example. **No `src/` change.** |
 

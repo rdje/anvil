@@ -549,10 +549,9 @@ Knowledge Map. The live registry:
   separate doctrine for each would be a second mechanism for one job: every
   tree's `## Current Frontier` is single-valued and agrees with its own node
   records, and a task file's `- Last updated:` field — a *date*, overwritten
-  in place — **may not grow**. That second one is the registry's only
-  assertion about a **change** rather than about the tree, so it has to name
-  what it compares against: the git index against `HEAD`, falling back to
-  `HEAD` against `HEAD~1` once the commit has landed.
+  in place — **may not grow**. The date check compares the Git index
+  against `HEAD`, and compares `HEAD` against `HEAD~1` after the commit
+  lands.
 - **`KNOWLEDGE-MAP`** — the generated question index is in sync with its
   fact cards (regenerate-and-diff). Since
   `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2` that index is a *set*:
@@ -634,6 +633,10 @@ Knowledge Map. The live registry:
   such rows carrying **36,458** bytes, and **five of them were this very
   registry**: ten doctrines in the source, five reaching the page. This
   doctrine's own row was one of the five that did not.
+- **`BOOK-CITATIONS`** — book chapters explain findings in terms readers
+  can follow. References to repository tasks and decisions belong in a
+  final provenance section. A check counts these references in chapter
+  prose and requires the count to fall as chapters are repaired.
 - **`BOOK-LINK-TARGETS`** — every markdown link target in `book/src`
   resolves to a real file **inside** `book/src` (decision `0046`). mdBook
   rewrites every `.md` target to `.html`, so a link from a chapter out to a
