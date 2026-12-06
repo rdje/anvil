@@ -90,17 +90,100 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.2 — pin the book citation count`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3`
-  Status: `pending`
+  Status: `active`
   Goal: `Drain the backlog, worst chapter first, ratcheting the pin down as it goes.`
-  Acceptance: `ONE CHAPTER PER SLICE, heaviest first (knobs.md 40, architecture.md 25, structured-emission.md 21). Each slice REWRITES the sentence to carry its own explanation and moves the citation into the provenance region -- deleting a citation without replacing what it was standing in for makes the chapter shorter and no clearer, which is the failure mode to watch for. Ratchet the pin down in the same commit, or the ratchet is decorative.`
-  Verification: `pending`
-  Commit: `pending`
+  Acceptance: `Work in measured order. Explain the behavior in the chapter before moving each repository reference to a final provenance block. Verify affected behavior from the current source, help or focused check. Rebuild and test the book and lower the citation limit in the same commit. The count reaches zero after all children finish.`
+  Children: `BOOK-EXPLAINS-ITSELF.3a`, `BOOK-EXPLAINS-ITSELF.3b`, `BOOK-EXPLAINS-ITSELF.3c`, `BOOK-EXPLAINS-ITSELF.3d`, `BOOK-EXPLAINS-ITSELF.3e`, `BOOK-EXPLAINS-ITSELF.3f`, `BOOK-EXPLAINS-ITSELF.3g`, `BOOK-EXPLAINS-ITSELF.3h`, `BOOK-EXPLAINS-ITSELF.3i`, `BOOK-EXPLAINS-ITSELF.3j`, `BOOK-EXPLAINS-ITSELF.3k`, `BOOK-EXPLAINS-ITSELF.3l`, `BOOK-EXPLAINS-ITSELF.3m`, `BOOK-EXPLAINS-ITSELF.3n`, `BOOK-EXPLAINS-ITSELF.3o`, `BOOK-EXPLAINS-ITSELF.3p`, `BOOK-EXPLAINS-ITSELF.3q`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3a`
+  Status: `pending`
+  Goal: `Explain the knobs overview, structural controls, dynamic selectors and SystemVerilog version target. Move the eight references before Structured emission to provenance.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3b`
+  Status: `pending`
+  Goal: `Explain the opt-in structured emission and case qualifier knobs. Move the fourteen references before Hierarchy knobs to provenance.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3c`
+  Status: `pending`
+  Goal: `Explain hierarchy controls, profiles, CLI coverage, serialization and effects. Remove the remaining fifteen references from knobs prose.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3d`
+  Status: `pending`
+  Goal: `Explain the architecture chapter's 32 cited subjects in the chapter and move their references to provenance.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3e`
+  Status: `pending`
+  Goal: `Explain structured emission's 29 cited subjects at the point where readers use them.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3f`
+  Status: `pending`
+  Goal: `Explain the supported subset and evidence behind the 11 cited synthesizability claims.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3g`
+  Status: `pending`
+  Goal: `Explain the eight cited circuit IR claims and move their repository references to provenance.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3h`
+  Status: `pending`
+  Goal: `Explain hierarchy behavior and retain provenance for its seven repository references.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3i`
+  Status: `pending`
+  Goal: `Explain sequential behavior and retain provenance for its seven repository references.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3j`
+  Status: `pending`
+  Goal: `Explain the six cited agent and MCP behaviors through the current public surfaces.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3k`
+  Status: `pending`
+  Goal: `Explain the four cited introspection and analysis contracts with their public names.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3l`
+  Status: `pending`
+  Goal: `Explain the four cited factorization claims and retain their provenance.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3m`
+  Status: `pending`
+  Goal: `Make the four cited recipes usable from the chapter and retain their provenance.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3n`
+  Status: `pending`
+  Goal: `Explain the structural rules that carry three unresolved citations and keep their provenance.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3o`
+  Status: `pending`
+  Goal: `Explain the two cited API protocol claims in the protocol overview.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3p`
+  Status: `pending`
+  Goal: `Explain the two cited resource and prompt claims through the public MCP contract.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3q`
+  Status: `pending`
+  Goal: `Explain the two cited tool claims in the API reference and confirm the remaining count is zero.`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK-EXPLAINS-ITSELF.3` | `pending` | Plan chapter repairs in measured order, starting with the 37 sites in the knobs chapter. |
+| 1 | `BOOK-EXPLAINS-ITSELF.3a` | `pending` | Explain the opening knobs sections before working through the longer structured emission and hierarchy sections. |
+| 2 | `BOOK-EXPLAINS-ITSELF.3b` | `pending` | Structured emission and case qualifiers. |
+| 3 | `BOOK-EXPLAINS-ITSELF.3c` | `pending` | Finish the knobs chapter. |
+| 4 | `BOOK-EXPLAINS-ITSELF.3d` | `pending` | Architecture. |
+| 5 | `BOOK-EXPLAINS-ITSELF.3e` | `pending` | Structured emission. |
+| 6 | `BOOK-EXPLAINS-ITSELF.3f` | `pending` | Synthesizability. |
+| 7 | `BOOK-EXPLAINS-ITSELF.3g` | `pending` | Circuit IR. |
+| 8 | `BOOK-EXPLAINS-ITSELF.3h` | `pending` | Hierarchy. |
+| 9 | `BOOK-EXPLAINS-ITSELF.3i` | `pending` | Sequential logic. |
+| 10 | `BOOK-EXPLAINS-ITSELF.3j` | `pending` | Agent and MCP. |
+| 11 | `BOOK-EXPLAINS-ITSELF.3k` | `pending` | Introspection and analysis schemas. |
+| 12 | `BOOK-EXPLAINS-ITSELF.3l` | `pending` | Factorization. |
+| 13 | `BOOK-EXPLAINS-ITSELF.3m` | `pending` | Recipes. |
+| 14 | `BOOK-EXPLAINS-ITSELF.3n` | `pending` | Structural rules. |
+| 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
+| 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
+| 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
 | — | `BOOK-EXPLAINS-ITSELF.2` | `done` | The fixed scan counts 158 citations and requires each decrease to lower the limit. |
 | — | `BOOK-EXPLAINS-ITSELF.1` | `done` | **`0128` ruled and `by-construction.md` repaired**, 10 citations to 0 outside the region. Two context-free readers found a contradiction and two logical holes the gates could not see. |
 | — | `BOOK-EXPLAINS-ITSELF.0` | `done` | **Registered `2026-09-01`.** **16 of 30** chapters, **140** unresolvable citations. Systemic, not one bad edit. |
@@ -138,6 +221,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3` | Replayed the citation report on 20722967 and the raised-limit control in an isolated index. | The enumerated slices cover all 158 occurrences. Raising the count and limit together fails against the committed baseline. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.2` | `scripts/check_book_citations.py --report` and `--self-test`, an isolated Git index, pinned mdBook build and test. | 158 occurrences across 15 chapters. Ten controls passed. The staged-only addition failed and a matching reduction in text and limit passed. |
 | `2026-09-01` | `BOOK-EXPLAINS-ITSELF.0` | A census over `git ls-files book/src` — leaf-id and decision-number token counts per chapter; `scripts/check_doctrines.sh`. | **16 of 30** chapters carry an identifier a book reader cannot resolve: **57** leaf ids + **83** decision numbers = **140**. Worst: `knobs.md` 40, `architecture.md` 25, `structured-emission.md` 21. `by-construction.md` — the chapter that produced the owner's report — carries 10 and is **mid-pack**, which is what makes the class systemic rather than a single bad edit. Explicitly **not** established: that citation count measures clarity in either direction. |
 | `2026-11-06` | `BOOK-EXPLAINS-ITSELF.1` | `mdbook build book`; `scripts/book_link_scan.py`; `scripts/reverify_run.py` on `0128`; the chapter's numbers re-derived with four instruments and `verilator`; two context-free readers; `scripts/check_doctrines.sh` via the hook. | 10 citations and 2 host links outside the region → **0**. Link scan 0 dead. Every re-run number reproduced except signals declared at the raised knob, **43,436 → 43,437**. Both readers got all four sections right and found the defects listed in the leaf. |
@@ -146,6 +230,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3` | `BOOK-EXPLAINS-ITSELF.3 — scope repairs by chapter` | Assigns all affected book sections before editing them. |
 | `BOOK-EXPLAINS-ITSELF.2` | `BOOK-EXPLAINS-ITSELF.2 — pin the book citation count` | Prevents the count from growing and locates the remaining citations. |
 | `BOOK-EXPLAINS-ITSELF.0` | `BOOK-EXPLAINS-ITSELF.0 — the book explains itself in ids only the repo can resolve` | Registers the tree from an owner report. **No `src/` change.** |
 | `BOOK-EXPLAINS-ITSELF.1` | `BOOK-EXPLAINS-ITSELF.1 — the chapter stands alone, and two readers found what no gate could` | Decision `0128`, the worked example. **No `src/` change.** |

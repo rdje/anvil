@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `BOOK-EXPLAINS-ITSELF`
-- next_action: `BOOK-EXPLAINS-ITSELF.3` — plan self-contained chapter repairs, beginning with knobs.
+- next_action: `BOOK-EXPLAINS-ITSELF.3a` — explain the introductory and version controls in the knobs chapter.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.
