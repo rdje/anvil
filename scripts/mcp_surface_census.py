@@ -41,19 +41,6 @@ CONFIG_WITNESSES = {
     "--steer": ("steering", ("flop_prob=1.5",)),
 }
 
-MATRIX_GATES = """
---case-mux-if-gate --case-qualifier-gate --casez-mux-if-gate --cone-function-gate
---data-types-gate --decision-operand-gate --defparam-gate --emit-surface-interaction-gate
---extended-logic-gate --flop-forms-gate --function-emit-gate --gate-primitives-gate
---generate-loop-gate --guarded-arithmetic-gate --hierarchy-syntax-gate --if-qualifiers-gate
---instance-arrays-gate --memory-forms-gate --multi-output-task-gate --mux-if-gate
---nested-generate-loop-gate --no-port-modules-gate --parameter-package-gate --phase1-gate
---phase2-share-gate --phase3-structured-gate --phase4-hierarchy-gate --preprocessor-gate
---signed-operators-gate --signoff-knob-sweep-gate --slice-read-source-gate --sv-version-gate
---system-functions-gate --task-emit-gate
-""".split()
-
-
 def run(
     args: list[str | Path], *, request: str | None = None, env: dict | None = None,
 ) -> subprocess.CompletedProcess[str]:
@@ -158,15 +145,16 @@ def collect_mcp(binary: Path) -> dict:
         ("tools/list", {}),
         ("resources/read", {"uri": "anvil://catalog/knob-schema"}),
         ("tools/call", {"name": "dump_config", "arguments": {"seed": 0}}),
+        ("resources/read", {"uri": "anvil://catalog/matrix-gates"}),
     ])
     if results[0]["serverInfo"]["name"] != "anvil-mcp":
         raise ValueError("the MCP server identified as a different program")
     tools = results[1]["tools"]
-    properties = {
-        tool["name"]: sorted(tool["inputSchema"]["properties"])
+    definitions = {
+        tool["name"]: tool["inputSchema"]["properties"]
         for tool in tools
     }
-    if len(properties) != len(tools) or not {"generate", "introspect", "dump_config"} <= properties.keys():
+    if len(definitions) != len(tools) or not {"generate", "introspect", "dump_config", "matrix_plan"} <= definitions.keys():
         raise ValueError("the MCP tool list is missing core tools or contains duplicate names")
 
     knobs = json.loads(results[2]["contents"][0]["text"])["knobs"]
@@ -176,7 +164,16 @@ def collect_mcp(binary: Path) -> dict:
     config = json.loads(results[3]["content"][0]["text"])
     if not isinstance(config, dict) or config.get("seed") != 0:
         raise ValueError("dump_config did not return the effective seed-zero configuration")
-    return {"tools": properties, "knobs": cli_knobs, "config_fields": sorted(config)}
+    gate_flags = [gate["flag"] for gate in json.loads(results[4]["contents"][0]["text"])["gates"]]
+    choices = definitions["matrix_plan"]["gate"]["enum"]
+    if not gate_flags or len(set(gate_flags)) != len(gate_flags) or gate_flags != choices:
+        raise ValueError("matrix gate catalog differs from the matrix_plan gate choices")
+    return {
+        "tools": {name: sorted(properties) for name, properties in definitions.items()},
+        "knobs": cli_knobs,
+        "config_fields": sorted(config),
+        "matrix_gates": sorted(gate_flags),
+    }
 
 
 def config_witnesses(binaries: dict[str, Path]) -> list[str]:
@@ -254,12 +251,18 @@ def classifications(cli: dict, mcp: dict) -> dict:
     add("environment", ["ANVIL_TOOL_DEADLINE_SECS"], "local",
         reason="Process-level tool deadline configuration")
 
-    add("tool_matrix", MATRIX_GATES + """
-        run --base-seed --diff-sim --divergence --fail-on-coverage-gap --list-scenarios
-        --modules-per-scenario --netlist-equiv --netlist-equiv-cycles --netlist-equiv-limit
-        --out --resume
+    gate_flags = sorted(option for option in cli["tool_matrix"]["options"] if option.endswith("-gate"))
+    if mcp["matrix_gates"] != gate_flags:
+        raise ValueError("matrix gate catalog differs from CLI help")
+    add("tool_matrix", gate_flags, "mcp", paths=["matrix_plan.gate"])
+    for option in ("base_seed", "fail_on_coverage_gap", "modules_per_scenario"):
+        add("tool_matrix", ["--" + option.replace("_", "-")], "mcp", paths=[f"matrix_plan.{option}"])
+    add("tool_matrix", ["--list-scenarios"], "mcp", paths=["matrix_plan"])
+    add("tool_matrix", """
+        run --diff-sim --divergence --netlist-equiv --netlist-equiv-cycles
+        --netlist-equiv-limit --out --resume
     """.split(), "gap", owner="MCP-COMPLETENESS.3",
-        reason="The matrix runner owns the scenario plan, its reports and checkpoints")
+        reason="The matrix runner owns execution, reports and checkpoints")
     add("tool_matrix", """
         --iverilog-bin --netlist-equiv-python --netlist-equiv-script --slang-bin
         --sv2v-bin --verilator-bin --yosys-bin
@@ -304,9 +307,12 @@ def self_test(cli: dict, mcp: dict, fields: list[str]) -> None:
     new_cli["anvil"]["options"]["--new-census-fixture"] = []
     missing_route = copy.deepcopy(mcp)
     missing_route["tools"]["generate"].remove("lane")
+    missing_gate = copy.deepcopy(mcp)
+    missing_gate["matrix_gates"].pop()
     for changed_cli, changed_mcp, expected in [
         (new_cli, mcp, "unclassified CLI entries: anvil --new-census-fixture"),
         (cli, missing_route, "anvil --artifact references missing MCP path generate.lane"),
+        (cli, missing_gate, "matrix gate catalog differs from CLI help"),
     ]:
         try:
             check_surface(changed_cli, changed_mcp, fields)
@@ -315,7 +321,7 @@ def self_test(cli: dict, mcp: dict, fields: list[str]) -> None:
                 raise ValueError(f"self-test failed for a different reason: {error}") from error
         else:
             raise ValueError(f"self-test expected: {expected}")
-    print("mcp surface census: unclassified-option and missing-route controls passed", file=sys.stderr)
+    print("mcp surface census: unclassified-option, missing-route and missing-gate controls passed", file=sys.stderr)
 
 
 def main() -> int:

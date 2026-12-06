@@ -73,6 +73,31 @@ pub(super) fn document(section: &str) -> Value {
     )
 }
 
+pub(super) fn matrix_plan() -> Value {
+    object(
+        json!({
+            "gate": { "type": ["string", "null"] },
+            "scenario_set": { "type": "string" },
+            "base_seed": { "type": "integer", "minimum": 0 },
+            "requested_modules_per_scenario": { "type": "integer", "minimum": 1 },
+            "modules_per_scenario": { "type": "integer", "minimum": 1 },
+            "scenario_count": { "type": "integer", "minimum": 1 },
+            "total_modules": { "type": "integer", "minimum": 1 },
+            "fail_on_coverage_gap": { "type": "boolean" },
+            "scenarios": {
+                "type": "array",
+                "items": object(json!({
+                    "name": { "type": "string" },
+                    "description": { "type": "string" },
+                    "seed": { "type": "integer", "minimum": 0 },
+                    "kind": { "enum": ["module", "design"] },
+                }), &[]),
+            },
+        }),
+        &[],
+    )
+}
+
 pub(super) fn config() -> Value {
     object(json!({ "seed": { "type": "integer", "minimum": 0 } }), &[])
 }

@@ -233,13 +233,14 @@ results provide `structuredContent` alongside their JSON text block.
 [API response examples](api-reference.md#the-error-model)
 
 ```text
-generate · generate_batch · introspect · analyze · coverage · dump_config · coverage_gaps · validate · minimize · hunt · divergence
+generate · generate_batch · matrix_plan · introspect · analyze · coverage · dump_config · coverage_gaps · validate · minimize · hunt · divergence
 ```
 
 | Tool | Pure? | What it does |
 | --- | --- | --- |
 | `generate` | ✅ pure | Build the `(seed, config)` artifact for a `lane` (default `dut`), cache it, return its `run_id` + resource URIs. Set `trace` to include a [bounded generation trace](api-tools.md#generation-trace). |
 | `generate_batch` | ✅ pure | Advance one seeded DUT stream and return up to eight artifacts in order. [Batch generation](api-tools.md#generate_batch) |
+| `matrix_plan` | ✅ pure | Preview the selected matrix's scenarios and effective unit count. [Matrix plan](api-tools.md#matrix_plan) |
 | `introspect` | ✅ pure | Return the versioned introspection document (config echo + metrics + the `coverage_readout`) for that `lane`. |
 | `analyze` | ✅ pure | Answer a derived-**relation** query over the DUT `(seed, config)` IR by pure graph traversal — the fourteen `query` kinds are listed under [Derived-relation queries](#derived-relation-queries-analyze). Relations, not behaviour. |
 | `coverage` | ✅ pure | Return the DUT `(seed, config)` run's **achieved-coverage readout** — per-knob **and** per-category empirical fire rates (`fires / attempts`) plus the gate-kind / operand-arity / depth histograms (for a hierarchy design, aggregated across child modules). The **read** half of [coverage steering](#coverage-steered-generation): read what was exercised, then steer the next run. SCHEMA-DERIVED from the metrics ANVIL already records — no new truth, no tool spawn. The same readout is also embedded in `introspect`'s `coverage_readout`. |
@@ -309,6 +310,7 @@ anvil://catalog/lanes          the artifact lanes (dut / microdesign / frontend)
 anvil://catalog/adapters       the downstream adapter catalog (id/binary/present/supports_facts)
 anvil://catalog/presets        the --profile preset registry (name/description/overrides)
 anvil://catalog/knob-schema    the per-knob catalog (name/group/type/default/validation/cli_flag/config_only)
+anvil://catalog/matrix-gates    the matrix gate catalog (flag/scenario set/unit floor)
 anvil://audit/log              the append-only validate/minimize/hunt/divergence audit trail
 anvil://artifact/<run_id>/sv               the emitted SystemVerilog
 anvil://artifact/<run_id>/introspection    the introspection document

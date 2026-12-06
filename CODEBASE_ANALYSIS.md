@@ -2215,6 +2215,7 @@ src/
 │                     non-loopback flag). NO new Cargo dependency (`std::net` /
 │                     `std::io` / `std::time` / `std::thread`); focused HTTP tests
 │                     include real-socket round-trips and shared admission checks.
+│   ├── matrix.rs    Matrix plan and gate catalog projections over `matrix_plan`.
 │   └── stdio.rs     An input reader handles cancellation notices while the
 │                     dispatcher consumes an ordered, eight-message queue.
 │                     Progress and responses are flushed as JSON-RPC lines.
@@ -3145,7 +3146,8 @@ In `ir::validate::validate_design`:
   and verbosity.
 - `scripts/mcp_surface_census.py` checks the release CLI help against
   live MCP tool schemas and config round-trips. Its self-test removes a
-  mapped property and adds an unclassified option in separate controls.
+  mapped property, adds an unclassified option and removes a matrix gate
+  in separate controls.
 
 - `src/ir/types.rs` — inline unit tests covering commutative normalization, constant folding, mixed-constant aggregation, peephole rewrites, all-constant evaluation, associative flattening, identity-mode gates, unsigned-boundary tautologies, const-selector mux collapse, and the design-aware control-port visibility rule for sequential vs comb-only descendants.
 - `src/ir/compact.rs` — bounded output-table comparisons around each settled combinational pass exercise exact folds, mixed constant folds, associative flattening and gate merging. Selected merge fixtures also compare the graph after liveness compaction. Construction tests compare `intern_gate` at adjacent rungs and require a rewrite for each observed expression.

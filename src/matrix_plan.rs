@@ -4,8 +4,12 @@ use crate::downstream::{netlist_equiv, YosysMode};
 use crate::matrix_scenarios::{build_scenarios, Scenario, ScenarioSet};
 use anyhow::{bail, ensure, Context, Result};
 use clap::Parser;
+use serde::Serialize;
 use std::cell::OnceCell;
 use std::path::PathBuf;
+
+pub const DEFAULT_BASE_SEED: u64 = 0;
+pub const DEFAULT_MODULES_PER_SCENARIO: usize = 1;
 
 pub const PHASE1_MIN_TOTAL_MODULES: usize = 1000;
 const PHASE2_SHARE_MIN_TOTAL_MODULES: usize = 216;
@@ -40,11 +44,11 @@ pub struct Cli {
     pub out: Option<PathBuf>,
 
     /// Base seed used to derive deterministic per-scenario seeds.
-    #[arg(long, default_value_t = 0)]
+    #[arg(long, default_value_t = DEFAULT_BASE_SEED)]
     pub base_seed: u64,
 
     /// Number of modules to generate per scenario.
-    #[arg(long, default_value_t = 1)]
+    #[arg(long, default_value_t = DEFAULT_MODULES_PER_SCENARIO)]
     pub modules_per_scenario: usize,
 
     /// Elevate the run to the repo-owned Phase 1 gate:
@@ -431,7 +435,8 @@ pub struct Cli {
 /// every later gate specifies a **per-scenario** floor directly (the
 /// `PHASE4-HIERARCHY` lesson — a stale total budget silently weakened the gate
 /// when its scenario count grew).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(tag = "scope", content = "units", rename_all = "snake_case")]
 pub enum UnitFloor {
     /// Raise the per-scenario count until the whole sweep generates at least
     /// this many units in total.

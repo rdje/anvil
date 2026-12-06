@@ -52,6 +52,7 @@ use std::time::Duration;
 /// (`AGENT-MCP-EXPANSION.4b`). It drives the same [`McpServer::handle_line`]
 /// dispatcher; see the module for the framing/security contract.
 mod http;
+mod matrix;
 mod protocol;
 mod result_schema;
 mod stdio;
@@ -332,7 +333,7 @@ impl McpServer {
         json!({
                 "capabilities": { "tools": {}, "resources": {}, "prompts": {} },
                 "instructions": format!(
-                    "ANVIL agent-introspection. Pure tools: generate, generate_batch, introspect, \
+                    "ANVIL agent-introspection. Pure tools: generate, generate_batch, matrix_plan, introspect, \
                      dump_config (construction-truth derived from existing \
                      metrics/config; no side effects); coverage_gaps projects the \
                      already-computed coverage-gap list out of a recorded \
@@ -709,6 +710,17 @@ impl McpServer {
                     "inputSchema": batch_schema,
                 },
                 {
+                    "name": "matrix_plan",
+                    "title": "Preview Matrix Plan",
+                    "annotations": pure_annotations,
+                    "outputSchema": result_schema::matrix_plan(),
+                    "description": "Preview the default matrix or one registered gate. Returns the \
+                                    ordered scenarios and their seeds, the effective unit count and \
+                                    the coverage-gap policy. See anvil://catalog/matrix-gates for \
+                                    the scenario sets and unit floors.",
+                    "inputSchema": matrix::input_schema(),
+                },
+                {
                     "name": "introspect",
                     "title": "Inspect Artifact",
                     "annotations": pure_annotations,
@@ -909,6 +921,12 @@ impl McpServer {
 
         if name == "generate_batch" {
             return match self.run_generate_batch(&args) {
+                Ok(text) => ok(id, tool_json(&text)),
+                Err(e) => ok(id, tool_error(&e)),
+            };
+        }
+        if name == "matrix_plan" {
+            return match matrix::preview(&args) {
                 Ok(text) => ok(id, tool_json(&text)),
                 Err(e) => ok(id, tool_error(&e)),
             };
@@ -1713,6 +1731,11 @@ impl McpServer {
                 "mimeType": "application/json",
             }),
             json!({
+                "uri": matrix::GATE_CATALOG_URI,
+                "name": "matrix gate catalog (flag/scenario_set/unit_floor)",
+                "mimeType": "application/json",
+            }),
+            json!({
                 "uri": "anvil://audit/log",
                 "name": "validate audit log",
                 "mimeType": "application/json",
@@ -1832,6 +1855,10 @@ impl McpServer {
                 "application/json",
                 serde_json::to_string_pretty(&json!({ "knobs": crate::config::knob_catalog() }))
                     .unwrap_or_default(),
+            ),
+            matrix::GATE_CATALOG_URI => (
+                "application/json",
+                serde_json::to_string_pretty(&matrix::gate_catalog()).unwrap_or_default(),
             ),
             "anvil://audit/log" => {
                 let records = self.shared.audit.lock().expect("audit lock").clone();
@@ -2921,6 +2948,7 @@ mod tests {
             vec![
                 "generate",
                 "generate_batch",
+                "matrix_plan",
                 "introspect",
                 "dump_config",
                 "validate",
@@ -2942,6 +2970,7 @@ mod tests {
         let cases = [
             ("generate", json!({ "trace": "low" }), true),
             ("generate_batch", json!({ "count": 2 }), true),
+            ("matrix_plan", json!({ "gate": "--phase1-gate" }), true),
             ("introspect", json!({ "lane": "frontend" }), true),
             ("dump_config", json!({}), true),
             ("validate", json!({ "tools": [] }), false),
@@ -2984,6 +3013,72 @@ mod tests {
                     "{name} lacks the schema for {field}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn matrix_plan_projects_the_shared_gate_floor_and_catalog() {
+        let mut server = McpServer::new();
+        let ungated = call(&mut server, 1, "matrix_plan", json!({ "base_seed": 42 }));
+        let plain = &ungated["result"]["structuredContent"];
+        assert_eq!(plain["gate"], Value::Null);
+        assert_eq!(plain["total_modules"], 17);
+        assert_eq!(plain["scenarios"][0]["seed"], 42);
+        assert_eq!(plain["fail_on_coverage_gap"], false);
+
+        let gated = call(
+            &mut server,
+            2,
+            "matrix_plan",
+            json!({ "gate": "--phase1-gate", "base_seed": 42, "modules_per_scenario": 2 }),
+        );
+        let plan = &gated["result"]["structuredContent"];
+        assert_eq!(plan["gate"], "--phase1-gate");
+        assert_eq!(plan["scenario_set"], "default");
+        assert_eq!(plan["requested_modules_per_scenario"], 2);
+        assert_eq!(plan["modules_per_scenario"], 59);
+        assert_eq!(plan["total_modules"], 1003);
+        assert_eq!(plan["scenarios"], plain["scenarios"]);
+        assert_eq!(plan["fail_on_coverage_gap"], true);
+
+        let resource = server
+            .handle(&req(
+                3,
+                "resources/read",
+                json!({ "uri": matrix::GATE_CATALOG_URI }),
+            ))
+            .unwrap();
+        let catalog: Value =
+            serde_json::from_str(resource["result"]["contents"][0]["text"].as_str().unwrap())
+                .unwrap();
+        let listed = server.handle(&req(4, "tools/list", json!({}))).unwrap();
+        let definition = listed["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|tool| tool["name"] == "matrix_plan")
+            .unwrap();
+        let choices = &definition["inputSchema"]["properties"]["gate"]["enum"];
+        let flags: Vec<_> = catalog["gates"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|gate| &gate["flag"])
+            .collect();
+        assert_eq!(json!(flags), *choices);
+        assert_eq!(
+            catalog["gates"][0]["unit_floor"],
+            json!({ "scope": "total_at_least", "units": 1000 })
+        );
+
+        for args in [
+            json!({ "gate": "--absent-gate" }),
+            json!({ "modules_per_scenario": 0 }),
+            json!({ "base_seed": u64::MAX }),
+            json!({ "out": "local-path" }),
+        ] {
+            let reply = call(&mut server, 5, "matrix_plan", args);
+            assert_eq!(reply["result"]["isError"], true, "{reply}");
         }
     }
 

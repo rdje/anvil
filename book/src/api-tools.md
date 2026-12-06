@@ -36,6 +36,7 @@ fixed allow-list, sandboxed + RAM-guarded + audit-logged).
 | --- | --- | --- |
 | [`generate`](#generate) | pure | build + cache the `(seed, lane, knobs)` artifact, return its `run_id` + resource URIs |
 | [`generate_batch`](#generate_batch) | pure | advance one seeded DUT stream and return each position's resource URIs |
+| [`matrix_plan`](#matrix_plan) | pure | preview ordered matrix scenarios and effective unit counts |
 | [`introspect`](#introspect) | pure | the versioned introspection document for `(seed, lane, knobs)` |
 | [`dump_config`](#dump_config) | pure | the effective `Config` after validation |
 | [`analyze`](#analyze) | pure | a derived-relation query over the DUT IR graph |
@@ -255,6 +256,36 @@ the latest completed batch and replaces its resources as a unit. The
 combined SystemVerilog and introspection text for a batch is limited to
 16 MiB. A count or size error leaves the previous batch available. The tool
 uses the generation workload slot and its 120-second request budget.
+
+### `matrix_plan`
+
+Preview the same scenario set selected by `tool_matrix --list-scenarios`.
+The result includes the ordered scenario names, descriptions, seeds and
+artifact kinds. It also reports the effective units per scenario, total
+units and coverage-gap policy.
+
+| Name | Type | Default |
+| --- | --- | --- |
+| `gate` | one registered CLI gate flag | default scenario set |
+| `base_seed` | integer from 0 to 2⁶⁴ − 1 | `0` |
+| `modules_per_scenario` | positive integer | `1` |
+| `fail_on_coverage_gap` | boolean | `false` |
+
+Read [the matrix gate catalog](api-resources-prompts.md#static-resources-always-present)
+for the registered flags, scenario sets and floors. Pass the flag exactly
+as returned, including the leading `--`. An active gate raises the units to
+its floor and enables coverage-gap failure.
+
+```json
+{ "name": "matrix_plan", "arguments": {
+    "gate": "--phase1-gate", "base_seed": 42, "modules_per_scenario": 2
+} }
+```
+
+This plan returns the 17 default scenarios with a requested count of 2,
+an effective count of 59 per scenario and `total_modules: 1003`. The
+returned `fail_on_coverage_gap` is `true`. Bounds errors are reported
+before a plan is returned.
 
 ### `introspect`
 

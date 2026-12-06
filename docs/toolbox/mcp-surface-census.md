@@ -16,8 +16,8 @@ fields. The usual census also checks each classification against the
 live tool and config fields. Each of the 13 config witnesses uses one
 initialized stdio session and checks the full effective config. Queue
 or protocol errors include the request ID and server message.
-`--self-test` verifies that an unclassified
-option and an absent mapped property both fail.
+`--self-test` checks that an unclassified option, an absent mapped
+property and a missing matrix gate each fail.
 
 The December 6, 2026 run after `MCP-COMPLETENESS.4` classified 227
 entries, including 220 options, five actions and two environment
@@ -28,3 +28,8 @@ file routing is a client-side choice.
 After `MCP-COMPLETENESS.3.2`, the same 227 entries include 160 MCP
 paths and 46 follow-ups. The 21 local entries are unchanged. The census
 checks `--count` against the live `generate_batch.count` property.
+
+After `MCP-COMPLETENESS.3.3.3`, matrix planning brings the count to 198
+MCP paths, 21 local entries and eight execution follow-ups. The census
+compares gate names from CLI help, the `matrix_plan.gate` schema enum and
+the MCP gate catalog.

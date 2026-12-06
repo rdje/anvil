@@ -1272,6 +1272,9 @@ What it does:
 `tool_summary.acceptance` gives completed, incomplete and skipped counts
 by tool and synthesis plan. [Matrix recipe](book/src/recipes.md#i-want-an-executable-verilatoryosysicarus-axis-matrix)
 
+MCP clients can use `matrix_plan` to preview ordered scenarios, their
+seeds, and the effective unit count. [API parameters and examples](book/src/api-tools.md#matrix_plan)
+
 ### Options
 
 Each option declared by the clap `Cli` in `src/matrix_plan.rs` heads

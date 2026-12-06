@@ -99,12 +99,12 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.3.2 — serve bounded seeded DUT batches`
 
 - ID: `MCP-COMPLETENESS.3.3`
-  Status: `active`
+  Status: `done`
   Goal: `Expose the matrix scenario and gate plan over MCP.`
   Acceptance: `Reuse the CLI's scenario selector and gate registry to describe the available plans and effective counts. Verify the scenario names and floors through both entry points.`
   Children: `MCP-COMPLETENESS.3.3.0`, `MCP-COMPLETENESS.3.3.1`, `MCP-COMPLETENESS.3.3.2`, `MCP-COMPLETENESS.3.3.3`
-  Verification: `2026-12-06. The CLI has one 34-entry gate registry and one scenario-builder region spanning more than 5,000 lines. The release lists 461 ordered scenario entries across the default and 34 gate listings. Extract the recipes first, then share gate selection and its arithmetic, then expose the typed MCP request.`
-  Commit: `pending`
+  Verification: `2026-12-06. The CLI and MCP share one 34-entry gate registry, scenario recipes and checked plan construction. Live stdio calls matched 461 ordered CLI scenario entries across the default and 34 gates, with effective floors and coverage policy. The release census derives gate names from live CLI help and compares them with the MCP schema and gate catalog.`
+  Commit: `Closed by MCP-COMPLETENESS.3.3.3 — expose matrix planning over MCP`
 
 - ID: `MCP-COMPLETENESS.3.3.0`
   Status: `done`
@@ -128,14 +128,14 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.3.3.2 — share checked matrix planning`
 
 - ID: `MCP-COMPLETENESS.3.3.3`
-  Status: `active`
+  Status: `done`
   Goal: `Publish the shared matrix plan via typed MCP discovery and calls.`
   Acceptance: `Expose every registered gate, ordered scenario descriptions, and effective counts from the common planner. Confirm the default and focused CLI plans against the MCP result and map supported plan options in the census.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. The release matrix_plan tool and matrix-gates resource match all 35 CLI listings, 461 ordered scenario entries, and all 34 gate floors. Phase 1 at requested count two returns 17 scenarios at 59 units per scenario (1,003 total) and enables coverage-gap failure. Legacy and current stdio produce equal Phase 1 results. Focused plan, HTTP and stdio tests passed. Census --self-test found 198 MCP paths, 21 local controls and eight execution gaps across 227 entries. Unclassified option, absent mapped field and missing matrix gate controls each passed.`
+  Commit: `MCP-COMPLETENESS.3.3.3 — expose matrix planning over MCP`
 
 - ID: `MCP-COMPLETENESS.3.4`
-  Status: `pending`
+  Status: `active`
   Goal: `Make the eligible matrix execution and report actions invocable.`
   Acceptance: `Reuse the existing ordinary validation checks with request budgets and admitted workloads. Return the resulting report through MCP. Record product reasons for runner-local checkpoint paths and any execution controls kept local.`
   Verification: `pending`
@@ -321,8 +321,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 2.3.0 | `MCP-COMPLETENESS.3.3.0` | `done` | Baseline listing and the seed boundary behavior are recorded. |
 | 2.3.1 | `MCP-COMPLETENESS.3.3.1` | `done` | Library recipes produce the same 35 ordered CLI lists. |
 | 2.3.2 | `MCP-COMPLETENESS.3.3.2` | `done` | Shared gate planning preserves ordinary plans and rejects numeric overflow. |
-| 2.3.3 | `MCP-COMPLETENESS.3.3.3` | `active` | Expose the common plan over MCP and verify its catalog. |
-| 2.4 | `MCP-COMPLETENESS.3.4` | `pending` | Expose eligible bounded matrix execution and reporting. |
+| 2.3.3 | `MCP-COMPLETENESS.3.3.3` | `done` | MCP exposes the shared plan and verifies the catalog against the CLI. |
+| 2.4 | `MCP-COMPLETENESS.3.4` | `active` | Expose eligible bounded matrix execution and reporting. |
 | 2.5 | `MCP-COMPLETENESS.3.5` | `pending` | Verify each action gap and its documentation. |
 | 3 | `MCP-COMPLETENESS.4` | `done` | The generator returns a bounded trace on demand. |
 | 4 | `MCP-COMPLETENESS.5` | `done` | All ten tools advertise metadata and a verified result schema. |
@@ -359,6 +359,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.3.3.3` | Live plan/CLI parity, both stdio revisions, transport and plan tests, and census `--self-test`. | 35 plans, 461 scenarios and 34 floors match. The census has 198 MCP paths and eight assigned execution gaps. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.3.2` | Full recipe config comparison at three seeds, debug and release CLI boundaries, listing and help parity, and pinned lint and book. | Ordinary plans match. Numeric overflow exits with an error in both profiles. All 34 gates remain registered. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.3.1` | Normalized source comparison, fresh release CLI list comparison and focused gate tests. | All 35 lists matched across 461 positions. Three gate tests passed. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.3.0` | Release default and each gate listing, plus the highest base seed in debug and release. | 461 entries across 35 catalogs. Debug panics at the seed boundary and release succeeds. Shared planning owns the repair. |
@@ -388,6 +389,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.3.3.3` | `MCP-COMPLETENESS.3.3.3 — expose matrix planning over MCP` | Publishes the gate catalog and ordered, bounded plan metadata. |
 | `MCP-COMPLETENESS.3.3.2` | `MCP-COMPLETENESS.3.3.2 — share checked matrix planning` | Shares the gate registry and checks seed and unit counts before running a plan. |
 | `MCP-COMPLETENESS.3.3.1` | `MCP-COMPLETENESS.3.3.1 — share matrix scenario recipes` | Moves recipes into the library and preserves the CLI catalog. |
 | `MCP-COMPLETENESS.3.3.0` | `MCP-COMPLETENESS.3.3.0 — assign matrix planning slices` | Owns recipe relocation, checked shared planning and typed MCP access. |

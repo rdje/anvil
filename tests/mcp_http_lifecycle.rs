@@ -164,7 +164,7 @@ fn http_events_complete_and_stream_close_cancels_validation() {
         thread::sleep(Duration::from_millis(10));
     };
     let listing = json_response(&mut post(addr, 3, None, None));
-    assert_eq!(listing["result"]["tools"].as_array().unwrap().len(), 11);
+    assert_eq!(listing["result"]["tools"].as_array().unwrap().len(), 12);
     let mut competing = post(addr, 5, Some("generate"), Some("competing"));
     response_head(&mut competing, "text/event-stream");
     let busy = event(&mut competing);
