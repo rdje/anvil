@@ -1108,8 +1108,10 @@ is not a faithful projection.
 - Optional post-delivery work adds width-preserving combinational expressions
   around standalone memories and FSMs. The default-off
   `stateful_cone_prob` control works for all memory forms and both Moore
-  and Mealy FSMs. Consumer accounting and combined verification are tracked under
-  [capability breadth](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
+  and Mealy FSMs. The combined verification passed 27 paired simulations,
+  both synthesis plans, CLI and MCP replay, and the full pinned local
+  suite. The [capability breadth record](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md)
+  documents the covered combinations.
 - Multi-clock with CDC-safe handshakes — optional, expensive. Until
   this lands, every module remains fully synchronous to a single clock.
 - These motifs are not just feature-count work; they are a major part of

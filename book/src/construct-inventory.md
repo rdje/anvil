@@ -276,6 +276,14 @@ cargo run --release -- --seed 1 --min-width 8 --max-width 8 \
 readout includes the attempt and successful selection of
 `stateful_cone_prob`.
 
+The combined check compares native composition with the original memory
+or FSM wired through equivalent XOR expressions. It matched 4,320
+simulation sample points across 27 generated designs and passed
+Verilator lint and Yosys synthesis with and without ABC. The sample
+includes both legacy memory forms, the three newer memory forms, Moore
+and Mealy FSMs, alternate clock and reset settings, FSM enums and gate
+primitives. [Combinational FSM paths](sequential.md#combinational-fsm-paths)
+
 ## Generate regions for DUT outputs
 
 `--output-generate-form if` emits a named `generate if` with an `else` arm.

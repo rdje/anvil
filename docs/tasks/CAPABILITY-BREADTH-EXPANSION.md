@@ -1316,12 +1316,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.13 — keep literal muxes inline`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.14`
-  Status: `active`
+  Status: `done`
   Goal: `Generate typed combinational logic on both sides of standalone memory and FSM blocks.`
   Acceptance: `Use one default-off stateful_cone_prob control conditional on the selected motif. Preserve existing RTL bytes and random draws when disabled. Keep stateful port and timing contracts, valid widths, live gates and accurate dependency metadata.`
   Children: `.14a` (memory), `.14b` (FSM), `.14c` (combined verification), `.14d` (stateful consumer accounting), `.14e` (pipeline fixture repairs)
-  Verification: `CAPABILITY-PROPOSALS.16 accepted the initial XOR composition after 24 paired simulations and ordinary synthesis checks.`
-  Commit: `pending`
+  Verification: `CAPABILITY-PROPOSALS.16 accepted the initial XOR composition. The native CLI and MCP implementation, structural consumer repair and pipeline fixture corrections are verified by .14c. All seven stateful variants and the selected interaction cases passed. The pinned local suite is green at 26ea87e4.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.14c — verify stateful composition`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.14a`
   Status: `done`
@@ -1340,10 +1340,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.14b — compose FSM datapaths`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.14c`
-  Status: `pending`
+  Status: `done`
   Goal: `Verify the complete stateful composition option after both implementation slices land.`
   Acceptance: `Run the paired behavior and ordinary synthesis checks across memory forms and both FSM forms. Check seed and config replay, metadata parity and interactions with the relevant generator settings.`
-  Verification: `pending`
+  Verification: `2026-12-07. Generate seeds 0, 1, 7 and 15 for each legacy, async-read, byte-write, true-dual-port, Moore and Mealy profile, selecting its motif and stateful_cone_prob at 1. Add three runs covering falling edges, active-high reset, gate primitives and enum state declarations. Compare a composed DUT against its original motif wired through independent same-width XORs at the boundary. All 27 pairs matched over 4,320 pre-edge and post-edge Icarus sample points. Each passed Verilator 5.054 lint and Yosys 0.68+post synth with and without ABC plus check -assert. Config replay matched bytewise, and both forms passed live MCP readback and selector/address provenance at seed 7. Across sixteen seeds at probability 0.5, 7 async-read and 10 Mealy variants composed, with one recorded attempt per eligible leaf and matching gates. Both library hierarchies compiled. Enabling composition leaves on-demand parent-planned children unchanged. Fanout counts agree with the IR bindings and out-of-range probability fails validation. The 24 default-off pairs and six canonical exports match the pre-feature RTL. After .14e, the full local CI-equivalent gate on 26ea87e4 passed 1,446 tests across 30 targets, including all 144 pipeline tests, with 36 ignored and zero failures. Rust 1.98.0 fmt and clippy, pinned mdBook 0.4.40 build and test, the artifact check and all 15 doctrines passed.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.14c — verify stateful composition`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.14d`
   Status: `done`
@@ -1474,7 +1475,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 12.4 | `CAPABILITY-BREADTH-EXPANSION.11` | `done` | Check direct casez uniqueness on the four-state selector domain. |
 | 12.5 | `CAPABILITY-BREADTH-EXPANSION.12` | `done` | The paired CLI renderings match on all four selector states. |
 | 12.6 | `CAPABILITY-BREADTH-EXPANSION.13` | `done` | All 48 tool operations accepted. One literal mux moves to a continuous assignment. |
-| — | `CAPABILITY-BREADTH-EXPANSION.14` | `active` | The stateful composition experiment passed. |
+| — | `CAPABILITY-BREADTH-EXPANSION.14` | `done` | State timing, port binding, normal tool acceptance and full local CI checks passed. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6d` | `done` | **Every construct ruled.** 12 groups accepted in order, 9 declined with what would reopen them. The first pick is flop forms. |
 | — | `CAPABILITY-BREADTH-EXPANSION.1` | `superseded` | By `.6d`: its version-distinctive premise does not hold. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6b` | `done` | **Every missing construct probed through every tool.** 110 of 175 rows pass all three, none is version-distinctive, and three real tool bugs turned up. |
@@ -1487,7 +1488,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 14.2 | `CAPABILITY-BREADTH-EXPANSION.14b` | `done` | Both FSM forms match their reference simulations and pass synthesis. |
 | 14.3 | `CAPABILITY-BREADTH-EXPANSION.14d` | `done` | The stateful binding census matches all seven variants. |
 | 14.4 | `CAPABILITY-BREADTH-EXPANSION.14e` | `done` | The three repaired pipeline tests pass on the pinned toolchain. |
-| 14.5 | `CAPABILITY-BREADTH-EXPANSION.14c` | `pending` | Complete both surfaces' verification after the pipeline repairs. |
+| 14.5 | `CAPABILITY-BREADTH-EXPANSION.14c` | `done` | The 27 native pairs and complete pinned local suite passed. |
 
 ## Decisions
 
@@ -1676,6 +1677,7 @@ control. Point 3 was withdrawn, above.
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.14b` | Retained FSM tables and dependencies, native CLI/config/MCP, paired Icarus behavior, synthesis, canonical exports and pinned mdBook. | Both FSM forms, 320 matching sample points and identical default RTL. The live provenance query reports both selector input names. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.14d` | Focused reachability checks, before-and-after CLI fanout and sharing counts, RTL byte comparison and pinned mdBook. | All seven stateful variants report their structural uses, and all 14 enabled or disabled RTL files match. |
 | `2026-12-07` | `CAPABILITY-BREADTH-EXPANSION.14e` | Before-and-after fixture replay, 40 procedural case rows and named steering checks. | Both syntax tests and the registry-driven check for eight knob bindings pass. |
+| `2026-12-07` | `CAPABILITY-BREADTH-EXPANSION.14c` | Native paired simulation and synthesis, control interactions, config, hierarchy and MCP parity, plus full pinned local CI. | 27 pairs, 4,320 matching sample points, 1,446 tests passing and zero failures. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.13` | Focused library and CLI simulation, paired acceptance gate, source/metric count comparison, six canonical exports and pinned mdBook. | 48 clean tool operations, 30/30 library tests and matching four-state outputs. Canonical RTL is identical. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.12` | Paired CLI simulation, 29 library tests, six exported RTL comparisons, paired 12-DUT acceptance gate and pinned mdBook. | All four selector values match. Canonical RTL is identical. Both matrices have one existing Icarus warning, owned by `.13`. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.6e.2` | Current CLI sources, completed feature-gate DUT sources, emitted-column mutation and missing-row controls. | 277 rows agree on both source sets. The mutated flag and unmapped detectors fail independently. |
@@ -1818,6 +1820,7 @@ control. Point 3 was withdrawn, above.
 | `CAPABILITY-BREADTH-EXPANSION.14b` | `CAPABILITY-BREADTH-EXPANSION.14b — compose FSM datapaths` | Extend stateful composition to Moore and Mealy FSMs. |
 | `CAPABILITY-BREADTH-EXPANSION.14d` | `CAPABILITY-BREADTH-EXPANSION.14d — count stateful signal uses` | Share and verify enumeration of stateful input bindings. |
 | `CAPABILITY-BREADTH-EXPANSION.14e` | `CAPABILITY-BREADTH-EXPANSION.14e — repair pipeline test fixtures` | Keep case fixtures dynamic and verify the actual motif registry. |
+| `CAPABILITY-BREADTH-EXPANSION.14c` | `CAPABILITY-BREADTH-EXPANSION.14c — verify stateful composition` | Close the stateful composition option after the native and pinned local checks. |
 | `CAPABILITY-BREADTH-EXPANSION.13` | `CAPABILITY-BREADTH-EXPANSION.13 — keep literal muxes inline` | Keep literal muxes as continuous assignments and count the emitted procedural blocks. |
 | `CAPABILITY-BREADTH-EXPANSION.12` | `CAPABILITY-BREADTH-EXPANSION.12 — preserve procedural mux values` | Use the inline mux expression in the procedural fallback and verify all selector states. |
 | `CAPABILITY-BREADTH-EXPANSION.6e.2` | `CAPABILITY-BREADTH-EXPANSION.6e.2 — verify emitted inventory rows` | Checks the emitted column with current sources and keeps a missing-row control. |
