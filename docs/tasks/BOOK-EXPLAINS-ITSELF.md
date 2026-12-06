@@ -220,8 +220,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3k — explain introspection schemas`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3l`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain the four cited factorization claims and retain their provenance.`
+  Acceptance: `Explain the two opt-in sequential proof boundaries using their shipped flags. Confirm the bounded equivalence tests without expanding into a general verification campaign.`
+  Verification: `2026-12-06. Named the opt-in flop and whole-leaf proof controls, explaining what each compares. Verified both flags and ran six focused tests covering retained distinct flop branches, equivalent and non-equivalent delay lines, clock/reset semantics, resetless state and interface mismatch. Pinned mdBook build and tests passed. Four citations moved to provenance, reducing the whole-book count from 17 to 13.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3l — explain sequential proof controls`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3m`
   Status: `pending`
@@ -247,12 +250,12 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 12 | `BOOK-EXPLAINS-ITSELF.3l` | `pending` | Factorization. |
 | 13 | `BOOK-EXPLAINS-ITSELF.3m` | `pending` | Recipes. |
 | 14 | `BOOK-EXPLAINS-ITSELF.3n` | `pending` | Structural rules. |
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3l` | `done` | The factorization chapter explains the optional sequential proofs directly. |
 | — | `BOOK-EXPLAINS-ITSELF.3k` | `done` | The schemas and the coverage field explain their content directly. |
 | — | `BOOK-EXPLAINS-ITSELF.3j` | `done` | The agent chapter explains the public interfaces and routes to their book references. |
 | — | `BOOK-EXPLAINS-ITSELF.3i` | `done` | The chapter explains the clock controls and Mealy metrics directly. |
@@ -306,6 +309,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3l` | CLI help, focused flop and whole-module sequential tests, pinned mdBook and citation scan. | 6 focused tests passed. Whole-book count 13. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3k` | Live CLI introspection, MCP coverage and analyze inventory, pinned mdBook and citation scan. | 1.74 and coverage match, 14 distinct queries, whole-book count 17. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3j` | Live read-only stdio handshake, tools/list and adapter resource, pinned mdBook and citation scan. | 5 adapter enums match the 5 catalog entries. Whole-book count 21. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3i` | Clock and Mealy tests, CLI help and effective config, pinned mdBook and citation scan. | 17 tests passed, explicit stage count resolved and the whole-book count fell to 27. |
@@ -333,6 +337,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3l` | `BOOK-EXPLAINS-ITSELF.3l — explain sequential proof controls` | Names the shipped controls and keeps the original decisions available in provenance. |
 | `BOOK-EXPLAINS-ITSELF.3k` | `BOOK-EXPLAINS-ITSELF.3k — explain introspection schemas` | Uses current public fields and moves the history references to provenance. |
 | `BOOK-EXPLAINS-ITSELF.3j` | `BOOK-EXPLAINS-ITSELF.3j — explain the agent interface` | Uses public schemas and keeps the background records in provenance. |
 | `BOOK-EXPLAINS-ITSELF.3i` | `BOOK-EXPLAINS-ITSELF.3i — explain sequential controls` | Explains the domain default, supported synchronization and configuration flags. |

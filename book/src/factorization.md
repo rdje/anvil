@@ -435,9 +435,9 @@ The exact pass in section 8 keeps two flops apart whenever their D-cones
 reference *different* state, because each cone is keyed by its concrete
 `FlopQ` endpoints. That is exactly why two **mutually-recursive
 registers** — `D_f = Q_g`, `D_g = Q_f`, same reset — never merge there,
-even though equal reset makes them provably equal for all time. The
-**opt-in** `bisimulation_flop_merge` knob (`IDENTITY-DEEPENING`, decision
-`0007`) lifts that boundary soundly.
+even though equal reset makes them provably equal for all time. Enable
+`--bisimulation-flop-merge` to check such flops by comparing their reset
+behavior and whether their transitions preserve equality.
 
 When enabled — and only under `identity_mode = node-id` with effective
 `factorization_level = e-graph` — `generate_leaf_module` runs
@@ -519,11 +519,10 @@ state-sharing passes and compaction.
 Sections 8/8b/9 share *state inside one module*; the **module** dedup
 passes share *whole module definitions*. The combinational module dedup
 (`dedup_semantic_modules`) proves two **stateless** modules equal by a
-whole-module truth table — but it *skips* every module with flops. The
-**opt-in** `hierarchy_sequential_module_dedup` knob
-(`IDENTITY-DEEPENING`, decision `0008`) lifts that skip for stateful
-**flops-only leaf** modules, the sequential generalization of the
-combinational pass (the zero-flop case is exactly the combinational one).
+whole-module truth table. Enable `--hierarchy-sequential-module-dedup`
+to compare eligible leaf modules whose state consists entirely of flops.
+The proof checks their transitions and observable outputs. With zero
+flops, this reduces to the combinational comparison.
 
 When enabled — and only under `identity_mode = node-id` with effective
 `factorization_level = e-graph` — `generate_design` runs
@@ -775,3 +774,9 @@ per-seed gate-count monotonicity.
 - Source: `src/ir/types.rs` (`intern_gate`, `fold_constants`,
   `flatten_associative`, `apply_peephole`) and
   `src/ir/compact.rs` (the compaction pass).
+
+## Provenance
+
+<!--provenance-->
+- Bounded flop merge and whole-module sequential equivalence: `IDENTITY-DEEPENING`, decisions `0007` and `0008`.
+<!--/provenance-->

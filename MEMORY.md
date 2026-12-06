@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `BOOK-EXPLAINS-ITSELF`
-- next_action: `BOOK-EXPLAINS-ITSELF.3l` — explain the factorization chapter's repository references.
+- next_action: `BOOK-EXPLAINS-ITSELF.3m` — make the recipes chapter's cited examples self-contained.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.
