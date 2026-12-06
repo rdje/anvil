@@ -1274,7 +1274,7 @@ by tool and synthesis plan. [Matrix recipe](book/src/recipes.md#i-want-an-execut
 
 ### Options
 
-Each option declared by the clap `Cli` in `src/bin/tool_matrix.rs` heads
+Each option declared by the clap `Cli` in `src/matrix_plan.rs` heads
 one bullet. clap supplies its built-in options separately. The parity
 check (`ENUMERATION-PARITY` pair 6) compares bullet headings against the
 declared options. This catches a missing entry even when other entries
@@ -1295,17 +1295,17 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   `DIR/tool_matrix_report.json`. It is **required** for every run that
   generates anything — the only invocation that omits it is
   `--list-scenarios`, which prints the matrix and exits.
-- `--base-seed N` (default `0`) to shift the whole matrix onto a different
-  deterministic seed line. Scenario seeds are consecutive from it in
-  declaration order (`N`, `N+1`, …), so two runs that share a base seed and a
-  binary produce byte-identical corpora and two runs that differ produce
-  disjoint ones — the way to widen coverage without re-generating the same
-  modules.
+- `--base-seed N` (default `0`) shifts the selected scenarios by a common
+  seed offset. Runs with the same base seed, binary and plan produce the same
+  corpus. Seed ranges can overlap across nearby bases. The planner rejects a
+  base that would put a scenario seed beyond the unsigned 64-bit range.
 - `--resume` to continue an interrupted tree in place, reusing the per-module
   checkpoints already in `--out`. See the resume semantics at the end of this
   section for exactly when a saved result is reused.
 - `--list-scenarios` to print the built-in matrix without running it.
-- `--modules-per-scenario N` to trade runtime for more coverage.
+- `--modules-per-scenario N` sets the requested units per scenario. The
+  chosen gate can raise this count. The planner checks that the total fits
+  the platform's supported count.
 - `--phase1-gate` to auto-enable coverage-gap failure and raise the
   run to at least 1000 generated modules total.
 - `--phase2-share-gate` to run the repo-owned representative

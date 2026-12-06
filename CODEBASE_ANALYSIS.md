@@ -2222,6 +2222,8 @@ src/
 │                     Matrix scenario sets and construction recipes.
 │                     The CLI uses these for listings and corpus generation.
 │                     Coverage checks use the same emission-count cases.
+├── matrix_plan.rs    Matrix CLI option declarations, gate registry and
+│                     checked seed and unit-count planning.
 ├── bin/
 │   ├── anvil_mcp.rs Thin transport shell over `mcp::McpServer` (the `anvil-mcp`
 │   │                target, `AGENT-INTROSPECTION-MCP.4`). Default: the stdio
@@ -2234,19 +2236,18 @@ src/
 │   └── tool_matrix.rs
 │                     **Gate registry (`SHADOW-ENUMERATION-SWEEP.3`,
 │                     decision `0033`).** A gate is declared exactly
-│                     once, in `static GATES: &[GateSpec]` — `flag`,
+│                     once, in `matrix_plan.rs` as `GATES: &[GateSpec]` — `flag`,
 │                     `enabled: fn(&Cli) -> bool`, `scenario_set`, and a
 │                     `UnitFloor::{TotalAtLeast, PerScenario}` (the two
 │                     unit shapes are modelled, not flattened: Phase
 │                     1/2/3 specify a total corpus size, every later
-│                     gate a per-scenario floor). `select_scenario_set`
-│                     and `derive_run_plan` both read it through the one
-│                     `enabled_gates` iterator, so the scenario-set
+│                     gate a per-scenario floor). `select_gate` and
+│                     `build_plan` both use the same registry, so the scenario-set
 │                     selection, the unit floor, the mutual-exclusion
 │                     check and its message can no longer fall behind
 │                     the flag set. Above all,
 │                     `RunPlan.fail_on_coverage_gap` is now **derived** —
-│                     `cli.fail_on_coverage_gap || gate.is_some()` —
+│                     `fail_on_coverage_gap || gate.is_some()` —
 │                     where it used to be a fifteen-term disjunction
 │                     whose omission left the coverage-gap `bail!`
 │                     disarmed, i.e. **a gate that could not fail**

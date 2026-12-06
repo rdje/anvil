@@ -74,6 +74,7 @@ pub mod ir;
 /// byte-identical to the previous accumulate-then-`to_string_pretty`
 /// path. See `src/manifest.rs`.
 pub mod manifest;
+pub mod matrix_plan;
 /// Scenario recipes used by the matrix runner.
 #[doc(hidden)]
 pub mod matrix_scenarios;

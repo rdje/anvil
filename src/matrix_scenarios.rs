@@ -7,7 +7,7 @@ use crate::config::{
     STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
 };
 use crate::Config;
-use anyhow::{bail, Result};
+use anyhow::{bail, Context, Result};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -275,6 +275,18 @@ pub const ALL_EMIT_SURFACES: usize = 9;
 pub const ALL_EMIT_SURFACES_WITH_VERSION_GATED: usize = 10;
 
 pub fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scenario>> {
+    let mut scenarios = scenarios_at_seed(0, scenario_set)?;
+    for scenario in &mut scenarios {
+        scenario.config.seed = base_seed
+            .checked_add(scenario.config.seed)
+            .with_context(|| {
+                format!("base seed exceeds u64 range for scenario {}", scenario.name)
+            })?;
+    }
+    Ok(scenarios)
+}
+
+fn scenarios_at_seed(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scenario>> {
     let scenarios = match scenario_set {
         ScenarioSet::Default => build_default_scenarios(base_seed)?,
         ScenarioSet::Phase2Share => build_phase2_share_scenarios(base_seed)?,
@@ -5674,5 +5686,48 @@ pub fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::NestedGenerateLoopSweep => "nested-generate-loop-sweep",
         ScenarioSet::DecisionOperandSweep => "decision-operand-sweep",
         ScenarioSet::SliceReadSourceSweep => "slice-read-source-sweep",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::matrix_plan::GATES;
+
+    #[test]
+    fn shifting_recipes_preserves_existing_configs_at_ordinary_seeds() {
+        for gate in GATES {
+            for base_seed in [0, 7, 42] {
+                let expected = scenarios_at_seed(base_seed, gate.scenario_set).unwrap();
+                let actual = build_scenarios(base_seed, gate.scenario_set).unwrap();
+                assert_eq!(
+                    serde_json::to_value(actual).unwrap(),
+                    serde_json::to_value(expected).unwrap(),
+                    "{} at seed {base_seed}",
+                    gate.flag,
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn scenario_seed_range_accepts_last_valid_start_and_rejects_overflow() {
+        let set = ScenarioSet::Default;
+        let max_offset = build_scenarios(0, set)
+            .unwrap()
+            .into_iter()
+            .map(|scenario| scenario.config.seed)
+            .max()
+            .unwrap();
+        let last_valid = u64::MAX - max_offset;
+        let scenarios = build_scenarios(last_valid, set).unwrap();
+        assert!(scenarios
+            .iter()
+            .any(|scenario| scenario.config.seed == u64::MAX));
+        let error = build_scenarios(last_valid + 1, set).unwrap_err();
+        assert!(
+            error.to_string().contains("seed exceeds u64 range"),
+            "{error}"
+        );
     }
 }

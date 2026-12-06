@@ -316,8 +316,9 @@ extract_cli_knob_flags_raw() {
 # `///` is a Rust fact, not a formatting choice, so dropping those lines is safe
 # in a way that depending on indentation would not be.
 clap_struct_body() {
-  sed -n "/^struct $2 {\$/,/^}\$/p" "$1" |
+  sed -nE "/^(pub )?struct $2 [{]\$/,/^[}]\$/p" "$1" |
     grep -v '^[[:space:]]*///' |
+    sed -E 's/^([[:space:]]*)pub[[:space:]]+/\1/' |
     tr -d '[:space:]'
 }
 
@@ -880,7 +881,7 @@ fi
 # USER-GUIDE-CLI-TABLE-SHADOW.6.
 #
 # ── WHY IT IS A SHADOW, TEST BY TEST (decision 0033 rule (a)) ─────────────────
-# (1) derivable — the `Cli` struct in src/bin/tool_matrix.rs enumerates exactly
+# (1) derivable — the `Cli` struct in src/matrix_plan.rs enumerates exactly
 #     the options that binary declares, and clap derives each spelling from the
 #     field name;
 # (2) growth-coupled — the list's contract, recorded above it at `.5`, is
@@ -904,7 +905,7 @@ fi
 # would cry wolf is not in head position. Exact parity also catches the direction
 # coverage cannot — a bullet naming an option that no longer exists, which is what
 # `.1` wrongly believed it had found twice.
-clap_struct_pair 6 'src/bin/tool_matrix.rs' 'Cli' 35 \
+clap_struct_pair 6 'src/matrix_plan.rs' 'Cli' 35 \
   'USER_GUIDE.md' 'tool-matrix-options' '- ' 'tool_matrix'
 
 

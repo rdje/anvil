@@ -26,7 +26,7 @@ TOOLS = {
 
 
 def matrix_gates() -> list[str]:
-    source = (ROOT / "src/bin/tool_matrix.rs").read_text(encoding="utf-8")
+    source = (ROOT / "src/matrix_plan.rs").read_text(encoding="utf-8")
     _, start, rest = source.partition("static GATES: &[GateSpec] = &[\n")
     table, end, _ = rest.partition("\n];")
     flags = re.findall(r'^\s*flag: "--([a-z0-9-]+)",$', table, re.M)

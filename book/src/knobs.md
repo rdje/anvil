@@ -1942,7 +1942,7 @@ this chapter, and the reason the taxonomy above has nothing to say about them.
 (A repo-root file: read it beside this book, not through it — mdBook rewrites
 `.md` links to `.html`, so a link from here would render dead.) That list
 carries a recorded contract — *exhaustive over the options `tool_matrix`
-declares*, meaning every field of the clap `Cli` in `src/bin/tool_matrix.rs`,
+declares*, meaning every field of the clap `Cli` in `src/matrix_plan.rs`,
 with clap's two built-ins outside the set because the framework supplies them
 rather than the binary declaring them. The same section documents each
 repo-owned gate in depth and gives every one as a runnable command.

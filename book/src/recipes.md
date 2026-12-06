@@ -61,6 +61,9 @@ reports those concrete results for its selected scenarios.
 
 Scenario listings and matrix runs use the same named recipes. A gate
 listing shows the scenario names and descriptions in run order.
+The base seed shifts the selected scenario seeds together. Nearby base
+seeds can yield overlapping ranges. Planning rejects a seed or total unit
+count that exceeds its supported integer range.
 
 Useful variants:
 
