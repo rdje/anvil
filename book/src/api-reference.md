@@ -205,6 +205,12 @@ a reproducer is fully described by its `(seed, knobs)`.
 
 ## Versioning & stability
 
+The shipped server currently negotiates `2024-11-05` with `initialize`.
+The upgrade adds `2026-07-28` discovery and per-request version metadata
+in separate stdio and HTTP slices. The legacy initialization path remains
+available for existing clients.
+[MCP versioning and compatibility](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)
+
 `initialize.result.serverInfo.version` identifies the server's Cargo package
 version, currently `0.1.0`. The same build uses it for `anvil_version`
 in introspection documents. A GitHub release tag identifies the downloadable
