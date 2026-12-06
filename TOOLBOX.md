@@ -88,6 +88,7 @@ ANVIL's **gates** — or rather in the experiment used to trust one.
 
 | Instrument | Pinpoints | Invocation |
 |---|---|---|
+| [`scripts/mcp_surface_census.py`](docs/toolbox/mcp-surface-census.md) | Shipped CLI options and live MCP tool and configuration fields. | `python3 scripts/mcp_surface_census.py` |
 | [`scripts/negative_control.sh`](docs/toolbox/negative-control.md) | whether a mutation lands and a passing baseline fails for the expected reason. The probe verifies restoration and accepts named Cargo test failures or explicit compiler errors. | `scripts/negative_control.sh probe <file> '<perl-subst>' <expectation> <cmd…>` · `baseline <cmd…>` · `--self-test` |
 | [`scripts/ci_verdict.sh`](docs/toolbox/ci-verdict.md) | **CI's verdict for a commit, and above all when there ISN'T one** — the `COMMIT.md` step 11 obligation `0057` says no gate can carry, made runnable. Three outcomes, never two; it replaces `gh run watch --exit-status`, which cannot run non-interactively at all. | `scripts/ci_verdict.sh` · `--sha <rev>` · `--timeout-seconds N` |
 | [`scripts/control_ci_verdict.sh`](docs/toolbox/control-ci-verdict.md) | whether that reader can tell its **three** outcomes apart — and, the half that matters more, whether *could not determine* stays out of the other two. | `bash scripts/control_ci_verdict.sh` |

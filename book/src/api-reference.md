@@ -25,6 +25,11 @@ Both return the **same facts** ANVIL already records (metrics, the effective
 config, coverage, IR relations). Neither computes anything new — the
 **`SCHEMA-DERIVED` invariant** (see [Versioning & stability](#versioning--stability)).
 
+From a source checkout, build the release binaries and run
+`python3 scripts/mcp_surface_census.py` to see the shipped options beside
+the current tool and configuration fields. It reads release help and
+queries the MCP catalog over stdio.
+
 ## The reference pages
 
 | Page | Covers |

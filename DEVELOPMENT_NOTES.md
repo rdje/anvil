@@ -28716,3 +28716,10 @@ value. The selected candidate is sampled from reset using the existing
 binary evaluator before a supported steady result is replaced with a
 width-adapted primary input. The forced seed-42 comparison establishes
 why the sampling window reaches beyond the first few captures.
+
+## 2026-12-06 — MCP-COMPLETENESS.2.1 API census inputs
+
+Cargo metadata supplies the binary list. Each binary supplies its help,
+and the MCP launcher help is collected from stderr as well as stdout.
+The stdio response supplies tool properties, knob flags and effective
+configuration keys for the next classification check.

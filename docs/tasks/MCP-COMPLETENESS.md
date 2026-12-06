@@ -48,9 +48,24 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.1 — loopback is not private, so the HTTP transport now judges who is asking`
 
 - ID: `MCP-COMPLETENESS.2`
-  Status: `pending`
+  Status: `active`
   Goal: `A census of the surface and a check that keeps it complete.`
   Acceptance: `scripts/mcp_surface_census.py reads the live tools/list and every binary help text, and classifies each flag and action as: has an MCP path, or exempt with a recorded reason. Assert its denominators. A check fails when an entry has neither, and a negative control proves it fails. This is what makes 0017 true over time, and without it the next feature reopens the gap. [ADDED 2026-11-06: ANVIL_TOOL_DEADLINE_SECS is process-level, so an MCP client cannot set it per call, and the census must classify it.]`
+  Children: `MCP-COMPLETENESS.2.1`, `MCP-COMPLETENESS.2.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.2.1`
+  Status: `done`
+  Goal: `Read the shipped CLI and MCP surfaces from their normal entry points.`
+  Acceptance: `Collect each Cargo binary's help and the advertised subcommand help. Read live tools/list, the knob catalog and effective configuration on stdio. Reject an empty or malformed surface and verify the counts.`
+  Verification: `2026-12-06. The census discovers three binaries through Cargo metadata and reads the hunt subcommand. Release help has 146 long options in anvil, 12 in anvil hunt, 60 in tool_matrix, and two in anvil-mcp; the launcher writes help to stderr. The live catalog has 10 tools, 120 knobs and 120 effective configuration fields. The report matches after building all release binaries. The help parser preserves the -h alias and rejects empty help and a fragment without --help. A complete non-default steering Config round-trips via dump_config.`
+  Commit: `MCP-COMPLETENESS.2.1 — collect the live API surface`
+
+- ID: `MCP-COMPLETENESS.2.2`
+  Status: `active`
+  Goal: `Require a known MCP path, local reason or assigned gap for each CLI entry.`
+  Acceptance: `Validate the mapping against the collected live tool schemas. Refuse an unclassified new flag and an absent mapped route in independent negative controls. Update the action-gap tasks using the measured denominators.`
   Verification: `pending`
   Commit: `pending`
 
@@ -100,7 +115,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `MCP-COMPLETENESS.2` | `pending` | `0017` is a sentence today, and this makes it a check. |
+| 1.1 | `MCP-COMPLETENESS.2.1` | `done` | The shipped help and live MCP catalog agree with the recorded denominators. |
+| 1.2 | `MCP-COMPLETENESS.2.2` | `active` | Check classified options and actions against the live surfaces. |
 | 2 | `MCP-COMPLETENESS.3` | `pending` | The 19 gate modes alone are out of an automating agent's reach. |
 | 3 | `MCP-COMPLETENESS.4` | `pending` | Depends on `TRUST-HARDENING.1`. |
 | 4 | `MCP-COMPLETENESS.5` | `pending` | Small, and required by a host's published rules. |
@@ -127,6 +143,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.2.1` | Release help, local MCP schema queries, configuration round-trip and malformed help controls. | Three binaries and four help surfaces expose 220 options. The live MCP response has 10 tools and 120 catalog entries. |
 | `2026-11-06` | `MCP-COMPLETENESS.1` | The same live probe before and after; 10 `negative_control.sh probe` runs; `cargo test --lib`; `--test hunt_e2e`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Hostile requests `200` → `403`/`415`. Idle hold 30.0 s → 5.0 s. All 10 controls exit 101. |
 | `2026-11-06` | `MCP-COMPLETENESS.0` | The measurements quoted in this leaf's Verification field. | **Knobs complete, actions not, and nothing enforces it.** |
 
@@ -134,6 +151,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.2.1` | `MCP-COMPLETENESS.2.1 — collect the live API surface` | Establishes the CLI and MCP inputs for the completeness check. |
 | `MCP-COMPLETENESS.1` | `MCP-COMPLETENESS.1 — loopback is not private, so the HTTP transport now judges who is asking` | Threat model at `0133`. Deliberately breaks clients omitting `Content-Type`, and non-loopback binds with no token. |
 | `MCP-COMPLETENESS.0` | this registration commit | Registers the tree. |
 
