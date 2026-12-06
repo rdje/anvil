@@ -22,11 +22,13 @@ checker `-2.7`/`-2.8` owe instead of claiming parity covers it. Rows `E`–`G` a
 bound nothing can satisfy **and** emit cleanly at the real one, `F` proves the
 filename-collision floor's case REACHABLE (two long keys truncate to one name) and its near
 miss silent, and `G` holds the rollover collision — `<TREE>-2` and `<TREE>.2` share every
-key but the last. Rows `A`–`D` must edit, delete and add a real file because *file
-existence* is the subject, so they restore from a `.cache/` backup in a `finally` and row
-`T1` proves the tree byte-identical either side
+key but the last. Rows `A`–`D` edit, delete and add files in a private
+copy under `.cache/scratch/`. The parity checker reads the generated shards
+directly from that directory. The control stages no generated files.
+`T1` checks that the fixture reproduces again after the edits. `T2`
+compares the live worktree status before and after the control.
 
 ## Output
 
-18 rows PASS/FAIL, exit-code discriminated (`0` all passed · `1` a row failed · `2` the
+19 rows PASS/FAIL, exit-code discriminated (`0` all passed · `1` a row failed · `2` the
 control itself is broken)

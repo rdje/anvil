@@ -48,7 +48,7 @@ negative control in this repository is able to discriminate the thing it was wri
 - ID: `CONTROL-SURFACE-HEALTH`
   Status: `active`
   Goal: `Every negative control in the repository can discriminate its subject on an unmutated tree.`
-  Children: `.0` (register the tree), `.1`–`.4` (one per standing RED), `.5` (decide whether anything re-runs the sweep), `.6` (the hand-rolled-restore class), `.7` (Git fixture boundaries)
+  Children: `.0` (register the tree), `.1`–`.4` (one per standing RED), `.5` (decide whether anything re-runs the sweep), `.6` (the hand-rolled-restore class), `.7` (separate Git fixtures), `.8` (task-index shard fixture)
 
 - ID: `CONTROL-SURFACE-HEALTH.0`
   Status: `done`
@@ -156,6 +156,13 @@ negative control in this repository is able to discriminate the thing it was wri
   Verification: `2026-12-06. The direct and selected-sweep runs passed all 22 rows. Each ordinary run compares the exact brief and accepted message bytes, exit and commit attempt, and verifies the Cargo test list and refusal. Adding premature truncation to a private copy of the wrapper failed F, H and I and left 19 passing rows. The selected run with explicit live Git environment paths left the real index bytes, mtime and HEAD unchanged and removed its fixture. Real Git and hook integration were exercised by the ordinary wrapper at 4baa14d7 and the source-test path at 255b864e. Pinned mdBook built and tested.`
   Commit: `CONTROL-SURFACE-HEALTH.7d — isolate commit wrapper fixtures`
 
+- ID: `CONTROL-SURFACE-HEALTH.8`
+  Status: `done`
+  Goal: `Keep the task-index shard control's generated inputs outside the live checkout and Git index.`
+  Acceptance: `The selected member control_task_index_shards.py writes a constructed stale shard and attempts git add --intent-to-add against the real index before its reverse-parity check. Run its existing cases using the private parity fixture. Preserve the difference, missing and stale diagnostics, the prose-only near miss and the in-process generator checks. Compare the live index and views before and after the probe.`
+  Verification: `2026-12-06. The direct and selected-sweep runs passed all 19 rows. The private fixture regenerated both indexes and exercised DIFFERS, MISSING, STALE and reverse parity by name. A prose edit outside the ID fence changed only the byte check. The new final reproduction check passed. A Git command guard verified that the selected sweep used only ls-files, rev-parse and status. Git index and all 70 live task-index views kept their bytes and mtimes, and the fixture directory was removed. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.8 — isolate task-index shard checks`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -171,6 +178,7 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.7b` | `done` | All 16 checks pass with a private tracked-file inventory. |
 | — | `CONTROL-SURFACE-HEALTH.7c` | `done` | All 14 workflow controls pass using the fixture inventory. |
 | — | `CONTROL-SURFACE-HEALTH.7d` | `done` | All 22 commit-wrapper controls pass using private commands. |
+| — | `CONTROL-SURFACE-HEALTH.8` | `done` | All 19 shard cases passed without changing the live views or index. |
 | 5 | `CONTROL-SURFACE-HEALTH.5` | `pending` | Check the current sweep commands, run the quiescent baseline and decide recurrence. |
 
 ## Decisions
@@ -216,6 +224,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.8` | Direct run, selected sweep with read-only Git guard, index and view comparison, and pinned mdBook. | 19/19. The Git index and 70 live task-index views held their bytes and mtimes. |
 | `2026-12-06` | `.7d` | Bash syntax, direct and selected sweep, copied-wrapper mutation, live Git index and HEAD comparison, and pinned mdBook. | 22/22. Premature cleanup fails its three rejection rows. Git index and HEAD unchanged by the probe. |
 | `2026-12-06` | `.7c` | Selected sweep, paired tracked-file check, live workflow gate, index comparison and pinned mdBook. | 14/14 plus five live workflow and action files. Git index unchanged. |
 | `2026-12-06` | `.7b` | Selected sweep, paired tracked-file check, live table gate, index comparison and pinned mdBook. | 16/16 with the fixture inventory. Real Git index unchanged. |
@@ -233,6 +242,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.8` | `CONTROL-SURFACE-HEALTH.8 — isolate task-index shard checks` | Exercise both checkers on private generated views without staging. |
 | `.7d` | `CONTROL-SURFACE-HEALTH.7d — isolate commit wrapper fixtures` | Checks message bytes, verdict and Cargo dispatch with private commands. |
 | `.7c` | `CONTROL-SURFACE-HEALTH.7c — isolate workflow parser fixtures` | Uses the fixture file inventory with and without Ruby. |
 | `.7b` | `CONTROL-SURFACE-HEALTH.7b — isolate Markdown table fixtures` | Uses a private file inventory and checks both inclusion and omission. |

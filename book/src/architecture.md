@@ -891,6 +891,12 @@ It also verifies that each rollover's successor names its predecessor.
 That check catches a missed link even if two independent index extractors
 both skip the same field.
 
+Run `python3 scripts/control_task_index_shards.py` to check the generated
+shards. An extra shard exists only in the private fixture. The generator
+reports it as stale, and the parity check independently reports its foreign
+ID. Editing prose outside the ID list changes the byte check while the
+set comparison still passes.
+
 The debt declaration control derives its test cases from the current
 registry. One fixture claims a navigation breach absent from its pinned
 baseline. Another adds an empty debt declaration to a surface whose
