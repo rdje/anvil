@@ -40,8 +40,10 @@ The mdBook chapter is maintained as authored documentation.
 `scan-files` prints grouped token counts for the explicit source paths. It leaves the
 saved census and probe results in place.
 
-**NOT a gate:** it builds and shells out, and it asserts its denominators rather than checking the book. A
-check that keeps the chapter true is `CAPABILITY-BREADTH-EXPANSION.6e`.
+`inventory-files` writes an emitted column for explicit source paths.
+`check-inventory` compares a saved column with those sources and rejects
+detected constructs without inventory rows. The [book example](../../book/src/construct-inventory.md#check-the-inventory-against-generated-rtl)
+builds the selected DUT before running the check.
 
 ## How to read it
 

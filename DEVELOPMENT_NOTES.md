@@ -28693,3 +28693,11 @@ The historical XNOR probe only exercises binary XNOR. The renderer
 normalizes its former combined label when reading the saved records.
 The coverage non-goal now links the completed construct inventory,
 with its scope still limited to observed samples.
+
+## 2026-12-06 — CAPABILITY-BREADTH-EXPANSION.6e.2 emitted inventory check
+
+The file-based report derives one emitted value per construct for a
+concrete source set. The verifier applies the same tokenizer to the
+supplied artifacts and requires recognized constructs to have rows.
+Explicit lexical and aggregate tallies avoid counting the same syntax
+twice. Historical tool verdicts remain available through chapter replay.

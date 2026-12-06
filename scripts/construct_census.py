@@ -9,6 +9,8 @@ status. `chapter` renders the census report under .cache/scratch/construct-censu
     python3 scripts/construct_census.py selftest   # no corpus needed
     python3 scripts/construct_census.py all        # builds, generates, sweeps, scans, probes, renders
     python3 scripts/construct_census.py scan-files file.sv [other.sv ...]   # token counts for selected files
+    python3 scripts/construct_census.py inventory-files file.sv > .cache/scratch/inventory.json
+    python3 scripts/construct_census.py check-inventory .cache/scratch/inventory.json file.sv
 
 The `generate` and `sweep` stages replace their own inputs to the census. The `scan`, `probe` and
 `chapter` stages consume results already on disk.
@@ -902,6 +904,17 @@ def selftest() -> int:
     if dead:
         print("SELFTEST FAIL: detectors that did not fire:", dead)
         return 1
+    # The same source must fail when a recognized form has no inventory row.
+    sample = analyze("module sample(input logic a); endmodule")
+    port_label = "ANSI typed port"
+    assert emitted_inventory(sample, F)[port_label]
+    without_port = [row for row in F if row[1] != port_label]
+    try:
+        emitted_inventory(sample, without_port)
+    except SystemExit as error:
+        assert "port.ansi_typed" in str(error), error
+    else:
+        raise AssertionError("inventory check accepted a detected port without its row")
     # `endfunction ` / `endtask ` must not read as a non-automatic function or task.
     na = analyze("module m; function automatic logic f(input logic a); f = a; endfunction task automatic t(output logic o); o = 1; endtask wire w; endmodule")
     assert na["sub.function_nonautomatic"] == 0 and na["sub.task_nonautomatic"] == 0, dict(na)
@@ -1218,12 +1231,17 @@ def gate_variants_from_ir():
 def scan_files(paths: list[str]) -> int:
     if not paths:
         raise SystemExit("scan-files expects at least one SystemVerilog source")
+    occurrences = scan_source_files(paths)
+    print(json.dumps({"files": len(paths), "occurrences": occurrences}, sort_keys=True))
+    return 0
+
+
+def scan_source_files(paths: list[str]) -> collections.Counter:
     occurrences = collections.Counter()
     for path in paths:
         source = pathlib.Path(path).read_text()
         occurrences.update(analyze(strip_comments(source)))
-    print(json.dumps({"files": len(paths), "occurrences": occurrences}, sort_keys=True))
-    return 0
+    return occurrences
 
 
 def scan_artifact(d: pathlib.Path):
@@ -1400,6 +1418,7 @@ fam("Data types", "Assignment pattern `'{...}`", "op.'{", "", "no literal")
 fam("Data types", "Unbased unsized `'0` / `'1` / `'x` / `'z`", "lit.unbased_'0 lit.unbased_'1 lit.unbased_'x lit.unbased_'z", "DUT output_generate_form emits zero; unbased_output_select enables both selector literals; microdesigns emit zero", "sv.rs output_selector and emit_output_assignments; microdesign/mod.rs")
 fam("Data types", "Sized based literal `N'h`", "lit.based_h", "always", "sv.rs const_literal")
 fam("Data types", "Sized based literal `N'd`", "lit.based_d", "case_mux arms", "sv.rs case arm label")
+fam("Data types", "Binary based literal `N'b`", "lit.based_b", "casez_mux_prob", "sv.rs render_casez_pattern")
 fam("Data types", "Sized based literal `N'b` with `?`", "lit.contains_wildcard_q", "casez_mux_prob", "sv.rs render_casez_pattern")
 fam("Data types", "Octal literal `N'o`", "lit.based_o", "", "no literal")
 fam("Data types", "Signed literal `N'sh`", "lit.based_signed", "signed_arithmetic_prob", "sv.rs signed_operand_ref")
@@ -1407,6 +1426,9 @@ fam("Data types", "Unsized based `'h1`", "lit.based_unsized", "", "no literal")
 fam("Data types", "`x` or `z` in a literal", "lit.contains_x lit.contains_z", "", "const_literal prints hex digits of a u128, so never x/z")
 fam("Data types", "`_` digit separator", "lit.underscore_digit_sep", "", "no literal")
 fam("Data types", "Plain decimal literal", "lit.plain_decimal", "width param / loop / lanes", "sv.rs:139,:835; lanes")
+fam("Data types", "String literal", "lit.string", "output_assignment_include or module_directives", "sv.rs include and line directives")
+fam("Data types", "Time literal", "lit.time", "module_directives", "sv.rs time unit directives")
+fam("Data types", "Initialized net declaration", "type.net_decl_with_init", "DUT emission", "sv.rs net declarations")
 fam("Data types", "Implicit net (undeclared)", "type.implicit_net_NOT_DETECTED", "", "UNCERTAIN by scan (no detector); no emitter path writes an undeclared name")
 
 # --- operators
@@ -1507,12 +1529,15 @@ for lab, det, gate, src in [
 ]:
     fam("Procedural", lab, det, gate, src)
 
+fam("Procedural", "Postincrement loop step", "loop.postincrement_step", "for_fold_prob or generate loops", "sv.rs loop counters")
+
 # --- hierarchy
 for lab, det, gate, src in [
     ("`module...endmodule`", "kw.module", "always", "sv.rs"),
     ("Multiple modules, one .sv per module", "hier.multi_file_design", "hierarchy knobs", "USER_GUIDE.md:893-911"),
     ("Multiple modules in one .sv", "hier.multi_module_file", "group_design_modules in DUT directory output; complete DUT SV streams", "emit/sv.rs design emission; frontend/mod.rs emit_sv"),
     ("Named instantiation of a child", "inst.instances", "hierarchy knobs; frontend always", "sv.rs instance block"),
+    ("ANSI typed port", "port.ansi_typed", "default port style", "sv.rs port declaration"),
     ("Parameter port list `#(...)`", "hdr.parameter_port_list", "width_parameterization_prob; lanes always", "sv.rs:139"),
     ("Named param override `#(.W(n))`", "inst.param_named", "width_parameterization + hierarchy; frontend always", "sv.rs instance block; frontend"),
     ("Positional param override `#(n)`", "inst.param_positional", "positional_param_overrides with a width binding", "sv.rs instance block"),
@@ -2345,12 +2370,89 @@ def chapter() -> int:
     return 0
 
 
+# Concrete detector keys supersede their lexical or aggregate tallies here.
+# New lexical keys still need either a construct row or an explicit alias.
+INVENTORY_TALLY_KEYS = frozenset(
+    f"kw.{word}" for word in """
+    always_comb and automatic begin default else end endcase endfunction endgenerate
+    endmodule endpackage endtask for function generate input int localparam negedge
+    not or output packed parameter posedge priority task union unique xor
+    """.split()
+) | frozenset(
+    f"op.{token}" for token in "! & ' +: .* :: <= ^ ^~ | ~ ~& ~^ ~|".split()
+) | {
+    "expr.binary_%", "expr.binary_/",
+    "mod.modules",
+    "param.override_named", "param.symbolic_width_decl",
+    "seq.edge_plus_async", "seq.memory_block", "seq.single_edge",
+    "stmt.nonblocking_under_if",
+}
+
+INVENTORY_MACROS = {
+    "pp.`ANVIL_DUT_ASSIGN",
+    "pp.`ANVIL_DUT_ASSIGN_BASE",
+    "pp.`ANVIL_DUT_ASSIGN_EXPAND",
+}
+
+
+def emitted_inventory(occurrences: collections.Counter, rows: list) -> dict[str, bool]:
+    observed = {key for key, hits in occurrences.items() if hits}
+    declared = {key for _, _, detectors, _, _ in rows for key in detectors}
+    unmapped = observed - declared - INVENTORY_TALLY_KEYS - INVENTORY_MACROS
+    if unmapped:
+        raise SystemExit(f"construct detectors without an inventory row: {', '.join(sorted(unmapped))}")
+    if observed & INVENTORY_MACROS:
+        observed.add("pp.ANY")
+    if any(key.startswith("sys.") for key in observed):
+        observed.add("sys.ANY")
+    return {label: bool(observed.intersection(detectors)) for _, label, detectors, _, _ in rows}
+
+
+def inventory_file_report(paths: list[str]) -> dict:
+    if not paths:
+        raise SystemExit("inventory check expects at least one generated SystemVerilog source")
+    occurrences = scan_source_files(paths)
+    if not occurrences["kw.module"]:
+        raise SystemExit("inventory check found no module in the supplied sources")
+    return {"files": len(paths), "emitted": emitted_inventory(occurrences, F)}
+
+
+def check_inventory(path: str, sources: list[str]) -> int:
+    saved = json.loads(pathlib.Path(path).read_text())
+    if not isinstance(saved, dict):
+        raise SystemExit("inventory report must be a JSON object")
+    actual = inventory_file_report(sources)
+    saved_rows = saved.get("emitted")
+    if not isinstance(saved_rows, dict):
+        raise SystemExit("inventory report has no emitted column")
+    if actual["files"] != saved.get("files"):
+        raise SystemExit("inventory report has a different source file count")
+    actual_rows = actual["emitted"]
+    differences = [
+        label for label in sorted(saved_rows.keys() | actual_rows.keys())
+        if label not in saved_rows
+        or label not in actual_rows
+        or saved_rows[label] is not actual_rows[label]
+    ]
+    if differences:
+        raise SystemExit("inventory emitted column differs for: " + ", ".join(differences))
+    print(f"inventory: {len(actual_rows)} rows agree with {actual['files']} sources")
+    return 0
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "all"
     if cmd in ("selftest", "--self-test"):
         return selftest()
     if cmd == "scan-files":
         return scan_files(sys.argv[2:])
+    if cmd == "inventory-files":
+        print(json.dumps(inventory_file_report(sys.argv[2:]), sort_keys=True))
+        return 0
+    if cmd == "check-inventory":
+        if len(sys.argv) < 4:
+            raise SystemExit("check-inventory expects a report and generated SystemVerilog sources")
+        return check_inventory(sys.argv[2], sys.argv[3:])
     if cmd == "chapter":
         return chapter()
     if cmd == "probe":

@@ -216,12 +216,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.5c`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.6`
-  Status: `active`
+  Status: `done`
   Goal: `Answer systematically whether more constructs ought to be added, and which, leaving no construct unruled.`
   Acceptance: `The owner asked for this to be elaborated in a very systematic way (2026-11-06). .1 asks to pick one next construct, and this tree already records that premise as contested and unruled: the version-distinctive space is near exhausted while the 2012-legal gap is real. So walk the whole space instead of picking from memory. Children: .6a universe, .6b measured state, .6c criteria, .6d rulings, .6e the check. .1 closes through .6d.`
   Children: `CAPABILITY-BREADTH-EXPANSION.6a`, `CAPABILITY-BREADTH-EXPANSION.6b`, `CAPABILITY-BREADTH-EXPANSION.6c`, `CAPABILITY-BREADTH-EXPANSION.6d`, `CAPABILITY-BREADTH-EXPANSION.6e`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `The historical census, acceptance probes, documented criteria and rulings are recorded in .6a through .6d. The current emitted inventory check and historical replay complete .6e.`
+  Commit: `Closed by CAPABILITY-BREADTH-EXPANSION.6e.2 — verify emitted inventory rows`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.6a`
   Status: `done`
@@ -252,12 +252,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.6d — every construct ruled, and the first to add is flop forms, not a new language feature`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.6e`
-  Status: `active`
+  Status: `done`
   Goal: `Keep the inventory honest as the generator grows.`
   Acceptance: `A check that the inventory emitted column agrees with a generated corpus, and that an emitted construct with no row fails, with a negative control. Correct the book non-goal that says there is no gap analysis, jointly with TRUST-HARDENING.2. Remove the misleading binary NAND/NOR entries from the historical binary XNOR row while preserving replay of its saved probe results. The legacy row is visible in scripts/construct_census.py and the matching probe never tests either as a binary operator.`
   Children: `CAPABILITY-BREADTH-EXPANSION.6e.1`, `CAPABILITY-BREADTH-EXPANSION.6e.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `The historical label and coverage wording are corrected in .6e.1. The inventory scanner checks the named current artifacts and rejects missing rows in .6e.2.`
+  Commit: `Closed by CAPABILITY-BREADTH-EXPANSION.6e.2 — verify emitted inventory rows`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.6e.1`
   Status: `done`
@@ -267,11 +267,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.6e.1 — correct the XNOR inventory row`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.6e.2`
-  Status: `active`
+  Status: `done`
   Goal: `Verify inventory rows against generated RTL and catch an unmapped detected construct.`
   Acceptance: `Reuse the existing tokenizer and row authority. Check the emitted column with a generated corpus and require a negative control for a detected construct lacking an inventory row. Keep generated outputs local and ignored.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. inventory-files and check-inventory reuse the tokenizer and current family rows. They agree on 277 rows for six current default, structured, hierarchy and CasezMux sources and independently for 129 sources from the verified feature gates. The checker rejects an inverted ANSI port emitted flag, a removed ANSI port row on actual RTL, and an unmapped system function in a local authored fixture. Selftest retains the missing-row control and all 238 existing detector checks pass. The saved November report still renders 271 historical rows without modifying its inputs.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.6e.2 — verify emitted inventory rows`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7`
   Status: `active`
@@ -1405,7 +1405,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | — | `CAPABILITY-BREADTH-EXPANSION.6a` | `done` | **167 of 271 construct rows are never emitted**, including every signed type, system function, directive and attribute. The book now lists them. |
 | — | `CAPABILITY-BREADTH-EXPANSION.5c` | `done` | **Pass A ran: 960 artifacts, 957 clean, 3 divergences — and `all-live` crashed ANVIL's own emitter.** Findings homed at [`SIGNOFF-AUTOMATION-EXPANSION.4`](SIGNOFF-AUTOMATION-EXPANSION.md); **F6 and F8a are BLOCKED on `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.27`** — no live lane owns them and no row is free to reopen one. |
 | 13.1 | `CAPABILITY-BREADTH-EXPANSION.6e.1` | `done` | Binary XNOR has a distinct label and the historical report replays. |
-| 13.2 | `CAPABILITY-BREADTH-EXPANSION.6e.2` | `active` | Check the inventory against generated RTL. |
+| 13.2 | `CAPABILITY-BREADTH-EXPANSION.6e.2` | `done` | The current inventory agrees with the generated source samples. |
 
 ## Decisions
 
@@ -1589,6 +1589,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.6e.2` | Current CLI sources, completed feature-gate DUT sources, emitted-column mutation and missing-row controls. | 277 rows agree on both source sets. The mutated flag and unmapped detectors fail independently. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.6e.1` | Historical report before and after the label correction, saved input hashes, detector controls and separate operand-position examples. | The corrected row retains all three recorded acceptances. The input hashes, 271 row total and status tallies match. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.9` | Two unit tests, synthetic public-CLI exports, bundle relocation, missing-header controls and normal regeneration. | Both source files and their companions regenerate byte-for-byte, and all six relocated tool checks pass. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.11` | Three CLI/config/MCP modes, four-state output and selector checks, focused tests and both qualifier tool gates. | 65,536 matched vectors, one proven unique casez and three priority fallbacks, 206 accepted tool operations and 30 configured skips. |
@@ -1723,6 +1724,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.6e.2` | `CAPABILITY-BREADTH-EXPANSION.6e.2 — verify emitted inventory rows` | Checks the emitted column with current sources and keeps a missing-row control. |
 | `CAPABILITY-BREADTH-EXPANSION.6e.1` | `CAPABILITY-BREADTH-EXPANSION.6e.1 — correct the XNOR inventory row` | Normalizes the historical label at read time and links the completed census from the coverage non-goal. |
 | `CAPABILITY-BREADTH-EXPANSION.9` | `CAPABILITY-BREADTH-EXPANSION.9 — bundle assignment headers` | Publishes bundle-relative header paths and a generation-only recipe for include configurations. |
 | `CAPABILITY-BREADTH-EXPANSION.11` | `CAPABILITY-BREADTH-EXPANSION.11 — prove direct case uniqueness` | Checks the selector and labels before rolling, emitting or counting a direct unique case qualifier. |

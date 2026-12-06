@@ -338,6 +338,26 @@ gate declaration. The census counts it under `attr.attribute_instance`.
 The module metric counts the actual annotation.
 [Synthesis keep attributes](knobs.md#synthesis-keep-attributes)
 
+## Check the inventory against generated RTL
+
+`inventory-files` reports which construct rows appear in the named
+SystemVerilog sources. `check-inventory` compares that emitted column
+with a fresh token scan. It fails when a detected construct has no row
+or when the report and the sources disagree.
+
+<!-- book-test: skip — generates a selected DUT and verifies its inventory -->
+```bash
+out=.cache/scratch/inventory-check
+cargo run --release -- --seed 42 --out "$out/dut"
+python3 scripts/construct_census.py inventory-files "$out"/dut/*.sv > "$out/emitted.json"
+python3 scripts/construct_census.py check-inventory "$out/emitted.json" "$out"/dut/*.sv
+```
+
+In the maintained negative control, the scanner recognizes an ANSI
+typed port after its row is removed and the check fails. The report
+describes the named sources, so a change of profile or seed can change
+the emitted column.
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,
@@ -355,9 +375,8 @@ are rendered in `.cache/scratch/construct-census/construct-inventory.md`.
 The rulings in `scripts/construct_rulings.py` record whether each
 construct was delivered, accepted or declined in that census.
 With the saved scan and probe results in that directory, run
-`python3 scripts/construct_census.py chapter` to re-render them. The 2026
-replay used those saved measurements and reproduced the historical
-report byte for byte.
+`python3 scripts/construct_census.py chapter` to re-render the recorded
+measurements.
 
 The December 2026 publication audit identified three generated versions
 of this chapter in the outgoing Git history. The authored chapter became
