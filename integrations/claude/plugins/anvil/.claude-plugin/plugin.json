@@ -1,0 +1,5 @@
+{
+  "name": "anvil",
+  "description": "Generate and inspect synthesizable SystemVerilog with ANVIL.",
+  "author": { "name": "ANVIL" }
+}

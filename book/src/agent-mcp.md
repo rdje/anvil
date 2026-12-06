@@ -140,6 +140,37 @@ validator requested by `validate` is unavailable, the result has `ok: false`,
 a textual `declined` reason, and the affected entries in `tools_not_run`.
 [Adapter discovery](api-resources-prompts.md#static-resources-always-present)
 
+### Install from a private Claude Code marketplace
+
+Use a Bash-compatible shell from the ANVIL checkout with Python 3.9 or later
+and Claude Code available. The staging script bundles the native build and
+sets the plugin version from the bundled server. The commands keep the
+marketplace and the trial's Claude settings under `.cache/scratch/`.
+
+<!-- book-test: skip — installs a local package in the external Claude Code client -->
+```bash
+cargo build --release --locked --bin anvil-mcp
+anvil_marketplace=$(python3 scripts/stage_claude_marketplace.py)
+anvil_checkout=$(pwd)
+export CLAUDE_CONFIG_DIR="$anvil_checkout/${anvil_marketplace%/marketplace}/client"
+claude plugin validate "$anvil_checkout/$anvil_marketplace"
+claude plugin marketplace add "$anvil_checkout/$anvil_marketplace"
+claude plugin install anvil@anvil-local
+claude mcp list
+```
+
+`claude mcp list` should show `plugin:anvil:anvil` as connected. For an
+interactive trial, start `claude` in the same shell and ask it to generate
+an ANVIL artifact with seed `42`. With the default DUT knobs, the response
+contains run ID `494072a81212846d` and the artifact's resource URIs.
+
+For a prebuilt native executable inside the checkout, pass its
+repository-relative path to `stage_claude_marketplace.py --binary`.
+Run the staging and registration steps again after moving the checkout.
+On macOS, Claude Code 2.1.335 installed the trial from a path with spaces
+and invoked `generate` over the real stdio connection. The call was driven
+by scripted Messages responses on loopback. [Claude Code marketplace setup](https://code.claude.com/docs/en/plugins/create-marketplace)
+
 ### MCP host requirements
 
 Primary sources checked on **2026-12-06**. The project starts with local

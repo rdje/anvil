@@ -59,6 +59,10 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
   findings from partially observed cases.
 - **MSRV:** pinned to Rust 1.95 via `Cargo.toml` `rust-version = "1.95"`, and `release.yml` builds
   `--release --locked` against it (`RUST_TOOLCHAIN: '1.95'`, patch level floating).
+- **Local Claude packaging:** `integrations/claude/` holds the authored marketplace
+  and plugin manifests. `scripts/stage_claude_marketplace.py` copies them and a
+  native `anvil-mcp` into an ignored workspace and versions the plugin from
+  the bundled server's MCP handshake.
 - **CI lint/test toolchain:** a SECOND and deliberately separate pin — `ci.yml`
   `CI_RUST_TOOLCHAIN: '1.98.0'`, exact. It was floating `stable` until `CI-GATE-HEALTH.19`, which is
   how a lint added in 1.98.0 turned E4 red with no change to the tree. The MSRV is the floor a *user*

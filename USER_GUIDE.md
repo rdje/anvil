@@ -2776,6 +2776,8 @@ claude mcp add anvil -- /path/to/anvil/target/debug/anvil-mcp
 
 The book lists current setup and directory requirements for the MCP hosts
 in the integration plan. [MCP host requirements](book/src/agent-mcp.md#mcp-host-requirements)
+Use the [private Claude Code marketplace](book/src/agent-mcp.md#install-from-a-private-claude-code-marketplace)
+to bundle and register a native `anvil-mcp` build.
 
 The handshake reports the Cargo package version in `serverInfo.version` and
 the wire protocol in `protocolVersion`. [API versioning](book/src/api-reference.md#versioning--stability)

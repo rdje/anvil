@@ -28832,3 +28832,12 @@ an artifact. Catalogs and the audit log already have concrete URIs. The
 analysis resource has one cache entry per query on each artifact. Reading
 it after a targeted call returns that call's projection, so the book limits
 its byte-stability claim to the artifact documents and source resources.
+
+## 2026-12-06 — AGENT-APP-INTEGRATION.1.1 Claude Code marketplace
+
+The private marketplace uses a relative plugin source and the Claude
+runtime's plugin root for the server command. The staging script reads the
+version from the copied native binary, so metadata describes the bundle
+even when its executable came from a different build directory. Each
+invocation owns a new ignored workspace. A local Claude installation can
+continue to read its original staged package after a later build.

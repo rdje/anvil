@@ -124,7 +124,7 @@ a digest instead.
 
 ---
 
-## 2. Not evidence — ANVIL's own vocabulary (28)
+## 2. Not evidence — ANVIL's own vocabulary (29)
 
 Tokens that match the `anvil-<name>` shape but are **not** citations of a
 banked artifact: binary names, directory names, Action inputs, negative-control
@@ -171,6 +171,7 @@ closed historical fact, §2 describes a living vocabulary.
   token sat inside the registry from `.6` onward and tripped nothing; it surfaced only when
   `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.7` **quoted** the field in prose, and `-2.7a`/`-2.7b`
   will quote it again. Classified once, here, rather than worked around in each record
+- `anvil-local` — the name of the private Claude Code marketplace (`integrations/claude/.claude-plugin/marketplace.json`).
 - `anvil-mcp-http` — a rejected separate-binary name, kept in the `AGENT-MCP-EXPANSION.4a` design record
 - `anvil-mcp` — the MCP server binary (`src/bin/anvil_mcp.rs`)
 - `anvil-negctl` — the `CARGO-TMPDIR-SWEEP-REGRESSION.1` negative-control fixture token

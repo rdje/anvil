@@ -1,0 +1,8 @@
+{
+  "name": "anvil-local",
+  "description": "Private ANVIL packages for Claude Code.",
+  "owner": { "name": "ANVIL" },
+  "plugins": [
+    { "name": "anvil", "source": "./plugins/anvil" }
+  ]
+}

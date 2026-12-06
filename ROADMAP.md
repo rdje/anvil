@@ -1472,7 +1472,8 @@ after the pinned Rust and mdBook gates and the final live release checks passed.
 
 [`AGENT-APP-INTEGRATION`](docs/tasks/AGENT-APP-INTEGRATION.md) carries the next
 work on host packaging and installation trials. The book records the current
-[MCP host requirements](book/src/agent-mcp.md#mcp-host-requirements).
+[MCP host requirements](book/src/agent-mcp.md#mcp-host-requirements) and the
+[private Claude Code marketplace](book/src/agent-mcp.md#install-from-a-private-claude-code-marketplace).
 
 The seven lanes (north-star-ordered). Lanes 1, 2, and 6 are
 **delivered** (trees closed: lanes 1+2 `2026-06-17`, lane 6
