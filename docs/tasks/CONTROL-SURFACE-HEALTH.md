@@ -130,9 +130,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.7 — track repository-safe control fixtures`
 
 - ID: `CONTROL-SURFACE-HEALTH.7a`
-  Status: `pending`
+  Status: `done`
   Goal: `Verify knowledge-map shard generation and stale-file detection without a fixture Git repository.`
   Acceptance: `Use the supported fixture inventory path. Preserve the fresh, modified, missing, stale and floor checks. Confirm the Git index is untouched.`
+  Verification: `2026-12-06. The shipped bundle scans the filesystem when Git has no root. The private control directory disallows discovery above it, clears inherited Git and map-output overrides, and verifies that the copied bundle cannot resolve a Git root before each invocation. All 15 rows passed directly and via the selected sweep. A run with explicit live Git paths, an alternate map destination and a one-byte inherited shard bound still passed, created no inherited output and left the Git index and all 341 live map files unchanged in hash and mtime. The fixture is removed on exit. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.7a — isolate knowledge map fixtures`
 
 - ID: `CONTROL-SURFACE-HEALTH.7b`
   Status: `pending`
@@ -160,7 +162,7 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.6c` | `done` | All 26 task-index controls pass without rewriting the checkout's views. |
 | — | `CONTROL-SURFACE-HEALTH.2` | `done` | The historical mismatch reproduces and the landed extraction repair passes both directions today. |
 | — | `CONTROL-SURFACE-HEALTH.1` | `done` | All 20 rows pass with measured cases and diagnostic checks for G and M. |
-| 5.1 | `CONTROL-SURFACE-HEALTH.7a` | `pending` | The knowledge-map control commits synthetic facts in a fixture repository. |
+| — | `CONTROL-SURFACE-HEALTH.7a` | `done` | All 15 controls pass using the bundle's filesystem scan. |
 | 5.2 | `CONTROL-SURFACE-HEALTH.7b` | `pending` | The Markdown table control stages its generated document in a fixture repository. |
 | 5.3 | `CONTROL-SURFACE-HEALTH.7c` | `pending` | The workflow control stages generated workflow inputs in a fixture repository. |
 | 5.4 | `CONTROL-SURFACE-HEALTH.7d` | `pending` | The commit-wrapper probe initializes and commits fixture payloads. |
@@ -208,6 +210,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.7a` | Direct run, selected sweep, inherited Git and map overrides, live checksum and mtime comparison, and pinned mdBook. | 15/15 with no fixture repository. Git index and 341 live map files stayed intact. |
 | `2026-12-06` | `.1` | Private checkout A/B, exact G and M diagnostics, Bash syntax and pinned mdBook. | 18/20 to 20/20. Both stale premises repaired. The registry was restored byte-for-byte. |
 | `2026-12-06` | `.2` | Replayed the historical parser and M1 against two Git snapshots. Checked the repairing diff, current M1 and enumeration parity. | The missing backlink reproduced at both snapshots. The repaired current view resolves all five links both ways. |
 | `2026-12-06` | `.6c` | Isolated legacy baseline, selected sweep, Git and generated-view comparison, and pinned mdBook. | 26/26, including the four front-door cases recovered by the production inventory. Git index and 70 live views held their bytes and mtimes. |
@@ -221,6 +224,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.7a` | `CONTROL-SURFACE-HEALTH.7a — isolate knowledge map fixtures` | Uses the existing filesystem scanner in a controlled directory. |
 | `.7` | `CONTROL-SURFACE-HEALTH.7 — track repository-safe control fixtures` | Registers the four direct fixture commands that block an unrestricted sweep. |
 | `.1` | `CONTROL-SURFACE-HEALTH.1 — derive the debt control fixtures` | Derives the navigation mismatch and empty-debt cases from current records and makes each diagnostic an assertion. |
 | `.2` | `CONTROL-SURFACE-HEALTH.2 — verify the historical rollover repair` | Closes the earlier defect from the existing code repair and a reproduced historical baseline. |

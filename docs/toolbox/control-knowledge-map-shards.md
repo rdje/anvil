@@ -9,10 +9,10 @@ whether `KNOWLEDGE-MAP`'s **set-wide** derive-and-diff can fire, and — the hal
 more — whether it stays silent on every near miss. When the map became a bounded root index
 over a trie of shards, the gate's subject went from ONE file to a SET, and a check still
 comparing one file would leave every shard ungated **while printing the same reassuring
-line**. **10 rows on a CONSTRUCTED git fixture**
-([`0047`](../decisions/0047-negative-control-carrier-is-the-mutation.md) rung R1 — its own
-throwaway repository, its own fact cards, its own bundle copy, so there is no substitution
-to mis-apply and `exit 9` cannot occur), exit-code discriminated (`1` fired · `0` silent ·
+line**. **15 rows on a constructed filesystem fixture**. Its own fact cards
+and bundle copy live under `.cache/scratch/`. The control prevents Git discovery
+above the fixture and uses the bundle's filesystem scan. It distinguishes
+exit codes (`1` fired · `0` silent ·
 anything else **the check is broken**), with the unmutated fixture asserted silent **first**
 against §7's saturated-instrument trap. **Rows `C` and `D` are the pair to read**: `MISSING`
 is the direction anyone would write, `STALE` is the one a one-sided diff cannot see — and it
@@ -28,4 +28,4 @@ entries
 
 ## Output
 
-10 rows PASS/FAIL + exit status; sandbox under `.cache/scratch/`, rebuilt per run
+15 rows and an exit status. The control removes its private fixture on exit.

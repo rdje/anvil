@@ -896,6 +896,10 @@ registry. One fixture claims a navigation breach absent from its pinned
 baseline. Another adds an empty debt declaration to a surface whose
 measured size is within its targets. Each case checks the reported reason.
 
+The Knowledge Map shard control generates a small map from fixture facts
+and checks edited, missing and stale shards. Its filesystem scan stays inside
+the fixture, including when invoked from an environment with Git variables set.
+
 The pass-order control checks the reported reason alongside the exit status.
 A disagreement between the generator lanes and a missing definition both
 return status 2. The control checks the diagnostic for each case. Its

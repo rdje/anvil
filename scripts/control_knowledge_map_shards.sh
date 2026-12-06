@@ -14,9 +14,8 @@
 # the old path behind. Rows C and D hold both.
 #
 # CONSTRUCTED FIXTURE, RUNG R1 ([`0047`](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md)):
-# a throwaway git repository under `.cache/` with its own fact cards and its own bundle
-# copy, so there is no substitution to mis-apply and `negative_control.sh`'s *the mutation
-# never landed* (exit 9) cannot occur. The real repository is never touched.
+# a private directory under `.cache/scratch/` with its own fact cards and bundle copy.
+# The bundle's filesystem scan reads this fixture without Git repository discovery.
 #
 # THE EXIT CODE IS DISCRIMINATED, never merely tested for nonzero: `1` is a breach, `0` is
 # silent, anything else is THE CHECK IS BROKEN. `TOOLBOX.md` §6 records what conflating
@@ -24,8 +23,31 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SANDBOX="$ROOT/.cache/scratch/km-shard-control"
+mkdir -p "$ROOT/.cache/scratch" || exit 2
+FIXTURE_ROOT=$(mktemp -d "$ROOT/.cache/scratch/km-shard-control.XXXXXXXX") || exit 2
+trap 'rm -rf -- "$FIXTURE_ROOT"' EXIT
+SANDBOX="$FIXTURE_ROOT/fixture"
 pass=0; fail=0
+
+run_bundle() (
+  cd "$SANDBOX" || exit 2
+  unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE
+  unset KM_OUTPUT KM_SHARD_DIR KM_SCAN_DIRS KM_SHARD_BOUND KM_TITLE
+  export GIT_CEILING_DIRECTORIES="$FIXTURE_ROOT"
+  if git -C knowledge-map/scripts rev-parse --show-toplevel >/dev/null 2>&1; then
+    printf 'BROKEN knowledge-map fixture still resolves a Git root\n' >&2
+    exit 2
+  fi
+  bash "knowledge-map/scripts/$1"
+)
+
+regen() {
+  local out
+  if ! out=$(run_bundle gen_knowledge_map.sh 2>&1); then
+    printf '%s\n' "$out" >&2
+    exit 2
+  fi
+}
 
 row() {  # row <id> <expected: fires|silent|broken> <observed-rc> <description>
   local id="$1" want="$2" rc="$3" desc="$4" got
@@ -81,13 +103,10 @@ build_fixture() {  # build_fixture <bound> <n-facts> <answers-per-fact> [questio
       printf -- '---\n\nBody.\n'
     } > "$SANDBOX/facts/fact-$i.md"
   done
-  ( cd "$SANDBOX" && git init -q . && git add -A && \
-    git -c user.email=c@x -c user.name=c commit -qm "fixture" ) >/dev/null 2>&1
-  ( cd "$SANDBOX" && bash knowledge-map/scripts/gen_knowledge_map.sh ) >/dev/null 2>&1
+  regen
 }
 
-check() { ( cd "$SANDBOX" && bash knowledge-map/scripts/check_knowledge_map.sh ) \
-            >"$SANDBOX/.out" 2>&1; echo $?; }
+check() { run_bundle check_knowledge_map.sh >"$SANDBOX/.out" 2>&1; echo $?; }
 
 SHARDS="$SANDBOX/KNOWLEDGE_MAP-shards"
 
@@ -203,8 +222,6 @@ add_card() {  # add_card <basename-without-.md> <id> [extra-answer-suffix]
 # anyway — which is the point worth keeping. **A row that expects a failure cannot tell you
 # it fired for the wrong reason; only its silent sibling can.** That is why M exists, and it
 # earned its place before this control ever ran green.
-regen() { ( cd "$SANDBOX" && bash knowledge-map/scripts/gen_knowledge_map.sh ) >/dev/null 2>&1; }
-
 # K — TOTAL. An id that matches no basename at all: the rule has no answer for it, and
 # before the catalog was removed the catalog WAS the answer.
 build_fixture 2500 12 4
@@ -256,6 +273,5 @@ row O silent "$(check)" "a compliant fixture passes check 5 and the OK line repo
 grep -q 'id(s) resolve uniquely' "$SANDBOX/.out" \
   || { printf '  O2   FAIL  the OK line does not report how many ids were examined\n'; fail=$((fail+1)); }
 
-rm -rf "$SANDBOX"
 printf '\ncontrol_knowledge_map_shards: %s passed, %s failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ] || exit 1

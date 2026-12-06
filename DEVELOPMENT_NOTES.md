@@ -29084,3 +29084,9 @@ The navigation test had pinned an axis value that no longer appeared in
 the registry. The empty-debt test added a duplicate key to a record whose
 later declaration took precedence during JSON parsing. The controls now
 derive their cases from current records and require the precise diagnostic.
+
+## 2026-12-06 — CONTROL-SURFACE-HEALTH.7a Knowledge Map fixture discovery
+
+The Knowledge Map bundle can scan a directory without a Git root. The
+control limits Git discovery to the fixture and clears inherited output
+settings so the generator uses only its copied facts and local destination.
