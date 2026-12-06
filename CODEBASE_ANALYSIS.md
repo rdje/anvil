@@ -2958,6 +2958,9 @@ In code (constructors / generator):
   generate-case region. A local constant selects the original drives.
   The one-bit constant can use an unbased fill. Metrics use the same
   literal selection and count it only when the region is emitted.
+- Concrete guarded power tables can size their entry counts with a
+  qualified integer constant. The package stays in the module's source
+  chunk, and module metrics reuse the table width set.
 - The single-level and nested replication emitters can declare genvars
   in the loop headers. Both spellings use the same bounds and indexing.
 - The DUT emitter uses one region wrapper for replication loops and

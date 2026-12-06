@@ -838,6 +838,7 @@ impl Generator {
             module.unbased_output_select = self.cfg.unbased_output_select;
             module.packed_union_output_drives = self.cfg.packed_union_output_drives;
             module.output_bits_width = self.cfg.output_bits_width;
+            module.package_power_widths = self.cfg.package_power_widths;
             module.output_assignment_macros = self.cfg.output_assignment_macros;
             module.output_assignment_include = self.cfg.output_assignment_include;
             module.module_compilation_directives = self.cfg.module_compilation_directives;

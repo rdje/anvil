@@ -31,19 +31,19 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.71",
+  "schema_version": "1.72",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
     "seed": 42,
     "lane": "dut",
     "knobs": { "…": "the full effective Config" },
-    "run_id": "78f34fb114338617"
+    "run_id": "193d57b39c484191"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/78f34fb114338617/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/193d57b39c484191/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -64,7 +64,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.71`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.72`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -335,6 +335,14 @@ definitions contribute zero. Existing unselected-arm zero assignments
 are outside this metric. Design metrics sum the module maps.
 [Unbased output selectors](knobs.md#unbased-output-selectors)
 
+### Guarded power width packages (schema `1.72`)
+
+`num_emitted_power_width_packages` counts package declarations.
+`num_emitted_package_power_width_references` counts the qualified constants
+used to size guarded power tables. Each referenced width has a matching
+`localparam int` in the same source file. Design metrics sum definitions.
+[Package-qualified power widths](knobs.md#package-qualified-power-widths)
+
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
 `coverage_readout` is the **read** half of coverage steering
@@ -475,7 +483,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.71`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.72`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

@@ -201,6 +201,11 @@ A symbolic width uses the same table rule. Its legal override range
 ends at eight bits or below. Metrics and IR analysis name these gates
 `square` and `cube`.
 
+Concrete table widths can be declared in an accompanying package with
+`--package-power-widths`. The module uses the qualified width to compute
+its entry count as `1 << package_name::WIDTH_n`. The table indexing and
+power expressions retain their original widths.
+
 Both Yosys synthesis plans map the four- and eight-bit reference with
 these tables. The four-bit netlists have also passed equivalence
 against the RTL. The authored reference can be simulated independently

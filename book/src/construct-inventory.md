@@ -197,6 +197,11 @@ members. Guarded power tables use `$clog2` of the constant table width
 to size their index expressions. One query serves every retained
 exponent at that table width.
 
+`--package-power-widths` defines each concrete power table width as
+`localparam int` in a module-specific package. The table entry count
+uses the corresponding `package_name::WIDTH_n` constant.
+[Package-qualified power widths](knobs.md#package-qualified-power-widths)
+
 [Output width query example](knobs.md#elaboration-time-output-widths)
 
 ## Combinational bit queries

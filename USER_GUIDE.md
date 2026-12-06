@@ -465,6 +465,7 @@ separate flag namespace; its flags are tabled under
 | `--unbased-output-select` | `false` | Spell an output generate selector as `'0` or `'1` in its one-bit declaration |
 | `--packed-union-output-drives` | off | Drive each DUT output through two equal-width views of an internal packed union |
 | `--output-bits-width` | off | Derive each output forwarding declaration's width from an elaboration-time `$bits` query |
+| `--package-power-widths` | `false` | Use package-qualified constants for entry counts in concrete guarded power tables |
 | `--output-assignment-macros` | off | Expand the `assign` keyword of DUT output drives through local macros |
 | `--output-assignment-include` | off | Bundle output assignment macro definitions in a header under `--out` |
 | `--module-compilation-directives` | off | Wrap each DUT definition in compilation directives |
@@ -2754,6 +2755,7 @@ Schema `1.68` adds synthesis keep attribute counts.
 Schema `1.69` adds companion include resources and emitted assignment include counts.
 Schema `1.70` adds counts for emitted width parameter declaration types.
 Schema `1.71` adds unbased output generate selector literal counts.
+Schema `1.72` counts emitted power-width packages and their qualified references.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

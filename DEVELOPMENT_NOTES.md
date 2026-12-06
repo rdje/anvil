@@ -28633,3 +28633,14 @@ Output generate selectors can use unbased fills because their declared
 scalar `logic` context fixes the width. The emitter computes the chosen
 arm and the literal together from the driven output count. Reporting
 uses the same literal and counts only the selector initializer.
+
+The optional power-width package contains one `localparam int` per concrete
+table width. Its scoped constant supplies the original entry count's shift
+amount. Modules with a width parameter keep the module-scope expression.
+The package is part of the module's source chunk and uses a distinct name
+if a module already occupies the preferred identifier.
+
+Verilator flagged a missing time scale when the package preceded the
+module's preamble. The package now follows the time-scale directive and
+precedes the cell and logical line directives. Both design units share
+the time scale while the module keeps its own logical starting line.

@@ -195,6 +195,8 @@ pub struct Module {
     pub(crate) packed_union_output_drives: bool,
     /// Size each original output forwarding declaration with `$bits`.
     pub(crate) output_bits_width: bool,
+    /// Reference concrete power table widths from a colocated package.
+    pub(crate) package_power_widths: bool,
     /// Emit output assignments with a locally defined preprocessor keyword alias.
     pub(crate) output_assignment_macros: bool,
     /// Read output assignment macro definitions from the artifact's companion header.

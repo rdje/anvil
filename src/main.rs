@@ -671,6 +671,9 @@ struct Cli {
     /// Derive output forwarding widths with an elaboration-time $bits query.
     #[arg(long)]
     output_bits_width: bool,
+    /// Declare concrete guarded power table widths in module-specific packages.
+    #[arg(long)]
+    package_power_widths: bool,
     /// Emit DUT output assignments through locally defined preprocessor macros.
     #[arg(long)]
     output_assignment_macros: bool,
@@ -1372,6 +1375,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         unbased_output_select: cli.unbased_output_select.then_some(true),
         packed_union_output_drives: cli.packed_union_output_drives.then_some(true),
         output_bits_width: cli.output_bits_width.then_some(true),
+        package_power_widths: cli.package_power_widths.then_some(true),
         output_assignment_macros: cli.output_assignment_macros.then_some(true),
         output_assignment_include: cli.output_assignment_include.then_some(true),
         module_compilation_directives: cli.module_compilation_directives.then_some(true),

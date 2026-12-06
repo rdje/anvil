@@ -402,6 +402,7 @@ pub(super) fn generate_leaf_module_with_interface_profile(
     m.unbased_output_select = g.cfg.unbased_output_select;
     m.packed_union_output_drives = g.cfg.packed_union_output_drives;
     m.output_bits_width = g.cfg.output_bits_width;
+    m.package_power_widths = g.cfg.package_power_widths;
     m.output_assignment_macros = g.cfg.output_assignment_macros;
     m.output_assignment_include = g.cfg.output_assignment_include;
     m.module_compilation_directives = g.cfg.module_compilation_directives;

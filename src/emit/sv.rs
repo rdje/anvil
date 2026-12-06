@@ -341,8 +341,15 @@ fn to_sv_with_modules(
             "`resetall\n",
             "`default_nettype none\n",
             "`timescale 1ns/1ps\n",
-            "`celldefine\n",
         ));
+    }
+    let power_tables = power_table_exponents(m);
+    // The package shares the time scale, and the module retains its own
+    // cell boundary and logical starting line.
+    let power_width_package = emits_power_width_package(m, &power_tables)
+        .then(|| emit_power_width_package(&mut out, m, modules, &power_tables));
+    if m.module_compilation_directives {
+        out.push_str("`celldefine\n");
         writeln!(out, "`line 1 \"{}.sv\" 0", m.name).unwrap();
     }
     let output_assignment_macros = uses_output_assignment_macros(m) && !m.drives.is_empty();
@@ -405,7 +412,7 @@ fn to_sv_with_modules(
         writeln!(out).unwrap();
     }
 
-    emit_power_tables(&mut out, m);
+    emit_power_tables(&mut out, m, power_tables, power_width_package.as_deref());
 
     // Flop register declarations.
     for flop in &m.flops {
@@ -1455,6 +1462,8 @@ pub(crate) struct GenerateSyntaxCounts {
     pub(crate) packed_output_unions: usize,
     pub(crate) bits_width_queries: usize,
     pub(crate) clog2_width_queries: usize,
+    pub(crate) power_width_packages: usize,
+    pub(crate) package_power_width_references: usize,
     pub(crate) output_assignment_macros: usize,
     pub(crate) output_assignment_includes: usize,
     pub(crate) module_directive_blocks: usize,
@@ -1514,7 +1523,12 @@ pub(crate) fn generate_syntax_counts<'a>(
         if m.output_bits_width {
             counts.bits_width_queries += m.drives.len();
         }
-        counts.clog2_width_queries += power_table_exponents(m).len();
+        let power_tables = power_table_exponents(m);
+        counts.clog2_width_queries += power_tables.len();
+        if emits_power_width_package(m, &power_tables) {
+            counts.power_width_packages += 1;
+            counts.package_power_width_references += power_tables.len();
+        }
         if uses_output_assignment_macros(m) {
             let arms = if output_form == OutputGenerateForm::Direct {
                 1
@@ -2357,8 +2371,34 @@ fn power_table_exponents(m: &Module) -> BTreeMap<u32, BTreeSet<PowerExponent>> {
     powers_by_width
 }
 
-fn emit_power_tables(out: &mut String, m: &Module) {
-    let powers_by_width = power_table_exponents(m);
+fn emits_power_width_package(m: &Module, tables: &BTreeMap<u32, BTreeSet<PowerExponent>>) -> bool {
+    m.package_power_widths && m.param_env.is_none() && !tables.is_empty()
+}
+
+fn emit_power_width_package(
+    out: &mut String,
+    m: &Module,
+    modules: Option<&BTreeMap<&str, &Module>>,
+    tables: &BTreeMap<u32, BTreeSet<PowerExponent>>,
+) -> String {
+    let mut name = format!("{}__anvil_power_widths", m.name);
+    while modules.is_some_and(|definitions| definitions.contains_key(name.as_str())) {
+        name.push('_');
+    }
+    writeln!(out, "package {name};").unwrap();
+    for width in tables.keys() {
+        writeln!(out, "    localparam int WIDTH_{width} = {width};").unwrap();
+    }
+    out.push_str("endpackage\n\n");
+    name
+}
+
+fn emit_power_tables(
+    out: &mut String,
+    m: &Module,
+    powers_by_width: BTreeMap<u32, BTreeSet<PowerExponent>>,
+    width_package: Option<&str>,
+) {
     if powers_by_width.is_empty() {
         return;
     }
@@ -2371,7 +2411,9 @@ fn emit_power_tables(out: &mut String, m: &Module) {
         let table_width = format!("{group}_table_width");
         let index_width = format!("{group}_index_width");
         let values = format!("{group}_values");
-        writeln!(out, "    localparam int {entries} = 1 << {word_width};").unwrap();
+        let package_width = width_package.map(|package| format!("{package}::WIDTH_{width}"));
+        let entry_shift = package_width.as_deref().unwrap_or(&word_width);
+        writeln!(out, "    localparam int {entries} = 1 << {entry_shift};").unwrap();
         writeln!(
             out,
             "    localparam int {table_width} = {word_width} * {entries};"
@@ -3644,6 +3686,54 @@ mod tests {
         let metrics = crate::metrics::compute(&module);
         assert_eq!(metrics.num_emitted_bits_width_queries, 1);
         assert_eq!(metrics.num_emitted_clog2_width_queries, 0);
+    }
+
+    #[test]
+    fn power_width_package_avoids_module_names_and_preserves_symbolic_widths() {
+        let mut module = comb_child("dut");
+        module.inputs[0].width = 4;
+        module.outputs[0].width = 4;
+        module.nodes[0] = Node::PrimaryInput { port: 0, width: 4 };
+        let (root, _) = module.intern_gate(
+            GateOp::Power(PowerExponent::Square),
+            vec![0],
+            4,
+            DepSet::from_port(0),
+        );
+        module.drives[0].1 = root;
+        module.package_power_widths = true;
+
+        let design = Design {
+            top: module.name.clone(),
+            modules: vec![comb_child("dut__anvil_power_widths"), module.clone()],
+        };
+        let source = to_sv_in_design(&module, &design);
+        assert!(source.contains("package dut__anvil_power_widths_;"));
+        assert!(source.contains("localparam int WIDTH_4 = 4;"));
+        assert!(
+            source.contains("__anvil_power_4_entries = 1 << dut__anvil_power_widths_::WIDTH_4;")
+        );
+        let metrics = crate::metrics::compute(&module);
+        assert_eq!(metrics.num_emitted_power_width_packages, 1);
+        assert_eq!(metrics.num_emitted_package_power_width_references, 1);
+
+        let config = crate::config::Config {
+            min_width: 2,
+            max_width: 8,
+            ..Default::default()
+        };
+        assert!(crate::ir::param::annotate_parameterized(
+            &mut module,
+            &config
+        ));
+        let symbolic_source = to_sv(&module);
+        assert!(symbolic_source.contains("__anvil_power_4_entries = 1 << W;"));
+        assert_eq!(
+            crate::metrics::compute(&module).num_emitted_power_width_packages,
+            0
+        );
+        module.package_power_widths = false;
+        assert_eq!(to_sv(&module), symbolic_source);
     }
 
     fn seq_child(name: &str) -> Module {

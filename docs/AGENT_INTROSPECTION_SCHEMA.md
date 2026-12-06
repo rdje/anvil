@@ -436,6 +436,11 @@ Schema 1.71 adds `unbased_output_select` and `unbased_output_select_literals`.
 The map counts actual one-bit output generate selector initializers under
 the keys `'0` and `'1`. The design map sums module definitions.
 
+Schema 1.72 adds `package_power_widths`, `num_emitted_power_width_packages`
+and `num_emitted_package_power_width_references`. A concrete emitting
+module contributes one package and one qualified reference per retained
+table width. Design metrics sum module definitions.
+
 ### 6.3 `design_metrics` — per-design composition facts
 
 | | |
@@ -899,7 +904,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.71"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.72"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -909,7 +914,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.71"`**.
+This document defines **`schema_version = "1.72"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1170,6 +1175,8 @@ This document defines **`schema_version = "1.71"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.71` → `1.72` (`CAPABILITY-BREADTH-EXPANSION.7j.3`).** Adds the
+  `package_power_widths` setting and emitted package and reference counts.
 - **`1.70` → `1.71` (`CAPABILITY-BREADTH-EXPANSION.7j.2`).** Adds the
   `unbased_output_select` setting and emitted selector literal counts.
 - **`1.69` → `1.70` (`CAPABILITY-BREADTH-EXPANSION.7j.1`).** Adds the
@@ -1552,5 +1559,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.71"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.72"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

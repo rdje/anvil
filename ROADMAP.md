@@ -944,6 +944,8 @@ parameters to the existing DUT parameterization. Child overrides and
 interface widths follow the original parameter environment.
 `.7j.2` adds unbased zero and one initializers to the generated
 one-bit output selectors.
+`.7j.3` uses package-qualified integer width constants in concrete
+guarded power table entry counts.
 
 ## Phase 5b — Synthesizable aggregates (done)
 

@@ -721,6 +721,30 @@ The example emits two declarations using `$bits` on the two outputs.
 [guarded power tables](construct-inventory.md#guarded-arithmetic-forms).
 Design totals sum each query across emitted definitions.
 
+### Package-qualified power widths
+
+`--package-power-widths` or `"package_power_widths": true` defines the
+word widths of retained guarded power tables in a package before their
+module. Each concrete module with a power table emits one package.
+Each distinct table width gets one `localparam int` and one qualified
+reference that sets the table's entry count. Parameterized modules use
+their existing width expression, and modules without power tables emit
+no package.
+
+<!-- book-test: skip — runs the local HDL generator -->
+```bash
+target/release/anvil --seed 0 --min-inputs 2 --max-inputs 2 \
+  --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 \
+  --max-depth 4 --flop-prob 0 --guarded-arithmetic-prob 1 --package-power-widths
+```
+
+The example defines `WIDTH_2` and `WIDTH_3` in
+`mod_0_0000__anvil_power_widths`. The module uses both constants in its
+table entry counts. Split and grouped output keep each package in the
+same file as its module. When compilation directives are enabled, the
+package shares the module's time scale and precedes its cell boundary.
+[Package metrics](api-introspection.md#guarded-power-width-packages-schema-172)
+
 ### Combinational bit queries
 
 `bit_query_prob` defaults to zero. A compatible gate choice can select

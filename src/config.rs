@@ -1469,6 +1469,9 @@ pub struct Config {
     /// Derive output forwarding widths with an elaboration-time `$bits` query.
     #[serde(default)]
     pub output_bits_width: bool,
+    /// Declare concrete power table widths in per-module packages.
+    #[serde(default)]
+    pub package_power_widths: bool,
     /// Emit DUT output assignments through locally defined preprocessor macros.
     #[serde(default)]
     pub output_assignment_macros: bool,
@@ -1737,6 +1740,7 @@ impl Default for Config {
             unbased_output_select: false,
             packed_union_output_drives: false,
             output_bits_width: false,
+            package_power_widths: false,
             output_assignment_macros: false,
             output_assignment_include: false,
             module_compilation_directives: false,
@@ -2513,6 +2517,9 @@ impl Config {
         if let Some(v) = o.output_bits_width {
             self.output_bits_width = v;
         }
+        if let Some(v) = o.package_power_widths {
+            self.package_power_widths = v;
+        }
         if let Some(v) = o.output_assignment_macros {
             self.output_assignment_macros = v;
         }
@@ -2677,6 +2684,7 @@ pub struct Overrides {
     pub unbased_output_select: Option<bool>,
     pub packed_union_output_drives: Option<bool>,
     pub output_bits_width: Option<bool>,
+    pub package_power_widths: Option<bool>,
     pub output_assignment_macros: Option<bool>,
     pub output_assignment_include: Option<bool>,
     pub module_compilation_directives: Option<bool>,
@@ -2966,6 +2974,7 @@ fn knob_group(name: &str) -> &'static str {
         "width_parameterization_prob"
         | "width_parameter_type"
         | "output_bits_width"
+        | "package_power_widths"
         | "unbased_output_select" => {
             return "parameterization";
         }
@@ -3357,6 +3366,7 @@ mod tests {
             unbased_output_select: Some(true),
             packed_union_output_drives: Some(true),
             output_bits_width: Some(true),
+            package_power_widths: Some(true),
             output_assignment_macros: Some(true),
             output_assignment_include: Some(true),
             module_compilation_directives: Some(true),
@@ -3448,6 +3458,7 @@ mod tests {
         fields.remove("keep_gate_signal");
         fields.remove("width_parameter_type");
         fields.remove("unbased_output_select");
+        fields.remove("package_power_widths");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
@@ -3470,6 +3481,7 @@ mod tests {
         assert!(!cfg.keep_gate_signal);
         assert_eq!(cfg.width_parameter_type, WidthParameterType::Int);
         assert!(!cfg.unbased_output_select);
+        assert!(!cfg.package_power_widths);
     }
 
     #[test]

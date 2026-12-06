@@ -109,6 +109,12 @@ pub struct Metrics {
     /// Elaboration-time `$clog2` queries sizing guarded power table indices.
     #[serde(default)]
     pub num_emitted_clog2_width_queries: usize,
+    /// Packages declaring concrete guarded power table widths.
+    #[serde(default)]
+    pub num_emitted_power_width_packages: usize,
+    /// Qualified package width references in power table entry counts.
+    #[serde(default)]
+    pub num_emitted_package_power_width_references: usize,
     /// Macro invocations that expand to an output assignment keyword.
     #[serde(default)]
     pub num_emitted_output_assignment_macros: usize,
@@ -772,6 +778,12 @@ pub struct DesignMetrics {
     /// Power table index width queries across emitted definitions.
     #[serde(default)]
     pub num_emitted_clog2_width_queries: usize,
+    /// Power table width packages across emitted definitions.
+    #[serde(default)]
+    pub num_emitted_power_width_packages: usize,
+    /// Qualified package power table width references across definitions.
+    #[serde(default)]
+    pub num_emitted_package_power_width_references: usize,
     /// Output assignment macro invocations across emitted module definitions.
     #[serde(default)]
     pub num_emitted_output_assignment_macros: usize,
@@ -1458,6 +1470,8 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
         num_emitted_packed_output_unions: generate.packed_output_unions,
         num_emitted_bits_width_queries: generate.bits_width_queries,
         num_emitted_clog2_width_queries: generate.clog2_width_queries,
+        num_emitted_power_width_packages: generate.power_width_packages,
+        num_emitted_package_power_width_references: generate.package_power_width_references,
         num_emitted_output_assignment_macros: generate.output_assignment_macros,
         num_emitted_output_assignment_includes: generate.output_assignment_includes,
         num_emitted_module_directive_blocks: generate.module_directive_blocks,
@@ -2051,6 +2065,8 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_emitted_packed_output_unions: generate.packed_output_unions,
         num_emitted_bits_width_queries: generate.bits_width_queries,
         num_emitted_clog2_width_queries: generate.clog2_width_queries,
+        num_emitted_power_width_packages: generate.power_width_packages,
+        num_emitted_package_power_width_references: generate.package_power_width_references,
         num_emitted_output_assignment_macros: generate.output_assignment_macros,
         num_emitted_output_assignment_includes: generate.output_assignment_includes,
         num_emitted_module_directive_blocks: generate.module_directive_blocks,
