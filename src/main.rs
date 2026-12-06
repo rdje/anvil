@@ -662,6 +662,9 @@ struct Cli {
     /// Emit DUT output assignments directly or in a generate-if or generate-case region.
     #[arg(long, value_enum)]
     output_generate_form: Option<OutputGenerateForm>,
+    /// Spell the one-bit output generate selector as an unbased zero or one.
+    #[arg(long)]
+    unbased_output_select: bool,
     /// Drive each DUT output through an equal-width packed union.
     #[arg(long)]
     packed_union_output_drives: bool,
@@ -1366,6 +1369,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         memory_prob: cli.memory_prob,
         memory_form: cli.memory_form,
         output_generate_form: cli.output_generate_form,
+        unbased_output_select: cli.unbased_output_select.then_some(true),
         packed_union_output_drives: cli.packed_union_output_drives.then_some(true),
         output_bits_width: cli.output_bits_width.then_some(true),
         output_assignment_macros: cli.output_assignment_macros.then_some(true),

@@ -399,6 +399,7 @@ pub(super) fn generate_leaf_module_with_interface_profile(
     let mut m = build_leaf_module_dispatch(g, index, interface_profile);
     m.width_parameter_type = g.cfg.width_parameter_type;
     m.output_generate_form = g.cfg.output_generate_form;
+    m.unbased_output_select = g.cfg.unbased_output_select;
     m.packed_union_output_drives = g.cfg.packed_union_output_drives;
     m.output_bits_width = g.cfg.output_bits_width;
     m.output_assignment_macros = g.cfg.output_assignment_macros;

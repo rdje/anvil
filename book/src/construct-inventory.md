@@ -245,6 +245,11 @@ The current census found five regions of the selected type in a pair of
 flat modules and a three-module hierarchy at seed 42. The direct controls
 recorded zero `gen.if_in_region` and zero `gen.case_in_region`.
 
+`--unbased-output-select` makes the one-bit selector use an unbased `'0`
+or `'1`. The source census includes these tokens and the zero assignments
+already present in unselected arms. Introspection counts the selector
+initializers alone.
+
 [Output generate contract and example](ir.md#elaboration-of-output-assignments)
 
 `--inline-genvar` declares the iterator in each selected loop header.

@@ -1451,6 +1451,7 @@ fn emit_generate_region(out: &mut String, bare: bool, emit_body: impl FnOnce(&mu
 pub(crate) struct GenerateSyntaxCounts {
     pub(crate) output_ifs: usize,
     pub(crate) output_cases: usize,
+    pub(crate) unbased_output_select_literals: BTreeMap<String, usize>,
     pub(crate) packed_output_unions: usize,
     pub(crate) bits_width_queries: usize,
     pub(crate) clog2_width_queries: usize,
@@ -1500,6 +1501,13 @@ pub(crate) fn generate_syntax_counts<'a>(
         let output_form = selected_output_generate_form(m);
         counts.output_ifs += usize::from(output_form == OutputGenerateForm::If);
         counts.output_cases += usize::from(output_form == OutputGenerateForm::Case);
+        if m.unbased_output_select && output_form != OutputGenerateForm::Direct {
+            let (_, literal) = output_selector(m);
+            *counts
+                .unbased_output_select_literals
+                .entry(literal.to_string())
+                .or_default() += 1;
+        }
         if m.packed_union_output_drives {
             counts.packed_output_unions += m.drives.len();
         }
@@ -1557,6 +1565,17 @@ fn selected_output_generate_form(m: &Module) -> OutputGenerateForm {
     }
 }
 
+fn output_selector(m: &Module) -> (bool, &'static str) {
+    let selected = m.drives.len().is_multiple_of(2);
+    let literal = match (m.unbased_output_select, selected) {
+        (false, false) => "1'b0",
+        (false, true) => "1'b1",
+        (true, false) => "'0",
+        (true, true) => "'1",
+    };
+    (selected, literal)
+}
+
 fn emit_output_drives(out: &mut String, m: &Module, names: &[Option<String>]) {
     let form = selected_output_generate_form(m);
     let drive_prefix = if m.drives.is_empty() {
@@ -1575,13 +1594,8 @@ fn emit_output_drives(out: &mut String, m: &Module, names: &[Option<String>]) {
     }
     // Both selector values occur across ordinary modules. The selected arm
     // uses the original IR bindings, regardless of which region is chosen.
-    let selected = m.drives.len().is_multiple_of(2);
-    writeln!(
-        out,
-        "    localparam logic ANVIL_OUTPUT_SELECT = 1'b{};",
-        u8::from(selected)
-    )
-    .unwrap();
+    let (selected, literal) = output_selector(m);
+    writeln!(out, "    localparam logic ANVIL_OUTPUT_SELECT = {literal};").unwrap();
     emit_generate_region(out, m.bare_generate, |out, indent| match form {
         OutputGenerateForm::If => {
             writeln!(
@@ -3541,6 +3555,22 @@ mod tests {
                 let (chosen, other) = if selected { (yes, no) } else { (no, yes) };
                 assert!(chosen.contains("assign o = a;"));
                 assert!(other.contains("assign o = '0;"));
+
+                let bit = u8::from(selected);
+                let literal = format!("'{bit}");
+                module.unbased_output_select = true;
+                assert_eq!(
+                    to_sv(&module),
+                    sv.replace(
+                        &format!("ANVIL_OUTPUT_SELECT = 1'b{bit};"),
+                        &format!("ANVIL_OUTPUT_SELECT = {literal};"),
+                    )
+                );
+                assert_eq!(
+                    crate::metrics::compute(&module).unbased_output_select_literals,
+                    BTreeMap::from([(literal, 1)])
+                );
+                module.unbased_output_select = false;
             }
         }
     }

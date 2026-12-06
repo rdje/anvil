@@ -462,6 +462,7 @@ separate flag namespace; its flags are tabled under
 | `--memory-prob`         | 0.0      | Per-module probability of an inferrable memory block (Phase 6) |
 | `--memory-form`         | `legacy` | Choose `legacy`, `async-read`, `byte-write`, or `true-dual-port` when generating a memory |
 | `--output-generate-form` | `direct` | Choose `direct`, `if`, or `case` for DUT output assignments |
+| `--unbased-output-select` | `false` | Spell an output generate selector as `'0` or `'1` in its one-bit declaration |
 | `--packed-union-output-drives` | off | Drive each DUT output through two equal-width views of an internal packed union |
 | `--output-bits-width` | off | Derive each output forwarding declaration's width from an elaboration-time `$bits` query |
 | `--output-assignment-macros` | off | Expand the `assign` keyword of DUT output drives through local macros |
@@ -2752,6 +2753,7 @@ Schema `1.67` adds module compilation directive block counts.
 Schema `1.68` adds synthesis keep attribute counts.
 Schema `1.69` adds companion include resources and emitted assignment include counts.
 Schema `1.70` adds counts for emitted width parameter declaration types.
+Schema `1.71` adds unbased output generate selector literal counts.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

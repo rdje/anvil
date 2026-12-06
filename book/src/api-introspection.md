@@ -31,19 +31,19 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.70",
+  "schema_version": "1.71",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
     "seed": 42,
     "lane": "dut",
     "knobs": { "…": "the full effective Config" },
-    "run_id": "d9e3d46b23693c1c"
+    "run_id": "78f34fb114338617"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/d9e3d46b23693c1c/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/78f34fb114338617/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -64,7 +64,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.70`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.71`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -327,6 +327,14 @@ parameters under `int`, `untyped`, or `logic`. Each parameterized
 definition contributes one count. The design metric sums definitions.
 [Width parameter types](knobs.md#width-parameter-types)
 
+### Unbased output selectors (schema `1.71`)
+
+`unbased_output_select_literals` counts the observed `ANVIL_OUTPUT_SELECT`
+initializers under the literal keys `'0` and `'1`. Direct and portless
+definitions contribute zero. Existing unselected-arm zero assignments
+are outside this metric. Design metrics sum the module maps.
+[Unbased output selectors](knobs.md#unbased-output-selectors)
+
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
 `coverage_readout` is the **read** half of coverage steering
@@ -467,7 +475,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.70`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.71`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

@@ -850,6 +850,24 @@ The example declares `parameter logic signed [31:0] W = 3`.
 The differential simulator reads the default width from each supported
 declaration, including with non-ANSI ports.
 
+### Unbased output selectors
+
+`--unbased-output-select` or `"unbased_output_select": true` renders the
+one-bit `ANVIL_OUTPUT_SELECT` as `'0` or `'1`. Use it with
+`--output-generate-form if` or `case`. One driven output selects the false
+arm with `'0`. Two driven outputs select the true arm with `'1`.
+
+<!-- book-test: skip — runs the local HDL generator -->
+```bash
+cargo run --release -- --seed 42 --min-inputs 2 --max-inputs 2 \
+  --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 \
+  --max-depth 2 --flop-prob 0 --output-generate-form if --unbased-output-select
+```
+
+The example emits `localparam logic ANVIL_OUTPUT_SELECT = '1;`.
+Direct output assignments and portless modules have no selector.
+[Selector metrics](api-introspection.md#unbased-output-selectors-schema-171)
+
 ### Synthesis keep attributes
 
 Set `--keep-gate-signal` or `"keep_gate_signal": true` to emit
@@ -2063,6 +2081,8 @@ that set is exactly the drift this section just paid for.
   the DUT output assignments at module scope or selects them in a
   `generate if` or `generate case` region. The selector comes from the
   number of driven outputs. See [the emitter contract](ir.md#elaboration-of-output-assignments).
+- `unbased_output_select` (`--unbased-output-select`, default `false`) changes
+  the one-bit selector's literal spelling. See [Unbased output selectors](#unbased-output-selectors).
 - `fsm_prob` (Phase 6, default `0.0`) — per-module probability that
   the single-module lane builds a rules-first **generated-encoding
   Moore FSM** block (encoding-derived `localparam` state constants

@@ -606,6 +606,10 @@ constant. An even number of driven outputs selects the true arm, and an
 odd number selects the other arm. The selected arm uses the original IR
 drivers. The unselected arm assigns zero.
 
+`--unbased-output-select` writes `'0` or `'1` in the same declaration.
+The declared `logic` type fixes the fill width to one bit, preserving
+the selector's value and the chosen arm.
+
 For example, one driven output selects the default case arm.
 
 ```systemverilog

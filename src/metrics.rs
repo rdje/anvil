@@ -97,6 +97,9 @@ pub struct Metrics {
     /// Generated case constructs that drive the module outputs.
     #[serde(default)]
     pub num_emitted_output_generate_cases: usize,
+    /// Unbased literals on output generate selectors, keyed by their spelling.
+    #[serde(default)]
+    pub unbased_output_select_literals: BTreeMap<String, usize>,
     /// Equal-width packed unions driving ordinary DUT outputs.
     #[serde(default)]
     pub num_emitted_packed_output_unions: usize,
@@ -757,6 +760,9 @@ pub struct DesignMetrics {
     /// Generated output case constructs across module definitions.
     #[serde(default)]
     pub num_emitted_output_generate_cases: usize,
+    /// Unbased output generate selector literals across module definitions.
+    #[serde(default)]
+    pub unbased_output_select_literals: BTreeMap<String, usize>,
     /// Packed output unions across emitted module definitions.
     #[serde(default)]
     pub num_emitted_packed_output_unions: usize,
@@ -1448,6 +1454,7 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
         num_emitted_defparam_overrides: count_defparam_overrides(m),
         num_emitted_output_generate_ifs: generate.output_ifs,
         num_emitted_output_generate_cases: generate.output_cases,
+        unbased_output_select_literals: generate.unbased_output_select_literals,
         num_emitted_packed_output_unions: generate.packed_output_unions,
         num_emitted_bits_width_queries: generate.bits_width_queries,
         num_emitted_clog2_width_queries: generate.clog2_width_queries,
@@ -2040,6 +2047,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_emitted_defparam_overrides: design.modules.iter().map(count_defparam_overrides).sum(),
         num_emitted_output_generate_ifs: generate.output_ifs,
         num_emitted_output_generate_cases: generate.output_cases,
+        unbased_output_select_literals: generate.unbased_output_select_literals,
         num_emitted_packed_output_unions: generate.packed_output_unions,
         num_emitted_bits_width_queries: generate.bits_width_queries,
         num_emitted_clog2_width_queries: generate.clog2_width_queries,

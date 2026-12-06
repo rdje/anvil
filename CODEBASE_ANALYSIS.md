@@ -2956,6 +2956,8 @@ In code (constructors / generator):
   by name and check all of them against the same independent word model.
 - The DUT emitter can place final output assignments in a generate-if or
   generate-case region. A local constant selects the original drives.
+  The one-bit constant can use an unbased fill. Metrics use the same
+  literal selection and count it only when the region is emitted.
 - The single-level and nested replication emitters can declare genvars
   in the loop headers. Both spellings use the same bounds and indexing.
 - The DUT emitter uses one region wrapper for replication loops and

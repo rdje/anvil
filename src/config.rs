@@ -1460,6 +1460,9 @@ pub struct Config {
     /// Elaboration form for the output assignments of each emitted DUT module.
     #[serde(default, skip_serializing_if = "OutputGenerateForm::is_direct")]
     pub output_generate_form: OutputGenerateForm,
+    /// Spell the output generate selector as an unbased zero or one.
+    #[serde(default)]
+    pub unbased_output_select: bool,
     /// Drive each DUT output through an equal-width packed union.
     #[serde(default)]
     pub packed_union_output_drives: bool,
@@ -1731,6 +1734,7 @@ impl Default for Config {
             memory_prob: default_memory_prob(),
             memory_form: MemoryForm::default(),
             output_generate_form: OutputGenerateForm::default(),
+            unbased_output_select: false,
             packed_union_output_drives: false,
             output_bits_width: false,
             output_assignment_macros: false,
@@ -2500,6 +2504,9 @@ impl Config {
         if let Some(v) = o.output_generate_form {
             self.output_generate_form = v;
         }
+        if let Some(v) = o.unbased_output_select {
+            self.unbased_output_select = v;
+        }
         if let Some(v) = o.packed_union_output_drives {
             self.packed_union_output_drives = v;
         }
@@ -2667,6 +2674,7 @@ pub struct Overrides {
     pub memory_prob: Option<f64>,
     pub memory_form: Option<MemoryForm>,
     pub output_generate_form: Option<OutputGenerateForm>,
+    pub unbased_output_select: Option<bool>,
     pub packed_union_output_drives: Option<bool>,
     pub output_bits_width: Option<bool>,
     pub output_assignment_macros: Option<bool>,
@@ -2955,7 +2963,10 @@ fn knob_group(name: &str) -> &'static str {
         "operand_duplication_rate" | "mux_arm_duplication_rate" | "max_ast_instances" => {
             return "duplication"
         }
-        "width_parameterization_prob" | "width_parameter_type" | "output_bits_width" => {
+        "width_parameterization_prob"
+        | "width_parameter_type"
+        | "output_bits_width"
+        | "unbased_output_select" => {
             return "parameterization";
         }
         "output_assignment_macros"
@@ -3343,6 +3354,7 @@ mod tests {
             memory_prob: Some(0.937),
             memory_form: Some(MemoryForm::AsyncRead),
             output_generate_form: Some(OutputGenerateForm::If),
+            unbased_output_select: Some(true),
             packed_union_output_drives: Some(true),
             output_bits_width: Some(true),
             output_assignment_macros: Some(true),
@@ -3435,6 +3447,7 @@ mod tests {
         fields.remove("module_compilation_directives");
         fields.remove("keep_gate_signal");
         fields.remove("width_parameter_type");
+        fields.remove("unbased_output_select");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
@@ -3456,6 +3469,7 @@ mod tests {
         assert!(!cfg.module_compilation_directives);
         assert!(!cfg.keep_gate_signal);
         assert_eq!(cfg.width_parameter_type, WidthParameterType::Int);
+        assert!(!cfg.unbased_output_select);
     }
 
     #[test]

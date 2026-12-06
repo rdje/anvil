@@ -189,6 +189,8 @@ pub struct Module {
     pub(crate) direct_packed_array_ports: bool,
     /// Elaboration projection for the output assignments.
     pub(crate) output_generate_form: crate::config::OutputGenerateForm,
+    /// Render the local one-bit output generate selector with an unbased fill.
+    pub(crate) unbased_output_select: bool,
     /// Render each output drive through two views of a packed union.
     pub(crate) packed_union_output_drives: bool,
     /// Size each original output forwarding declaration with `$bits`.

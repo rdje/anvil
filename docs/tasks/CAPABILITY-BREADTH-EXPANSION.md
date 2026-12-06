@@ -1181,11 +1181,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7j.1 — emit width parameter types`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7j.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Emit unbased zero and one in eligible ordinary DUT expressions.`
   Acceptance: `Preserve constant width, binary value and four-state behavior at each selected context. Count actual emitted literals.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Six CLI/config/MCP cases match exact RTL and metrics, with two unbased zero and five unbased one selectors independently counted. Restoring each sized initializer recovers the disabled RTL bytes. Direct and portless definitions contribute zero. Grouped and ordered split outputs agree. All 28 Verilator, Yosys and Icarus operations pass without warnings. Icarus checks one-bit selector widths and matches 137,216 four-state vectors across both selector values, both generate forms and parameter widths 2, 3 and 7, including non-ANSI and bare forms. The inverted selector compiles and changes an output at vector one. The exact mdBook command reproduces the independently checked two-output DUT. The API overview pointed to stale version 1.36 and claimed byte-identical replies across schema bumps. It now links to the current schema contract and states the field-type compatibility rule. The emitter regression, construct census self-test and six canonical export byte comparisons pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7j.2 — emit unbased output selectors`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7j.3`
   Status: `pending`
@@ -1328,7 +1328,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 9.4 | `CAPABILITY-BREADTH-EXPANSION.7i.4` | `done` | Flat, split and grouped bundles carry portable companion headers. |
 | 9.5 | `CAPABILITY-BREADTH-EXPANSION.7i.5` | `done` | The retained forms and both companion headers pass the focused gate. |
 | 10.1 | `CAPABILITY-BREADTH-EXPANSION.7j.1` | `done` | All three declaration types preserve generated specialization and port parsing. |
-| 10.2 | `CAPABILITY-BREADTH-EXPANSION.7j.2` | `pending` | Render eligible unbased fills. |
+| 10.2 | `CAPABILITY-BREADTH-EXPANSION.7j.2` | `done` | Scalar fill literals preserve the selected output arm. |
 | 10.3 | `CAPABILITY-BREADTH-EXPANSION.7j.3` | `pending` | Emit package-qualified constants. |
 | 10.4 | `CAPABILITY-BREADTH-EXPANSION.7j.4` | `pending` | Gate retained DUT parameter and package forms. |
 | 11 | `CAPABILITY-BREADTH-EXPANSION.7k` | `pending` | Needs the per-tool plan. |
@@ -1525,6 +1525,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7j.2` | Exact CLI/config/MCP parity, token census, split/grouped comparison, four-state simulation and inverted selector control. | Seven selectors, 28 clean tool operations and 137,216 paired vectors. Flipping the selector changes a simulated output. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7j.1` | CLI/config/MCP parity, type census, specialization and truncation checks, differential simulation, and exact mdBook replay. | Eight declarations, 28 clean tool operations, 2,304 paired four-state vectors and 576 unmasked differential tokens. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.5` | Exact mdBook replay, independent source census, shifted seed and changed-timescale controls, and header resume checks. | 12 tool operations pass. The shifted seed has three coverage gaps. Resume rejects a changed header and restores a missing one. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.4` | CLI/config/MCP parity, real header relocation, missing-header control, Icarus preprocessing, acceptance and differential checks. | Seven emitted includes, 12 relocated tool operations, eight MCP validation operations and 128 unmasked cross-simulator tokens. The grouped sibling layout passes the path-with-spaces control. |
@@ -1646,6 +1647,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7j.2` | `CAPABILITY-BREADTH-EXPANSION.7j.2 — emit unbased output selectors` | Both fill literals preserve the scalar selector in generated if and case output regions. |
 | `CAPABILITY-BREADTH-EXPANSION.7j.1` | `CAPABILITY-BREADTH-EXPANSION.7j.1 — emit width parameter types` | Adds untyped and signed 32-bit logic alternatives to existing int width parameters. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.5` | `CAPABILITY-BREADTH-EXPANSION.7i.5 — gate preprocessor forms` | Checks source counts, companion files and warning-free acceptance in all four columns. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.4` | `CAPABILITY-BREADTH-EXPANSION.7i.4 — bundle portable DUT includes` | Publishes the companion header with relative paths and materializes it for controlled compilation and differential simulation. |

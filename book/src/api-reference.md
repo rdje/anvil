@@ -166,7 +166,7 @@ document the tool produced — parse that `text` to get the structured result.
 
 ```json
 { "jsonrpc": "2.0", "id": 2, "result": {
-    "content": [ { "type": "text", "text": "{\"run_id\":\"d9e3d46b23693c1c\", …}" } ],
+    "content": [ { "type": "text", "text": "{\"run_id\":\"78f34fb114338617\", …}" } ],
     "isError": false } }
 ```
 
@@ -193,10 +193,10 @@ Two independent version numbers govern compatibility:
   Reported by `initialize`.
 - **`schema_version`** — the version of the **introspection / analysis
   documents** (`--introspect`, the `introspect`, `analyze`, and `coverage`
-  tools), currently **`1.36`**. It follows a MINOR/MAJOR policy:
+  tools). The current version and policy are in
+  [Introspection & Analysis Schemas](api-introspection.md#schema_version-stability-contract).
   - a **MINOR** bump (e.g. `1.26 → 1.27`) is **additive** — a new optional field or a
-    new payload section, with prior replies left byte-identical (new sections use
-    `skip_serializing_if`, so a query that doesn't use them is unchanged). `1.12`
+    new payload section, preserving existing JSON field types. `1.12`
     added the `coverage_readout` section + the standalone `coverage` tool document;
     `1.13` added `num_mealy_fsm_modules`; `1.14` added `num_emitted_multi_output_tasks`;
     `1.15`/`1.16`/`1.17` added the `mux_if` / `case_mux_if` / `casez_mux_if`

@@ -942,6 +942,8 @@ companion headers, and synthesis attributes through the installed tools.
 `CAPABILITY-BREADTH-EXPANSION.7j.1` adds logic and untyped width
 parameters to the existing DUT parameterization. Child overrides and
 interface widths follow the original parameter environment.
+`.7j.2` adds unbased zero and one initializers to the generated
+one-bit output selectors.
 
 ## Phase 5b — Synthesizable aggregates (done)
 

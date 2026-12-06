@@ -28628,3 +28628,8 @@ The width parameter declaration type is an emission choice. The default
 int, untyped decimal and signed 32-bit logic spellings share one symbolic
 width environment and do not consume additional RNG draws. The raw RTL
 testbench parser accepts each spelling and reads its decimal default.
+
+Output generate selectors can use unbased fills because their declared
+scalar `logic` context fixes the width. The emitter computes the chosen
+arm and the literal together from the driven output count. Reporting
+uses the same literal and counts only the selector initializer.
