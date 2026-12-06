@@ -164,8 +164,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3e.1 — make five emission recipes runnable`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3e.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain multi-output tasks, the if-chain forms and nested loops. Move seven references before Combining the surfaces.`
+  Acceptance: `Make the remaining manual-config examples runnable and confirm four added recipes and the existing CasezMux recipe emit their named forms. Explain nested-loop eligibility and preserve the original measurement's scope.`
+  Verification: `2026-12-06. Replaced four manual config-edit recipes with commands. Running those plus the existing CasezMux recipe emitted 1 multi-output task, 2 procedural muxes, 1 CaseMux chain, 4 CasezMux decoders and 1 nested loop respectively. Icarus -g2012 accepted all five results, and probability-zero controls emitted none of the named forms. Preserved the scope and counts of the August replication census. Pinned mdBook build and tests passed. Seven citations moved to provenance, reducing the whole-book count from 74 to 67.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3e.2 — make the later recipes runnable`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3e.3`
   Status: `pending`
@@ -223,7 +226,6 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 5.1 | `BOOK-EXPLAINS-ITSELF.3e.2` | `pending` | Multi-output tasks, if chains and nested loops. |
 | 5.2 | `BOOK-EXPLAINS-ITSELF.3e.3` | `pending` | Combining, qualifying and measuring emission forms. |
 | 6 | `BOOK-EXPLAINS-ITSELF.3f` | `pending` | Synthesizability. |
 | 7 | `BOOK-EXPLAINS-ITSELF.3g` | `pending` | Circuit IR. |
@@ -237,6 +239,7 @@ index into a tracking system the book reader has no map for.
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3e.2` | `done` | The later recipes are directly runnable and verified. |
 | — | `BOOK-EXPLAINS-ITSELF.3e.1` | `done` | The first five emission recipes are directly runnable and verified. |
 | — | `BOOK-EXPLAINS-ITSELF.3d.4` | `done` | The architecture chapter now has zero repository citations outside provenance. |
 | — | `BOOK-EXPLAINS-ITSELF.3d.3` | `done` | The remaining repository checks explain their own scope. |
@@ -282,6 +285,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3e.2` | Extracted book commands, probability-zero controls, Icarus -g2012, pinned mdBook and citation scan. | All five names appeared, all five disabled controls omitted them, and Icarus accepted the examples. Whole-book count 67. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3e.1` | Extracted book commands, probability-zero controls, Icarus -g2012, pinned mdBook and citation scan. | All five commands emitted the named constructs, all five controls omitted them, and Icarus accepted the examples. Whole-book count 74. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3e` | `scripts/check_book_citations.py --report`, grouped at section boundaries. | The structured emission chapter has 15, 7 and 7 references in the three groups. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.4` | Focused source-selection test, interval census self-test, pipeline test listing, pinned mdBook and citation scan. | 1 unit test and 24 interval controls passed. The listing found 144 tests. Architecture prose has zero citations and whole-book count is 89. |
@@ -301,6 +305,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3e.2` | `BOOK-EXPLAINS-ITSELF.3e.2 — make the later recipes runnable` | Explains procedural forms and nested-loop eligibility and gives direct generation commands. |
 | `BOOK-EXPLAINS-ITSELF.3e.1` | `BOOK-EXPLAINS-ITSELF.3e.1 — make five emission recipes runnable` | Explains procedural forms and gives commands that emit each one. |
 | `BOOK-EXPLAINS-ITSELF.3e` | `BOOK-EXPLAINS-ITSELF.3e — scope structured emission prose` | Assigns all structured emission references before editing the chapter. |
 | `BOOK-EXPLAINS-ITSELF.3d.4` | `BOOK-EXPLAINS-ITSELF.3d.4 — finish the architecture chapter` | Explains claim evidence and derives current test counts from executable commands. |

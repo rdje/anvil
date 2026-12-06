@@ -1,6 +1,6 @@
 # `BOOK-CITATIONS`
 
-Citation limit: `74`
+Citation limit: `67`
 
 Book chapters carry their explanation in the chapter itself. Repository task
 and decision references can sit under a final provenance heading, inside

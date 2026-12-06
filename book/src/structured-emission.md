@@ -756,21 +756,16 @@ assigns it replaces.
   structured / sibling-marked member is excluded, and a grouped triple emits a
   three-`output` task while the unmarked default stays the inline assigns.
 
-The picked-sixth rationale (the deferred runner-up from the fifth-surface probe,
-chosen for the genuinely-new "multiple `output` formals + a shared input formal"
-elaboration interaction) is recorded in decision `0025`
-(`docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md`).
+This example exercises a task call with multiple output arguments and one
+input argument shared by the two calculations.
 
 ### Reproducing it
 
-<!-- book-test: skip — config-file edit + a forced-knob comb-only shape; not the default generator one-liner -->
 ```bash
-anvil --seed 3 --dump-config > base.json
-# edit base.json: set "multi_output_task_emit_prob": 1.0 (a small comb-only shape
-# makes the one task pair easy to read: "flop_prob": 0.0, "constant_prob": 0.0,
-# "terminal_reuse_prob": 0.9, "min_inputs": 3, "max_inputs": 3, "min_outputs": 2,
-# "max_outputs": 2, "min_width": 4, "max_width": 4, "max_depth": 1)
-anvil --seed 3 --config base.json
+cargo run --release -- --seed 3 --multi-output-task-emit-prob 1.0 \
+  --flop-prob 0.0 --constant-prob 0.0 --terminal-reuse-prob 0.9 \
+  --min-inputs 3 --max-inputs 3 --min-outputs 2 --max-outputs 2 \
+  --min-width 4 --max-width 4 --max-depth 1
 ```
 
 Flip `multi_output_task_emit_prob` back to `0.0` and the output is byte-identical
@@ -888,23 +883,17 @@ The same two-mechanism proof as the prior surfaces:
   marked `Mux` emits the `<wire>__cv` `always_comb` `if`/`else` + passthrough while
   the unmarked default stays the inline ternary.
 
-The picked-seventh rationale (the first procedural-conditional shape, chosen over
-nested/multi-level `generate` — which has no routine by-construction source — and
-`interface` / `modport` — empirically disqualified) is recorded in decision `0027`
-(`docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md`). The
-N-way `CaseMux` → `if`/`else if` priority chain is the recorded follow-up.
+The procedural form makes tools handle a conditional assignment inside an
+`always_comb` block. The next section extends that approach to selectors
+with more than two arms.
 
 ### Reproducing it
 
-<!-- book-test: skip — config-file edit + a forced-knob comb-only shape; not the default generator one-liner -->
 ```bash
-anvil --seed 1 --dump-config > base.json
-# edit base.json: set "mux_if_emit_prob": 1.0 (a small comb-only mux-heavy shape
-# makes the blocks easy to read: "flop_prob": 0.0, "constant_prob": 0.0,
-# "comb_mux_prob": 1.0, "comb_mux_encoding_prob": 1.0, "min_inputs": 3,
-# "max_inputs": 3, "min_outputs": 1, "max_outputs": 1, "min_width": 4,
-# "max_width": 4, "max_depth": 1, "min_mux_arms": 2, "max_mux_arms": 2)
-anvil --seed 1 --config base.json
+cargo run --release -- --seed 1 --mux-if-emit-prob 1.0 --flop-prob 0.0 \
+  --constant-prob 0.0 --comb-mux-prob 1.0 --comb-mux-encoding-prob 1.0 \
+  --min-inputs 3 --max-inputs 3 --min-outputs 1 --max-outputs 1 \
+  --min-width 4 --max-width 4 --max-depth 1 --min-mux-arms 2 --max-mux-arms 2
 ```
 
 Flip `mux_if_emit_prob` back to `0.0` and the output is byte-identical to the default
@@ -1016,22 +1005,17 @@ The same two-mechanism proof as the prior surfaces:
   `CaseMux` emits the `if`/`else if` chain while the unmarked default stays the parallel
   `case`.
 
-Decision `0028`
-(`docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md`)
-records the choice of a CaseMux priority chain as the first N-way procedural
-chain. The CasezMux projection follows below.
+The constant labels of a `CaseMux` give the chain one equality per arm.
+The next section explains how a `CasezMux` preserves wildcard matching
+with a decoder ahead of its data-selection chain.
 
 ### Reproducing it
 
-<!-- book-test: skip — config-file edit + a forced-knob comb-only shape; not the default generator one-liner -->
 ```bash
-anvil --seed 1 --dump-config > base.json
-# edit base.json: set "case_mux_if_emit_prob": 1.0 (a small comb-only case-mux shape
-# makes the chain easy to read: "flop_prob": 0.0, "constant_prob": 0.0,
-# "comb_mux_prob": 0.0, "case_mux_prob": 1.0, "casez_mux_prob": 0.0, "min_inputs": 3,
-# "max_inputs": 3, "min_outputs": 1, "max_outputs": 1, "min_width": 4, "max_width": 4,
-# "max_depth": 1, "min_mux_arms": 2, "max_mux_arms": 2)
-anvil --seed 1 --config base.json
+cargo run --release -- --seed 1 --case-mux-if-emit-prob 1.0 --flop-prob 0.0 \
+  --constant-prob 0.0 --comb-mux-prob 0.0 --case-mux-prob 1.0 --casez-mux-prob 0.0 \
+  --min-inputs 3 --max-inputs 3 --min-outputs 1 --max-outputs 1 \
+  --min-width 4 --max-width 4 --max-depth 1 --min-mux-arms 2 --max-mux-arms 2
 ```
 
 Flip `case_mux_if_emit_prob` back to `0.0` and the output is byte-identical to the default
@@ -1115,16 +1099,12 @@ block names (`<wire>__ngen[i].<wire>__ngen_inner[j]`) that come with it. That ne
 thing downstream: a tool that has ingested a thousand flat generate loops has not necessarily
 ingested a generate scope inside a generate scope.
 
-**The candidate rule is arithmetic, not structural, and that is the interesting part.** The
-obvious way to find a two-level shape is to look for a two-level *source* — a replication *of* a
-replication, `{N{{M{x}}}}`. anvil does not do that, because measurement said it could not: that
-IR shape is **0 of 3,789** replications in emitted output, **0** of 595 in the flat lane. Instead
-the rule factors the **count**: a `{K{x}}` replication qualifies when `K = A·B` with `A, B ≥ 2`,
-and it renders over that factorisation. The emitted text is the same construct either way — a
-re-rendering surface is defined by what it *emits*, not by the IR shape it was recognised from
-(decision `0105`) — but **264 of 595** flat-lane replications have a composite count, so the
-surface has a real population instead of a theoretical one. A **prime** `K` simply has no
-two-level rendering and is not a candidate.
+ANVIL factors the repeat count of a `{K{x}}` replication. It can emit
+two loops when `K = A·B` with `A, B ≥ 2`. The outer loop runs `A` times
+and the inner loop runs `B` times for each outer iteration. Prime counts
+have no such factor pair. In the August 26, 2026 corpus, 264 of 595 flat
+replications had a composite repeat count. None of the 3,789 replications
+in the combined flat and hierarchy sample used a nested source expression.
 
 The factor pair is **balanced**: `A` is the largest divisor of `K` that is at most `√K`, so
 `4 → 2·2`, `6 → 2·3`, `8 → 2·4`, `12 → 3·4`, `16 → 4·4`. The choice is arbitrary in correctness
@@ -1238,14 +1218,10 @@ widths up if you want to see one.
 
 ### Reproducing it
 
-<!-- book-test: skip — a forced-knob comb-only shape, not the default generator one-liner -->
 ```bash
-anvil --seed 1 --dump-config > base.json
-# edit base.json: set "nested_generate_loop_emit_prob": 1.0 (a small comb-only shape makes
-# the one nested block easy to read: "flop_prob": 0.0, "constant_prob": 0.0,
-# "min_width": 4, "max_width": 8, "min_inputs": 3, "max_inputs": 5,
-# "min_outputs": 1, "max_outputs": 2, "max_depth": 3)
-anvil --seed 4 --config base.json
+cargo run --release -- --seed 4 --nested-generate-loop-emit-prob 1.0 \
+  --flop-prob 0.0 --constant-prob 0.0 --min-width 4 --max-width 8 \
+  --min-inputs 3 --max-inputs 5 --min-outputs 1 --max-outputs 2 --max-depth 3
 ```
 
 Flip `nested_generate_loop_emit_prob` back to `0.0` and the output is byte-identical to the
@@ -1710,4 +1686,5 @@ Two cautions worth internalising before you steer:
 <!--provenance-->
 - CLI access for the emission knobs: `KNOB-ERGONOMICS-AND-PRESETS.2b.1`.
 - Single-gate functions, replication loops, tasks, wider-lane loops and cone functions: decisions `0012`, `0013`, `0014`, `0015` and `0016`.
+- Multi-output tasks, procedural muxes and nested generate loops: decisions `0025`, `0027`, `0028` and `0105`.
 <!--/provenance-->
