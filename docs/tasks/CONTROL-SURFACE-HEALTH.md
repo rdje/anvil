@@ -128,9 +128,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.5e — validate node-order measurements`
 
 - ID: `CONTROL-SURFACE-HEALTH.5f`
-  Status: `pending`
+  Status: `done`
   Goal: `Derive the authority control's index-depth mismatch from a current record.`
-  Acceptance: `control_authority_declarations.sh B exits 9 at mutation setup because the selector pins index_entries to 29. Change the intended current record once and require the index-depth diagnostic. Do not mask an exhausted selector as a passing case.`
+  Acceptance: `control_authority_declarations.sh B exits 9 at mutation setup because the selector pins index_entries to 29. Change the intended current record once and require the index-depth diagnostic. The same record's part description repeats the obsolete 29 while its measured index and summary contain 30 entries. Keep the chapter rule in the description and use the measured field for the count.`
+  Verification: `2026-12-06. The historical selector at b86a14d5 carried the book's 29-entry declaration, which became 30 at 60377136. Derive the current depth from the book record, require a unique match beside its front-door path, and alter only the depth. The private fixture reported the exact expected book/src/ depth mismatch, declared 3 versus measured 2. All 38 selected tests passed. The fixture regenerated its indexes, restored the changed registry, and left the live Git index, registry, hook and summary byte- and mtime-identical. The live summary has 30 entries and the part description now names its chapter rule without maintaining a second count. Live containment and pinned mdBook passed.`
+  Commit: `CONTROL-SURFACE-HEALTH.5f — derive the book depth control`
 
 - ID: `CONTROL-SURFACE-HEALTH.5g`
   Status: `pending`
@@ -259,8 +261,9 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.5c` | `done` | Final Yosys cell and port statistics agreed on all 12 pairs. |
 | — | `CONTROL-SURFACE-HEALTH.5d` | `done` | The isolated measurement observed both calls at the initial pick. |
 | — | `CONTROL-SURFACE-HEALTH.5e` | `done` | All 16 candidate passes are covered by 12 passing measurement controls. |
-| 5 | `CONTROL-SURFACE-HEALTH.5f` | `pending` | Derive the authority check's current index-depth mismatch. |
-| 6 | `CONTROL-SURFACE-HEALTH.5g`–`.5l` | `pending` | Repair the remaining independently measured findings. |
+| — | `CONTROL-SURFACE-HEALTH.5f` | `done` | All 38 authority controls passed and B reported the exact depth discrepancy. |
+| 5 | `CONTROL-SURFACE-HEALTH.5g` | `pending` | Separate the formatting control's backup cleanup from the live lock. |
+| 6 | `CONTROL-SURFACE-HEALTH.5h`–`.5l` | `pending` | Repair the remaining independently measured findings. |
 | 7 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
 
 ## Decisions
@@ -306,6 +309,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.5f` | Historical registry selector, private selected sweep, exact B diagnostic, live hashes and mtimes, containment and pinned mdBook. | 38/38. B reports declared depth 3 and measured depth 2. All live files in the comparison held. |
 | `2026-12-06` | `.5e` | Selected self-test, real source-copy substitutions, synthetic failed producer in both modes, live 40-seed test and pinned mdBook. | 12/12. Sixteen mutations applied once each and restored. Incomplete changes and unsuccessful runs are refused. |
 | `2026-12-06` | `.5d` | Selected self-test, legacy invocation floor, both insertions, isolated two-seed release measurement, source comparison and pinned mdBook. | 18/18. The failed old insertion is detected, both current calls are counted and the private source is restored. |
 | `2026-12-06` | `.5c` | Helper controls, paired actual seed-4 reports and modified copy, the selected 12-seed corpus and pinned mdBook. | 5/5 controls and all six corpus legs passed. A change to cell types with the same total was detected. |
@@ -329,6 +333,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.5f` | `CONTROL-SURFACE-HEALTH.5f — derive the book depth control` | Derive the existing depth and assert both sides of the mismatch. |
 | `.5e` | `CONTROL-SURFACE-HEALTH.5e — validate node-order measurements` | Include the literal mux fold and require complete mutations and a successful producer. |
 | `.5d` | `CONTROL-SURFACE-HEALTH.5d — restore the initial root pick census` | Restores the probe at the initial call and keeps later candidates outside this measurement. |
 | `.5c` | `CONTROL-SURFACE-HEALTH.5c — compare synthesized cell histograms` | Compare complete structured statistics and preserve detection of equal-total cell-type changes. |

@@ -674,7 +674,7 @@
         },
         "per_part": {
           "status": "declared",
-          "parts": "one chapter per concept; 29 chapters indexed by book/src/SUMMARY.md",
+          "parts": "one indexed chapter per concept in book/src/SUMMARY.md",
           "reuses_doctrines": [
             "ENUMERATION-PARITY",
             "BOOK-LINK-TARGETS"

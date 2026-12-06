@@ -908,6 +908,8 @@ The debt declaration control derives its test cases from the current
 registry. One fixture claims a navigation breach absent from its pinned
 baseline. Another adds an empty debt declaration to a surface whose
 measured size is within its targets. Each case checks the reported reason.
+The authority declaration control changes the book's declared index depth
+and verifies that the check names both the changed number and the measured depth.
 
 The Knowledge Map shard control generates a small map from fixture facts
 and checks edited, missing and stale shards. Its filesystem scan stays inside

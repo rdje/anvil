@@ -49,7 +49,7 @@ to read** — opposite verdicts on two records in one run, which an eligibility 
 returning a constant passes neither half of; `H2`/`H3` are the **flat case** in both
 directions. `G4b`/`G6b` are the near misses beside the repaired pin rows: the digest
 **recipe** is prose the mode implements and never reads, and a member's **annotation** is
-outside a digest covering the 40-character hashes only. Three rows (`B`, `G2b`, `G2f`) still
-carry the registry's literal key order and **went stale in the commit that added the field
-beside them**, reported as `negative_control.sh`'s **exit 9** rather than as a verdict —
-owned suite-wide by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.26`
+outside a digest covering the 40-character hashes only. Row `B` derives the
+book's measured depth from its current declaration, mutates that field alone
+and requires a diagnostic naming the changed depth and the tree's measurement.
+`G2b` and `G2f` still rely on the neighboring registry keys staying in order.

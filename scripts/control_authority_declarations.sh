@@ -176,10 +176,19 @@ anchor_once G4 "$REG" "$GF_COUNT_ANCHOR"
 anchor_once G5 "$REG" "$GF_DIGEST_ANCHOR"
 anchor_once G6 "$REG" "\"$GF_MEMBER\": \"[^\"]*\""
 
+BOOK_DEPTH="$(reg_get book limits.navigation.index_depth)" || exit 2
+if ! [[ "$BOOK_DEPTH" =~ ^[0-9]+$ ]]; then
+  echo "control_authority_declarations: BROKEN — the book has no numeric index depth" >&2
+  exit 2
+fi
+BOOK_DEPTH_ANCHOR='("index": "book/src/SUMMARY\.md",[[:space:]]+"index_depth": )'"${BOOK_DEPTH}"','
+anchor_once B "$REG" "$BOOK_DEPTH_ANCHOR"
+
 pass=0 fail=0
 
 row() {
-  local id="$1" file="$2" subst="$3" want="$4" note="$5"
+  local id="$1" file="$2" subst="$3" want="$4" note="$5" diagnostic="${6:-}"
+  local output rc
 
   if ! bash scripts/negative_control.sh apply "$file" "$subst" >>"$LOG" 2>&1; then
     printf '  %-3s FAIL  the mutation never landed (negative_control apply) — %s\n' "$id" "$note"
@@ -187,8 +196,9 @@ row() {
     return
   fi
 
-  "${CHECK[@]}" >>"$LOG" 2>&1
-  local rc=$?
+  output="$("${CHECK[@]}" 2>&1)"
+  rc=$?
+  printf '%s\n' "$output" >>"$LOG"
 
   if ! bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1; then
     printf '  %-3s FAIL  could not restore %s. See %s\n' "$id" "$file" "$LOG" >&2
@@ -202,12 +212,15 @@ row() {
     *) observed="BROKEN(exit $rc)" ;;
   esac
 
-  if [ "$observed" = "$want" ]; then
-    printf '  %-3s PASS  %-7s %s\n' "$id" "$observed" "$note"
-    pass=$((pass + 1))
-  else
+  if [ "$observed" != "$want" ]; then
     printf '  %-3s FAIL  expected %s, observed %s — %s\n' "$id" "$want" "$observed" "$note"
     fail=$((fail + 1))
+  elif [ -n "$diagnostic" ] && ! grep -Fxq "$diagnostic" <<< "$output"; then
+    printf '  %-3s FAIL  expected diagnostic %s. See %s\n' "$id" "$diagnostic" "$LOG"
+    fail=$((fail + 1))
+  else
+    printf '  %-3s PASS  %-7s %s\n' "$id" "$observed" "$note"
+    pass=$((pass + 1))
   fi
 }
 
@@ -231,8 +244,10 @@ echo
 echo "declarations that must FIRE — each is a number that drifted from the tree:"
 row A "$REG" 's/"entry_hops": 1,/"entry_hops": 4,/' fires \
     "a navigation hop count that no longer matches the link graph"
-row B "$REG" 's/"index_depth": 2,\n          "fixed_index_depth_target": 2,\n          "index_entries": 29/"index_depth": 9,\n          "fixed_index_depth_target": 2,\n          "index_entries": 29/s' fires \
-    "an index depth that no longer matches the front door"
+WRONG_BOOK_DEPTH=$((BOOK_DEPTH + 1))
+row B "$REG" "s@${BOOK_DEPTH_ANCHOR}@\${1}${WRONG_BOOK_DEPTH},@" fires \
+    "an index depth that no longer matches the book's front door" \
+    "live-doc-authority: FAIL: book/src/ declares index_depth $WRONG_BOOK_DEPTH, the tree measures $BOOK_DEPTH"
 row C "$REG" 's/"derived_not_declared": "governed_commits/"authorized_commits": 154,\n          "derived_not_declared": "governed_commits/' fires \
     "a DERIVED tally re-declared in the registry — .20 removed all three because a commit"
 row C2 "$HOOK" 's/^unit_id=/unit_id_renamed=/m' fires \
