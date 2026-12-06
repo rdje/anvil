@@ -526,10 +526,10 @@ The report records `parameter_package_gate: true` and any mismatches in
 
 ## Procedural if qualifier acceptance
 
-`--if-qualifiers-gate` compares the actual equality and masked equality
-chains with their metrics. The six qualified cases exercise `unique`,
-`priority`, and `unique0` on both shapes. A seventh DUT has plain masked
-chains and supplies the Icarus control.
+`--if-qualifiers-gate` compares the CaseMux equality chains and the CasezMux
+chains driven by decoded arm ordinals with their metrics. The six qualified
+cases exercise `unique`, `priority`, and `unique0` on both shapes. A seventh
+DUT has unqualified CasezMux chains and supplies the Icarus control.
 
 <!-- book-test: skip — requires installed Verilator, Yosys and Icarus -->
 ```bash
@@ -537,7 +537,7 @@ cargo run --release --bin tool_matrix -- --if-qualifiers-gate --base-seed 0 --ou
 ```
 
 At base seed zero, the gate requires five qualified chains per keyword
-and four plain masked chains in the control. All seven DUTs must pass
+and four unqualified CasezMux chains in the control. All seven DUTs must pass
 Verilator and both Yosys plans without warnings. Icarus must compile the
 control, and the report records six Icarus skips for raw qualified syntax.
 The report records `if_qualifiers_gate: true` and any failures in

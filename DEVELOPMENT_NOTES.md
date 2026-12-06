@@ -28666,3 +28666,8 @@ replaces with its built binary. The guard checks each line's leading command
 so a bare invocation at byte zero gets a classification error. Passing
 `ANVIL` through the child process environment also preserves spaces in the
 repository path.
+
+A matched CasezMux arm now has an ordinal assigned by a plain casez
+decoder. Native matching preserves selector Z and first-match priority.
+The data selection chain compares distinct ordinal constants and uses the
+original default on zero. Qualifiers apply to those disjoint comparisons.

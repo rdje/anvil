@@ -967,9 +967,8 @@ fn to_sv_with_modules(
         // 1800-2017 §12.5.3 qualifier prefix for this gate's `case`/`casez`
         // statement, or `""`. An empty `case_qualifiers` (the default) yields
         // `""` at every site, so the emitted bytes are unchanged **by
-        // construction** rather than by test. The annotation pass never marks a
-        // gate the eighth/ninth surfaces claimed, so the prefix is only ever
-        // read on a branch that really writes a `case`/`casez` keyword.
+        // construction** rather than by test. The pass marks direct data
+        // selection statements. The CasezMux ordinal decoder uses plain casez.
         let case_qualifier = m
             .case_qualifiers
             .get(&(idx as NodeId))
@@ -1023,34 +1022,42 @@ fn to_sv_with_modules(
             }
             GateOp::CasezMux => {
                 let sel = node_ref(operands[0], m, &names);
-                let sel_width = m.nodes[operands[0] as usize].width();
+                let arms = operands[1..].as_chunks::<3>().0;
                 if m.casez_mux_if_gates.contains(&(idx as NodeId)) {
-                    // `STRUCTURED-EMISSION-EXPANSION.19b` (decision `0029`) — the
-                    // ninth surface: re-express the parallel `casez` as a
-                    // procedural `if`/`else if` **masked** priority chain. Each
-                    // wildcard arm becomes `(sel & care_mask) == value_masked`
-                    // where `care_mask = ~wildcard_mask & sel_mask` and
-                    // `value_masked = pattern_value & care_mask` — exactly the
-                    // `casez_pattern_matches` predicate on binary selectors.
-                    // The chain is first-match and the trailing `else` carries
-                    // the default. A cared-about Z can skip a masked condition.
-                    let sel_mask = bitmask(sel_width);
+                    // Resolve wildcard and first-match semantics before the if
+                    // chain. The ordinal gives the chain disjoint conditions
+                    // even when a selector Z matches several casez labels.
+                    let arm_width = (usize::BITS - arms.len().leading_zeros()).max(1);
+                    let selected_arm =
+                        format!("{}{idx}", internal_signal_prefix(m, "__anvil_casez_arm_"));
+                    writeln!(out, "        logic [{}:0] {selected_arm};", arm_width - 1).unwrap();
+                    writeln!(out, "        casez ({sel})").unwrap();
+                    for (arm_idx, arm) in arms.iter().enumerate() {
+                        let label = render_casez_pattern(arm[0], arm[1], m);
+                        writeln!(
+                            out,
+                            "            {label}: {selected_arm} = {arm_width}'d{};",
+                            arm_idx + 1
+                        )
+                        .unwrap();
+                    }
+                    writeln!(out, "            default: {selected_arm} = {arm_width}'d0;").unwrap();
+                    writeln!(out, "        endcase").unwrap();
                     let initial = qualified_if_chain(m, idx as NodeId, *op, operands).if_keyword();
-                    for (arm_idx, arm) in operands[1..].as_chunks::<3>().0.iter().enumerate() {
-                        let (care_mask, value_masked) = masked_if_arm(m, arm, sel_mask)
-                            .expect("casez pattern and wildcard mask are constants");
+                    for (arm_idx, arm) in arms.iter().enumerate() {
                         let data = node_ref(arm[2], m, &names);
                         let kw = if arm_idx == 0 { initial } else { "else if" };
                         writeln!(
                             out,
-                            "        {kw} (({sel} & {sel_width}'h{care_mask:x}) == {sel_width}'h{value_masked:x}) {name} = {data};"
+                            "        {kw} ({selected_arm} == {arm_width}'d{}) {name} = {data};",
+                            arm_idx + 1
                         )
                         .unwrap();
                     }
                     writeln!(out, "        else {} = {}'h0;", name, width).unwrap();
                 } else {
                     writeln!(out, "        {case_qualifier}casez ({sel})").unwrap();
-                    for arm in operands[1..].as_chunks::<3>().0 {
+                    for arm in arms {
                         let pattern = render_casez_pattern(arm[0], arm[1], m);
                         let data = node_ref(arm[2], m, &names);
                         writeln!(out, "            {pattern}: {name} = {data};").unwrap();
@@ -1077,8 +1084,8 @@ fn to_sv_with_modules(
             _ => unreachable!("non-procedural gate filtered above"),
         }
         // A `CaseMux` projected to the priority chain (`.17b`) or a `CasezMux`
-        // projected to the masked priority chain (`.19b`) emits its own trailing
-        // `else` above and has no `case`/`casez`/`endcase` to close.
+        // projected to an ordinal chain emits its own trailing `else` above.
+        // Its casez decoder is already closed.
         if matches!(op, GateOp::CaseMux | GateOp::CasezMux)
             && !m.case_mux_if_gates.contains(&(idx as NodeId))
             && !m.casez_mux_if_gates.contains(&(idx as NodeId))
@@ -3482,27 +3489,15 @@ fn qualified_if_chain(m: &Module, id: NodeId, op: GateOp, operands: &[NodeId]) -
     if m.if_chain_qualifier == IfChainQualifier::None {
         return IfChainQualifier::None;
     }
-    let selector_mask = bitmask(m.nodes[operands[0] as usize].width());
     let disjoint = match op {
-        GateOp::CaseMux if m.case_mux_if_gates.contains(&id) => operands
-            .len()
-            .checked_sub(2)
-            .is_some_and(|last_label| last_label as u128 <= selector_mask),
-        GateOp::CasezMux if m.casez_mux_if_gates.contains(&id) => {
-            let arms: Option<Vec<_>> = operands[1..]
-                .as_chunks::<3>()
-                .0
-                .iter()
-                .map(|arm| masked_if_arm(m, arm, selector_mask))
-                .collect();
-            arms.is_some_and(|arms| {
-                arms.iter().enumerate().all(|(index, &(care, value))| {
-                    arms[index + 1..].iter().all(|&(other_care, other_value)| {
-                        (value ^ other_value) & care & other_care != 0
-                    })
-                })
-            })
+        GateOp::CaseMux if m.case_mux_if_gates.contains(&id) => {
+            let selector_mask = bitmask(m.nodes[operands[0] as usize].width());
+            operands
+                .len()
+                .checked_sub(2)
+                .is_some_and(|last_label| last_label as u128 <= selector_mask)
         }
+        GateOp::CasezMux => m.casez_mux_if_gates.contains(&id),
         _ => false,
     };
     if disjoint {
@@ -3510,12 +3505,6 @@ fn qualified_if_chain(m: &Module, id: NodeId, op: GateOp, operands: &[NodeId]) -
     } else {
         IfChainQualifier::None
     }
-}
-
-fn masked_if_arm(m: &Module, arm: &[NodeId; 3], selector_mask: u128) -> Option<(u128, u128)> {
-    let care = !constant_value(m, arm[1])? & selector_mask;
-    let value = constant_value(m, arm[0])? & care;
-    Some((care, value))
 }
 
 fn constant_value(m: &Module, id: NodeId) -> Option<u128> {

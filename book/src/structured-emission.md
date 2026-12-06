@@ -1005,9 +1005,8 @@ its declaration, and every downstream consumer are unchanged.
   operand is *not* a constant, with at least one arm). A **constant-selector** `CaseMux` is
   statically collapsed by the emitter to a continuous `assign` of the selected arm — it
   never emits an `always_comb` block, so it is **not** a candidate (and excluding it keeps
-  the chain count exact). A `CasezMux` (whose `casez ?` wildcards need a *masked* comparison,
-  not a plain equality) is **not** a candidate — that masked priority chain is the recorded
-  follow-up.
+  the chain count exact). CasezMux has its own projection with a decoder
+  for wildcard matching.
 - **Minus any gate already marked by a sibling projection.** The pass runs **after**
   `mux_if` and excludes any gate already claimed by one of the seven surfaces before it
   (vacuous in practice — no other pass marks a `CaseMux` — but kept for robustness);
@@ -1046,12 +1045,10 @@ The same two-mechanism proof as the prior surfaces:
   `CaseMux` emits the `if`/`else if` chain while the unmarked default stays the parallel
   `case`.
 
-The picked-eighth rationale (the first N-way procedural priority chain, the recorded
-decision-`0027` follow-up, chosen over the `CasezMux` masked chain — which needs a masked
-comparison — and nested/multi-level `generate` and `interface` / `modport`) is recorded in
-decision `0028`
-(`docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md`). The
-`CasezMux` masked priority chain is the recorded follow-up.
+Decision `0028`
+(`docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md`)
+records the choice of a CaseMux priority chain as the first N-way procedural
+chain. The CasezMux projection follows below.
 
 ### Reproducing it
 
@@ -1069,42 +1066,20 @@ anvil --seed 1 --config base.json
 Flip `case_mux_if_emit_prob` back to `0.0` and the output is byte-identical to the default
 lane.
 
-## The ninth surface: a masked `if`/`else if` priority chain
+<a id="the-ninth-surface-a-masked-ifelse-if-priority-chain"></a>
 
-The ninth surface **generalizes the
-[eighth](#the-eighth-surface-a-procedural-ifelse-if-priority-chain)** from the bare-equality
-`CaseMux` to the **wildcard `CasezMux`**. Where the eighth re-expresses a `case (sel)` over
-distinct constant labels, the ninth re-expresses a `casez (sel)` over `?`-wildcard patterns. A
-`CasezMux` with a **dynamic** selector renders today as a parallel `always_comb casez (sel) …
-default` statement; the ninth surface re-expresses that same block's *body* as an `if`/`else if`
-**masked** priority chain — each arm a *masked* equality `(sel & care_mask) == value_masked`,
-falling through to the same `default`.
+## The ninth surface: CasezMux if chains
 
-For binary selectors, a `casez` arm `2'b0?` matches either value of the low
-bit when the high bit is `0`. The chain compares only the care bits.
-`care_mask = ~wildcard_mask` identifies the bits to check, and
-`value_masked = pattern & care_mask` gives the expected value. Generated
-patterns use one wildcard bit and distinct care-bit values. The native
-statement and masked chain select the same arm for binary selectors.
-A Z in a cared-about selector bit acts as a wildcard in `casez`, while
-the masked comparison can evaluate to X and skip the condition.
+`--casez-mux-if-emit-prob` projects eligible dynamic `CasezMux` gates
+into a decoder followed by a procedural data selection chain. The
+`casez` decoder checks the original patterns in order. It writes one
+ordinal for the first matching arm and zero when no pattern matches.
+This preserves native `casez` matching when a selector contains Z,
+including cases where more than one pattern could match.
 
-Like the eighth surface it is **simpler than the seventh**: a `CasezMux` is *already* an
-`always_comb`-written `logic` var, so it needs **no** `<wire>__cv` output var + passthrough. Only
-the `always_comb` *body* swaps `casez … endcase` → masked `if … else if`. It uses its **own**
-knob, [`casez_mux_if_emit_prob`](knobs.md#structured-emission) (default `0.0`), separate from
-`case_mux_if_emit_prob`, so the shipped surfaces stay byte-identical. A new
-[`num_emitted_casez_mux_if_chains`](agent-mcp.md) metric counts the chains it emits, bumping the
-introspection schema to `1.17`.
-
-### Before and after
-
-Here is a small combinational module with the knob **off** (the default). A 4-bit `CasezMux` over
-a two-bit dynamic selector renders as a parallel `always_comb casez`:
+For example, the default form assigns `casez_mux_0` directly.
 
 ```systemverilog
-    logic [3:0] casez_mux_0;
-
     always_comb begin
         casez (slice_0)
             2'b0?: casez_mux_0 = 4'hd;
@@ -1114,92 +1089,51 @@ a two-bit dynamic selector renders as a parallel `always_comb casez`:
     end
 ```
 
-With `casez_mux_if_emit_prob = 1.0`, the *same* `CasezMux` is re-expressed as a masked `if`/`else
-if` priority chain writing the *same* `casez_mux_0` var — the parallel `casez`/`endcase` is
-suppressed, the `default` becomes the trailing `else`, and there is **no** `<wire>__cv` var:
+With the projection selected, the ordinal chooses the same data.
 
 ```systemverilog
-    logic [3:0] casez_mux_0;
-
     always_comb begin
-        if ((slice_0 & 2'h2) == 2'h0) casez_mux_0 = 4'hd;
-        else if ((slice_0 & 2'h2) == 2'h2) casez_mux_0 = 4'h9;
+        logic [1:0] selected_arm;
+        casez (slice_0)
+            2'b0?: selected_arm = 2'd1;
+            2'b1?: selected_arm = 2'd2;
+            default: selected_arm = 2'd0;
+        endcase
+        if (selected_arm == 2'd1) casez_mux_0 = 4'hd;
+        else if (selected_arm == 2'd2) casez_mux_0 = 4'h9;
         else casez_mux_0 = 4'h0;
     end
 ```
 
-Each arm masks the selector to its **care** bits (here `2'h2` — the high bit; the low bit is the
-`?` wildcard) and compares against the masked pattern (`2'h0` for `2'b0?`, `2'h2` for `2'b1?`), in
-ascending arm order; the trailing `else` carries the former `default`. Only the block's *body*
-changed — the net `casez_mux_0`, its declaration, and every downstream consumer are unchanged.
+Only one ordinal can match an explicit condition. A qualifier applies
+only to the `if` chain. The decoder uses ordinary `casez` so it selects
+its first match even when Z makes several patterns eligible. The final
+`else` covers ordinal zero and assigns the original default.
 
-### What gets wrapped (and what doesn't)
+Static selectors still fold to a continuous assignment. The marking rule
+uses the same exclusion from sibling projections and the same RNG draw.
+With the default probability of zero, CasezMux emits its direct `casez`
+statement. `num_emitted_casez_mux_if_chains` counts retained projections.
 
-- **The candidate is a dynamic-selector `CasezMux`** (a `GateOp::CasezMux` gate whose selector
-  operand is *not* a constant, with at least one arm). A **constant-selector** `CasezMux` is
-  statically collapsed by the emitter to a continuous `assign` — it never emits an `always_comb`
-  block, so it is **not** a candidate (and excluding it keeps the chain count exact). The
-  bare-equality `CaseMux` is owned by the
-  [eighth surface](#the-eighth-surface-a-procedural-ifelse-if-priority-chain); it is **not**
-  re-claimed here.
-- **Minus any gate already marked by a sibling projection.** The pass runs after `case_mux_if`
-  and the seven earlier projections, so a gate is projected by **at most one** of the ten
-  surfaces. (It was the *last* pass until the [tenth](#the-tenth-surface-a-two-level-nested-generate-for)
-  landed; that one now runs last.)
-- **The body swaps in place; the net stays a net.** Like the eighth surface there is no new
-  declaration and no passthrough — the `CasezMux` is already an `always_comb`-written `logic`
-  var, so only its block body changes form. Minimal blast radius.
-- **Combinational only.** The masked chain reads only the selector + arm operand refs the `casez`
-  arm already reads and writes only the gate's own var — exactly the parallel `casez`'s
-  read/write set, so there is no cycle risk.
-- **No new IR node / no new computed truth.** The masked chain is a pure emit-time projection of
-  an existing `CasezMux`; the flat IR, validators, CSE keys, and the canonical module signature
-  are untouched.
-
-### How anvil proves it
-
-The same two-mechanism proof as the prior surfaces:
-
-- The [`num_emitted_casez_mux_if_chains`](agent-mcp.md) metric (a post-hoc count of
-  `Module.casez_mux_if_gates`) is surfaced in `--introspect` at schema `1.17`, so a sweep can
-  confirm the surface fired. It is **exact** — because constant-selector `CasezMux` is excluded,
-  the count never over-reports.
-- The repo-owned `tool_matrix --casez-mux-if-gate` forces `casez_mux_if_emit_prob = 1.0` over
-  `casez_mux_prob`-biased comb-only DUTs across all three construction strategies and requires the
-  `saw_casez_mux_if_emit` coverage fact. Detection here is **metric-keyed** rather than a text
-  scan: this surface emits **no new identifier token** (only the `always_comb` body changes form),
-  and an `if ((… & …) == …)` scan would also match the eighth surface's chain, so the gate keys on
-  the exact `num_emitted_casez_mux_if_chains` metric instead. The focus config zeros **both**
-  `comb_mux_prob` and `case_mux_prob` — both roll *before* `casez_mux` in the cone builder and
-  would otherwise pre-empt it. Banked clean (3 scenarios / 12 modules / 12 emitting a chain / 108
-  chains / `coverage_gaps = []` / `12/0` Verilator + both Yosys + Icarus). Across that bank the
-  masked chain adds **zero** new Verilator `-Wall` warnings versus the knob-off parallel `casez`.
-- Library tests pin the marking: a dynamic-selector `CasezMux` qualifies, a constant-selector
-  `CasezMux`, a plain `Mux`, and a bare `CaseMux` do not, a gate already marked by a sibling
-  projection is excluded, the prob-`0.0` path marks nothing (byte-identical), and a marked
-  `CasezMux` emits the masked chain while the unmarked default stays the parallel `casez`.
-
-The picked-ninth rationale (generalize the eighth's bare-equality chain to the wildcard
-`CasezMux`, chosen over the concise `sel ==? pattern` wildcard-equality form — which Yosys 0.64
-rejects in both repo modes — and nested/multi-level `generate` and `interface` / `modport`) is
-recorded in decision `0029`
-(`docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md`).
-Nested/multi-level `generate` and `interface` / `modport` remain the recorded future surfaces.
-
-### Reproducing it
-
-<!-- book-test: skip — config-file edit + a forced-knob comb-only shape; not the default generator one-liner -->
+<!-- book-test: skip — forced generation for the four-state test -->
 ```bash
-anvil --seed 1 --dump-config > base.json
-# edit base.json: set "casez_mux_if_emit_prob": 1.0 (a small comb-only casez-mux shape
-# makes the masked chain easy to read: "flop_prob": 0.0, "constant_prob": 0.0,
-# "comb_mux_prob": 0.0, "case_mux_prob": 0.0, "casez_mux_prob": 1.0, "min_inputs": 3,
-# "max_inputs": 3, "min_outputs": 1, "max_outputs": 1, "min_width": 4, "max_width": 4,
-# "max_depth": 1, "min_mux_arms": 2, "max_mux_arms": 2)
-anvil --seed 1 --config base.json
+cargo run --release -- --seed 0 --min-inputs 2 --max-inputs 2 \
+  --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 \
+  --max-depth 4 --flop-prob 0 --case-mux-prob 0 --casez-mux-prob 1 \
+  --casez-mux-if-emit-prob 1
 ```
 
-Flip `casez_mux_if_emit_prob` back to `0.0` and the output is byte-identical to the default lane.
+The example emits four decoded chains. Run the four-state regression
+with Icarus installed to compare the native and projected outputs.
+
+<!-- book-test: skip — requires installed Icarus and runs the integration test -->
+```bash
+cargo test --test diff_sim casez_if_projection_matches_all_four_state_vectors -- --ignored
+```
+
+The regression compares all 65,536 four-state vectors over the two
+four-bit inputs. `tool_matrix --casez-mux-if-gate` checks retained
+projections through Verilator, Yosys, and Icarus.
 
 ## The tenth surface: a two-level (nested) `generate for`
 
@@ -1598,12 +1532,13 @@ generator, with no analysis pass and no generate-then-filter:
   `CaseMux`/`CasezMux` that renders as a statement. `default` is itself a `case_item`, so
   a match always exists. (This is also why the `default:` arm is *not* made conditional on
   the qualifier — it is the thing that makes the assertion true.)
-- **PARALLEL** holds because a `CaseMux` labels arm `i` with the integer `i` — distinct by
-  construction — and because `build_casez_patterns` is the **sole** `casez` pattern source
-  in the generator and gives arm `i` the care-value `i` with exactly one don't-care bit, so
-  two arms overlap only if two arm indices coincide, which they cannot.
+- **PARALLEL** holds for the distinct integer labels in `CaseMux`. The
+  generated `CasezMux` patterns are disjoint for binary selectors, but a Z
+  in the selector acts as a wildcard. For example, `3'b0z0` matches both
+  `3'b00?` and `3'b01?`. Task `CAPABILITY-BREADTH-EXPANSION.11` tracks
+  this overlap in direct `unique casez` statements.
 
-Both halves are asserted over **real generated output** by a property test in
+A property test checks binary pattern disjointness and default arms in generated output in
 `src/ir/case_qualifier.rs`, each with its own firing negative control: delete the emitter's
 `default:` arm and the FULL check reddens; widen the `casez` wildcard mask by one bit and
 the PARALLEL check reddens. See [Correctness guarantees](by-construction.md) for why that
@@ -1617,9 +1552,10 @@ projections compete for a single pool of replications and only the pass order se
 (see [the tenth surface](#the-tenth-surface-a-two-level-nested-generate-for)). The other is this
 pass's: a gate claimed by the
 [eighth](#the-eighth-surface-a-procedural-ifelse-if-priority-chain) or
-[ninth](#the-ninth-surface-a-masked-ifelse-if-priority-chain) surface renders as an
-`if`/`else if` chain and has **no `case` keyword to prefix**. So the qualifier pass runs
-**last**, after both, and skips exactly those gates.
+[ninth](#the-ninth-surface-casezmux-if-chains) surface renders as an
+`if`/`else if` chain for data selection. The CasezMux projection uses plain
+`casez` for ordinal decoding. The case qualifier pass runs after both
+projections and skips their gates.
 
 That is why the repo-owned gate (below) carries a dedicated **co-occurrence** scenario. A
 predicate that is written, unit-tested, and never fired end-to-end is the hole decision
@@ -1721,10 +1657,9 @@ and `CasezMux` chains selected by `--case-mux-if-emit-prob` or
 
 Every chain ends with an `else` assignment, so the result is defined
 when no explicit condition is true. For `CaseMux`, each arm has a
-distinct label that fits the selector width. For `CasezMux`, every
-pair of explicit conditions must disagree on at least one bit that
-both conditions check. Overlapping conditions keep their original
-first-match behavior in a plain chain.
+distinct label that fits the selector width. For `CasezMux`, native
+wildcard matching yields a single ordinal before the chain compares
+it against each arm's distinct label.
 
 <!-- book-test: skip — runs the local HDL generator -->
 ```bash

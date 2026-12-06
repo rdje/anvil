@@ -1260,10 +1260,17 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `pending`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.10`
-  Status: `active`
+  Status: `done`
   Goal: `Resolve the four-state mismatch between native CasezMux blocks and the masked procedural projection.`
   Acceptance: `Schedule after the agreed feature set and its .8 verification, before publication. Preserve first-match selection and synthesizability and re-prove qualification if the projected predicates change. Require a public-entry-point Icarus comparison across defined, X and Z selectors.`
-  Verification: `2026-12-06. Generate seed 0 with --min-inputs 2 --max-inputs 2 --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 --max-depth 4 --flop-prob 0 --case-mux-prob 0 --casez-mux-prob 1 and compare --casez-mux-if-emit-prob 0 and 1 in Icarus. The 65,536 four-state vectors produce no binary or X-without-Z differences and 18,164 differences when a primary input contains Z. At i_0=0001 and i_1=00z0, native casez gives o_0=1111 and the masked chain gives o_0=1110. The native casez treats the Z in slice_0 as a wildcard and chooses its first matching arm. Masked equality treats the corresponding cared-about bit as unknown and takes the default. The current qualifier pass preserves the plain chain bytes apart from the first keyword, so it leaves this earlier difference in place.`
+  Verification: `2026-12-06. Decision 0140 decodes the original CasezMux patterns to ordinal constants before the if chain. The Icarus public-CLI regression compares both outputs for all 65,536 four-state vectors with zero differences. The earlier masked chain differed on 18,164 vectors, all with Z. At i_0=0001 and i_1=00z0, the native output o_0 is 1111 and the old projection gave 1110. Ten focused library tests pass. Eight CLI/config/MCP cases match source and metrics, including ordered split versus grouped output. Source checks cover 33 ordinal chains and three CaseMux chains, with 1,056 four-state condition checks. Yosys SAT proves the generated qualified projection equivalent at the seed-zero DUT outputs and rejects an inverted output control. The CasezMux and if-qualifier gates pass 70 tool operations for 19 DUTs with zero gaps or warnings and six configured Icarus skips. All six reproducibility exports match, and seed 42 retains run ID 345d571d320c98b2 and its 80,383-byte DUT.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.10 — preserve four-state casez selection`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.11`
+  Status: `active`
+  Goal: `Ensure direct case qualifiers are true for four-state selectors.`
+  Acceptance: `Before publication, enforce the uniqueness invariant for generated CaseMux and CasezMux. Preserve native first-match selection, keep actual emitted qualifier metrics exact, and check the direct case qualifier and projected decoder through affected tool gates.`
+  Verification: `2026-12-06. Generate the seed-zero CasezMux DUT from .10 with --unique-case-prob 1 and the projection disabled. The generator emits four direct unique casez blocks. The actual slice_0 labels 3'b00? and 3'b01? both match slice_0=3'b0z0 (from i_1=4'b00z0), as independently checked in Icarus with each label alone. The declaration promises disjoint matches for four-state inputs, while the existing proof enumerates binary values only. Scheduled ahead of .9 because this is an emitted RTL contract defect.`
   Commit: `pending`
 
 ## Current Frontier
@@ -1374,7 +1381,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 12.1.1 | `CAPABILITY-BREADTH-EXPANSION.8.1` | `done` | All 81 runnable book examples pass with the repaired command handling. |
 | 12.1.2 | `CAPABILITY-BREADTH-EXPANSION.8.2` | `done` | The pinned CI-equivalent checks and all 15 family gates pass on the repaired revision. |
 | 12.2 | `CAPABILITY-BREADTH-EXPANSION.9` | `deferred` | Carry include dependencies in secondary diagnostic exports before publication. |
-| 12.3 | `CAPABILITY-BREADTH-EXPANSION.10` | `active` | Restore four-state parity for cared-about Z bits before publication. |
+| 12.3 | `CAPABILITY-BREADTH-EXPANSION.10` | `done` | The decoded if projection preserves CasezMux first-match selection. |
+| 12.4 | `CAPABILITY-BREADTH-EXPANSION.11` | `active` | Prevent a false uniqueness assertion on direct casez statements. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6d` | `done` | **Every construct ruled.** 12 groups accepted in order, 9 declined with what would reopen them. The first pick is flop forms. |
 | — | `CAPABILITY-BREADTH-EXPANSION.1` | `superseded` | By `.6d`: its version-distinctive premise does not hold. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6b` | `done` | **Every missing construct probed through every tool.** 110 of 175 rows pass all three, none is version-distinctive, and three real tool bugs turned up. |
@@ -1565,6 +1573,8 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.11` | Public CLI direct qualifier and independent single-label Icarus checks. | Both labels match the same Z-bearing selector. Repair scheduled before publication. |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.10` | Exhaustive four-state CLI replay, three entry points, split/grouped output, Yosys SAT and mutation, and both affected tool gates. | 65,536 matched vectors, eight matching entry-point cases, 70 accepted tool operations, six configured skips, and six unchanged reproducibility exports. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.8.2` | Full pinned CI-equivalent checks and 15 downstream family gates on d8ac5b37. | 1,405 tests passed across 25 targets, both mdBook checks and all 14 doctrines passed. The tool gates accept 93 DUTs through 366 operations and record six Icarus skips. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.8.1` | Full-suite failure diagnosis, first-line and tab controls, space-bearing binary path and pinned book integration test. | Eight commands migrate to the repository invocation. Five integration tests exercise 81 runnable Bash blocks successfully. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7k.2` | Exact mdBook replay, independent qualifier count, removed-keyword control, shifted seed, optional differential simulation and shared-gate replay. | 22 clean tool operations, six Icarus skips and 128 matched unmasked tokens. The shifted seed has seven retention gaps with clean tool acceptance. |
@@ -1694,6 +1704,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.10` | `CAPABILITY-BREADTH-EXPANSION.10 — preserve four-state casez selection` | Keeps native first-match decoding and disjoint ordinal conditions. |
 | `CAPABILITY-BREADTH-EXPANSION.8.2` | `CAPABILITY-BREADTH-EXPANSION.8.2 — verify the completed DUT expansion` | Records the pinned and downstream checks on the repaired revision. |
 | `CAPABILITY-BREADTH-EXPANSION.8.1` | `CAPABILITY-BREADTH-EXPANSION.8.1 — repair runnable book examples` | Uses the repository build command and tightens book harness command handling. |
 | `CAPABILITY-BREADTH-EXPANSION.7k.2` | `CAPABILITY-BREADTH-EXPANSION.7k.2 — gate procedural if qualifiers` | Requires retained qualifiers and the measured acceptance columns. |

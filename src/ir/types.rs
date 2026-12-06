@@ -621,13 +621,9 @@ pub struct Module {
     /// `Default`) ⇒ byte-identical emission.
     pub case_mux_if_gates: BTreeSet<NodeId>,
 
-    /// `STRUCTURED-EMISSION-EXPANSION.19b` (decision `0029`) — the set of
-    /// **dynamic-selector** `CasezMux` gates marked for the procedural
-    /// `always_comb` `if`/`else if` **masked** priority-chain emit-projection
-    /// (the ninth richer-structured surface). A marked gate renders its body as
-    /// a chain of masked equality tests `(sel & care_mask) == value_masked`
-    /// instead of the parallel `casez` statement — the wildcard generalization
-    /// of `case_mux_if_gates`'s bare-equality chain. An emitter-surface
+    /// Dynamic-selector `CasezMux` gates marked for a procedural if chain.
+    /// A native casez decoder produces a first-match ordinal before the data
+    /// selection chain so it retains the selector's four-state semantics. An emitter-surface
     /// annotation only: the flat IR body, validators, CSE keys and
     /// `canonical_module_signature` are all unaffected. Populated by the
     /// post-construction `crate::ir::casez_mux_if_emit` pass under the opt-in
@@ -682,8 +678,8 @@ pub struct Module {
     /// post-construction `crate::ir::case_qualifier` pass under the opt-in
     /// `Config::unique_case_prob` / `Config::priority_case_prob` knobs; that
     /// pass runs **last**, after `case_mux_if` and `casez_mux_if`, and excludes
-    /// their marks — the lane's first **non-vacuous** exclusion, since a gate
-    /// projected to an `if`/`else if` chain has no `case` keyword to prefix.
+    /// their marks. Projected data selection uses an `if`/`else if` chain,
+    /// and the CasezMux decoder keeps its plain first-match `casez`.
     /// Like the sibling markers this is an **emitter-surface annotation only**:
     /// the flat IR body, validators, CSE keys and `canonical_module_signature`
     /// are all unaffected. Empty (the `Default`) ⇒ byte-identical emission.

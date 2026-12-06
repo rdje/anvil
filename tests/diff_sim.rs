@@ -245,6 +245,60 @@ fn scratch(tag: &str) -> std::path::PathBuf {
     dir
 }
 
+#[test]
+#[ignore = "requires Icarus Verilog and vvp"]
+fn casez_if_projection_matches_all_four_state_vectors() {
+    let args = [
+        "--seed",
+        "0",
+        "--min-inputs",
+        "2",
+        "--max-inputs",
+        "2",
+        "--min-outputs",
+        "2",
+        "--max-outputs",
+        "2",
+        "--min-width",
+        "4",
+        "--max-width",
+        "4",
+        "--max-depth",
+        "4",
+        "--flop-prob",
+        "0",
+        "--case-mux-prob",
+        "0",
+        "--casez-mux-prob",
+        "1",
+    ];
+    let mut rtl = String::new();
+    for (name, probability) in [("casez_statement", "0"), ("casez_projection", "1")] {
+        let output = std::process::Command::new(env!("CARGO_BIN_EXE_anvil"))
+            .args(args)
+            .args(["--casez-mux-if-emit-prob", probability])
+            .output()
+            .expect("run ANVIL");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let source = String::from_utf8(output.stdout).expect("UTF-8 SystemVerilog");
+        assert!(source.contains("module mod_0_0000 ("));
+        rtl.push_str(&source.replacen("module mod_0_0000 (", &format!("module {name} ("), 1));
+    }
+    let dir = scratch("casez-if-four-state");
+    std::fs::write(dir.join("dut.sv"), rtl).expect("write both generated DUTs");
+    std::fs::write(
+        dir.join("tb.sv"),
+        include_str!("fixtures/casez_if_four_state.sv"),
+    )
+    .expect("write the four-state testbench");
+    let trace = run_iverilog(&dir).expect("Icarus must compile and run the paired DUTs");
+    assert!(trace.contains("65536 four-state vectors match"), "{trace}");
+}
+
 /// The first two rows of a real Icarus run: all inputs 0, then all inputs 1.
 fn first_two_rows(tag: &str, sv: &str) -> Option<(String, String)> {
     if std::process::Command::new("iverilog")

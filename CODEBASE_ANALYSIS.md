@@ -1109,35 +1109,16 @@ src/
 │                     kept for robustness); one `gen_bool(prob)` roll per
 │                     candidate into the new emitter-surface
 │                     `Module.casez_mux_if_gates: BTreeSet<NodeId>` (not hashed
-│                     into identity). The emitter (`emit/sv.rs`) re-expresses
-│                     each marked `CasezMux`'s `always_comb` body from the
-│                     parallel `casez (sel) … default` to a procedural
-│                     `if`/`else if` **masked** priority chain (`if ((sel &
-│                     care_mask) == value_masked) g = arm_0; else if … else g =
-│                     D'h0;`), where per arm `care_mask = ~wildcard_mask &
-│                     sel_mask` and `value_masked = pattern_value & care_mask`
-│                     (the existing `constant_value`/`bitmask`/`casez_pattern_matches`
-│                     idiom) — exactly the `casez` match predicate, first-match
-│                     like `casez`, so behaviour-preserving; the trailing `else`
-│                     carries the former `default`. The masked-AND form ships
-│                     because the concise `sel ==? pattern` operator is rejected
-│                     by Yosys 0.64 (decision 0029 probe). Like the eighth
-│                     surface a `CasezMux` is already an `always_comb`-written
-│                     `logic` var, so NO `<wire>__cv` passthrough — only the body
-│                     swaps (the parallel `casez`/`endcase` suppressed for a
-│                     marked gate; the shared trailing-default `:769` also
-│                     excludes marked casez gates). Its OWN
-│                     `casez_mux_if_emit_prob` knob + `--casez-mux-if-emit-prob`
-│                     flag (separate from `case_mux_if_emit_prob`; nothing
-│                     retired). Default-off (`casez_mux_if_emit_prob == 0.0`)
-│                     byte-identical (snapshots 6/6; 9 lib proofs incl. the
-│                     constant-selector exclusion + the end-to-end masked-chain
-│                     emit proof). Forced `casez_mux_if_emit_prob=1.0` sweep
-│                     (6 seeds, comb-only, `casez_mux_prob=1.0`): every `casez`
-│                     block → a masked chain (0 residual `casez`), Verilator
-│                     `-Wall` Δ=0 vs OFF (2012/2017/2023) + Yosys both modes +
-│                     Icarus clean, and ON==OFF sim-equiv (seed 1 8/8 + seed 4
-│                     128/128, `scratchpad/sweep19/`). Metric
+│                     into identity). The emitter (`emit/sv.rs`) decodes
+│                     the first native `casez` match to a local ordinal in
+│                     each marked gate's `always_comb` block (decision 0140).
+│                     The `if`/`else if` chain compares distinct ordinals
+│                     to select data, and the final `else` gives the original
+│                     zero default. The native decoder preserves selector Z
+│                     wildcard behavior. It stays plain when the chain uses
+│                     an if qualifier. `--casez-mux-if-emit-prob` controls
+│                     these annotations independently of the CaseMux knob.
+│                     The default is zero and preserves native source. Metric
 │                     (`Metrics::num_emitted_casez_mux_if_chains` = `len()`,
 │                     introspection schema 1.16→1.17) = `.19b.2a` (done);
 │                     repo-owned `tool_matrix --casez-mux-if-gate` (metric-keyed
@@ -2964,11 +2945,12 @@ In code (constructors / generator):
 - `tool_matrix --parameter-package-gate` compares the actual parameter
   declarations, selector literals and declared package widths
   with recorded metrics, then requires all four acceptance columns.
-- The DUT emitter qualifies selected procedural case-mux chains when their
-  explicit conditions are disjoint. The final else supplies a result for
-  every selector. The metric follows the same selection and static folding.
-- `tool_matrix --if-qualifiers-gate` counts the qualified equality and
-  masked chains in source and metrics. The plain control carries the
+- The DUT emitter qualifies selected procedural case-mux chains with
+  disjoint explicit conditions. CasezMux uses a native casez decoder to
+  choose the first matching arm and preserve four-state behavior. The final
+  else supplies the default. Metrics follow the same selection and static folding.
+- `tool_matrix --if-qualifiers-gate` counts the qualified CaseMux and
+  CasezMux chains in source and metrics. The plain control carries the
   required Icarus column, and all cases carry Verilator and both Yosys plans.
 - The single-level and nested replication emitters can declare genvars
   in the loop headers. Both spellings use the same bounds and indexing.

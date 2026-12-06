@@ -1514,7 +1514,9 @@ This document defines **`schema_version = "1.73"`**.
   module (`casez_mux_if_emit_prob == 0.0`). Backward compatible — a `1.16` consumer ignores
   the new integer key; no field was removed/renamed/retyped; the default-`dut` **artifact**
   (`.sv`) stays byte-identical and determinism is preserved. MINOR is an integer, so this is
-  `1.16 → 1.17` (seventeen), not a decimal.
+  `1.16 → 1.17` (seventeen), not a decimal. Decision `0140` later changed the
+  emitted conditions to ordinal comparisons after native `casez` decoding.
+  The metric retains the same meaning and field name.
 - **`1.15` → `1.16` (`STRUCTURED-EMISSION-EXPANSION.17b.2a`).** Additive MINOR bump:
   surfaced the new `Metrics::num_emitted_case_mux_if_chains` field — the count of
   dynamic-selector `CaseMux` gates the emitter projects as a procedural `always_comb`

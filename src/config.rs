@@ -1371,29 +1371,12 @@ pub struct Config {
     #[serde(default = "default_case_mux_if_emit_prob")]
     pub case_mux_if_emit_prob: f64,
 
-    /// `STRUCTURED-EMISSION-EXPANSION.19b` (decision `0029`) — the ninth
-    /// richer-structured emit surface. Per *qualifying* dynamic-selector
-    /// `CasezMux` gate, the probability the emitter re-renders it as a procedural
-    /// `always_comb` `if`/`else if` **masked** priority chain (`if ((sel &
-    /// care_mask) == value_masked) g = arm_0; else if … else g = D'h0;`) instead
-    /// of the parallel `casez (sel) … default` statement. The wildcard
-    /// generalization of `case_mux_if_emit_prob`: a `casez` arm carries a
-    /// `?`-wildcard pattern, so each arm becomes a **masked** equality `(sel &
-    /// care_mask) == value_masked` (`care_mask = ~wildcard_mask & sel_mask`) —
-    /// exactly the `casez_pattern_matches` predicate, so it is
-    /// behaviour-preserving (the chain is first-match, like `casez`). The
-    /// masked-AND form (not the `sel ==? pattern` wildcard-equality operator,
-    /// which Yosys rejects) is the shipped form. A `CasezMux` is already an
-    /// `always_comb`-written `logic` var, so — like the eighth surface — no
-    /// output-var/passthrough is needed, only the block body swaps.
-    /// Behaviour-preserving emit-time projection, no new computed truth (the
-    /// `case_mux_if`/`mux_if` precedent) — mutually exclusive with the eight other
-    /// per-gate projections (the pass runs after the eight before it and
-    /// excludes their marks; `nested_generate_loop` runs after it and excludes
-    /// these). Separate from `case_mux_if_emit_prob` so the shipped surfaces stay
-    /// byte-identical. `default = 0.0` keeps every existing output byte-identical
-    /// (rules-first; never generate-then-filter). See decision `0029` +
-    /// `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md`.
+    /// Per-qualifying `CasezMux` probability of emitting a procedural data
+    /// selection chain after a native first-match decoder. The decoder uses
+    /// the original `casez` patterns and emits a distinct ordinal per arm.
+    /// The chain preserves the four-state wildcard behavior and default value.
+    /// This projection is mutually exclusive with the other per-gate projections
+    /// and defaults to `0.0`.
     #[serde(default = "default_casez_mux_if_emit_prob")]
     pub casez_mux_if_emit_prob: f64,
 

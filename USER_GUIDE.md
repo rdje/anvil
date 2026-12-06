@@ -437,7 +437,7 @@ separate flag namespace; its flags are tabled under
 | `--multi-output-task-emit-prob` | 0.0 | Per-leader probability of the multi-output `task automatic` emit-projection (a co-supported gate pair) |
 | `--mux-if-emit-prob`    | 0.0      | Per-qualifying-mux probability of the procedural `always_comb` if/else emit-projection |
 | `--case-mux-if-emit-prob` | 0.0    | Per-qualifying-`CaseMux` probability of the procedural `always_comb` if/else-if priority-chain emit-projection |
-| `--casez-mux-if-emit-prob` | 0.0   | Per-qualifying-`CasezMux` probability of the procedural `always_comb` if/else-if **masked** priority-chain emit-projection |
+| `--casez-mux-if-emit-prob` | 0.0   | Per-qualifying-`CasezMux` probability of selecting data with an if chain after a `casez` decoder |
 | `--nested-generate-loop-emit-prob` | 0.0 | Per-qualifying-replication probability of the **two-level** (nested) `generate for` emit-projection. Candidates are `--generate-loop-emit-prob`'s whose replication count factors as `A*B` with `A, B >= 2`; the two surfaces share one pool and this one runs last, so a gate the single-level projection claimed is never also nested |
 | `--inline-genvar` | off | Declare each generated loop iterator in its own `for` header |
 | `--bare-generate` | off | Emit selected DUT generate constructs without `generate` and `endgenerate` |
@@ -833,31 +833,13 @@ with a matching `--kebab-case` CLI flag since
   `--config` JSON. The surface is proven downstream-clean by `tool_matrix
   --case-mux-if-gate` (**metric-keyed** detection — no new identifier token; see the
   matrix section below). Full walk-through: `book/src/structured-emission.md`.
-- `casez_mux_if_emit_prob` (the `--casez-mux-if-emit-prob` CLI flag, or `--config` JSON,
-  like `case_mux_if_emit_prob`; decision `0029`) is the **ninth richer-structured emission
-  surface** and the lane's **first masked priority chain** — it **generalizes the eighth
-  surface** from the bare-equality `CaseMux` to the wildcard `CasezMux`. Per qualifying
-  dynamic-selector `CasezMux` gate (a `GateOp::CasezMux` whose selector is not a constant,
-  with `>= 1` arm, not already marked by one of the eight sibling projections), it is the
-  probability the emitter re-expresses its parallel `always_comb casez (sel) … default` body
-  as a **masked** `if`/`else if` priority chain over the same operand refs
-  (`if ((sel & care_mask) == value_masked) g = arm_0; else if … else g = W'h0;`). The wildcard
-  forces the mask: each arm compares only its care bits (`care_mask = ~wildcard_mask`,
-  `value_masked = pattern & care_mask`). It is the `case_mux_if` parallel, but masked, and like
-  it **simpler** than the seventh surface — a `CasezMux` is already an `always_comb`-written
-  `logic` var, so it needs **no** `<wire>__cv` output var + passthrough; only the block body
-  swaps `casez…endcase` → masked `if…else if`. An **emit-time projection** (behaviour-preserving
-  by construction — one wildcard bit per arm + non-overlapping care patterns ⇒ masked priority ==
-  parallel `casez`; the trailing `else` covers the `default`) with its **own** knob, so the
-  shipped surfaces stay byte-identical. Constant-selector `CasezMux` (statically collapsed) and
-  the bare-equality `CaseMux` (owned by the eighth surface) are excluded. The ten emit-projections
-  are mutually exclusive on a gate (this pass runs after the eight before it; `nested_generate_loop`
-  runs last of all). Combinational only. `default = 0.0`
-  is byte-identical; the emitted count is surfaced as `num_emitted_casez_mux_if_chains` in
-  `--introspect` (schema `1.17`; exact because constant-selector `CasezMux` is excluded). Set it
-  via `--casez-mux-if-emit-prob` or a `--config` JSON. The surface is proven downstream-clean by
-  `tool_matrix --casez-mux-if-gate` (**metric-keyed** detection — no new identifier token; see the
-  matrix section below). Full walk-through: `book/src/structured-emission.md`.
+- `casez_mux_if_emit_prob` (`--casez-mux-if-emit-prob`, default `0.0`)
+  projects eligible dynamic `CasezMux` gates into two procedural steps.
+  A `casez` decoder finds the first matching arm, then an `if` chain
+  selects its data. This preserves first-match, X and Z behavior and
+  the default value. `num_emitted_casez_mux_if_chains` counts emitted
+  chains. `tool_matrix --casez-mux-if-gate` checks their retention and
+  tool acceptance. See `book/src/structured-emission.md` for examples.
 - `nested_generate_loop_emit_prob` (default `0.0`) — the **tenth** richer-structured emission
   surface (decision `0105`): per *qualifying* `{K{x}}` replication, the probability the emitter
   re-renders it as a **two-level (nested) `generate for`** — a `for` inside a `for`, two `genvar`s,
@@ -1515,23 +1497,10 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   `anvil-case-mux-if-gate-r1` (3 scenarios / 12 modules / 12 emitting a chain / 83
   chains / `coverage_gaps = []` / Verilator 12/0 / Yosys 12/0 both modes / Icarus
   compile 12/0).
-- `--casez-mux-if-gate` to run the repo-owned procedural `always_comb` `if`/`else if`
-  **masked priority-chain** emit gate (`STRUCTURED-EMISSION-EXPANSION.19b.2b`) and fail unless
-  the report proves the ninth richer-structured emission surface (the first masked priority
-  chain, decision `0029`) fires **by construction** and is downstream-accepted. It forces
-  `casez_mux_if_emit_prob = 1.0` over a comb-only single-module DUT across all three
-  construction strategies (a `casez_mux_prob`-biased focus config — `casez_mux_prob = 0.9` with
-  **both** `comb_mux_prob` and `case_mux_prob` zeroed, since both roll before `casez_mux` in the
-  cone builder and would otherwise pre-empt it), so every qualifying dynamic-selector `CasezMux`
-  is re-expressed as a masked `if`/`else if` chain over the same operand refs, and requires the
-  `saw_casez_mux_if_emit` fact. Detection is **metric-keyed** (`num_emitted_casez_mux_if_chains
-  > 0`) because this surface emits no new identifier token — a marked `CasezMux` is already an
-  `always_comb`-written `logic` var, so only its body swaps `casez…endcase` → masked
-  `if…else if`. Like a single-gate task, a procedural `always_comb if/else if` chain is
-  universally synthesizable, so the gate runs the full Verilator + both Yosys modes (+ Icarus
-  when `--iverilog-compile` is set) plan. Banked clean at `anvil-casez-mux-if-gate-r1`
-  (3 scenarios / 12 modules / 12 emitting a chain / 108 chains / `coverage_gaps = []` /
-  Verilator 12/0 / Yosys 12/0 both modes / Icarus compile 12/0).
+- `--casez-mux-if-gate` checks the CasezMux projection across all three
+  construction strategies. It requires a retained `num_emitted_casez_mux_if_chains`
+  count and runs Verilator, both Yosys plans, and Icarus when requested.
+  The decoder preserves native `casez` matching before the data selection chain.
 - `--case-qualifier-gate` to run the repo-owned **case-qualifier** gate
   (`CAPABILITY-BREADTH-EXPANSION.4b.2b`, decision `0044`) and fail unless the report proves
   both qualifiers fire **by construction**, are downstream-accepted, and co-occur with the

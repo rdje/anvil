@@ -277,14 +277,9 @@ struct Cli {
     #[arg(long)]
     case_mux_if_gate: bool,
 
-    /// Elevate the run to the repo-owned procedural `always_comb` `if`/`else if`
-    /// **masked priority-chain** emit gate (`STRUCTURED-EMISSION-EXPANSION.19b.2b`):
-    /// force `casez_mux_if_emit_prob = 1.0` over `casez_mux_prob`-biased comb-only
-    /// DUTs across the three construction strategies and require the
-    /// `saw_casez_mux_if_emit` coverage fact, proving the ninth richer-structured
-    /// emission surface (the N-way wildcard `CasezMux` masked priority chain;
-    /// decision `0029`) is accepted warning-clean by Verilator + both Yosys modes
-    /// (+ Icarus when `--iverilog-compile` is also set).
+    /// Require CasezMux if chains across all three construction strategies.
+    /// The gate forces the projection and checks Verilator, both Yosys modes,
+    /// and Icarus when requested. See decision 0140 for the decoder.
     #[arg(long)]
     casez_mux_if_gate: bool,
 
@@ -649,21 +644,8 @@ struct ModuleReport {
     /// full Verilator + Yosys (+ Icarus) plan.
     #[serde(default)]
     emitted_case_mux_if: bool,
-    /// `STRUCTURED-EMISSION-EXPANSION.19b.2b` — `true` iff this module emitted at
-    /// least one procedural `always_comb` `if`/`else if` **masked priority-chain**
-    /// emit-projection of a dynamic-selector `CasezMux` gate (the
-    /// `casez_mux_if_emit_prob` rendering; decision `0029`). Like the eighth surface,
-    /// this one introduces **no new identifier token** — a marked `CasezMux` is
-    /// already an `always_comb`-written `logic` var, so only the body swaps
-    /// `casez…endcase` → masked `if`/`else if` (`(sel & care) == val` tests) over the
-    /// same operand refs. Detecting it by scanning text would also match the
-    /// bare-equality `CaseMux` chain, so this is **metric-keyed**:
-    /// `module_metrics.num_emitted_casez_mux_if_chains > 0` (exact — the annotation
-    /// pass excludes constant-selector `CasezMux`). Lights the
-    /// `saw_casez_mux_if_emit` coverage fact when the module is also accepted by the
-    /// downstream tools. Like a single-gate task, a procedural `always_comb`
-    /// `if`/`else if` chain is universally synthesizable, so such a module runs the
-    /// full Verilator + Yosys (+ Icarus) plan.
+    /// Whether a dynamic CasezMux emitted a native casez decoder followed by
+    /// a procedural if chain, as counted by num_emitted_casez_mux_if_chains.
     #[serde(default)]
     emitted_casez_mux_if: bool,
     /// `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — `true` iff this module emitted at
@@ -1176,14 +1158,8 @@ struct CoverageSummary {
     /// chain) fires by construction and is downstream-clean, not just that the knob
     /// was requested.
     saw_case_mux_if_emit: bool,
-    /// `STRUCTURED-EMISSION-EXPANSION.19b.2b` — at least one module emitted a
-    /// procedural `always_comb` `if`/`else if` **masked priority-chain**
-    /// emit-projection of a dynamic-selector `CasezMux` (`casez_mux_if_emit_prob`;
-    /// decision `0029`) **and** that module was accepted by the downstream tools
-    /// (Verilator success plus Yosys clean; Icarus when enabled is enforced via the
-    /// tool-summary bail). Proves the ninth richer-structured surface (the N-way
-    /// wildcard `CasezMux` masked priority chain) fires by construction and is
-    /// downstream-clean, not just that the knob was requested.
+    /// At least one DUT with retained CasezMux if chains passed the required
+    /// downstream tools.
     saw_casez_mux_if_emit: bool,
     /// `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — at least one module emitted a
     /// **two-level (nested)** `generate for` loop emit-projection
@@ -1439,19 +1415,8 @@ enum ScenarioSet {
     /// fact. Default `case_mux_if_emit_prob = 0.0` emission stays byte-identical;
     /// the gate is the opt-in proof axis for the non-default surface.
     CaseMuxIfSweep,
-    /// `STRUCTURED-EMISSION-EXPANSION.19b.2b` — the repo-owned procedural
-    /// `always_comb` `if`/`else if` **masked priority-chain** emit gate. Forces
-    /// `casez_mux_if_emit_prob = 1.0` over a `casez_mux_prob`-biased comb-only
-    /// single-module DUT across all three construction strategies, so every
-    /// qualifying dynamic-selector `CasezMux` gate is rendered as a
-    /// behaviour-preserving masked `if`/`else if` priority chain (`(sel & care) ==
-    /// val` tests) instead of the parallel `casez` statement (decision `0029`).
-    /// Proves the ninth richer-structured emission surface (the masked N-way
-    /// procedural priority chain) is accepted warning-clean by Verilator + both
-    /// Yosys modes (+ Icarus when `--iverilog-compile` is set), gated on the
-    /// `saw_casez_mux_if_emit` coverage fact. Default `casez_mux_if_emit_prob = 0.0`
-    /// emission stays byte-identical; the gate is the opt-in proof axis for the
-    /// non-default surface.
+    /// Force CasezMux if chains across the three construction strategies and
+    /// require the downstream acceptance fact.
     CasezMuxIfSweep,
     /// `CAPABILITY-BREADTH-EXPANSION.4b.2b` (decision `0044`) — the repo-owned
     /// **case-qualifier** gate, and the first gate whose subject is an
@@ -5212,7 +5177,7 @@ fn parameter_package_cases(seed: u64) -> Vec<EmissionCountCase<ParameterPackageC
 #[derive(Debug, Default, PartialEq, Eq)]
 struct IfQualifierCounts {
     plain_chains: usize,
-    masked_chains: usize,
+    casez_chains: usize,
     qualifiers: BTreeMap<String, usize>,
 }
 
@@ -5234,7 +5199,7 @@ fn if_qualifier_cases(seed: u64) -> Vec<EmissionCountCase<IfQualifierCounts>> {
         case_mux_if_emit_prob: 1.0,
         ..common.clone()
     };
-    let masked = Config {
+    let casez = Config {
         seed,
         max_depth: 4,
         case_mux_prob: 0.0,
@@ -5246,14 +5211,14 @@ fn if_qualifier_cases(seed: u64) -> Vec<EmissionCountCase<IfQualifierCounts>> {
     // artifact when optional differential simulation selects the first axis.
     let mut cases = vec![EmissionCountCase {
         name: "unqualified_masked_if",
-        description: "Unqualified masked chains accepted by Icarus and the synthesis tools",
-        config: masked.clone(),
+        description: "Unqualified casez-decoded chains accepted by Icarus and the synthesis tools",
+        config: casez.clone(),
         counts: IfQualifierCounts {
-            masked_chains: 4,
+            casez_chains: 4,
             ..IfQualifierCounts::default()
         },
     }];
-    for (qualifier, label, plain_name, masked_name) in [
+    for (qualifier, label, plain_name, casez_name) in [
         (
             IfChainQualifier::Unique,
             "unique",
@@ -5273,9 +5238,9 @@ fn if_qualifier_cases(seed: u64) -> Vec<EmissionCountCase<IfQualifierCounts>> {
             "unique0_masked_if",
         ),
     ] {
-        for (name, config, plain_chains, masked_chains) in [
+        for (name, config, plain_chains, casez_chains) in [
             (plain_name, plain.clone(), 1, 0),
-            (masked_name, masked.clone(), 0, 4),
+            (casez_name, casez.clone(), 0, 4),
         ] {
             cases.push(EmissionCountCase {
                 name,
@@ -5283,8 +5248,8 @@ fn if_qualifier_cases(seed: u64) -> Vec<EmissionCountCase<IfQualifierCounts>> {
                 config: Config { if_chain_qualifier: qualifier, ..config },
                 counts: IfQualifierCounts {
                     plain_chains,
-                    masked_chains,
-                    qualifiers: BTreeMap::from([(label.to_owned(), plain_chains + masked_chains)]),
+                    casez_chains,
+                    qualifiers: BTreeMap::from([(label.to_owned(), plain_chains + casez_chains)]),
                 },
             });
         }
@@ -6254,17 +6219,7 @@ fn case_mux_if_focus_config(strategy: ConstructionStrategy, seed: u64) -> Config
     }
 }
 
-/// `STRUCTURED-EMISSION-EXPANSION.19b.2b` scenario builder for the procedural
-/// `always_comb` `if`/`else if` **masked priority-chain** emit-projection of a
-/// dynamic-selector `CasezMux` (decision `0029`). One comb-only
-/// `casez_mux_if_emit_prob = 1.0` DUT per construction strategy; the caller
-/// (`--casez-mux-if-gate`) runs the full Verilator + both Yosys modes (+ Icarus
-/// when `--iverilog-compile` is set) plan and requires the `saw_casez_mux_if_emit`
-/// coverage fact, proving the ninth richer-structured emission surface (the masked
-/// N-way procedural priority chain) is accepted warning-clean.
-///
-/// Default `casez_mux_if_emit_prob = 0.0` emission is byte-identical to today; the
-/// gate forces the non-default knob, exactly like the `--case-mux-if-gate` template.
+/// Generate a CasezMux projection scenario per construction strategy.
 fn build_casez_mux_if_sweep_scenarios(base_seed: u64) -> Result<Vec<Scenario>> {
     let mut scenarios = Vec::new();
 
@@ -6282,7 +6237,7 @@ fn build_casez_mux_if_sweep_scenarios(base_seed: u64) -> Result<Vec<Scenario>> {
         scenarios.push(make_scenario(
             &format!("{strategy_slug}_nodeid_egraph_casez_mux_if"),
             &format!(
-                "{strategy_label} strategy, node-id + e-graph, comb-only DUT with casez_mux_if_emit_prob = 1.0 — re-expresses every qualifying dynamic-selector `CasezMux` gate as a behaviour-preserving procedural `always_comb` `if`/`else if` masked priority chain ((sel & care) == val) over the same operand refs (decision 0029; lights saw_casez_mux_if_emit)."
+                "{strategy_label} strategy, node-id + e-graph, comb-only DUT with native casez decoders and procedural if chains."
             ),
             casez_mux_if_focus_config(strategy, seed),
         )?);
@@ -6291,18 +6246,7 @@ fn build_casez_mux_if_sweep_scenarios(base_seed: u64) -> Result<Vec<Scenario>> {
     Ok(scenarios)
 }
 
-/// `STRUCTURED-EMISSION-EXPANSION.19b.2b` anchor config for the procedural
-/// `always_comb` `if`/`else if` masked priority-chain emit-projection. A comb-only
-/// (`flop_prob = 0.0`), node-id + e-graph DUT with `casez_mux_if_emit_prob = 1.0`,
-/// so the gen-time `annotate_casez_mux_if_gates` pass marks every qualifying
-/// dynamic-selector `CasezMux` and the emitter renders each as a masked `if`/`else
-/// if` priority chain. The surface fires only on a `GateOp::CasezMux` whose selector
-/// is a generated (dynamic) cone, so this is **`casez_mux_prob`-biased**: it forces
-/// the structured `casez`-mux block (`casez_mux_prob = 0.9`). The `casez`-mux roll
-/// is guarded behind **both** the earlier-rolling comb-mux (`comb_mux_prob`) and
-/// `case`-mux (`case_mux_prob`) rolls (`src/gen/cone.rs`), each of which would
-/// short-circuit it, so **both** are forced to `0.0`. Downstream-clean across
-/// Verilator + both Yosys modes + Icarus.
+/// Force projection on dynamic CasezMux gates in a combinational DUT.
 fn casez_mux_if_focus_config(strategy: ConstructionStrategy, seed: u64) -> Config {
     Config {
         seed,
@@ -8848,17 +8792,7 @@ fn materialize_prepared_module(
     // qualifying dynamic-selector `CaseMux`.
     let emitted_case_mux_if = prepared.metrics.num_emitted_case_mux_if_chains > 0;
 
-    // `STRUCTURED-EMISSION-EXPANSION.19b.2b` — real evidence the procedural
-    // `always_comb` `if`/`else if` masked priority-chain emit-projection was actually
-    // emitted (not just requested by `casez_mux_if_emit_prob`). Like the eighth
-    // surface this introduces **no new identifier token** — a marked `CasezMux` is
-    // already an `always_comb`-written `logic` var, so only the body swaps
-    // `casez…endcase` → masked `if…else if`. A text scan would also match the
-    // bare-equality `CaseMux` chain, so detection is **metric-keyed** off the exact
-    // `num_emitted_casez_mux_if_chains` count (`= casez_mux_if_gates.len()`; the
-    // annotation pass excludes constant-selector `CasezMux`, so the count never
-    // over-reports). Stays honest even when the knob is off or a seed produced no
-    // qualifying dynamic-selector `CasezMux`.
+    // The metric counts retained projections after static selectors are excluded.
     let emitted_casez_mux_if = prepared.metrics.num_emitted_casez_mux_if_chains > 0;
 
     // `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — real evidence the **two-level
@@ -10137,7 +10071,7 @@ fn summarize_coverage(
         }
 
         // `STRUCTURED-EMISSION-EXPANSION.19b.2b` — a genuinely-emitted procedural
-        // `always_comb` `if`/`else if` masked priority-chain projection of a
+        // if chain following a native casez decoder for a
         // dynamic-selector `CasezMux` (proven from the exact
         // `num_emitted_casez_mux_if_chains` metric, not a text token) accepted by the
         // downstream tools. Like a single-gate task, a procedural priority chain is
@@ -12470,7 +12404,7 @@ impl EmissionCounts for ParameterPackageCounts {
 impl EmissionCounts for IfQualifierCounts {
     fn add_metrics(&mut self, metrics: &Metrics) {
         self.plain_chains += metrics.num_emitted_case_mux_if_chains;
-        self.masked_chains += metrics.num_emitted_casez_mux_if_chains;
+        self.casez_chains += metrics.num_emitted_casez_mux_if_chains;
         for (qualifier, count) in &metrics.if_chain_qualifiers_by_kind {
             *self.qualifiers.entry(qualifier.clone()).or_default() += count;
         }
@@ -12493,7 +12427,7 @@ impl EmissionCounts for IfQualifierCounts {
             if target.starts_with("case_mux_") {
                 self.plain_chains += 1;
             } else if target.starts_with("casez_mux_") {
-                self.masked_chains += 1;
+                self.casez_chains += 1;
             } else {
                 continue;
             }
@@ -12943,17 +12877,11 @@ fn compute_coverage_gaps(
         return gaps;
     }
 
-    // `STRUCTURED-EMISSION-EXPANSION.19b.2b` — the procedural `always_comb`
-    // `if`/`else if` masked priority-chain emit gate's sole contract is to prove the
-    // ninth richer-structured emission surface (the masked N-way procedural priority
-    // chain) fires by construction and is downstream-accepted. Like the case-mux-if
-    // gate above, the broad motif/identity/category richness the other sets enforce
-    // below is intentionally out of scope, so check exactly the one fact (plus the
-    // universal construction-strategy coverage above) and return.
+    // The focused gate requires retained CasezMux chains and tool acceptance.
     if scenario_set == ScenarioSet::CasezMuxIfSweep {
         if !coverage.saw_casez_mux_if_emit {
             gaps.push(
-                "matrix never proved casez_mux_if_emit_prob (a procedural `always_comb` `if`/`else if` masked priority-chain emit-projection accepted by Verilator + Yosys)".to_string(),
+                "matrix never proved casez_mux_if_emit_prob (CasezMux if chains accepted by Verilator and Yosys)".to_string(),
             );
         }
         return gaps;
@@ -14843,7 +14771,7 @@ mod tests {
             if case.name == "unique0_masked_if" {
                 let mut changed = IfQualifierCounts::default();
                 changed.add_source(&sv.replacen("unique0 if (", "if (", 1));
-                assert_eq!(changed.masked_chains, metrics.masked_chains);
+                assert_eq!(changed.casez_chains, metrics.casez_chains);
                 assert_eq!(changed.qualifiers.get("unique0"), Some(&3));
                 assert_ne!(changed, metrics);
             }
@@ -16404,7 +16332,7 @@ mod tests {
 
     // ===============================================================
     // STRUCTURED-EMISSION-EXPANSION.19b.2b — cargo-portable proofs of the
-    // repo-owned procedural `always_comb` `if`/`else if` masked priority-chain
+    // repo-owned CasezMux if-chain
     // emit gate wiring (CLI flag, scenario set, run-plan, knob forcing, gap
     // requirement). The downstream-clean bank is the repo-owned report, run
     // separately with real Verilator + Yosys.
@@ -16472,7 +16400,7 @@ mod tests {
             );
             // casez_mux_if_emit_prob forced to 1.0 so every qualifying
             // dynamic-selector `CasezMux` is re-expressed as a procedural
-            // `always_comb` `if`/`else if` masked priority chain.
+            // data selection chain following a native casez decoder.
             assert_eq!(cfg.casez_mux_if_emit_prob, 1.0);
             // casez_mux_prob biased high so the structured `casez`-mux block is what
             // gets built; both comb_mux_prob and case_mux_prob are forced to 0.0 so

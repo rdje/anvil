@@ -51,9 +51,10 @@
 //!
 //! Every sibling projection carries a sibling-mark exclusion that is *vacuous*
 //! in practice — no other pass targets its gate kind. This one is real: a gate
-//! claimed by `case_mux_if` / `casez_mux_if` renders as an `if`/`else if` chain
-//! and has **no `case` keyword to prefix**. So this pass runs **last**, after
-//! both, and the ordering is load-bearing rather than conventional.
+//! claimed by `case_mux_if` / `casez_mux_if` renders data selection as an
+//! `if`/`else if` chain. The CasezMux decoder keeps its plain `casez`
+//! matching rule. This pass runs after both projections so it will qualify
+//! only direct `case` and `casez` data selection statements.
 //!
 //! # Two knobs, one mechanism
 //!

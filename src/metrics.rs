@@ -550,10 +550,9 @@ pub struct Metrics {
     pub num_emitted_case_mux_if_chains: usize,
 
     /// `STRUCTURED-EMISSION-EXPANSION.19b.2a` — the count of dynamic-selector
-    /// `CasezMux` gates re-rendered as a procedural `always_comb` `if`/`else if`
-    /// **masked** priority chain (`(sel & care_mask) == value_masked`) instead of
-    /// the parallel `casez` statement (decision `0029`; `=
-    /// m.casez_mux_if_gates.len()`). Zero unless `casez_mux_if_emit_prob > 0.0`
+    /// `CasezMux` gates re-rendered as a native first-match ordinal decoder
+    /// followed by a procedural `always_comb` `if`/`else if` chain
+    /// (`= m.casez_mux_if_gates.len()`). Zero unless `casez_mux_if_emit_prob > 0.0`
     /// selected qualifying `CasezMux` gates. The wildcard generalization of
     /// `num_emitted_case_mux_if_chains` (the bare-equality `CaseMux` chain).
     /// Because the annotation pass excludes constant-selector `CasezMux` (which

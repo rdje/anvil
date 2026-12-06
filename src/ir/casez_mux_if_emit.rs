@@ -1,55 +1,24 @@
-//! `STRUCTURED-EMISSION-EXPANSION.19b.1` — post-construction annotation
-//! that marks selected dynamic-selector `CasezMux` gates for the procedural
-//! `always_comb` `if`/`else if` **masked** priority-chain emit-projection
-//! (decision `0029` + the `.19a` design-detail in `DEVELOPMENT_NOTES.md`).
+//! Mark selected dynamic `CasezMux` gates for procedural `if` chains.
 //!
-//! The ninth richer-structured surface, the wildcard generalization of the
-//! eighth (`case_mux_if`). A marked `CasezMux` gate, instead of the parallel
-//! `casez` statement it renders today
+//! A local ordinal records the first matching `casez` pattern. The following
+//! `if`/`else if` tests select the associated data, with zero as the no-match
+//! ordinal. Unlike masked equality, native `casez` matching preserves selector
+//! Z wildcards. The ordinal comparisons are disjoint even when several raw
+//! patterns match the same selector.
 //!
 //! ```systemverilog
 //! always_comb begin
+//!     logic [1:0] selected_arm;
 //!     casez (sel)
-//!         2'b0?: casez_mux_0 = a;
-//!         2'b1?: casez_mux_0 = b;
-//!         default: casez_mux_0 = D'h0;
+//!         2'b0?: selected_arm = 2'd1;
+//!         2'b1?: selected_arm = 2'd2;
+//!         default: selected_arm = 2'd0;
 //!     endcase
+//!     if (selected_arm == 2'd1) casez_mux_0 = a;
+//!     else if (selected_arm == 2'd2) casez_mux_0 = b;
+//!     else casez_mux_0 = 4'h0;
 //! end
 //! ```
-//!
-//! is re-expressed as a **masked** `if`/`else if` priority
-//! chain
-//!
-//! ```systemverilog
-//! always_comb begin
-//!     if ((sel & 2'h2) == 2'h0) casez_mux_0 = a;
-//!     else if ((sel & 2'h2) == 2'h2) casez_mux_0 = b;
-//!     else casez_mux_0 = D'h0;
-//! end
-//! ```
-//!
-//! Each arm tests `(sel & care_mask) == value_masked`, where `care_mask =
-//! ~wildcard_mask & sel_mask` and `value_masked = pattern_value & care_mask` —
-//! exactly the `casez_pattern_matches` predicate the emitter / metrics / compact
-//! paths use for binary selectors (`((sel ^ pattern) & care_mask) == 0`).
-//! For binary selectors, both forms choose the same first matching arm and
-//! the trailing `else` covers the default. A Z in a cared-about selector bit
-//! is a wildcard in `casez`, while masked equality can evaluate to X and
-//! skip the condition. Generated arms have distinct care-bit values.
-//!
-//! It is the **masked** sibling of the eighth surface (`case_mux_if`): that one
-//! projects a plain `CaseMux` into a chain of **bare** equalities `sel ==
-//! SW'd{i}`; this one projects a wildcard `CasezMux` into a chain of **masked**
-//! equalities `(sel & care_mask) == value_masked`. The masked-AND form is the
-//! shipped one because the concise wildcard-equality operator (`sel ==?
-//! pattern`) is rejected by Yosys (decision `0029` probe); the masked-AND form
-//! is accepted warning-clean by every repo tool and sim-equivalent to the
-//! `casez`.
-//!
-//! Unlike the seventh surface (the 2:1 `Mux`, `mux_if_emit`), a `CasezMux` is
-//! **already** declared as an `always_comb`-written `logic` var, so this surface
-//! needs **no** `<gate>__cv` output var + passthrough — only the `always_comb`
-//! *body* swaps `casez … endcase` → masked `if … else if`.
 //!
 //! **Dynamic selectors only.** A `CasezMux` with a *constant* selector is
 //! statically collapsed by the emitter to a continuous `assign` of the matching
@@ -84,7 +53,7 @@ use crate::ir::{GateOp, Module, Node, NodeId};
 use rand::Rng;
 
 /// True iff the gate at `id` qualifies for the procedural `always_comb`
-/// `if`/`else if` **masked** priority-chain projection: a `Node::Gate` whose op
+/// CasezMux if-chain projection: a `Node::Gate` whose op
 /// is `GateOp::CasezMux`, with a **non-constant (dynamic) selector**
 /// (`operands[0]` is not a `Node::Constant` — a constant selector would render
 /// as a static continuous `assign`, never an `always_comb` block), at least one
@@ -139,7 +108,7 @@ fn gate_qualifies(m: &Module, id: NodeId, node: &Node) -> bool {
 }
 
 /// Mark qualifying dynamic-selector `CasezMux` gates for the procedural
-/// `always_comb` `if`/`else if` **masked** priority-chain emit-projection by
+/// CasezMux if-chain projection by
 /// rolling `prob` per qualifying gate on the seeded generator RNG. Returns the
 /// number newly marked. Callers must gate on `prob > 0.0` so the default path is
 /// byte-identical (draws nothing). Single-call per module (mirrors the
@@ -380,64 +349,31 @@ mod tests {
         );
     }
 
-    /// The end-to-end emit proof: a marked dynamic `CasezMux` renders a
-    /// binary-equivalent `always_comb` masked `if`/`else if` priority chain,
-    /// and the default (unmarked) emission is the parallel `casez` — proving the
-    /// projection is opt-in and byte-identical by default.
     #[test]
-    fn marked_casez_mux_emits_masked_priority_chain_unmarked_is_casez() {
+    fn marked_casez_mux_decodes_first_match_before_the_if_chain() {
         use crate::emit::to_sv;
 
-        // Unmarked baseline: the parallel `casez` statement.
-        let base = to_sv(&module_casez_mux_gate());
-        assert!(
-            base.contains("casez (sel)"),
-            "default-off emission is the parallel casez:\n{base}"
-        );
-        assert!(
-            base.contains("endcase"),
-            "default-off emission closes with endcase:\n{base}"
-        );
+        let mut module = module_casez_mux_gate();
+        let base = to_sv(&module);
+        assert!(base.contains("2'b0?: casez_mux_0 = a;"));
+        assert!(base.contains("2'b1?: casez_mux_0 = b;"));
+        assert!(base.contains("default: casez_mux_0 = 4'h0;"));
 
-        // Marked: the gate is projected to a masked `if`/`else if` priority chain.
-        // arm0: value 2'b00, mask 2'b01 ⇒ care_mask = ~01 & 11 = 2'b10 = 2'h2,
-        //       value_masked = 00 & 10 = 0 ⇒ `(sel & 2'h2) == 2'h0`.
-        // arm1: value 2'b10, mask 2'b01 ⇒ care_mask = 2'h2,
-        //       value_masked = 10 & 10 = 2'b10 = 2'h2 ⇒ `(sel & 2'h2) == 2'h2`.
-        let mut marked = module_casez_mux_gate();
-        marked.casez_mux_if_gates.insert(6);
-        let out = to_sv(&marked);
-        assert!(
-            out.contains("    always_comb begin"),
-            "a procedural always_comb block is emitted:\n{out}"
-        );
-        assert!(
-            out.contains("if ((sel & 2'h2) == 2'h0)"),
-            "the first arm is a masked equality test:\n{out}"
-        );
-        assert!(
-            out.contains("else if ((sel & 2'h2) == 2'h2)"),
-            "subsequent arms are masked `else if` tests:\n{out}"
-        );
-        // The trailing `else` carries the former `default` value.
-        assert!(
-            out.contains("'h0;") && out.contains("        else "),
-            "the trailing else carries the default value:\n{out}"
-        );
-        // The parallel `casez`/`endcase` is suppressed for the marked gate.
-        assert!(
-            !out.contains("casez (sel)"),
-            "the parallel casez is suppressed:\n{out}"
-        );
-        assert!(
-            !out.contains("endcase"),
-            "no endcase in the chain form:\n{out}"
-        );
-        // The output port is still driven from the gate wire unchanged.
-        assert!(
-            out.contains("assign y ="),
-            "the output drive is unchanged:\n{out}"
-        );
+        module.casez_mux_if_gates.insert(6);
+        let source = to_sv(&module);
+        assert!(source.contains("casez (sel)"));
+        assert!(source.contains("2'b0?: __anvil_casez_arm_6 = 2'd1;"));
+        assert!(source.contains("2'b1?: __anvil_casez_arm_6 = 2'd2;"));
+        assert!(source.contains("default: __anvil_casez_arm_6 = 2'd0;"));
+        assert!(source.contains("if (__anvil_casez_arm_6 == 2'd1) casez_mux_0 = a;"));
+        assert!(source.contains("else if (__anvil_casez_arm_6 == 2'd2) casez_mux_0 = b;"));
+        assert!(source.contains("else casez_mux_0 = 4'h0;"));
+        assert!(source.contains("assign y = casez_mux_0;"));
+
+        module.inputs[0].name = "__anvil_casez_arm_6".into();
+        let renamed = to_sv(&module);
+        assert!(renamed.contains("casez (__anvil_casez_arm_6)"));
+        assert!(renamed.contains("logic [1:0] __anvil_casez_arm__6;"));
     }
 
     #[test]
@@ -467,16 +403,20 @@ mod tests {
             );
         }
 
-        // The second pattern now intersects the first on the cared-about bit.
-        // Preserve the original first-match chain without asserting uniqueness.
+        // Both raw patterns now match the same selectors. The decoder still
+        // chooses one ordinal before the qualified conditions are evaluated.
         module.nodes[5] = Node::Constant { value: 1, width: 2 };
         let overlap = crate::emit::to_sv(&module);
-        assert!(overlap.contains("else if ((sel & 2'h2) == 2'h0)"));
-        assert!(crate::metrics::compute(&module)
-            .if_chain_qualifiers_by_kind
-            .is_empty());
-        module.if_chain_qualifier = IfChainQualifier::None;
-        assert_eq!(crate::emit::to_sv(&module), overlap);
+        assert!(overlap.contains("2'b0?: __anvil_casez_arm_6 = 2'd1;"));
+        assert!(overlap.contains("2'b0?: __anvil_casez_arm_6 = 2'd2;"));
+        assert!(overlap.contains("unique0 if (__anvil_casez_arm_6 == 2'd1)"));
+        assert!(overlap.contains("else if (__anvil_casez_arm_6 == 2'd2)"));
+        assert_eq!(
+            crate::metrics::compute(&module)
+                .if_chain_qualifiers_by_kind
+                .get("unique0"),
+            Some(&1)
+        );
 
         let mut static_module = module_static_casez_mux_gate();
         static_module.casez_mux_if_gates.insert(6);

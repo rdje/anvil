@@ -593,7 +593,7 @@ struct Cli {
     /// Per-qualifying-CaseMux probability of the procedural `always_comb` if/else-if priority-chain emit-projection.
     #[arg(long)]
     case_mux_if_emit_prob: Option<f64>,
-    /// Per-qualifying-CasezMux probability of the procedural `always_comb` if/else-if MASKED priority-chain emit-projection.
+    /// Per-qualifying-CasezMux probability of selecting data with an if chain after a casez decoder.
     #[arg(long)]
     casez_mux_if_emit_prob: Option<f64>,
     /// Per-qualifying-replication (composite count) probability of the two-level nested `generate for` loop emit-projection.
