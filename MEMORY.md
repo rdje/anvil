@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `BOOK-EXPLAINS-ITSELF`
-- next_action: `BOOK-EXPLAINS-ITSELF.3e` — work through the structured emission chapter's repository references.
+- next_action: `BOOK-EXPLAINS-ITSELF.3e.1` — explain functions, tasks and generate loops in structured emission.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.

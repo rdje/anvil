@@ -151,8 +151,22 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3d.4 — finish the architecture chapter`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3e`
-  Status: `pending`
+  Status: `active`
   Goal: `Explain structured emission's 29 cited subjects at the point where readers use them.`
+  Acceptance: `Explain candidate rules, preserved values and measurable tool behavior. Preserve runnable examples and verify the corresponding public behavior for each group.`
+  Children: `BOOK-EXPLAINS-ITSELF.3e.1`, `BOOK-EXPLAINS-ITSELF.3e.2`, `BOOK-EXPLAINS-ITSELF.3e.3`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3e.1`
+  Status: `pending`
+  Goal: `Explain the single-gate functions, replication loops, single-gate tasks, wide-lane loops and cone functions. Move fifteen references before the sixth surface.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3e.2`
+  Status: `pending`
+  Goal: `Explain multi-output tasks, the if-chain forms and nested loops. Move seven references before Combining the surfaces.`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3e.3`
+  Status: `pending`
+  Goal: `Explain combined emission, qualification and measured fire rates. Move seven references and confirm the chapter has no citations outside provenance.`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3f`
   Status: `pending`
@@ -206,7 +220,9 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 5 | `BOOK-EXPLAINS-ITSELF.3e` | `pending` | Structured emission. |
+| 5 | `BOOK-EXPLAINS-ITSELF.3e.1` | `pending` | Functions, tasks and generate loops. |
+| 5.1 | `BOOK-EXPLAINS-ITSELF.3e.2` | `pending` | Multi-output tasks, if chains and nested loops. |
+| 5.2 | `BOOK-EXPLAINS-ITSELF.3e.3` | `pending` | Combining, qualifying and measuring emission forms. |
 | 6 | `BOOK-EXPLAINS-ITSELF.3f` | `pending` | Synthesizability. |
 | 7 | `BOOK-EXPLAINS-ITSELF.3g` | `pending` | Circuit IR. |
 | 8 | `BOOK-EXPLAINS-ITSELF.3h` | `pending` | Hierarchy. |
@@ -263,6 +279,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3e` | `scripts/check_book_citations.py --report`, grouped at section boundaries. | The structured emission chapter has 15, 7 and 7 references in the three groups. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.4` | Focused source-selection test, interval census self-test, pipeline test listing, pinned mdBook and citation scan. | 1 unit test and 24 interval controls passed. The listing found 144 tests. Architecture prose has zero citations and whole-book count is 89. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.3` | Archive retrieval, workflow parsing, archive operations declaration, pinned mdBook and citation scan. | Two descriptor retrievals and five workflow files passed. The citation count fell to 94. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.2` | Repository Markdown check with complete and short rows selected through an isolated index, pinned mdBook and citation scan. | The complete row passed and the added short row failed. Citation count fell to 103. |
@@ -280,6 +297,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3e` | `BOOK-EXPLAINS-ITSELF.3e — scope structured emission prose` | Assigns all structured emission references before editing the chapter. |
 | `BOOK-EXPLAINS-ITSELF.3d.4` | `BOOK-EXPLAINS-ITSELF.3d.4 — finish the architecture chapter` | Explains claim evidence and derives current test counts from executable commands. |
 | `BOOK-EXPLAINS-ITSELF.3d.3` | `BOOK-EXPLAINS-ITSELF.3d.3 — explain archive and workflow checks` | Describes repository checks in the chapter and retains historical references in provenance. |
 | `BOOK-EXPLAINS-ITSELF.3d.2` | `BOOK-EXPLAINS-ITSELF.3d.2 — explain the repository checks` | Corrects the stale short-row documentation and explains the first group of checks. |
