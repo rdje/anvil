@@ -102,6 +102,35 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Status: `active`
   Goal: `Expose the matrix scenario and gate plan over MCP.`
   Acceptance: `Reuse the CLI's scenario selector and gate registry to describe the available plans and effective counts. Verify the scenario names and floors through both entry points.`
+  Children: `MCP-COMPLETENESS.3.3.0`, `MCP-COMPLETENESS.3.3.1`, `MCP-COMPLETENESS.3.3.2`, `MCP-COMPLETENESS.3.3.3`
+  Verification: `2026-12-06. The CLI has one 34-entry gate registry and one scenario-builder region spanning more than 5,000 lines. The release lists 461 ordered scenario entries across the default and 34 gate listings. Extract the recipes first, then share gate selection and its arithmetic, then expose the typed MCP request.`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.3.3.0`
+  Status: `done`
+  Goal: `Measure the CLI catalog and assign matrix planning slices.`
+  Acceptance: `Capture the ordered catalog through the released CLI and assign recipe relocation, shared planning and MCP exposure separately.`
+  Verification: `2026-12-06. Released tool_matrix --list-scenarios returned 461 ordered entries across the default and each of 34 gates. The 17-entry Phase 1 set uses the same scenarios as the default. The largest base seed reproduces an addition-overflow panic in debug and a successful 17-entry list in release. The shared planner owns the repair in .3.3.2.`
+  Commit: `MCP-COMPLETENESS.3.3.0 — assign matrix planning slices`
+
+- ID: `MCP-COMPLETENESS.3.3.1`
+  Status: `active`
+  Goal: `Move the existing matrix scenario recipes into the library for reuse.`
+  Acceptance: `Keep the CLI scenarios, their order, descriptions, seeds and effective configs intact. Verify the normal list for the default and all registered gates without running the scenario workloads.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.3.3.2`
+  Status: `pending`
+  Goal: `Share the matrix gate registry and safe plan construction.`
+  Acceptance: `Derive CLI selection, coverage policy and effective units from the single gate registry. Reject seed overflow before stepping the seed stream and reject overflow of total units in both build profiles. Correct the guide's claim of disjoint ranges for adjacent base seeds. Verify old ordinary plans and extreme-input refusals.`
+  Verification: `2026-12-06. tool_matrix --list-scenarios --base-seed 18446744073709551615 hit the first next_seed increment in debug, exiting 101 with an overflow panic. Release exited 0 with 17 entries, so the listing can cross the u64 seed boundary silently. derive_run_plan also uses unchecked multiplication of caller-controlled units by scenario count.`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.3.3.3`
+  Status: `pending`
+  Goal: `Publish the shared matrix plan via typed MCP discovery and calls.`
+  Acceptance: `Expose every registered gate, ordered scenario descriptions, and effective counts from the common planner. Confirm the default and focused CLI plans against the MCP result and map supported plan options in the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -289,7 +318,10 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 2.0 | `MCP-COMPLETENESS.3.0` | `done` | The CLI stream and census admission defect are measured. |
 | 2.1 | `MCP-COMPLETENESS.3.1` | `done` | All 13 independent witnesses and both negative controls pass. |
 | 2.2 | `MCP-COMPLETENESS.3.2` | `done` | Bounded batches match CLI RTL and preserve addresses by stream position. |
-| 2.3 | `MCP-COMPLETENESS.3.3` | `active` | Expose matrix scenario plans and registered gates. |
+| 2.3.0 | `MCP-COMPLETENESS.3.3.0` | `done` | Baseline listing and the seed boundary behavior are recorded. |
+| 2.3.1 | `MCP-COMPLETENESS.3.3.1` | `active` | Move the existing scenario recipes and preserve the CLI catalog. |
+| 2.3.2 | `MCP-COMPLETENESS.3.3.2` | `pending` | Share gate selection and check seed and unit arithmetic. |
+| 2.3.3 | `MCP-COMPLETENESS.3.3.3` | `pending` | Expose the common plan over MCP and verify its catalog. |
 | 2.4 | `MCP-COMPLETENESS.3.4` | `pending` | Expose eligible bounded matrix execution and reporting. |
 | 2.5 | `MCP-COMPLETENESS.3.5` | `pending` | Verify each action gap and its documentation. |
 | 3 | `MCP-COMPLETENESS.4` | `done` | The generator returns a bounded trace on demand. |
@@ -327,6 +359,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.3.3.0` | Release default and each gate listing, plus the highest base seed in debug and release. | 461 entries across 35 catalogs. Debug panics at the seed boundary and release succeeds. Shared planning owns the repair. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.2` | Focused release Rust tests, live CLI/MCP byte comparisons, and release census `--self-test`. | All six live RTL comparisons and grouped headers matched. Stable addresses, retry, cancellation, and transport tests passed. `--count` maps to `generate_batch.count`. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.1` | Release surface census with `--self-test` after reproducing the oversized request burst. | All 13 complete-config echoes and both negative controls pass. Classification remains 159 MCP paths, 21 local controls and 47 gaps. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.0` | Release count-two and count-three prefix comparison, standalone seed comparison, full census and raw witness admission. | Seed 42 preserves its batch prefix as count grows. The second artifact differs from standalone seed 43. The 14-message witness burst hit the eight-message stdio queue. |
@@ -353,6 +386,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.3.3.0` | `MCP-COMPLETENESS.3.3.0 — assign matrix planning slices` | Owns recipe relocation, checked shared planning and typed MCP access. |
 | `MCP-COMPLETENESS.3.2` | `MCP-COMPLETENESS.3.2 — serve bounded seeded DUT batches` | Publishes ordered DUT positions, versioned identities and bounded batch resources. |
 | `MCP-COMPLETENESS.3.1` | `MCP-COMPLETENESS.3.1 — repair bounded stdio census witnesses` | Runs independent witnesses within stdio admission and surfaces JSON-RPC errors directly. |
 | `MCP-COMPLETENESS.3.0` | `MCP-COMPLETENESS.3.0 — define MCP batch and matrix slices` | Records the stream contract and assigns the census, batch, matrix, and verification work. |

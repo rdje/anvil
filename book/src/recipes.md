@@ -66,6 +66,9 @@ Useful variants:
 # See the built-in scenario names without generating anything.
 cargo run --bin tool_matrix -- --list-scenarios
 
+# See the scenario names and descriptions for a particular gate.
+cargo run --bin tool_matrix -- --list-scenarios --phase4-hierarchy-gate
+
 # Spend more runtime for more actual motif/knob coverage.
 cargo run --bin tool_matrix -- --out ./tool-matrix --modules-per-scenario 4
 
