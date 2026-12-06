@@ -76,7 +76,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `BOOK-EXPLAINS-ITSELF` | **`.3d.1` next** — explain the architecture opening and development workflow without repository citations. |
+| `BOOK-EXPLAINS-ITSELF` | **`.3d.2` next** — explain the opening architecture checks through table rendering. |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **None active** — `.69` closed `2026-08-31`: **13 of 20** partitioned collections bind on an axis `--debt` does not report; report-only adopted, a per-part warning milestone **refused**, no ceiling raised. The cap holds — reopening needs a **registered** check to go RED. |
 | `CI-GATE-HEALTH` | **None active** — `.27` owns the newer Rust pin. The published checks passed on `1.98.0`. |
 | `MCP-ARTIFACT-URI-RESOLUTION` | **None active** — `.1` closed: five mint sites became one the resolver's constants come from, `schema_version` unmoved ([`0121`](decisions/0121-a-published-pointer-is-proved-by-following-it.md)), and a test now **follows** a published URI. |

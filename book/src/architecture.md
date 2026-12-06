@@ -1,11 +1,8 @@
 # Architecture of the Rust Implementation
 
-> **Reading an evidence-bank citation.** A bare `anvil-<name>` below names the
-> **run** that produced a result, not a directory you can open. Banks cited
-> before decision `0030` lived under the OS temp dir and are **gone**; they are
-> listed as historical breadcrumbs in `docs/evidence/INVENTORY.md` §1, and the
-> way to re-verify one is to re-run its named gate command. Banks recorded since
-> `0030` carry a committed digest in `docs/evidence/`.
+> A name such as `anvil-<name>` identifies a recorded run. Use the command
+> beside the result to repeat the run. The records under `docs/evidence/`
+> and the evidence inventory describe the available results and older runs.
 
 ## Crate layout
 
@@ -117,19 +114,17 @@ src/
                      # child-module instantiations. Inline unit tests.
 ```
 
-Phase 4 is `done` (closed `2026-05-16` by the `PHASE-4-HIERARCHY.3`
-scope-cut against explicit `ROADMAP.md` exit criteria; closing artifact
-r87, `coverage_gaps = []`, 840/0): `src/gen/hierarchy.rs` owns both the
-older exact depth-1 wrapper lane and the newer bounded recursive
-hierarchy lane. The older wrapper-baseline surface has a repo-owned closure gate
-in `tool_matrix`, and current HEAD now extends hierarchy with both
-parent-side composition, bounded recursive tree planning, mixed-depth
-leaf shaping inside a requested depth interval, and depth-specific
-branching overrides, plus real child-input routing surfaces,
-helper-instance sources for parent-composed child-input cones, direct
-sibling routes, direct registered sibling routes, registered child-input
-D cones, and parent-output cones, and an explicit local-parent-state
-axis.
+`src/gen/hierarchy.rs` implements two ways to build a hierarchy. The
+exact depth-one wrapper instantiates children from a fixed library. The
+bounded recursive planner can choose mixed leaf depths within an interval
+and apply branching limits for each depth. Internal modules can contain
+flops and logic that drives child inputs or parent outputs. Child inputs
+can also receive data directly from a sibling, through a flop, or through
+a helper instance. [Hierarchy](hierarchy.md)
+
+The Phase 4 closing run on May 16, 2026 covered 840 designs across 210
+scenarios. Verilator and each of the two Yosys synthesis plans accepted
+all 840 designs, and the matrix reported no coverage gaps.
 
 ## Bounded-memory generation (the resource envelope)
 
@@ -445,9 +440,8 @@ pub fn trace_debug_enabled() -> bool;
 ## Signed scalar expressions in the IR
 
 The DUT generator uses unsigned operator semantics by default. The opt-in
-signed arithmetic design in `CAPABILITY-BREADTH-EXPANSION.7b` keeps the graph's
-fixed-width bit vectors and gives the new operators explicit signed
-interpretation. A signed operation reads the sign bit at the operand's
+signed operators keep the graph's fixed-width bit vectors and give their
+operands explicit signed interpretation. A signed operation reads the sign bit at the operand's
 declared width, and its result is an ordinary bit vector at the result
 width. The surrounding expression can then apply its own conversion.
 
@@ -509,10 +503,9 @@ it lands, and a session can be paused and resumed without loss.
 Before publishing, ANVIL checks outgoing commits for generated artifacts and
 verifies attribution. When a pending commit needs repair, the audit also
 checks references to the affected revisions in the book and task records.
-Decision `0137` records the owner's approval to prepare one clean copy of
-the unpublished range. The workflow retains its original local commits,
-verifies the copy on the published base and uses an ordinary fast-forward.
-The replay audit compared all 320 authored trees against their originals,
+In December 2026 the owner approved a one-time clean copy of the
+unpublished range to exclude generated outputs. The original commits
+remain local. The audit compared all 320 authored trees against their originals,
 checked attribution and verified that the outgoing range adds no generated
 blobs. Active book and tooling references use the corresponding revisions
 in the clean history. The candidate was published by fast-forward
@@ -1372,3 +1365,12 @@ split between knob flags and mode flags, and what each knob means.
 Piping stdout is valid for `count = 1` (no directory required). For
 `count > 1`, `--out` is required so that per-module files and the
 manifest have somewhere to go.
+
+## Provenance
+
+<!--provenance-->
+- Run records and older evidence: decision `0030`.
+- Phase 4 hierarchy closure and the 840-design matrix: `PHASE-4-HIERARCHY.3`.
+- The signed scalar design: `CAPABILITY-BREADTH-EXPANSION.7b`.
+- The December 2026 clean publication: decision `0137`.
+<!--/provenance-->
