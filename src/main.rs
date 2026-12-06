@@ -4,6 +4,7 @@ use anvil::config::{
     WidthParameterType,
 };
 use anvil::downstream::{AcceptanceTool, ValidateOptions, YosysMode};
+use anvil::generation_trace::TraceLevel;
 use anvil::umbrella::{ArtifactLane, FrontendLane, MicrodesignLane};
 use anvil::{Config, Generator};
 use anyhow::Context;
@@ -32,43 +33,6 @@ enum ArtifactKind {
     /// L3 — source-level frontend / elaboration accept lane
     /// (Phase 8).
     Frontend,
-}
-
-/// Trace verbosity (UVM-style). `none` disables tracing entirely.
-///
-/// Level ordering: `none` < `low` < `medium` < `high` < `debug`.
-/// `high` and `debug` both map to `tracing::LevelFilter::TRACE`,
-/// but `debug` additionally enables the `trace_verbose!` events
-/// (every intern, every op pick, every branch) via the crate's
-/// `set_trace_debug` flag. At `high`, those events are suppressed
-/// to keep the output readable.
-#[derive(Copy, Clone, Debug, ValueEnum)]
-enum TraceLevel {
-    /// No tracing. `off` accepted as an alias.
-    #[value(alias = "off")]
-    None,
-    Low,
-    Medium,
-    High,
-    Debug,
-}
-
-impl TraceLevel {
-    fn to_level_filter(self) -> tracing::level_filters::LevelFilter {
-        use tracing::level_filters::LevelFilter;
-        match self {
-            TraceLevel::None => LevelFilter::OFF,
-            TraceLevel::Low => LevelFilter::INFO,
-            TraceLevel::Medium => LevelFilter::DEBUG,
-            TraceLevel::High => LevelFilter::TRACE,
-            TraceLevel::Debug => LevelFilter::TRACE,
-        }
-    }
-
-    /// True at `debug` only — super-verbose `trace_verbose!` events.
-    fn debug_verbose(self) -> bool {
-        matches!(self, TraceLevel::Debug)
-    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1227,26 +1191,17 @@ fn run_non_dut_lane(cli: &Cli) -> anyhow::Result<()> {
 }
 
 fn init_tracing(cli: &Cli) -> anyhow::Result<()> {
-    use tracing_subscriber::fmt;
     // Enable super-verbose `trace_verbose!` events at --trace debug.
     anvil::set_trace_debug(cli.trace.debug_verbose());
-    let filter = cli.trace.to_level_filter();
-    let builder = fmt()
-        .with_max_level(filter)
-        .with_target(true)
-        .with_thread_ids(false)
-        .with_thread_names(false)
-        .with_ansi(false)
-        .without_time();
     if let Some(path) = &cli.trace_file {
         let file = std::fs::OpenOptions::new()
             .create(true)
             .write(true)
             .truncate(true)
             .open(path)?;
-        builder.with_writer(std::sync::Mutex::new(file)).init();
+        tracing::subscriber::set_global_default(cli.trace.subscriber(std::sync::Mutex::new(file)))?;
     } else {
-        builder.with_writer(std::io::stderr).init();
+        tracing::subscriber::set_global_default(cli.trace.subscriber(std::io::stderr))?;
     }
     Ok(())
 }

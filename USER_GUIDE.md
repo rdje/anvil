@@ -2491,6 +2491,10 @@ byte-identical contract. Full chapter:
 `book/src/agent-mcp.md`. Wire contract:
 `docs/AGENT_INTROSPECTION_SCHEMA.md`. Architecture: decision `0004`.
 
+The MCP `generate` tool accepts `trace` with the same levels as `--trace`.
+Read `trace.text` in the result and check `trace.truncated` for the
+256 KiB response limit. [Generation trace examples](book/src/api-tools.md#generation-trace)
+
 ### `anvil hunt` (turnkey CLI bug-hunt)
 
 `anvil hunt` is ANVIL's first subcommand (`BUG-HUNT-ORCHESTRATION`): the whole

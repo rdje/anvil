@@ -28732,3 +28732,12 @@ the CLI and sends it back through MCP `dump_config`. A matching catalog
 flag and a complete config round-trip provide evidence for the route.
 Actions use explicit mappings that the census checks against live tool
 properties.
+
+## 2026-12-06 — MCP-COMPLETENESS.4 generation trace scope
+
+The service captures the same events as the CLI in a request-scoped
+subscriber. The deterministic trace text travels with the `generate`
+descriptor and holds no more than 256 KiB of whole events. Keeping it on
+the call result lets clients choose a level without changing artifact
+identity or retaining trace buffers in the artifact cache. The cache
+takes the emitted HDL from the original generation pass.

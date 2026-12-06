@@ -34,10 +34,12 @@
 use crate::config::Config;
 use crate::divergence::{self, DivergenceOptions};
 use crate::downstream::{self, AcceptanceTool, MinimizeOptions, ValidateOptions, YosysMode};
+use crate::generation_trace::{self, TraceLevel};
 use crate::hunt::{self, HuntReport, HuntRequest};
 use crate::introspect;
 use crate::umbrella::{self, ArtifactLane};
 use crate::{emit, Generator};
+use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
@@ -264,7 +266,7 @@ impl McpServer {
         // `dut` (default) takes `config`; the non-DUT lanes take scoped knobs
         // (`n_params`/`n_children`) instead. `dump_config`/`validate`/
         // `minimize` stay DUT-only on `knob_schema`/`validate_schema`.
-        let generate_schema = json!({
+        let introspect_schema = json!({
             "type": "object",
             "properties": {
                 "seed": { "type": "integer", "minimum": 0,
@@ -288,6 +290,15 @@ impl McpServer {
                                 "description": "frontend lane: child-instance count (default 2)." }
             },
             "additionalProperties": false
+        });
+        let mut generate_schema = introspect_schema.clone();
+        generate_schema["properties"]["trace"] = json!({
+            "type": "string",
+            "enum": ["none", "off", "low", "medium", "high", "debug"],
+            "default": "none",
+            "description": format!("Include generation trace text in the result. The text is \
+                                    limited to {} UTF-8 bytes; truncated reports if more events were emitted.",
+                                    generation_trace::CAPTURE_LIMIT),
         });
         let validate_schema = json!({
             "type": "object",
@@ -533,7 +544,7 @@ impl McpServer {
                                     (seed, lane, knobs): config echo + metrics (dut), or the lane \
                                     manifest resource pointer (microdesign/frontend). Derived from \
                                     existing facts; the schema_version field carries the version.",
-                    "inputSchema": generate_schema,
+                    "inputSchema": introspect_schema,
                 },
                 {
                     "name": "dump_config",
@@ -712,20 +723,19 @@ impl McpServer {
             .get("lane")
             .and_then(Value::as_str)
             .unwrap_or(introspect::LANE_DUT);
-        if (name == "generate" || name == "introspect") && lane != introspect::LANE_DUT {
+        if name == "generate" {
+            return match self.run_generate(lane, &args) {
+                Ok(text) => ok(id, tool_text(&text)),
+                Err(e) => ok(id, tool_error(&e)),
+            };
+        }
+        if name == "introspect" && lane != introspect::LANE_DUT {
             let seed = args.get("seed").and_then(Value::as_u64).unwrap_or(0);
             return match self.build_and_cache_lane(lane, seed, &args) {
-                Ok((run_id, doc)) => {
-                    let text = if name == "introspect" {
-                        serde_json::to_string_pretty(&doc)
-                    } else {
-                        serde_json::to_string_pretty(&lane_generate_summary(lane, &run_id, &doc))
-                    };
-                    match text {
-                        Ok(t) => ok(id, tool_text(&t)),
-                        Err(e) => ok(id, tool_error(&format!("serialize: {e}"))),
-                    }
-                }
+                Ok((_run_id, doc)) => match serde_json::to_string_pretty(&doc) {
+                    Ok(t) => ok(id, tool_text(&t)),
+                    Err(e) => ok(id, tool_error(&format!("serialize: {e}"))),
+                },
                 Err(e) => ok(id, tool_error(&e)),
             };
         }
@@ -767,47 +777,11 @@ impl McpServer {
                 Err(e) => ok(id, tool_error(&format!("serialize config: {e}"))),
             },
             "introspect" => {
-                let (_sv, _kind, _top, doc) = build_artifact(seed, &cfg);
-                self.cache_artifact(&doc);
+                let (sv, _kind, _top, doc) = build_artifact(seed, &cfg);
+                self.cache_artifact_with_sv(&doc, || sv);
                 match serde_json::to_string_pretty(&doc) {
                     Ok(text) => ok(id, tool_text(&text)),
                     Err(e) => ok(id, tool_error(&format!("serialize document: {e}"))),
-                }
-            }
-            "generate" => {
-                let (_sv, kind, top, doc) = build_artifact(seed, &cfg);
-                let run_id = self.cache_artifact(&doc);
-                let mut summary = json!({
-                    "run_id": run_id,
-                    "lane": "dut",
-                    "kind": kind,
-                    "top": top,
-                    "resources": {
-                        "sv": introspect::artifact_resource_uri(
-                            &run_id,
-                            introspect::ARTIFACT_PART_SV,
-                        ),
-                        "introspection": introspect::artifact_resource_uri(
-                            &run_id,
-                            introspect::ARTIFACT_PART_INTROSPECTION,
-                        ),
-                    }
-                });
-                if let Some(path) = &doc.artifact.grouped_sv_path {
-                    summary["grouped_sv_path"] = json!(path);
-                }
-                if !doc.artifact.include_files.is_empty() {
-                    let includes: BTreeMap<_, _> = doc
-                        .artifact
-                        .include_files
-                        .iter()
-                        .map(|(name, resource)| (name, &resource.uri))
-                        .collect();
-                    summary["resources"]["include_files"] = json!(includes);
-                }
-                match serde_json::to_string_pretty(&summary) {
-                    Ok(text) => ok(id, tool_text(&text)),
-                    Err(e) => ok(id, tool_error(&format!("serialize summary: {e}"))),
                 }
             }
             "validate" => match self.run_validate(seed, &cfg, &args) {
@@ -828,6 +802,61 @@ impl McpServer {
             },
             other => ok(id, tool_error(&format!("unknown tool: {other}"))),
         }
+    }
+
+    fn run_generate(&mut self, lane: &str, args: &Value) -> Result<String, String> {
+        let level = match args.get("trace") {
+            Some(trace) => {
+                TraceLevel::deserialize(trace).map_err(|e| format!("invalid trace level: {e}"))?
+            }
+            None => TraceLevel::None,
+        };
+        let (summary, trace) =
+            generation_trace::capture(level, || self.generation_summary(lane, args));
+        let mut summary = summary?;
+        if let Some(trace) = trace {
+            summary["trace"] = json!(trace);
+        }
+        serde_json::to_string_pretty(&summary).map_err(|e| format!("serialize summary: {e}"))
+    }
+
+    fn generation_summary(&mut self, lane: &str, args: &Value) -> Result<Value, String> {
+        if lane != introspect::LANE_DUT {
+            let seed = args.get("seed").and_then(Value::as_u64).unwrap_or(0);
+            tracing::info!(seed, lane, "building artifact lane");
+            let (run_id, doc) = self.build_and_cache_lane(lane, seed, args)?;
+            return Ok(lane_generate_summary(lane, &run_id, &doc));
+        }
+
+        let (seed, cfg) = config_from_args(args)?;
+        let (sv, kind, top, doc) = build_artifact(seed, &cfg);
+        let run_id = self.cache_artifact_with_sv(&doc, || sv);
+        let mut summary = json!({
+            "run_id": run_id,
+            "lane": "dut",
+            "kind": kind,
+            "top": top,
+            "resources": {
+                "sv": introspect::artifact_resource_uri(&run_id, introspect::ARTIFACT_PART_SV),
+                "introspection": introspect::artifact_resource_uri(
+                    &run_id,
+                    introspect::ARTIFACT_PART_INTROSPECTION,
+                ),
+            }
+        });
+        if let Some(path) = &doc.artifact.grouped_sv_path {
+            summary["grouped_sv_path"] = json!(path);
+        }
+        if !doc.artifact.include_files.is_empty() {
+            let includes: BTreeMap<_, _> = doc
+                .artifact
+                .include_files
+                .iter()
+                .map(|(name, resource)| (name, &resource.uri))
+                .collect();
+            summary["resources"]["include_files"] = json!(includes);
+        }
+        Ok(summary)
     }
 
     /// The controlled `validate` tool (`AGENT-INTROSPECTION-MCP.5.2`): run the
@@ -1283,22 +1312,26 @@ impl McpServer {
     /// Build the artifact for `(seed, cfg)`, store it in the content-addressed
     /// cache keyed by the document's `run_id`, and return that `run_id`.
     fn cache_artifact(&mut self, doc: &introspect::IntrospectionDocument) -> String {
+        self.cache_artifact_with_sv(doc, || rebuild_sv_for(doc))
+    }
+
+    fn cache_artifact_with_sv(
+        &mut self,
+        doc: &introspect::IntrospectionDocument,
+        sv: impl FnOnce() -> String,
+    ) -> String {
         let run_id = doc.request.run_id.clone();
-        let document = serde_json::to_value(doc).unwrap_or(Value::Null);
-        let (sv, kind, top) = (
-            rebuild_sv_for(doc),
-            doc.artifact.kind.clone(),
-            doc.artifact.top.clone().unwrap_or_default(),
-        );
-        self.cache.entry(run_id.clone()).or_insert(CachedArtifact {
-            kind,
-            top,
-            sv,
-            document,
-            manifest: None, // DUT lane carries no semantic manifest.
-            has_output_assignment_header: !doc.artifact.include_files.is_empty(),
-            analyses: BTreeMap::new(),
-        });
+        self.cache
+            .entry(run_id.clone())
+            .or_insert_with(|| CachedArtifact {
+                kind: doc.artifact.kind.clone(),
+                top: doc.artifact.top.clone().unwrap_or_default(),
+                sv: sv(),
+                document: serde_json::to_value(doc).unwrap_or(Value::Null),
+                manifest: None, // DUT lane carries no semantic manifest.
+                has_output_assignment_header: !doc.artifact.include_files.is_empty(),
+                analyses: BTreeMap::new(),
+            });
         run_id
     }
 
@@ -3876,6 +3909,51 @@ mod tests {
         let m = gen.generate_module();
         let direct = serde_json::to_value(introspect::module_document(42, &cfg, &m)).unwrap();
         assert_eq!(doc, direct);
+    }
+
+    #[test]
+    fn generation_trace_is_bounded_and_scoped_to_one_call() {
+        let mut server = McpServer::new();
+        let mut generate = |args| {
+            let reply = call(&mut server, 1, "generate", args);
+            assert_eq!(reply["result"]["isError"], false, "{reply}");
+            serde_json::from_str::<Value>(&tool_text_of(&reply)).unwrap()
+        };
+        let plain = generate(json!({ "seed": 1 }));
+        let mut previous_bytes = 0;
+        for level in ["low", "medium", "high", "debug"] {
+            let args = json!({ "seed": 1, "trace": level });
+            let mut traced = generate(args.clone());
+            assert_eq!(traced, generate(args));
+            let trace = traced.as_object_mut().unwrap().remove("trace").unwrap();
+            assert_eq!(plain, traced);
+            let text = trace["text"].as_str().unwrap();
+            assert!(
+                text.contains("anvil::gen"),
+                "missing generator events at {level}"
+            );
+            assert!(text.ends_with('\n'));
+            assert!(text.len() <= generation_trace::CAPTURE_LIMIT);
+            let truncated = matches!(level, "high" | "debug");
+            assert_eq!(trace["truncated"], truncated);
+            if level != "debug" {
+                assert!(text.len() > previous_bytes);
+            }
+            previous_bytes = text.len();
+            assert_eq!(text.contains("intern_constant new"), level == "debug");
+        }
+        assert_eq!(plain, generate(json!({ "seed": 1, "trace": "off" })));
+        assert_eq!(plain, generate(json!({ "seed": 1 })));
+
+        let invalid = call(
+            &mut server,
+            2,
+            "generate",
+            json!({ "seed": 37, "trace": true }),
+        );
+        assert_eq!(invalid["result"]["isError"], true);
+        assert!(tool_text_of(&invalid).contains("invalid trace level"));
+        assert_eq!(server.cache.len(), 1);
     }
 
     #[test]

@@ -40,6 +40,11 @@ Nothing here changes the default `anvil` build or the `--artifact dut`
 byte-identical contract. The schema is *descriptive of existing facts*, so a
 conforming emitter is a pure re-projection, not a new generation path.
 
+The MCP `generate` tool also accepts a `trace` level and can return bounded
+generation-event text with its artifact descriptor. The descriptor and
+trace are outside the versioned introspection envelope. See the
+[generation trace contract](../book/src/api-tools.md#generation-trace).
+
 ---
 
 ## 2. Design principle — derived, not re-implemented (zero new computed truth)

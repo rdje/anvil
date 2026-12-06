@@ -3101,6 +3101,10 @@ In `ir::validate::validate_design`:
 
 ## Testing surface
 
+- `src/mcp/mod.rs` checks that generation traces are repeatable, limited
+  to the current call and 256 KiB of text, and distinct at `high` and
+  `debug`. CLI and MCP share `src/generation_trace.rs` for event format
+  and verbosity.
 - `scripts/mcp_surface_census.py` checks the release CLI help against
   live MCP tool schemas and config round-trips. Its self-test removes a
   mapped property and adds an unclassified option in separate controls.

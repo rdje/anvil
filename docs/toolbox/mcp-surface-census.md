@@ -16,6 +16,8 @@ fields. The usual census also checks each classification against the
 live tool and config fields. `--self-test` verifies that an unclassified
 option and an absent mapped property both fail.
 
-The December 6, 2026 run classified 227 entries, including 220 options,
-five actions and two environment settings. It found 158 MCP paths,
-20 local entries and 49 assigned follow-ups.
+The December 6, 2026 run after `MCP-COMPLETENESS.4` classified 227
+entries, including 220 options, five actions and two environment
+settings. It found 159 MCP paths, 21 local entries and 47 assigned
+follow-ups. MCP returns trace text through `generate.trace`; local CLI
+file routing is a client-side choice.

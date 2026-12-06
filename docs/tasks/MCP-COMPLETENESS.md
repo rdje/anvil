@@ -77,14 +77,14 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `pending`
 
 - ID: `MCP-COMPLETENESS.4`
-  Status: `active`
+  Status: `done`
   Goal: `Generation trace over MCP.`
   Acceptance: `An agent diagnosing a generator decision has no way to ask for the trace. Expose it through a tool or resource, after TRUST-HARDENING.1 makes the levels mean something in the shipped build.`
-  Verification: `2026-12-06. .2.2 records --trace and --trace-file as the two CLI trace entries without an MCP route. TRUST-HARDENING.1 already verifies the trace levels in a release build.`
-  Commit: `pending`
+  Verification: `2026-12-06. generate.trace selects the CLI event levels through one request-scoped subscriber. Its text retains complete events up to 256 KiB and reports truncation. Release seed 1 returned 4,154 / 24,430 / 262,143 / 262,019 bytes at low / medium / high / debug, with truncation at high and debug. The four traces contain 32 / 134 / 560 / 595 generator events that match CLI messages. CLI source and full stderr matched the previous release across all levels and off; --trace-file matched stderr. Five traced release requests kept the same descriptors, HDL and introspection or manifest resources across flat and hierarchical DUT, microdesign, and frontend. Reversed requests kept the same traces and two invalid levels were rejected. Loopback HTTP returned the same bounded high trace. The census now records 159 MCP paths, 21 local entries and 47 assigned gaps. --trace-file is a client-local destination. Introspection documents still use schema 1.73.`
+  Commit: `MCP-COMPLETENESS.4 — expose generation traces through MCP`
 
 - ID: `MCP-COMPLETENESS.5`
-  Status: `pending`
+  Status: `active`
   Goal: `Titles, annotations and output schemas on every tool.`
   Acceptance: `0 of 10 tools carry any. Give each a title, readOnlyHint or destructiveHint, and an outputSchema, and add a test that fails when a tool lacks them. Anthropic directory listing requires the title and the hint, and hosts use them for approval prompts, so this helps every client whether or not ANVIL is ever listed.`
   Verification: `pending`
@@ -118,8 +118,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 1.1 | `MCP-COMPLETENESS.2.1` | `done` | The shipped help and live MCP catalog agree with the recorded denominators. |
 | 1.2 | `MCP-COMPLETENESS.2.2` | `done` | All entries are classified and the independent controls fail as expected. |
 | 2 | `MCP-COMPLETENESS.3` | `deferred` | The 47 batch and matrix entries need `.7` long-call handling. |
-| 3 | `MCP-COMPLETENESS.4` | `active` | `TRUST-HARDENING.1` verified the shipped trace levels. |
-| 4 | `MCP-COMPLETENESS.5` | `pending` | Small, and required by a host's published rules. |
+| 3 | `MCP-COMPLETENESS.4` | `done` | The generator returns a bounded trace on demand. |
+| 4 | `MCP-COMPLETENESS.5` | `active` | Advertise tool metadata and verify it against results. |
 | 5 | `MCP-COMPLETENESS.6` | `pending` | Several revisions behind, and hosts move with the specification. |
 | 6 | `MCP-COMPLETENESS.7` | `pending` | Gates and sweeps over MCP need it. |
 | 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
@@ -143,6 +143,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.4` | MCP trace unit test, CLI trace tests, previous and current release binaries, stdio and loopback HTTP calls, live census, pinned lint and book build. | All four trace levels match generator events from CLI. High and debug truncate within 256 KiB on whole-event boundaries. Five requests retain the same artifact resources and repeated traces match. |
 | `2026-12-06` | `MCP-COMPLETENESS.2.2` | Live classification, 13 non-default config round-trips, `--self-test` and output comparisons. | 158 MCP paths, 20 local entries and 49 gaps across 227 entries. Both failure controls respond to the intended change. The surface-only output matches the original census byte for byte. |
 | `2026-12-06` | `MCP-COMPLETENESS.2.1` | Release help, local MCP schema queries, configuration round-trip and malformed help controls. | Three binaries and four help surfaces expose 220 options. The live MCP response has 10 tools and 120 catalog entries. |
 | `2026-11-06` | `MCP-COMPLETENESS.1` | The same live probe before and after; 10 `negative_control.sh probe` runs; `cargo test --lib`; `--test hunt_e2e`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Hostile requests `200` → `403`/`415`. Idle hold 30.0 s → 5.0 s. All 10 controls exit 101. |
@@ -152,6 +153,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.4` | `MCP-COMPLETENESS.4 — expose generation traces through MCP` | Shares CLI formatting and bounds the optional request trace. |
 | `MCP-COMPLETENESS.2.2` | `MCP-COMPLETENESS.2.2 — verify CLI entries against MCP` | Connects each live entry to a schema route, local reason or task. |
 | `MCP-COMPLETENESS.2.1` | `MCP-COMPLETENESS.2.1 — collect the live API surface` | Establishes the CLI and MCP inputs for the completeness check. |
 | `MCP-COMPLETENESS.1` | `MCP-COMPLETENESS.1 — loopback is not private, so the HTTP transport now judges who is asking` | Threat model at `0133`. Deliberately breaks clients omitting `Content-Type`, and non-loopback binds with no token. |

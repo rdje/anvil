@@ -78,6 +78,7 @@ content-addressed `run_id` and resource URIs.
 | `profile` | string | no | none | **DUT lane only**: a curated knob preset (see [`anvil://catalog/presets`](./api-resources-prompts.md)); layered `config → profile → seed` |
 | `n_params` | integer ≥ 0 | no | `5` | **microdesign / frontend**: parameter/localparam count |
 | `n_children` | integer ≥ 0 | no | `2` | **frontend**: child-instance count |
+| `trace` | `"none"` \| `"low"` \| `"medium"` \| `"high"` \| `"debug"` | no | `"none"` | include generator events in the result. `"off"` is an alias for `"none"` |
 
 For signed DUT generation, set `signed_arithmetic_prob` in the full
 `config` from `dump_config`. A value such as `0.65` lets a single cone
@@ -191,12 +192,33 @@ See [Grouped design files](hierarchy.md#grouped-design-files).
     "introspection": "anvil://artifact/345d571d320c98b2/introspection" } }
 ```
 
+#### Generation trace
+
+```json
+{ "name": "generate", "arguments": { "seed": 42, "trace": "medium" } }
+```
+
+A traced result adds `trace.text` and `trace.truncated` to the artifact
+descriptor. `low` includes info events, `medium` adds debug events, and
+`high` adds trace events. `debug` also includes individual generator
+decisions, such as gate selection and interning. The microdesign and
+frontend lanes report a lane-start event. Traces have no timestamps or
+terminal formatting.
+
+`trace.text` holds a prefix of whole events up to 256 KiB of UTF-8 before
+JSON escaping. When `trace.truncated` is `true`, the call produced more
+events than the response can hold. The client can save `trace.text` as a
+file. The CLI's `--trace-file` writes the full trace to a local destination.
+Tracing is scoped to the call and leaves the artifact, its `run_id`, and
+its resource URIs identical.
+
 ### `introspect`
 
 Return the versioned **introspection document** for `(seed, lane, knobs)` — the
 config echo plus metrics (DUT), or the lane-manifest resource pointer
-(microdesign / frontend). Same parameters as [`generate`](#generate). Every
-field is `SCHEMA-DERIVED`. Full envelope: [Introspection & Analysis
+(microdesign / frontend). Accepts the generation seed and lane arguments.
+Use [`generate`](#generate) for a trace. Every field is `SCHEMA-DERIVED`.
+Full envelope: [Introspection & Analysis
 Schemas](api-introspection.md).
 
 ```json

@@ -222,6 +222,7 @@ def classifications(cli: dict, mcp: dict) -> dict:
         "--metrics": ("introspect",),
         "--profile": ("generate.profile",),
         "--seed": ("generate.seed",),
+        "--trace": ("generate.trace",),
         "--full-factorization": ("generate.config.identity_mode", "generate.config.factorization_level"),
         "--no-full-factorization": ("generate.config.identity_mode", "generate.config.factorization_level"),
     }
@@ -231,8 +232,8 @@ def classifications(cli: dict, mcp: dict) -> dict:
     add("anvil", ["--out"], "local", reason="CLI filesystem export; MCP publishes artifact resources")
     add("anvil", ["--count"], "gap", owner="MCP-COMPLETENESS.3",
         reason="A single MCP generation call produces one artifact rather than a generator batch")
-    add("anvil", ["--trace", "--trace-file"], "gap", owner="MCP-COMPLETENESS.4",
-        reason="Generation trace is currently a CLI output")
+    add("anvil", ["--trace-file"], "local",
+        reason="CLI filesystem export; MCP clients can save the returned trace text")
 
     hunt_fields = {
         "--budget": "max_oracle_calls", "--config": "config", "--diff-sim": "diff_sim",

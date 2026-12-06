@@ -48,6 +48,7 @@ pub mod emit;
 /// rejected.
 pub mod frontend;
 pub mod gen;
+pub mod generation_trace;
 /// Turnkey downstream bug-hunt loop (`BUG-HUNT-ORCHESTRATION`, decision
 /// `0018`). A **thin orchestrator** — `hunt::run(&HuntRequest) -> HuntReport`
 /// — composing `downstream::validate` / `minimize` into one deterministic
@@ -116,32 +117,7 @@ pub use gen::{Generator, GeneratorCheckpoint};
 pub use ir::{Design, Module};
 
 // ---------------------------------------------------------------
-// Trace verbosity toggle for `--trace debug` (highest verbosity).
-// ---------------------------------------------------------------
-//
-// `tracing`'s level enum tops out at `TRACE`, so `high` and `debug`
-// both route to that level at the subscriber. To give `debug` strictly
-// more coverage than `high`, extra verbose events guard themselves
-// with this atomic flag — set to `true` only when the CLI level is
-// `debug`.
-//
-// Use the `trace_verbose!` macro rather than loading the flag
-// directly.
-use std::sync::atomic::{AtomicBool, Ordering};
-
-static TRACE_DEBUG: AtomicBool = AtomicBool::new(false);
-
-/// Enable (`true`) or disable (`false`) the `--trace debug`
-/// super-verbose events. Called by the binary from `init_tracing`.
-pub fn set_trace_debug(enabled: bool) {
-    TRACE_DEBUG.store(enabled, Ordering::Relaxed);
-}
-
-/// True iff the current process was started with `--trace debug`.
-#[inline]
-pub fn trace_debug_enabled() -> bool {
-    TRACE_DEBUG.load(Ordering::Relaxed)
-}
+pub use generation_trace::{set_trace_debug, trace_debug_enabled};
 
 /// `tracing::trace!` guarded by the `--trace debug` flag. Used for
 /// super-verbose per-branch / per-intern events that would flood
