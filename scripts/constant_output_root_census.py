@@ -278,7 +278,7 @@ def attribute_writers(seeds: range) -> dict:
 
 
 MODULE_RS = "src/gen/module.rs"
-CALL_SITE = "        let replacement = cone::pick_terminal_dep_bearing(g, m, pool, *width, None);"
+CALL_SITE = "        let mut replacement = cone::pick_terminal_dep_bearing(g, m, pool, *width, None);"
 CALL_PROBE_TAG = "POOL_STALE_PROBE"
 
 
@@ -289,7 +289,7 @@ REPAIR_INVOCATION = "    let repaired_constant_drives = repair_constant_output_r
 
 
 def _call_rate_probe() -> str:
-    """The replacement text for the repair's call-site tag — shared by both modes."""
+    """Tag the initial pick before any fallback reassigns it."""
     return (
         CALL_SITE.strip()
         + r'\n        eprintln!("'
@@ -310,7 +310,7 @@ def _call_rate_expr() -> str:
 
 
 def call_rate(seeds: range) -> dict:
-    """How many of the repair's calls are handed a node that is now a `Node::Constant`.
+    """How many of the repair's initial picks are a `Node::Constant`.
 
     The artifact-level census above measures the **consequence**; this measures the
     **exposure**, which is the per-call rate the leaf's acceptance asks for and which no
@@ -952,7 +952,9 @@ def self_test() -> int:
     module_rs = (ROOT / "src" / "gen" / "module.rs").read_text(encoding="utf-8")
     row("S8 repair_constant_output_roots is still called by finalize",
         "repair_constant_output_roots(g, m, pool)" in module_rs)
-    row("S8b the call-rate probe has a verbatim target", CALL_SITE in module_rs)
+    calls = module_rs.count(CALL_SITE.strip())
+    row("S8b the call-rate probe has exactly one initial picker target",
+        calls == 1, f"{calls} matching lines")
 
     # S17 — the floor's own mutation target is verbatim and unique, so the two-subject
     # attribution cannot half-apply and report a number from a tree that still has half
@@ -1085,8 +1087,8 @@ def main() -> int:
                 render(key, value)
         if "call_rate" in out:
             c = out["call_rate"]
-            print(f"call rate: {c['stale']} of {c['calls']} repair call(s) were handed a "
-                  f"node that is now a Node::Constant, across {c['modules_calling']} of "
+            print(f"call rate: {c['stale']} of {c['calls']} initial repair picks were "
+                  f"Node::Constant, across {c['modules_calling']} of "
                   f"{c['modules']} module(s) where the repair fired at all")
         if "guarantee_exposure" in out:
             e = out["guarantee_exposure"]

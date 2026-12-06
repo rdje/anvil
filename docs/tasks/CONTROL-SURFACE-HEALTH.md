@@ -114,9 +114,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.5c — compare synthesized cell histograms`
 
 - ID: `CONTROL-SURFACE-HEALTH.5d`
-  Status: `pending`
+  Status: `done`
   Goal: `Restore the constant-root measurement at the current initial picker call.`
   Acceptance: `constant_output_root_census.py S8b fails because its verbatim let binding predates the fallback reassignment in 1f9c5877. Confirm the condition describes the initial pick and not the final replacement. Prove the insertion lands exactly once and exercise the named measurement with its floor.`
+  Verification: `2026-12-06. The old call-rate invocation exited 2 with substitution exit 9 in a copy of the committed sources. The initial picker binding is mutable so later fallbacks can replace it. The direct and combined probe insertions each matched their intended tags exactly once in the copy, with the initial tag ahead of the first fallback. All 18 selected checks passed. The renamed text describes initial picks and the JSON fields remain compatible. The isolated release measurement on seeds 2–3 read both calls, 0 literal picks and 0 constant-driven ports among 6 outputs. The fixture restored its original generator source byte-for-byte, rebuilt from that source and was removed. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.5d — restore the initial root pick census`
 
 - ID: `CONTROL-SURFACE-HEALTH.5e`
   Status: `pending`
@@ -253,8 +255,9 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.5a` | `done` | The 114-command baseline ran and every remaining finding has a repair leaf. |
 | — | `CONTROL-SURFACE-HEALTH.5b` | `done` | The hierarchy checks and paired standalone clock control passed all 24 rows. |
 | — | `CONTROL-SURFACE-HEALTH.5c` | `done` | Final Yosys cell and port statistics agreed on all 12 pairs. |
-| 5 | `CONTROL-SURFACE-HEALTH.5d` | `pending` | Restore the constant-root measurement at the current initial picker call. |
-| 6 | `CONTROL-SURFACE-HEALTH.5e`–`.5l` | `pending` | Repair the remaining independently measured findings. |
+| — | `CONTROL-SURFACE-HEALTH.5d` | `done` | The isolated measurement observed both calls at the initial pick. |
+| 5 | `CONTROL-SURFACE-HEALTH.5e` | `pending` | Classify actual finalization calls and keep unclassified calls visible. |
+| 6 | `CONTROL-SURFACE-HEALTH.5f`–`.5l` | `pending` | Repair the remaining independently measured findings. |
 | 7 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
 
 ## Decisions
@@ -300,6 +303,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.5d` | Selected self-test, legacy invocation floor, both insertions, isolated two-seed release measurement, source comparison and pinned mdBook. | 18/18. The failed old insertion is detected, both current calls are counted and the private source is restored. |
 | `2026-12-06` | `.5c` | Helper controls, paired actual seed-4 reports and modified copy, the selected 12-seed corpus and pinned mdBook. | 5/5 controls and all six corpus legs passed. A change to cell types with the same total was detected. |
 | `2026-12-06` | `.5b` | Two 40-seed profile comparisons, selected sweep, paired CLI generation and manifest metrics, Icarus, pinned mdBook. | 24/24. Seed 42 reported 2 domains and 1 chain when enabled, 0 and 0 when disabled. |
 | `2026-12-06` | `.5a` | Complete serial control baseline, live CI control rerun, private linked-worktree census, historical seal records and pinned mdBook. | 114 commands in 1,201.2 s, zero dirty. Two runner-only findings cleared. Eight RED, two BROKEN and one reporting disagreement are now assigned. |
@@ -321,6 +325,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.5d` | `CONTROL-SURFACE-HEALTH.5d — restore the initial root pick census` | Restores the probe at the initial call and keeps later candidates outside this measurement. |
 | `.5c` | `CONTROL-SURFACE-HEALTH.5c — compare synthesized cell histograms` | Compare complete structured statistics and preserve detection of equal-total cell-type changes. |
 | `.5b` | `CONTROL-SURFACE-HEALTH.5b — verify standalone clock promotion` | Pair the real promotion conditions with the disabled control and keep the hierarchy motif check. |
 | `.5a` | `CONTROL-SURFACE-HEALTH.5a — record the quiescent control baseline` | Records measured verdicts and separates fixture limitations from repair work. |

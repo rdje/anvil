@@ -452,6 +452,11 @@ the inputs do. A flop is reasoned about by induction. Assume each one holds its 
 value, evaluate its next-state logic under all those assumptions, drop any bit it does not
 preserve, and repeat until nothing changes. What is left holds on every cycle after reset.
 
+The constant-output census can measure the repair's initial pick. Its
+`--call-rate` probe records whether that candidate is a literal constant
+node. The generator then applies its value and activity checks before
+choosing the final replacement.
+
 This only ever replaces roots. Logic inside a design that folds to a constant stays, because
 that is exactly what exercises a tool's optimizer, and the
 [Verilator shift bug](synthesizability.md#a-real-mismatch-worked-through) was found in logic

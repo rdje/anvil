@@ -138,8 +138,8 @@ wrong artifact (0.39 % of ports), because almost nothing reads it. Ruled at
   health, never compliance — check `git status` after a run.
 - **The corpus is one leaf module per seed at default knobs.** Hierarchical designs run the
   same `finalize_generated_module`, so the exposure is present there too and **unmeasured**.
-- **`2 of 28` is a rate over calls that FIRED**, not over modules — the repair fires in only
-  27 of 200 — so per-call and per-module describe different populations, neither convertible.
+- `--call-rate` counts literal initial picks before any fallback. The historical 2 of 28
+  came from repair calls across 27 of 200 modules.
 - **It measures one consequence.** A stale entry handed to a *different* caller would
   produce a different artifact defect this census would not see; the exposure table above
   bounds that, and is a reading of the source rather than a measurement.
