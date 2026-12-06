@@ -887,6 +887,9 @@ The stale-shard check reads the fixture from disk and requires no Git staging.
 The task-index control also uses an isolated fixture for member and rollover
 edits. Its front-door checks read the same generated index inventory as the
 live documentation check.
+It also verifies that each rollover's successor names its predecessor.
+That check catches a missed link even if two independent index extractors
+both skip the same field.
 
 The pass-order control checks the reported reason alongside the exit status.
 A disagreement between the generator lanes and a missing definition both

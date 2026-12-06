@@ -65,11 +65,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `pending`
 
 - ID: `CONTROL-SURFACE-HEALTH.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Repair control_task_index.py row M1 — a rollover link that resolves in one direction and not the other.`
   Acceptance: `M1 expects (True, True, 90) and observes (False, True, 90): "every rollover link resolves in BOTH directions (5 chain links, 6 members in a chain), and every other member reports none". The FORWARD direction fails while the reverse holds, and the member count is unchanged, so this is a broken link and not a miscount. docs/tasks/TEMPLATE.md fixes the contract — a sealed tree carries Sealed: and Successor:, the successor carries Continues:, and ENUMERATION-PARITY holds both against docs/TASK_TREE_INDEX.md's Continuation column — so the repair must say WHICH link is one-directional and whether the defect is in the tree files or in the row's expectation. Note the ordering hazard: ENUMERATION-PARITY is green today, so whatever M1 sees is something the parity pair does NOT assert, and finding that gap is the leaf's real output.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Replayed the M1 code from 9c684b2 and 740d3186 over the continuation cells derived from each revision's task metadata and checked against its index blob. The former reproduced (True, True, 90) expected and (False, True, 90) observed; the registration revision reproduced the same mismatch with 91. The old Python and shell extractors both omitted LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5's link-form Continues field, while its predecessor named its successor. 3b43dcf8 (REVERIFY-EXECUTABILITY.6c2) fixed both readers. The earlier 97bb4702 change fixed a distinct M1 parsing error for members with two links. The current control passed M1 with five reciprocal links involving seven members and 111 unlinked members, and the live enumeration gate passed. No second implementation repair is needed.`
+  Commit: `CONTROL-SURFACE-HEALTH.2 — verify the historical rollover repair`
 
 - ID: `CONTROL-SURFACE-HEALTH.3`
   Status: `done`
@@ -130,7 +130,7 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.6a` | `done` | All ten book-link controls run on copies in a fresh checkout. |
 | — | `CONTROL-SURFACE-HEALTH.6b` | `done` | All 30 controls pass and leave the live generated view and Git index intact. |
 | — | `CONTROL-SURFACE-HEALTH.6c` | `done` | All 26 task-index controls pass without rewriting the checkout's views. |
-| 3 | `CONTROL-SURFACE-HEALTH.2` | `pending` | A single, well-localized row with a one-directional link and an unchanged member count. Ordered before `.1` because it is one row with one expected value, where `.1` is two rows failing for two different reasons. |
+| — | `CONTROL-SURFACE-HEALTH.2` | `done` | The historical mismatch reproduces and the landed extraction repair passes both directions today. |
 | 4 | `CONTROL-SURFACE-HEALTH.1` | `pending` | Last of the four repairs: row G's carrier returned `exit 9`, so the *experiment did not run* and the diagnosis has to start by re-establishing a premise that has moved. |
 | 5 | `CONTROL-SURFACE-HEALTH.5` | `pending` | Deliberately last — see its Acceptance. A schedule pinned to a red baseline is worse than none. |
 
@@ -176,6 +176,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.2` | Replayed the historical parser and M1 against two Git snapshots. Checked the repairing diff, current M1 and enumeration parity. | The missing backlink reproduced at both snapshots. The repaired current view resolves all five links both ways. |
 | `2026-12-06` | `.6c` | Isolated legacy baseline, selected sweep, Git and generated-view comparison, and pinned mdBook. | 26/26, including the four front-door cases recovered by the production inventory. Git index and 70 live views held their bytes and mtimes. |
 | `2026-12-06` | `.6b` | Direct and selected-sweep control, Git index and view comparison, generator check and pinned mdBook. | 30/30. Extra, missing and stale files fire in the fixture. The Git index and 30 live views held their bytes and mtimes. |
 | `2026-12-06` | `.6a` | Fresh fixture A/B, live selected sweep, diagnostic negative control, Bash syntax and pinned mdBook. | 4/10 to 10/10. The FAQ and Git index bytes and mtimes held. An unrelated checker failure returned BROKEN and removed its fixture. |
@@ -187,6 +188,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.2` | `CONTROL-SURFACE-HEALTH.2 — verify the historical rollover repair` | Closes the earlier defect from the existing code repair and a reproduced historical baseline. |
 | `.6c` | `CONTROL-SURFACE-HEALTH.6c — isolate task index checks` | Moves member parity to a copied index and restores the front-door controls' generated-view inputs. |
 | `.6b` | `CONTROL-SURFACE-HEALTH.6b — isolate development index checks` | Exercises ordinary parity and stale-view diagnostics without adding generated files to Git. |
 | `.6a` | `CONTROL-SURFACE-HEALTH.6a — isolate the book link control` | Runs the unchanged link checker on copied chapters and validates the expected failure diagnostics. |
