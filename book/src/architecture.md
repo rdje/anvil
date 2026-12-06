@@ -875,6 +875,13 @@ traceback on stderr with the same exit code is `BROKEN`. A timed-out process
 is `UNKNOWN` with exit `124`, and its transcript keeps output produced before
 the deadline.
 
+Use `python3 scripts/sweep_controls.py --list` to see which commands a full
+sweep will run. Run a full sweep with the checkout idle. This makes its
+before-and-after worktree checks interpretable. A probe that needs an
+explicit subject can return `NO-RUN` when the sweep invokes it without
+arguments. That verdict records a skipped experiment. The named probe's
+help lists the inputs needed to run it.
+
 Run `bash scripts/control_book_link_targets.sh` to check the book's link rules.
 It copies the tracked chapters into a temporary directory under `.cache/scratch/`,
 applies the test links to the copy and checks the clean copy before and after

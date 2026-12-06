@@ -86,11 +86,78 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.4 — distinguish failed checks from crashes`
 
 - ID: `CONTROL-SURFACE-HEALTH.5`
-  Status: `pending`
+  Status: `active`
   Goal: `Decide whether anything re-runs the control sweep, with the by-product route considered before any mechanism.`
+  Children: `.5a` (baseline), `.5b`–`.5l` (findings), `.5m` (follow-up baseline and recurrence)
   Acceptance: `Deliberately LAST: deciding what re-runs a sweep while four of its members are RED would pin a schedule to a broken baseline. The sweep's own docstring already declines doctrine registration on measurement (nondeterministic timing, 30-80 s members, DOCTRINE_ENFORCEMENT.md §4(3)), so a mechanism here must be something other than a registered check — a COMMIT.md step like ci_verdict.sh and pin_freshness.sh, a periodic obligation, or recorded acceptance. Recorded acceptance is a legitimate outcome. Must state the measured cost of the class it would prevent: how long these four had been RED, which is derivable from git and is not asserted here.`
   Verification: `2026-12-06 preflight. The sweep lists 114 members. Four direct invocations create or write a separate Git fixture repository and are tracked in .7. The full baseline awaits those repairs. Measured from the commits introducing the specific causes to their repairs: debt G's removed literal 109 days 3 h (edaf62ac to 21ac320c), debt M's duplicate-key premise 108 days 21 h (f9d9122d to 21ac320c), the ignored link-form backlink 2 days 1 h (421d101 to 3b43dcf8), USER_GUIDE.md entering the collection probe about 9 days (f9d9122d to 22097218), and the argumentless replication probe 101 days 19 h (512d0b41 to 507a7394). These are source-state intervals, not a daily replay of every control.`
   Commit: `pending`
+
+- ID: `CONTROL-SURFACE-HEALTH.5a`
+  Status: `done`
+  Goal: `Measure the current quiescent sweep and assign every confirmed finding.`
+  Verification: `2026-12-06. Ran all 114 commands at 96dca446 with conservative workers and a read-only Git guard, 31 controls, 23 probes and 60 self-tests. 1201.2 s, 9 RED, 3 BROKEN, 2 NO-RUN, 1 DISAGREEING and 0 dirty. The guard refused GitHub CLI remote discovery and the restore census linked worktree. The CI control passed all 18 rows after restoring its read-only lookup, and the restore census passed all rows with a private worktree of this repository. Of the original 114, that leaves 8 RED, 2 BROKEN and 1 DISAGREEING to repair. reverify_downstream_dump.py and reverify_run.py intentionally decline a bare invocation when no subject is named. Their explicit self-tests passed 6 and 14 rows respectively. The shard and wrapper repairs were green in the complete run. The ordinary checkout was clean afterward. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.5a — record the quiescent control baseline`
+
+- ID: `CONTROL-SURFACE-HEALTH.5b`
+  Status: `pending`
+  Goal: `Restore demonstrated second-clock coverage in the motif profile or identify the generator contract that lost it.`
+  Acceptance: `The generator profile smoke test S13 at 96dca446 found dataflow in 39/40 designs and no module with two reported clock domains. Reproduce the emitted circuits and their metrics through ordinary generation, compare the effective profile and the supported promotion conditions, and repair the actual cause. Keep a check that distinguishes a usable second-clock example from a feature that never fires.`
+
+- ID: `CONTROL-SURFACE-HEALTH.5c`
+  Status: `pending`
+  Goal: `Compare the claimed synthesis cell population without binding it to private wire widths.`
+  Acceptance: `reverify_0105.sh leg 4 reports a cell-count change on seed 4 at 96dca446. Both explicit stat tables show 2,480 cells with the same per-type counts and port bits. Only internal wire bits differ, 5,408 versus 5,407. Compare the intended synthesis evidence, require a nonempty report and show that a real histogram difference still fails. Repeat the ordinary nested-generate corpus check.`
+
+- ID: `CONTROL-SURFACE-HEALTH.5d`
+  Status: `pending`
+  Goal: `Restore the constant-root measurement at the current initial picker call.`
+  Acceptance: `constant_output_root_census.py S8b fails because its verbatim let binding predates the fallback reassignment in 1f9c5877. Confirm the condition describes the initial pick and not the final replacement. Prove the insertion lands exactly once and exercise the named measurement with its floor.`
+
+- ID: `CONTROL-SURFACE-HEALTH.5e`
+  Status: `pending`
+  Goal: `Bring the node-order attribution inventory up to date with module finalization.`
+  Acceptance: `ir_node_order_attribution.py S6 reports cfg, check_module_ir and fold_equal_literal_muxes as unclassified. Reconcile calls with the actual candidate contract, distinguish non-mutating constructs from graph rewrites, and preserve the unknown-call floor.`
+
+- ID: `CONTROL-SURFACE-HEALTH.5f`
+  Status: `pending`
+  Goal: `Derive the authority control's index-depth mismatch from a current record.`
+  Acceptance: `control_authority_declarations.sh B exits 9 at mutation setup because the selector pins index_entries to 29. Change the intended current record once and require the index-depth diagnostic. Do not mask an exhausted selector as a passing case.`
+
+- ID: `CONTROL-SURFACE-HEALTH.5g`
+  Status: `pending`
+  Goal: `Give the format control its own backup inventory.`
+  Acceptance: `The live workflow's negative-control directory contains only .lock, which negative_control.sh creates to coordinate backups. control_tree_formatted.sh counts it as a leftover backup. Exercise the private control's cleanup and distinguish a genuine leftover backup from a lock file. Preserve the live lock and unrelated backups.`
+
+- ID: `CONTROL-SURFACE-HEALTH.5h`
+  Status: `pending`
+  Goal: `Measure the generated Knowledge Map's reach from the materialized documentation inventory.`
+  Acceptance: `km_navigation_depth_probe.py S0 and F7 see zero reachable shards because the generated map declares 340 but git ls-files supplies no generated views. Verify that working-tree generated views are measured as intended and that a real declared/reachable mismatch still fails.`
+
+- ID: `CONTROL-SURFACE-HEALTH.5i`
+  Status: `pending`
+  Goal: `Allow the mandatory-index check to follow documented generated front doors.`
+  Acceptance: `mandatory_index_bound_probe.py refuses the generated Knowledge Map as untracked. Use the existing documentation inventory for front-door discovery, keep canonical authored members authoritative, and prove a missing declared front door still fails.`
+
+- ID: `CONTROL-SURFACE-HEALTH.5j`
+  Status: `pending`
+  Goal: `Keep the exact-token proof valid after adding width_parameter_type.`
+  Acceptance: `The live token census has both width_parameterization_prob and width_parameter_type since c12bc27a. The deleted short spelling is still absent. Establish which historical claim is pinned and what the live predicate must assert, preserving the anti-vacuity substring control.`
+
+- ID: `CONTROL-SURFACE-HEALTH.5k`
+  Status: `pending`
+  Goal: `Preserve detection of writes after sealing without making a real history notice fail the detector's own control.`
+  Acceptance: `The actual history reports a91c9733c after the seal of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3 and 21cc6c48c after the seal of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION. The first is an additive claim correction and the second supersedes the obsolete evidence debt during artifact cleanup. Record those bounded dispositions without rewriting the task files or history. Keep real post-seal writes visible and show a positive and a clean case for U9.`
+
+- ID: `CONTROL-SURFACE-HEALTH.5l`
+  Status: `pending`
+  Goal: `Read the pass-order control's zero-failure summary without treating it as a failing row.`
+  Acceptance: `control_pass_order_claims.sh exits 0 and prints 10 row(s) PASS, 0 FAIL. The sweep's fallback counts FAIL once because this summary shape is absent. Prove exact zero and nonzero cases and rerun the real member.`
+
+- ID: `CONTROL-SURFACE-HEALTH.5m`
+  Status: `pending`
+  Goal: `Run the repaired quiescent baseline and decide when the sweep is warranted.`
+  Acceptance: `Re-run after .5b–.5l. Permit read-only remote discovery and restrict intentional linked-worktree operations to the restore census fixture. Record measured elapsed time, every verdict class and explicit opt-in NO-RUN outcomes. Apply the recurrence acceptance on .5 and keep focused checks as the ordinary per-change workflow.`
 
 - ID: `CONTROL-SURFACE-HEALTH.6`
   Status: `done`
@@ -179,7 +246,10 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.7c` | `done` | All 14 workflow controls pass using the fixture inventory. |
 | — | `CONTROL-SURFACE-HEALTH.7d` | `done` | All 22 commit-wrapper controls pass using private commands. |
 | — | `CONTROL-SURFACE-HEALTH.8` | `done` | All 19 shard cases passed without changing the live views or index. |
-| 5 | `CONTROL-SURFACE-HEALTH.5` | `pending` | Check the current sweep commands, run the quiescent baseline and decide recurrence. |
+| — | `CONTROL-SURFACE-HEALTH.5a` | `done` | The 114-command baseline ran and every remaining finding has a repair leaf. |
+| 5 | `CONTROL-SURFACE-HEALTH.5b` | `pending` | Verify whether the motif profile's intended second-clock coverage survives. |
+| 6 | `CONTROL-SURFACE-HEALTH.5c`–`.5l` | `pending` | Repair the remaining independently measured findings. |
+| 7 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
 
 ## Decisions
 
@@ -217,13 +287,14 @@ negative control in this repository is able to discriminate the thing it was wri
 
 ## Blockers
 
-- None in the four direct fixtures repaired in `.7`. Check the current member
-  commands before launching the full sweep in `.5`.
+- `.5m` follows the repairs in `.5b`–`.5l`. The two runner restrictions
+  from `.5a` were resolved on focused reruns.
 
 ## Verification Log
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.5a` | Complete serial control baseline, live CI control rerun, private linked-worktree census, historical seal records and pinned mdBook. | 114 commands in 1,201.2 s, zero dirty. Two runner-only findings cleared. Eight RED, two BROKEN and one reporting disagreement are now assigned. |
 | `2026-12-06` | `.8` | Direct run, selected sweep with read-only Git guard, index and view comparison, and pinned mdBook. | 19/19. The Git index and 70 live task-index views held their bytes and mtimes. |
 | `2026-12-06` | `.7d` | Bash syntax, direct and selected sweep, copied-wrapper mutation, live Git index and HEAD comparison, and pinned mdBook. | 22/22. Premature cleanup fails its three rejection rows. Git index and HEAD unchanged by the probe. |
 | `2026-12-06` | `.7c` | Selected sweep, paired tracked-file check, live workflow gate, index comparison and pinned mdBook. | 14/14 plus five live workflow and action files. Git index unchanged. |
@@ -242,6 +313,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.5a` | `CONTROL-SURFACE-HEALTH.5a — record the quiescent control baseline` | Records measured verdicts and separates fixture limitations from repair work. |
 | `.8` | `CONTROL-SURFACE-HEALTH.8 — isolate task-index shard checks` | Exercise both checkers on private generated views without staging. |
 | `.7d` | `CONTROL-SURFACE-HEALTH.7d — isolate commit wrapper fixtures` | Checks message bytes, verdict and Cargo dispatch with private commands. |
 | `.7c` | `CONTROL-SURFACE-HEALTH.7c — isolate workflow parser fixtures` | Uses the fixture file inventory with and without Ruby. |
