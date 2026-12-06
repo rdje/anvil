@@ -110,7 +110,8 @@ PROFILES: dict[str, tuple[str | None, dict]] = {
     # Procedural motifs, including the standalone memory and FSM templates.
     "motif-max": (None, {
         # A shallow wrapper puts a general cone around the memory and FSM
-        # leaf templates. Narrow leaf outputs give clock promotion usable targets.
+        # leaf templates. Clock promotion needs a directly flop-driven output
+        # on the top or a standalone module, so S13b checks that separately.
         **SHALLOW_TWO_CHILDREN,
         "max_width": 4, "flop_prob": 0.6,
         "memory_prob": 0.5, "fsm_prob": 0.5, "fsm_mealy_prob": 0.5,
@@ -1063,7 +1064,6 @@ def self_test(binary: pathlib.Path) -> int:
             "num_case_mux_blocks": 1,
             "num_casez_mux_blocks": 1,
             "num_comb_muxes_encoded": 1,
-            "num_clock_domains": 2,
         }
         present = set()
         with_dataflow = 0
@@ -1080,6 +1080,28 @@ def self_test(binary: pathlib.Path) -> int:
             f"designs with dataflow: {with_dataflow}/{len(seeds)}; missing structures: {missing}")
     except SweepError as e:
         row("S13 motif-max emits its motifs and usually has more than five gates", False, str(e))
+
+    # A wrapper binds its children's clock ports before promotion. Exercise a
+    # standalone scalar output to give promotion a valid target.
+    try:
+        cfg = dict(base, min_hierarchy_depth=0, max_hierarchy_depth=0,
+                   min_width=1, max_width=1, flop_prob=1.0)
+        work = ROOT / ".cache/scratch/hunt/selftest/scalar-clock"
+        counts = {}
+        for label, probability in (("enabled", 1.0), ("disabled", 0.0)):
+            (modules, _), = generated_seed_metrics(
+                binary, dict(cfg, multi_clock_prob=probability), range(42, 43), work / label
+            )
+            if len(modules) != 1:
+                raise SweepError(f"{label} clock control generated {len(modules)} modules")
+            metrics = modules[0]
+            counts[label] = (metrics["num_clock_domains"], metrics["num_cdc_2_flop_synchronizers"])
+        row("S13b standalone scalar clock promotion emits the second domain and synchronizer",
+            counts == {"enabled": (2, 1), "disabled": (0, 0)},
+            f"(explicit domains, two-flop chains): {counts}")
+    except SweepError as e:
+        row("S13b standalone scalar clock promotion emits the second domain and synchronizer",
+            False, str(e))
 
     try:
         cfg = derive_all(binary, ["types-max"])["types-max"]

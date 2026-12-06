@@ -100,9 +100,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.5a — record the quiescent control baseline`
 
 - ID: `CONTROL-SURFACE-HEALTH.5b`
-  Status: `pending`
+  Status: `done`
   Goal: `Restore demonstrated second-clock coverage in the motif profile or identify the generator contract that lost it.`
   Acceptance: `The generator profile smoke test S13 at 96dca446 found dataflow in 39/40 designs and no module with two reported clock domains. Reproduce the emitted circuits and their metrics through ordinary generation, compare the effective profile and the supported promotion conditions, and repair the actual cause. Keep a check that distinguishes a usable second-clock example from a feature that never fires.`
+  Verification: `2026-12-06. Reproduced 0 promotions over 40 ordinary motif-max generations, with dataflow in 39. Forcing parent-side flops still gave 0 promotions over the same 40 seeds. The generator skips instantiated children once their clock ports are bound and requires a one-bit flop-driven output with an existing clock and reset for the eligible top or standalone module. Keep the hierarchical structure checks on the existing profile. The paired standalone control checks seed 42 against 2 explicit domains and 1 two-flop chain with promotion enabled, and 0 and 0 with it disabled. All 24 selected checks passed. The documented CLI command emitted two always_ff blocks using separate clocks, and Icarus accepted the generated design. Pinned mdBook built and tested. No generator or profile configuration changed.`
+  Commit: `CONTROL-SURFACE-HEALTH.5b — verify standalone clock promotion`
 
 - ID: `CONTROL-SURFACE-HEALTH.5c`
   Status: `pending`
@@ -247,8 +249,9 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.7d` | `done` | All 22 commit-wrapper controls pass using private commands. |
 | — | `CONTROL-SURFACE-HEALTH.8` | `done` | All 19 shard cases passed without changing the live views or index. |
 | — | `CONTROL-SURFACE-HEALTH.5a` | `done` | The 114-command baseline ran and every remaining finding has a repair leaf. |
-| 5 | `CONTROL-SURFACE-HEALTH.5b` | `pending` | Verify whether the motif profile's intended second-clock coverage survives. |
-| 6 | `CONTROL-SURFACE-HEALTH.5c`–`.5l` | `pending` | Repair the remaining independently measured findings. |
+| — | `CONTROL-SURFACE-HEALTH.5b` | `done` | The hierarchy checks and paired standalone clock control passed all 24 rows. |
+| 5 | `CONTROL-SURFACE-HEALTH.5c` | `pending` | Measure the synthesized cell histogram independently of wire-width statistics. |
+| 6 | `CONTROL-SURFACE-HEALTH.5d`–`.5l` | `pending` | Repair the remaining independently measured findings. |
 | 7 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
 
 ## Decisions
@@ -294,6 +297,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.5b` | Two 40-seed profile comparisons, selected sweep, paired CLI generation and manifest metrics, Icarus, pinned mdBook. | 24/24. Seed 42 reported 2 domains and 1 chain when enabled, 0 and 0 when disabled. |
 | `2026-12-06` | `.5a` | Complete serial control baseline, live CI control rerun, private linked-worktree census, historical seal records and pinned mdBook. | 114 commands in 1,201.2 s, zero dirty. Two runner-only findings cleared. Eight RED, two BROKEN and one reporting disagreement are now assigned. |
 | `2026-12-06` | `.8` | Direct run, selected sweep with read-only Git guard, index and view comparison, and pinned mdBook. | 19/19. The Git index and 70 live task-index views held their bytes and mtimes. |
 | `2026-12-06` | `.7d` | Bash syntax, direct and selected sweep, copied-wrapper mutation, live Git index and HEAD comparison, and pinned mdBook. | 22/22. Premature cleanup fails its three rejection rows. Git index and HEAD unchanged by the probe. |
@@ -313,6 +317,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.5b` | `CONTROL-SURFACE-HEALTH.5b — verify standalone clock promotion` | Pair the real promotion conditions with the disabled control and keep the hierarchy motif check. |
 | `.5a` | `CONTROL-SURFACE-HEALTH.5a — record the quiescent control baseline` | Records measured verdicts and separates fixture limitations from repair work. |
 | `.8` | `CONTROL-SURFACE-HEALTH.8 — isolate task-index shard checks` | Exercise both checkers on private generated views without staging. |
 | `.7d` | `CONTROL-SURFACE-HEALTH.7d — isolate commit wrapper fixtures` | Checks message bytes, verdict and Cargo dispatch with private commands. |

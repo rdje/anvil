@@ -565,6 +565,19 @@ Promotion uses an existing primary clock and reset pair, so a clock-only
 resetless module stays single-domain. A mixed module with a declared reset
 can promote and give its synchronizer the destination domain's reset.
 
+This standalone example gives promotion a one-bit flop-driven output.
+
+<!-- book-test: skip — runs the local CLI and writes an RTL sample -->
+```bash
+anvil --seed 42 --min-width 1 --max-width 1 --flop-prob 1 \
+  --multi-clock-prob 1 --out .cache/scratch/multi-clock-example
+```
+
+In `manifest.json`, the module reports `num_clock_domains: 2` and
+`num_cdc_2_flop_synchronizers: 1`. Repeating with `--multi-clock-prob 0`
+uses the implicit single clock and the manifest reports zero explicit
+clock domains and zero synchronizers.
+
 The result is a K=2 module whose B-domain output is synchronized from
 the A-domain source flop. Both Verilator and Yosys accept the emitted SV
 without configuration (`int_multi_clock_2flop_sync` and
