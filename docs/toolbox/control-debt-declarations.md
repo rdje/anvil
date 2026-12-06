@@ -26,4 +26,9 @@ else **the check is broken**) and asserts the unmutated tree silent first
 
 ## Output
 
+The navigation-verdict and empty-debt cases build private registry copies
+from current measured records. The test verifies the exact navigation
+disagreement and both diagnostics for the empty declaration. It keeps logs
+and fixture registries under `.cache/scratch/`.
+
 20 rows PASS/FAIL + exit status; log under `.cache/scratch/`

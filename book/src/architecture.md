@@ -891,6 +891,11 @@ It also verifies that each rollover's successor names its predecessor.
 That check catches a missed link even if two independent index extractors
 both skip the same field.
 
+The debt declaration control derives its test cases from the current
+registry. One fixture claims a navigation breach absent from its pinned
+baseline. Another adds an empty debt declaration to a surface whose
+measured size is within its targets. Each case checks the reported reason.
+
 The pass-order control checks the reported reason alongside the exit status.
 A disagreement between the generator lanes and a missing definition both
 return status 2. The control checks the diagnostic for each case. Its

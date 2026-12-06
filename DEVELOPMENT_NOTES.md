@@ -29077,3 +29077,10 @@ The task-index control runs its parity cases against the same kind of
 private fixture. Four front-door checks still asked Git for generated
 views. Using the live checker's documentation inventory lets those tests
 reach the intended freshness, source and membership assertions.
+
+## 2026-12-06 — CONTROL-SURFACE-HEALTH.1 debt declaration fixtures
+
+The navigation test had pinned an axis value that no longer appeared in
+the registry. The empty-debt test added a duplicate key to a record whose
+later declaration took precedence during JSON parsing. The controls now
+derive their cases from current records and require the precise diagnostic.

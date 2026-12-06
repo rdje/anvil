@@ -58,11 +58,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.0 — register four controls RED on the unmutated tree`
 
 - ID: `CONTROL-SURFACE-HEALTH.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Repair or retire control_debt_declarations.sh rows G and M, which fail for two DIFFERENT reasons.`
   Acceptance: `Row G reports "the mutation never landed (negative_control apply)" — negative_control.sh exit 9, the experiment did not run, which per 0047 is a fact about the CARRIER and not about the check. Its stated subject is "a navigation verdict naming an axis the pinned baseline does not breach", so the likely cause is that the pinned baseline moved and the row's premise went with it — 0072's finding that rung R1 protects a fixture's INPUT and never its PREMISE, which is the exact class CLAIM-VERIFICATION-ADOPTION.1c repaired in four other controls. Row M expects fires and observes silent on "an EMPTY debt on a surface inside every target: the phantom AND the falsy-{} leg", which is a different failure: the check is silent where the row says it should speak. Each must be diagnosed separately and neither may be repaired by weakening its assertion; a row that passes because it stopped asserting anything is DOCTRINE_ENFORCEMENT.md §9's vacuity. State for each whether the CHECK regressed or the ROW's premise expired.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Baseline in a private repository fixture passed 18 rows and reproduced both recorded failures. G's literal index_depth=over-target no longer matched. M inserted a duplicate transition_debt key in COMMIT.md, and JSON kept the existing later value. G now selects an actual navigation debt and adds one unbreached axis, then requires the exact pinned-baseline mismatch. M selects a measured healthy sized surface with no prior debt and requires the phantom-debt and omitted-fields diagnostics. The current cases select docs/AGENT_INTROSPECTION_SCHEMA.md and docs/evidence/ respectively. Both premises had expired. The production checker already reports each condition. All 20 rows passed on the repaired private checkout, with registry bytes restored. Bash syntax and pinned mdBook passed.`
+  Commit: `CONTROL-SURFACE-HEALTH.1 — derive the debt control fixtures`
 
 - ID: `CONTROL-SURFACE-HEALTH.2`
   Status: `done`
@@ -131,7 +131,7 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.6b` | `done` | All 30 controls pass and leave the live generated view and Git index intact. |
 | — | `CONTROL-SURFACE-HEALTH.6c` | `done` | All 26 task-index controls pass without rewriting the checkout's views. |
 | — | `CONTROL-SURFACE-HEALTH.2` | `done` | The historical mismatch reproduces and the landed extraction repair passes both directions today. |
-| 4 | `CONTROL-SURFACE-HEALTH.1` | `pending` | Last of the four repairs: row G's carrier returned `exit 9`, so the *experiment did not run* and the diagnosis has to start by re-establishing a premise that has moved. |
+| — | `CONTROL-SURFACE-HEALTH.1` | `done` | All 20 rows pass with measured cases and diagnostic checks for G and M. |
 | 5 | `CONTROL-SURFACE-HEALTH.5` | `pending` | Deliberately last — see its Acceptance. A schedule pinned to a red baseline is worse than none. |
 
 ## Decisions
@@ -176,6 +176,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.1` | Private checkout A/B, exact G and M diagnostics, Bash syntax and pinned mdBook. | 18/20 to 20/20. Both stale premises repaired. The registry was restored byte-for-byte. |
 | `2026-12-06` | `.2` | Replayed the historical parser and M1 against two Git snapshots. Checked the repairing diff, current M1 and enumeration parity. | The missing backlink reproduced at both snapshots. The repaired current view resolves all five links both ways. |
 | `2026-12-06` | `.6c` | Isolated legacy baseline, selected sweep, Git and generated-view comparison, and pinned mdBook. | 26/26, including the four front-door cases recovered by the production inventory. Git index and 70 live views held their bytes and mtimes. |
 | `2026-12-06` | `.6b` | Direct and selected-sweep control, Git index and view comparison, generator check and pinned mdBook. | 30/30. Extra, missing and stale files fire in the fixture. The Git index and 30 live views held their bytes and mtimes. |
@@ -188,6 +189,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.1` | `CONTROL-SURFACE-HEALTH.1 — derive the debt control fixtures` | Derives the navigation mismatch and empty-debt cases from current records and makes each diagnostic an assertion. |
 | `.2` | `CONTROL-SURFACE-HEALTH.2 — verify the historical rollover repair` | Closes the earlier defect from the existing code repair and a reproduced historical baseline. |
 | `.6c` | `CONTROL-SURFACE-HEALTH.6c — isolate task index checks` | Moves member parity to a copied index and restores the front-door controls' generated-view inputs. |
 | `.6b` | `CONTROL-SURFACE-HEALTH.6b — isolate development index checks` | Exercises ordinary parity and stale-view diagnostics without adding generated files to Git. |

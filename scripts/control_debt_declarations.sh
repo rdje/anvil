@@ -125,6 +125,24 @@ prior_row() {  # a rung-R1 row: no mutation, only a constructed prior registry
   score "$id" "$(verdict "$?")" "$want" "$note"
 }
 
+registry_row() {  # construct a current registry and compare it with the original
+  local id="$1" note="$2" out rc got needle
+  out=$(LIVE_DOC_REGISTRY="$PRIORS/$id.json" "${CHECK[@]}" \
+        --prev-registry "$PRIORS/identical.json" 2>&1)
+  rc=$?
+  printf '%s\n' "$out" >> "$LOG"
+  got=$(verdict "$rc")
+  if [ "$rc" -eq 1 ]; then
+    while IFS= read -r needle; do
+      if ! grep -qF -- "$needle" <<< "$out"; then
+        got="BROKEN (diagnostic absent)"
+        printf 'Expected diagnostic: %s\n' "$needle" >> "$LOG"
+      fi
+    done < "$PRIORS/$id.expected"
+  fi
+  score "$id" "$got" fires "$note"
+}
+
 row_isolated() {  # a mutation read against a prior EQUAL to the mutated tree
   # ISOLATION, and it became necessary the moment .5b's records landed. The across-time
   # clauses compare against `git show HEAD:`, so once HEAD carries a transition_debt any
@@ -168,9 +186,13 @@ fi
 echo "  PRE  PASS  silent  the unmutated tree is clean, so every row below is readable"
 echo
 
-# --- the constructed priors (rung R1) --------------------------------------------------
-python3 - "$PRIORS" <<'PY' >>"$LOG" 2>&1 || { echo "  PRE  FAIL  could not build the priors"; exit 1; }
+# --- the constructed registries and priors -------------------------------------------
+python3 - "$PRIORS" <<'PY' >>"$LOG" 2>&1 || { echo "  PRE  FAIL  could not build the registry fixtures"; exit 2; }
+import copy
 import json, sys, os
+sys.path.insert(0, "scripts")
+import live_doc_inventory as inv
+
 out = sys.argv[1]
 reg = json.load(open("docs/live-doc-registry.json", encoding="utf-8"))
 
@@ -182,6 +204,13 @@ def write(name, doc):
 
 def find(doc, path):
     return next(r for r in doc["surfaces"] if r["path"] == path)
+
+
+def write_case(case, doc, *diagnostics):
+    write(f"{case}.json", doc)
+    with open(os.path.join(out, f"{case}.expected"), "w", encoding="utf-8") as fh:
+        for diagnostic in diagnostics:
+            print(diagnostic, file=fh)
 
 
 write("identical.json", reg)
@@ -197,6 +226,50 @@ write("lower_ceiling.json", ceil_)
 nav = json.loads(json.dumps(reg))
 nav["class_limits"]["maintained_reference"]["index_depth_target"] = 1
 write("lower_nav_target.json", nav)
+
+# G needs a valid navigation record with an axis its pinned baseline does not breach.
+for rec in reg["surfaces"]:
+    debt = rec.get("transition_debt") or {}
+    if "targets_past" not in debt:
+        continue
+    baseline = debt["baseline"]
+    _, past = inv.nav_state(baseline)
+    axis = next((name for name in inv.DEBT_BASELINE_KEYS["navigation"]
+                 if name not in past and baseline[name] is not None), None)
+    if axis is not None and past == debt["targets_past"]:
+        modified = copy.deepcopy(reg)
+        path = rec["path"]
+        declared = find(modified, path)["transition_debt"]["targets_past"]
+        declared[axis] = "over-target"
+        write_case("G", modified, f"{path} declares targets_past {declared}, "
+                   f"but its own pinned baseline gives {past}")
+        break
+else:
+    raise SystemExit("G requires a navigation debt with a non-breached axis")
+
+# M needs a healthy sized surface with no debt key before the edit.
+for rec in reg["surfaces"]:
+    limits = rec.get("limits") or {}
+    if not limits.get("kind") or "transition_debt" in rec:
+        continue
+    dim = inv.debt_dimension(limits)
+    path = rec["path"]
+    if dim == "per_part":
+        surfaces = {}
+    elif dim == "aggregate_axes" and rec["kind"] == "singleton":
+        surfaces = {path: inv.measure(path)}
+    else:
+        continue
+    _, state, _ = inv._debt_measure(path, rec, surfaces, {})
+    if state == "ok":
+        modified = copy.deepcopy(reg)
+        find(modified, path)["transition_debt"] = {}
+        write_case("M", modified,
+                   f"{path} carries a transition_debt but now sits inside every declared target",
+                   f"{path} transition_debt ({dim}) omits")
+        break
+else:
+    raise SystemExit("M requires a healthy sized surface with no existing debt")
 PY
 
 echo "the across-time clauses — rung R1, a constructed prior, no substitution to mis-apply:"
@@ -213,7 +286,7 @@ row D "$REG" "s/\"remediation_owner\": \"\\Q${DR_OWNER}\\E\"/\"remediation_owner
     "a remediation owner that resolves against no task-tree node"
 row F "$REG" "s/(\"worst_part\": \"\\Q${RM_WORST_PART}\\E\".*?\"state_at_pin\": \")over-target/\${1}ok/s" fires \
     "a hand-typed state label contradicting its own pinned baseline"
-row G "$REG" 's/"targets_past": \{\n          "index_depth": "over-target"\n        \}/"targets_past": {\n          "entry_hops": "over-target"\n        }/s' fires \
+registry_row G \
     "a navigation verdict naming an axis the pinned baseline does not breach"
 
 echo
@@ -229,7 +302,7 @@ echo
 echo 'the trap this leaf was written around — an unmet limit is not debt, and ok is not debt:'
 row L "$REG" 's/"surface_id": "archive-changes-md",/"surface_id": "archive-changes-md",\n      "transition_debt": {},/' fires \
     "debt pinned on a record that derives NO target — a declaration with no denominator"
-row M "$REG" 's/"surface_id": "commit-workflow",/"surface_id": "commit-workflow",\n      "transition_debt": {},/' fires \
+registry_row M \
     "an EMPTY debt on a surface inside every target: the phantom AND the falsy-{} leg"
 row_isolated N "$REG" 's/"worst_bytes": 11778,/"worst_bytes": 19300,/' fires \
     "a baseline left standing after the surface shrank — the ratchet running backwards, read against a self-prior so the monotonic leg stays quiet and THIS leg is read alone"
