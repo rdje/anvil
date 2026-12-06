@@ -199,8 +199,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3h — explain hierarchy equivalence`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3i`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain sequential behavior and retain provenance for its seven repository references.`
+  Acceptance: `Explain the default clock domain, what the opt-in adds and the supported synchronization scope. Preserve the Mealy metrics and verify the currently exposed options and targeted tests.`
+  Verification: `2026-12-06. Explained the implicit single-domain default, the opt-in second domain and the one-bit synchronization scope. Verified the three CLI flags and resolved a probability of 1 with a three-stage chain. Thirteen clock-promotion tests and four Mealy tests passed. Checked the rendered knob link and pinned mdBook build and tests. Seven references moved to provenance, reducing the whole-book count from 34 to 27.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3i — explain sequential controls`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3j`
   Status: `pending`
@@ -238,7 +241,6 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 9 | `BOOK-EXPLAINS-ITSELF.3i` | `pending` | Sequential logic. |
 | 10 | `BOOK-EXPLAINS-ITSELF.3j` | `pending` | Agent and MCP. |
 | 11 | `BOOK-EXPLAINS-ITSELF.3k` | `pending` | Introspection and analysis schemas. |
 | 12 | `BOOK-EXPLAINS-ITSELF.3l` | `pending` | Factorization. |
@@ -247,6 +249,7 @@ index into a tracking system the book reader has no map for.
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3i` | `done` | The chapter explains the clock controls and Mealy metrics directly. |
 | — | `BOOK-EXPLAINS-ITSELF.3h` | `done` | The hierarchy chapter explains all three deduplication controls without external task references. |
 | — | `BOOK-EXPLAINS-ITSELF.3g` | `done` | Circuit IR documents the shipped paths and keeps their references in provenance. |
 | — | `BOOK-EXPLAINS-ITSELF.3f` | `done` | The chapter distinguishes acceptance from equivalence and keeps historical evidence in provenance. |
@@ -297,6 +300,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3i` | Clock and Mealy tests, CLI help and effective config, pinned mdBook and citation scan. | 17 tests passed, explicit stage count resolved and the whole-book count fell to 27. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3h` | CLI help, design builder pass order, `cargo test --release --lib ir::dedup`, pinned mdBook and citation scan. | 19 tests passed and the whole-book count fell to 34. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3g` | Multi-clock unit tests, frontend seed-321 output naming check, pinned mdBook and citation scan. | 20 tests passed, filenames agree with the manifest top, and the citation count fell to 41. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3f` | Current matrix help, acceptance and equivalence contracts, pinned mdBook and citation scan. | Eight documented options verified and all eleven references moved to provenance. Whole-book count 49. |
@@ -321,6 +325,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3i` | `BOOK-EXPLAINS-ITSELF.3i — explain sequential controls` | Explains the domain default, supported synchronization and configuration flags. |
 | `BOOK-EXPLAINS-ITSELF.3h` | `BOOK-EXPLAINS-ITSELF.3h — explain hierarchy equivalence` | Keeps deduplication boundaries, flags and measured examples together. |
 | `BOOK-EXPLAINS-ITSELF.3g` | `BOOK-EXPLAINS-ITSELF.3g — explain the circuit IR paths` | Describes multi-clock promotion and artifact lane naming as shipped. |
 | `BOOK-EXPLAINS-ITSELF.3f` | `BOOK-EXPLAINS-ITSELF.3f — explain tool acceptance evidence` | Explains tool modes, the meaning of disagreement and the scope of reported equivalence. |

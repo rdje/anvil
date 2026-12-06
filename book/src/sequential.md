@@ -28,7 +28,7 @@ Generated modules with state use **one or more declared clock domains**.
   into a single `always_ff @(posedge clk or negedge rst_n)`
   block.
 
-- The K=N multi-clock case (`MULTI-CLOCK-CDC`) declares N pairs
+- The K=N multi-clock case declares N pairs
   of `clk_X`/`rst_n_X` input ports + N `ClockDomain` entries on
   `Module.clock_domains`; every flop carries a `domain` tag in
   `Module.flop_domains` (defaulting to 0 — the K=1 special
@@ -248,10 +248,10 @@ through the falling edge, then the next rising edge captures `0`.
 Yosys `proc` and `opt` retain one `$dff` with `D`, `CLK` and `Q`.
 With a shared zero start, Icarus and Verilator agree on eight sampled values.
 
-The K=1 default is byte-identical to pre-`MULTI-CLOCK-CDC` ANVIL
-(`Module.clock_domains.len() == 0` triggers the synthesised
-single-domain default in `Module::effective_clock_domains`);
-K≥2 is opt-in via `Config.multi_clock_prob > 0.0`.
+The single-domain default remains byte-identical to the earlier generator.
+When `Module.clock_domains` is empty, the emitter uses the implicit clock
+and reset returned by `Module::effective_clock_domains`. Set
+`multi_clock_prob` above zero to let eligible modules gain a second domain.
 
 ## Why this discipline
 
@@ -476,7 +476,7 @@ FSM dedup so nothing is over-merged (nothing retired). Emission is
 counted by `num_mealy_fsm_modules` (introspection schema `1.13`,
 `<= num_fsm_modules`) and gated downstream-clean by the repo-owned
 `phase6_mealy_fsm` `tool_matrix` scenario (`saw_mealy_fsm_design`). See
-[Knobs](knobs.md) `fsm_mealy_prob` and decision `0024`.
+[Knobs](knobs.md#opt-in-capability-knobs-default-off-cli-and---config-settable).
 
 Both of those count **modules**, so they live on `DesignMetrics` and a
 non-hierarchical run — which produces a `Module`, not a `Design` — carries
@@ -538,22 +538,17 @@ shared reset.
 
 ### Multi-clock and CDC
 
-Multi-clock support landed via `MULTI-CLOCK-CDC`. Opt-in via
-`Config.multi_clock_prob > 0.0` — the `--multi-clock-prob` CLI flag (and
-`--cdc-synchronizer-stages`) since `KNOB-ERGONOMICS-AND-PRESETS.2b.1`, or
-`--config` JSON (`memory_prob` / `fsm_prob` gained CLI flags in the same
-slice). When the per-module Bernoulli roll fires, the
-`Generator::generate_module` /
-`Generator::generate_design` paths apply the
-`multi_clock::promote_to_multi_clock` post-construction pass:
+Use `--multi-clock-prob` to give an eligible module a chance to gain a
+second clock domain. `--cdc-synchronizer-stages` controls how many flops
+synchronize the chosen crossing. You can also set both fields in a JSON
+config. When the per-module roll fires, the generator's promotion pass
+handles the crossing in the following steps.
 
 1. Allocates `clk_b` and `rst_n_b` by default, with `clk_n_b` for a falling
    clock and `rst_b` for active-high reset. Pushes two `ClockDomain` entries
    (named `"a"` and `"b"`) onto `Module.clock_domains`.
-2. Picks the first 1-bit output port directly driven by a
-   flop's Q (declines cleanly on multi-bit outputs — those need
-   handshake or async FIFO, deferred to a follow-up tree per
-   `MULTI-CLOCK-CDC.1`'s catalogue tier 3-5).
+2. Picks the first one-bit output port directly driven by a flop's Q.
+   A module needs an eligible output for promotion.
 3. Constructs a synchronizer chain in domain 1. The default
    `Config::cdc_synchronizer_stages = 2` calls the compatibility
    `src/gen/multi_clock.rs::construct_2flop_synchronizer` path; setting
@@ -599,12 +594,9 @@ The pass is **rules-first** (`feedback_rules_first_generation.md`):
 the synchronizer is constructed in place at the moment of the
 domain-crossing decision; there is no post-pass filter.
 
-**Current scope.** The current pass promotes one 1-bit flop-driven
-output per fired module and supports 2-stage or N-stage synchronizer
-chains for that crossing. Multi-bit signal transfer (async FIFO,
-gray-code pointer, handshake), pulse synchronizers, and reset
-synchronizers remain explicit follow-up tiers per
-`MULTI-CLOCK-CDC.1`'s catalogue.
+Each promoted module gets one synchronized, one-bit flop-driven output.
+The chain has two stages by default. Multi-bit, pulse and reset-domain
+crossings remain future work.
 
 ## Combinational cycles
 
@@ -730,3 +722,10 @@ Reset values are chosen randomly per flop, with a bias toward zero
 current distribution: 50% zero, 25% all-ones, 25% other random value.
 
 This is a knob if it ever needs tuning, but the default is sensible.
+
+## Provenance
+
+<!--provenance-->
+- Multi-clock domains, synchronizer scope and CLI flags: `MULTI-CLOCK-CDC`, `MULTI-CLOCK-CDC.1` and `KNOB-ERGONOMICS-AND-PRESETS.2b.1`.
+- Mealy FSM outputs: decision `0024`.
+<!--/provenance-->
