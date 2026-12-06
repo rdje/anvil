@@ -1253,7 +1253,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.8.2 — verify the completed DUT expansion`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.9`
-  Status: `deferred`
+  Status: `active`
   Goal: `Preserve companion header dependencies in diagnostic artifact exports.`
   Acceptance: `Use a valid include-enabled DUT and a synthetic report to verify a portable export that carries the source, header and relative paths. Schedule after the agreed DUT feature verification and before publishing the new option.`
   Verification: `2026-12-06. Source review of src/hunt/mod.rs write_bundle found that this secondary export writes only the main HDL. Its existing regeneration command also uses stdout, which declines an include-enabled configuration because the header needs a directory. An exported include-dependent HDL file needs its companion to be independently usable. The ordinary CLI output, MCP and controlled validation paths are covered in .7i.4.`
@@ -1267,11 +1267,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.10 — preserve four-state casez selection`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.11`
-  Status: `active`
+  Status: `done`
   Goal: `Ensure direct case qualifiers are true for four-state selectors.`
   Acceptance: `Before publication, enforce the uniqueness invariant for generated CaseMux and CasezMux. Preserve native first-match selection, keep actual emitted qualifier metrics exact, and check the direct case qualifier and projected decoder through affected tool gates.`
-  Verification: `2026-12-06. Generate the seed-zero CasezMux DUT from .10 with --unique-case-prob 1 and the projection disabled. The generator emits four direct unique casez blocks. The actual slice_0 labels 3'b00? and 3'b01? both match slice_0=3'b0z0 (from i_1=4'b00z0), as independently checked in Icarus with each label alone. The declaration promises disjoint matches for four-state inputs, while the existing proof enumerates binary values only. Scheduled ahead of .9 because this is an emitted RTL contract defect.`
-  Commit: `pending`
+  Verification: `2026-12-06. Before the repair, the seed-zero DUT from .10 with --unique-case-prob 1 and projection disabled emitted four unique casez statements. The actual slice_0 labels 3'b00? and 3'b01? both match 3'b0z0. Decision 0141 requires a selector that cannot produce Z and pairwise disjoint labels before rolling unique for a multi-arm CasezMux. One unique statement remains in the seed-zero DUT, on and_0. With both knobs forced, the other three statements receive priority. Three CLI/config/MCP modes agree on the source, metrics and fires. Icarus compares 65,536 four-state vectors with identical outputs and observes no Z on and_0. Icarus ignores the unique qualifier itself. The 16 library and 11 tool_matrix tests pass. Both tool gates pass 206 operations for 59 DUTs, with no gaps or warnings and 30 expected Icarus skips. All six default exports are byte-identical.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.11 — prove direct case uniqueness`
 
 ## Current Frontier
 
@@ -1380,9 +1380,9 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 12 | `CAPABILITY-BREADTH-EXPANSION.7l` | `deferred` | Awaits an accepted spelling pair in CAPABILITY-PROPOSALS.1. |
 | 12.1.1 | `CAPABILITY-BREADTH-EXPANSION.8.1` | `done` | All 81 runnable book examples pass with the repaired command handling. |
 | 12.1.2 | `CAPABILITY-BREADTH-EXPANSION.8.2` | `done` | The pinned CI-equivalent checks and all 15 family gates pass on the repaired revision. |
-| 12.2 | `CAPABILITY-BREADTH-EXPANSION.9` | `deferred` | Carry include dependencies in secondary diagnostic exports before publication. |
+| 12.2 | `CAPABILITY-BREADTH-EXPANSION.9` | `active` | Carry include dependencies in secondary diagnostic exports before publication. |
 | 12.3 | `CAPABILITY-BREADTH-EXPANSION.10` | `done` | The decoded if projection preserves CasezMux first-match selection. |
-| 12.4 | `CAPABILITY-BREADTH-EXPANSION.11` | `active` | Prevent a false uniqueness assertion on direct casez statements. |
+| 12.4 | `CAPABILITY-BREADTH-EXPANSION.11` | `done` | Check direct casez uniqueness on the four-state selector domain. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6d` | `done` | **Every construct ruled.** 12 groups accepted in order, 9 declined with what would reopen them. The first pick is flop forms. |
 | — | `CAPABILITY-BREADTH-EXPANSION.1` | `superseded` | By `.6d`: its version-distinctive premise does not hold. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6b` | `done` | **Every missing construct probed through every tool.** 110 of 175 rows pass all three, none is version-distinctive, and three real tool bugs turned up. |
@@ -1573,6 +1573,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.11` | Three CLI/config/MCP modes, four-state output and selector checks, focused tests and both qualifier tool gates. | 65,536 matched vectors, one proven unique casez and three priority fallbacks, 206 accepted tool operations and 30 configured skips. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.11` | Public CLI direct qualifier and independent single-label Icarus checks. | Both labels match the same Z-bearing selector. Repair scheduled before publication. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.10` | Exhaustive four-state CLI replay, three entry points, split/grouped output, Yosys SAT and mutation, and both affected tool gates. | 65,536 matched vectors, eight matching entry-point cases, 70 accepted tool operations, six configured skips, and six unchanged reproducibility exports. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.8.2` | Full pinned CI-equivalent checks and 15 downstream family gates on d8ac5b37. | 1,405 tests passed across 25 targets, both mdBook checks and all 14 doctrines passed. The tool gates accept 93 DUTs through 366 operations and record six Icarus skips. |
@@ -1704,6 +1705,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.11` | `CAPABILITY-BREADTH-EXPANSION.11 — prove direct case uniqueness` | Checks the selector and labels before rolling, emitting or counting a direct unique case qualifier. |
 | `CAPABILITY-BREADTH-EXPANSION.10` | `CAPABILITY-BREADTH-EXPANSION.10 — preserve four-state casez selection` | Keeps native first-match decoding and disjoint ordinal conditions. |
 | `CAPABILITY-BREADTH-EXPANSION.8.2` | `CAPABILITY-BREADTH-EXPANSION.8.2 — verify the completed DUT expansion` | Records the pinned and downstream checks on the repaired revision. |
 | `CAPABILITY-BREADTH-EXPANSION.8.1` | `CAPABILITY-BREADTH-EXPANSION.8.1 — repair runnable book examples` | Uses the repository build command and tightens book harness command handling. |

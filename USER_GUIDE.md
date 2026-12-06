@@ -442,7 +442,7 @@ separate flag namespace; its flags are tabled under
 | `--inline-genvar` | off | Declare each generated loop iterator in its own `for` header |
 | `--bare-generate` | off | Emit selected DUT generate constructs without `generate` and `endgenerate` |
 | `--soft-union-slice-prob` | 0.0    | Per-low-bits-slice probability of the IEEE 1800-2023 `union soft` up-opt (needs `--sv-version 2023`) |
-| `--unique-case-prob`    | 0.0      | Per-qualifying-gate probability of prefixing the emitted `case`/`casez` statement with the IEEE 1800-2017 §12.5.3 `unique` qualifier — asserts FULL **and** PARALLEL. A decoration, not a projection: strip the keyword and the output is byte-identical (decision `0044`) |
+| `--unique-case-prob`    | 0.0      | Prefix a direct `case` or `casez` with `unique` when its labels are provably disjoint. Multi-arm `casez` also needs a selector proven unable to produce Z |
 | `--priority-case-prob`  | 0.0      | Per-qualifying-gate probability of the `priority` qualifier — asserts FULL only, first-match semantics. Rolled **after** `--unique-case-prob`, and skipped for a gate `unique` already claimed (decision `0044`) |
 | `--if-chain-qualifier` | `none` | Select `none`, `unique`, `priority`, or `unique0` for eligible procedural case-mux chains |
 | `--width-parameterization-prob` | 0.0 | Per-module probability of width parameterization (Phase 5) |
@@ -868,23 +868,14 @@ with a matching `--kebab-case` CLI flag since
   (**metric-keyed** detection — a nested block contains the same `generate` keyword the
   single-level surface is detected by, so a text predicate would light each surface's fact from the
   other's output). Full walk-through: `book/src/structured-emission.md`.
-- `unique_case_prob` / `priority_case_prob` (both default `0.0`) — the **case qualifiers**
-  (decision `0044`). Not emit-projections: they *decorate* a rendering rather than replacing
-  one, prefixing the IEEE 1800-2017 §12.5.3 `unique` / `priority` keyword onto the
-  `case` / `casez` statement a dynamic-selector `CaseMux` / `CasezMux` already emits and leaving
-  every other byte unchanged. `unique` asserts **FULL and PARALLEL**, `priority` asserts **FULL**
-  only. Emittable because both properties are free from the generator — the emitter always writes
-  a `default:` arm (⇒ FULL) and arm labels are distinct by construction (⇒ PARALLEL) — both
-  asserted over real generated output by a property test with firing negative controls. Candidates
-  exclude constant-selector gates (statically collapsed to an `assign`) **and** gates already
-  projected to an `if`/`else if` chain by the eighth/ninth surfaces (no `case` keyword to prefix)
-  — the lane's only **non-vacuous** sibling exclusion. `unique` rolls first and a gate it claims is
-  not rolled for `priority`, so each knob's fires equal its metric exactly. Their `KnobId`s live in
-  their own **`qualifiers`** steering category, not `emission`. Set via `--unique-case-prob` /
-  `--priority-case-prob` or a `--config` JSON; counts surface as `num_emitted_unique_cases` /
-  `num_emitted_priority_cases` in `--introspect` (schema `1.28`). Proven downstream-clean by
-  `tool_matrix --case-qualifier-gate`, whose tool plan is **per qualifier** (see the matrix section
-  below). Full walk-through: `book/src/structured-emission.md`.
+- `unique_case_prob` and `priority_case_prob` (both default `0.0`) prefix
+  direct `case` and `casez` statements. `unique` requires pairwise
+  disjoint labels. With multiple `casez` arms, ANVIL also requires a
+  selector proven unable to produce Z, since Z can match several labels.
+  When a gate receives `unique`, it skips the `priority` roll.
+  Inspect retained qualifiers through `num_emitted_unique_cases` and
+  `num_emitted_priority_cases`. See `book/src/structured-emission.md`
+  for examples and the `tool_matrix --case-qualifier-gate` replay.
 
 The primary data-input draw happens before finalisation. Any data input
 or high input bits that survive only as dead surface area are trimmed

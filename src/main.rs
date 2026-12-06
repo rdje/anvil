@@ -599,7 +599,7 @@ struct Cli {
     /// Per-qualifying-replication (composite count) probability of the two-level nested `generate for` loop emit-projection.
     #[arg(long)]
     nested_generate_loop_emit_prob: Option<f64>,
-    /// Per-qualifying-case/casez-statement probability of the IEEE 1800-2017 §12.5.3 `unique` qualifier (asserts full + parallel).
+    /// Probability of prefixing a provably disjoint direct case or casez statement with `unique`.
     #[arg(long)]
     unique_case_prob: Option<f64>,
     /// Per-qualifying-case/casez-statement probability of the IEEE 1800-2017 §12.5.3 `priority` qualifier (asserts full); rolled only when `unique` did not fire.

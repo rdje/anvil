@@ -28671,3 +28671,11 @@ A matched CasezMux arm now has an ordinal assigned by a plain casez
 decoder. Native matching preserves selector Z and first-match priority.
 The data selection chain compares distinct ordinal constants and uses the
 original default on zero. Qualifiers apply to those disjoint comparisons.
+
+## 2026-12-06 — CAPABILITY-BREADTH-EXPANSION.11 direct case uniqueness
+
+A direct casez selector can treat Z as a wildcard on the input side.
+Qualification now requires an operator that excludes Z and an explicit
+pairwise label check before the unique roll. Priority can claim the
+remaining candidates. The emitter and metrics share the same eligibility
+check for stored IR annotations. See decision 0141 and the task replay.

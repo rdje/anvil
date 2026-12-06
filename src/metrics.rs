@@ -564,42 +564,12 @@ pub struct Metrics {
     #[serde(default)]
     pub num_emitted_casez_mux_if_chains: usize,
 
-    /// `CAPABILITY-BREADTH-EXPANSION.4b.2a` — the number of emitted
-    /// `case` / `casez` statements carrying the IEEE 1800-2017 §12.5.3
-    /// **`unique`** qualifier (decision `0044`; the `Unique` half of
-    /// `m.case_qualifiers`). Zero unless `unique_case_prob > 0.0` claimed a
-    /// qualifying gate.
-    ///
-    /// Unlike its nine `num_emitted_*` neighbours this counts a **decoration**,
-    /// not a projection: the statement renders exactly as it would have, plus a
-    /// keyword. Exact for the same reason as the chain metrics and one more —
-    /// the annotation pass excludes constant-selector gates (statically
-    /// collapsed to a continuous `assign`) *and* gates already claimed by the
-    /// eighth/ninth surfaces (rendered as an `if`/`else if` chain, with no
-    /// `case` keyword to prefix), so every counted gate emits exactly one
-    /// qualified block.
-    ///
-    /// Because the pass rolls `unique` first and **skips** the `priority` roll
-    /// on a hit, this equals `knob_roll_fires["unique_case_prob"]` exactly, and
-    /// `num_emitted_unique_cases + num_emitted_priority_cases ==
-    /// m.case_qualifiers.len()`. A post-hoc structural count of an
-    /// emitter-surface annotation — adding it changes no emitted RTL
-    /// (default-off byte-identical). `#[serde(default)]` keeps the
-    /// introspection projection additive (schema `1.28`).
+    /// Number of emitted case and casez statements that carry `unique`.
+    /// Counts only gates whose eligibility and disjointness proof still hold.
     #[serde(default)]
     pub num_emitted_unique_cases: usize,
 
-    /// `CAPABILITY-BREADTH-EXPANSION.4b.2a` — the number of emitted
-    /// `case` / `casez` statements carrying the IEEE 1800-2017 §12.5.3
-    /// **`priority`** qualifier (decision `0044`; the `Priority` half of
-    /// `m.case_qualifiers`). Zero unless `priority_case_prob > 0.0` claimed a
-    /// qualifying gate.
-    ///
-    /// The weaker of the two assertions — FULL only, first-match semantics —
-    /// and therefore the one every installed downstream tool accepts in
-    /// silence. Exact and knob-aligned on the same argument as
-    /// [`Metrics::num_emitted_unique_cases`]. `#[serde(default)]` keeps the
-    /// introspection projection additive (schema `1.28`).
+    /// Number of emitted case and casez statements that carry `priority`.
     #[serde(default)]
     pub num_emitted_priority_cases: usize,
 
@@ -1753,29 +1723,19 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
     // post-hoc, RTL-invisible; exact because static-selector CaseMux are
     // excluded from the candidate set).
     out.num_emitted_case_mux_if_chains = m.case_mux_if_gates.len();
-    // `STRUCTURED-EMISSION-EXPANSION.19b.2a` — the count of dynamic-selector
-    // `CasezMux` gates re-rendered as a procedural `always_comb` `if`/`else if`
-    // **masked** priority chain (an emitter-surface annotation; structural,
-    // post-hoc, RTL-invisible; exact because static-selector CasezMux are
-    // excluded from the candidate set).
+    // The annotation counts CasezMux decoders followed by procedural if chains.
     out.num_emitted_casez_mux_if_chains = m.casez_mux_if_gates.len();
-    // `CAPABILITY-BREADTH-EXPANSION.4b.2a` — the two case-qualifier counts
-    // (decision `0044`), split by qualifier because `unique` and `priority` are
-    // different assertions with different downstream tool plans. One filter per
-    // qualifier over the single `case_qualifiers` carrier; exact because the
-    // annotation pass excludes both statically-collapsed and chain-projected
-    // gates, so every counted gate emits exactly one qualified statement.
-    // Structural, post-hoc, RTL-invisible — a decoration, not a projection.
-    out.num_emitted_unique_cases = m
+    use crate::ir::case_qualifier::{emitted_case_qualifier, CaseQualifier};
+    for qualifier in m
         .case_qualifiers
-        .values()
-        .filter(|q| **q == crate::ir::case_qualifier::CaseQualifier::Unique)
-        .count();
-    out.num_emitted_priority_cases = m
-        .case_qualifiers
-        .values()
-        .filter(|q| **q == crate::ir::case_qualifier::CaseQualifier::Priority)
-        .count();
+        .keys()
+        .filter_map(|&id| emitted_case_qualifier(m, id))
+    {
+        match qualifier {
+            CaseQualifier::Unique => out.num_emitted_unique_cases += 1,
+            CaseQualifier::Priority => out.num_emitted_priority_cases += 1,
+        }
+    }
 
     // `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — count of `{K{x}}` replication
     // gates the emitter projects as a TWO-LEVEL `generate for` loop (decision

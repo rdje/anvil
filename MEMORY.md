@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `CAPABILITY-BREADTH-EXPANSION`
-- next_action: `CAPABILITY-BREADTH-EXPANSION.11` — make direct case qualifiers valid for four-state selectors.
+- next_action: `CAPABILITY-BREADTH-EXPANSION.9` — preserve companion headers in secondary diagnostic exports.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.

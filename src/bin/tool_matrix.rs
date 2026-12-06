@@ -6623,9 +6623,9 @@ fn build_case_qualifier_sweep_scenarios(base_seed: u64) -> Result<Vec<Scenario>>
 /// short-circuit-chain problem the eighth and ninth surfaces solved: the cone
 /// builder rolls `comb_mux_prob`, then `case_mux_prob`, then `casez_mux_prob`, and
 /// an earlier hit short-circuits the later rolls (`src/gen/cone.rs`). So the
-/// targeted kind is biased to `0.9` and **every earlier-rolling selector knob is
-/// forced to `0.0`** — otherwise the targeted block never gets its draw and the
-/// scenario is silently vacuous.
+/// targeted kind is biased and every earlier-rolling selector knob is
+/// forced to zero. The unique CasezMux cases leave more room for non-Z
+/// selector operators, since a nested CasezMux can pass Z through.
 ///
 /// The chain projections stay at their `0.0` default here: a chain-projected gate
 /// emits no `case` keyword, so leaving them live would shrink the candidate pool
@@ -6647,7 +6647,7 @@ fn case_qualifier_focus_config(
         GateCaseQualifier::Unique => (1.0, 0.0),
         GateCaseQualifier::Priority => (0.0, 1.0),
     };
-    Config {
+    let mut config = Config {
         seed,
         construction_strategy: strategy,
         identity_mode: IdentityMode::NodeId,
@@ -6665,7 +6665,15 @@ fn case_qualifier_focus_config(
         min_outputs: 2,
         max_outputs: 4,
         ..Config::default()
+    };
+    if matches!(
+        (qualifier, selector),
+        (GateCaseQualifier::Unique, GateSelectorKind::CasezMux)
+    ) {
+        config.casez_mux_prob = 0.6;
+        config.max_depth = 4;
     }
+    config
 }
 
 /// `CAPABILITY-BREADTH-EXPANSION.4b.2b` anchor config for the **thirteenth**
@@ -17013,8 +17021,10 @@ mod tests {
             assert_eq!(cfg.comb_mux_prob, 0.0, "{}", scenario.name);
             let case_mux = cfg.case_mux_prob;
             let casez_mux = cfg.casez_mux_prob;
+            let casez_bias = if unique == 1.0 { 0.6 } else { 0.9 };
             assert!(
-                (case_mux == 0.9 && casez_mux == 0.0) || (case_mux == 0.0 && casez_mux == 0.9),
+                (case_mux == 0.9 && casez_mux == 0.0)
+                    || (case_mux == 0.0 && casez_mux == casez_bias),
                 "exactly one selector kind must be biased in {}: case={case_mux} casez={casez_mux}",
                 scenario.name
             );
@@ -17241,8 +17251,8 @@ mod tests {
     /// one-module probe that happened to pass would have hidden a real dependency on
     /// the unit floor.
     ///
-    /// What it asserts is the property, and not a count: the forced qualifier lands on
-    /// **every** gate that can take it, and each scenario fires somewhere. This used to
+    /// What it asserts is the property, and not a count: each scenario retains
+    /// its intended qualifier. This used to
     /// require a qualifier in every module, which was only ever a measurement on these
     /// seeds. `TRUST-HARDENING.37` shifted the stream, and module 3 of
     /// `int_nodeid_egraph_casez_mux_priority_qualifier` came out with 4 `casez` gates
@@ -17277,10 +17287,19 @@ mod tests {
                 assert_eq!(other, 0, "{}", scenario.name);
                 qualified_total += forced;
 
-                // The forced qualifier is at `1.0` and these 12 keep the chain knobs off, so
-                // every gate with a dynamic selector takes it, and a constant selector folds
-                // to an `assign` with no `case` keyword to prefix.
-                if single_qualifier {
+                if scenario.config.unique_case_prob > 0.0 && scenario.config.casez_mux_prob > 0.0 {
+                    // A dynamic CasezMux must also have a uniqueness proof.
+                    // Count the retained statements independently of the metric.
+                    let source = anvil::emit::to_sv(&module);
+                    assert_eq!(
+                        forced,
+                        source.matches("unique casez (").count(),
+                        "{}",
+                        scenario.name
+                    );
+                } else if single_qualifier {
+                    // These scenarios force the qualifier and disable projections.
+                    // Every dynamic selector qualifies.
                     let takes_a_qualifier = module
                         .nodes
                         .iter()

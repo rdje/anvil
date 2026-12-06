@@ -26,26 +26,18 @@
 //! false would manufacture exactly the sim/synth divergence class ANVIL exists
 //! to *find in tools*, never to inject into its own output.
 //!
-//! So the load-bearing question is *is the assertion true for every block the
-//! generator can emit?*, and both halves fall out of the emitter with **no
-//! analysis pass and no generate-then-filter**:
+//! The emitted statements must satisfy both parts of their qualifier.
 //!
 //! - **FULL** (some `case_item` matches — asserted by both `priority` and
 //!   `unique`). `crate::emit::sv` writes a `default:` arm for **every**
 //!   `CaseMux`/`CasezMux` that renders as a statement. Because `default` is
 //!   itself a `case_item`, a match always exists, so the "no case_item matches"
 //!   violation cannot fire — regardless of how few arms the gate has.
-//! - **PARALLEL** (no two `case_item`s match — asserted by `unique`). A
-//!   `CaseMux` labels arm `i` as `SW'd{i}`, the sequential integers `0..N-1`.
-//!   For `CasezMux`, `crate::gen::cone::motifs::build_casez_patterns` is the
-//!   **sole** pattern source in the generator and gives arm `i` the care-value
-//!   `i` with exactly one don't-care LSB, so two arms overlap iff two arm
-//!   indices coincide — which they cannot.
-//!
-//! Both halves are asserted over real generated output by the property test at
-//! the bottom of this file, each with its own firing negative control
-//! (`DOCTRINE_ENFORCEMENT.md` §9). That test is the **durable** home for the
-//! `.3` corpus measurement, whose checker was scratch under untracked `.cache/`.
+//! - **PARALLEL** (no two explicit items match — asserted by `unique`).
+//!   A `CaseMux` is parallel when each sequential label fits the selector
+//!   width. A `CasezMux` with multiple arms needs disjoint patterns and a
+//!   selector proven to exclude Z. In native `casez`, selector Z acts as a
+//!   wildcard and can make two otherwise disjoint patterns match.
 //!
 //! # The exclusion that actually bites
 //!
@@ -132,9 +124,7 @@ fn gate_qualifies(m: &Module, id: NodeId, node: &Node) -> bool {
     ) {
         return false;
     }
-    // THE non-vacuous exclusion: a gate projected to an `if`/`else if` chain
-    // by the eighth or ninth surface emits no `case` keyword to prefix. This
-    // pass runs after both precisely so these two sets are populated here.
+    // Projected data selection uses the if chain. Its decoder stays plain.
     if m.case_mux_if_gates.contains(&id) || m.casez_mux_if_gates.contains(&id) {
         return false;
     }
@@ -168,6 +158,93 @@ fn gate_qualifies(m: &Module, id: NodeId, node: &Node) -> bool {
     true
 }
 
+fn bitmask(width: u32) -> u128 {
+    u128::MAX.checked_shr(128 - width.min(128)).unwrap_or(0)
+}
+
+fn constant_of(m: &Module, id: NodeId) -> Option<u128> {
+    match m.nodes.get(id as usize) {
+        Some(Node::Constant { value, .. }) => Some(*value),
+        _ => None,
+    }
+}
+
+/// These operators turn a Z operand bit into 0, 1 or X in the result.
+/// A slice, concatenation, shift or selector can pass Z through.
+fn selector_excludes_z(selector: &Node) -> bool {
+    let Node::Gate { op, .. } = selector else {
+        return false;
+    };
+    op.is_reduction_like()
+        || matches!(
+            op,
+            GateOp::And
+                | GateOp::Or
+                | GateOp::Xor
+                | GateOp::Not
+                | GateOp::Add
+                | GateOp::Sub
+                | GateOp::Mul
+                | GateOp::Logic(_)
+                | GateOp::BitQuery(_)
+        )
+}
+
+fn can_prove_unique(m: &Module, node: &Node) -> bool {
+    let Node::Gate { op, operands, .. } = node else {
+        return false;
+    };
+    let [selector, arms @ ..] = operands.as_slice() else {
+        return false;
+    };
+    let selector = &m.nodes[*selector as usize];
+    let selector_mask = bitmask(selector.width());
+    match op {
+        GateOp::CaseMux => arms
+            .len()
+            .checked_sub(1)
+            .is_some_and(|last_label| last_label as u128 <= selector_mask),
+        GateOp::CasezMux if arms.len() == 3 => true,
+        GateOp::CasezMux if selector_excludes_z(selector) => {
+            let (arms, remainder) = arms.as_chunks::<3>();
+            if !remainder.is_empty() {
+                return false;
+            }
+            let patterns: Option<Vec<_>> = arms
+                .iter()
+                .map(|&[value, wildcard, _]| {
+                    Some((
+                        constant_of(m, value)?,
+                        !constant_of(m, wildcard)? & selector_mask,
+                    ))
+                })
+                .collect();
+            // A cared bit on which the patterns disagree rules out a common
+            // match. Selector X also fails both cared labels.
+            patterns.is_some_and(|patterns| {
+                patterns.iter().enumerate().all(|(index, &(value, care))| {
+                    patterns[index + 1..]
+                        .iter()
+                        .all(|&(other_value, other_care)| {
+                            (value ^ other_value) & care & other_care != 0
+                        })
+                })
+            })
+        }
+        _ => false,
+    }
+}
+
+/// Use the same qualification rules for emitted text and its metrics.
+pub(crate) fn emitted_case_qualifier(m: &Module, id: NodeId) -> Option<CaseQualifier> {
+    let qualifier = *m.case_qualifiers.get(&id)?;
+    let node = m.nodes.get(id as usize)?;
+    (m.param_env.is_none()
+        && gate_qualifies(m, id, node)
+        && (qualifier != CaseQualifier::Unique || can_prove_unique(m, node)))
+    .then_some(qualifier)
+}
+
 /// Mark qualifying gates with a case qualifier by rolling the two knobs per
 /// qualifying gate on the seeded generator RNG. Returns the number newly
 /// marked. Must run **last** — after every sibling projection pass, and in
@@ -175,14 +252,15 @@ fn gate_qualifies(m: &Module, id: NodeId, node: &Node) -> bool {
 ///
 /// # Roll order, and why the second roll is skipped
 ///
-/// `unique_prob` is rolled first; on a hit the gate takes `Unique` and
+/// `unique_prob` is rolled first for a gate with a uniqueness proof. On a
+/// hit the gate takes `Unique` and
 /// `priority_prob` is **not rolled for that gate**. Rolling both and letting
 /// `unique` win would record a `priority` *fire* that emits no `priority`
 /// qualifier — telemetry diverging from emitted reality, the exact defect class
 /// decision `0034` was written to remove. With the skip,
 /// `fires(knob) == the knob's metric` exactly, each knob's `coverage_readout`
 /// rate stays directly interpretable, and the two metrics sum to
-/// `case_qualifiers.len()`.
+/// `case_qualifiers.len()` for the newly generated module.
 ///
 /// Each roll is additionally skipped when its probability is `0.0`. `gen_bool`
 /// consumes a draw at `p == 0.0` (`rand`'s `Bernoulli::sample` short-circuits
@@ -222,6 +300,7 @@ pub fn annotate_case_qualifiers(
     for id in candidates {
         let mut qualifier = None;
         if unique_p > 0.0
+            && can_prove_unique(m, &m.nodes[id as usize])
             && crate::ir::knob_roll::roll_knob_into(
                 &mut m.knob_rolls,
                 steering,
@@ -366,6 +445,49 @@ mod tests {
     }
 
     #[test]
+    fn casez_uniqueness_requires_a_non_z_selector_and_disjoint_patterns() {
+        let mut m = module_casez_mux_gate();
+        let plain = to_sv(&m);
+        assert_eq!(
+            annotate_case_qualifiers(&mut m, &Default::default(), &mut rng(), 1.0, 0.0),
+            0
+        );
+        assert!(m.knob_rolls.attempts().is_empty());
+        m.case_qualifiers.insert(5, CaseQualifier::Unique);
+        assert_eq!(to_sv(&m), plain);
+        assert_eq!(crate::metrics::compute(&m).num_emitted_unique_cases, 0);
+
+        m.case_qualifiers.clear();
+        annotate_case_qualifiers(&mut m, &Default::default(), &mut rng(), 1.0, 1.0);
+        assert_eq!(m.case_qualifiers.get(&5), Some(&CaseQualifier::Priority));
+        m.case_qualifiers.clear();
+        m.nodes.push(Node::Gate {
+            op: GateOp::Not,
+            operands: vec![0],
+            width: 2,
+            deps: DepSet::new(),
+        });
+        m.nodes.swap(5, 7);
+        let Node::Gate { operands, .. } = &mut m.nodes[7] else {
+            panic!("expected CasezMux");
+        };
+        operands[0] = 5;
+        m.drives[0].1 = 7;
+
+        assert_eq!(
+            annotate_case_qualifiers(&mut m, &Default::default(), &mut rng(), 1.0, 1.0),
+            1
+        );
+        assert_eq!(m.case_qualifiers.get(&7), Some(&CaseQualifier::Unique));
+        assert!(to_sv(&m).contains("unique casez (not_0)"));
+        assert_eq!(crate::metrics::compute(&m).num_emitted_unique_cases, 1);
+
+        m.nodes[6] = Node::Constant { value: 1, width: 2 };
+        assert!(!to_sv(&m).contains("unique casez"));
+        assert_eq!(crate::metrics::compute(&m).num_emitted_unique_cases, 0);
+    }
+
+    #[test]
     fn constant_selector_gate_is_excluded() {
         let mut m = module_static_case_mux_gate();
         let n = annotate_case_qualifiers(&mut m, &Default::default(), &mut rng(), 1.0, 1.0);
@@ -401,7 +523,7 @@ mod tests {
         assert_eq!(
             annotate_case_qualifiers(&mut claimed_z, &Default::default(), &mut rng(), 1.0, 1.0),
             0,
-            "a CasezMux projected to a masked chain has no `casez` to qualify"
+            "a projected CasezMux keeps its native decoder plain"
         );
         assert!(claimed_z.case_qualifiers.is_empty());
 
@@ -557,21 +679,6 @@ mod tests {
     // properties have different sources: PARALLEL is a fact about the IR the
     // generator built, FULL is a fact about what the emitter wrote.
     // ---------------------------------------------------------------------
-
-    fn bitmask(width: u32) -> u128 {
-        if width >= 128 {
-            u128::MAX
-        } else {
-            (1u128 << width) - 1
-        }
-    }
-
-    fn constant_of(m: &Module, id: NodeId) -> Option<u128> {
-        match m.nodes.get(id as usize) {
-            Some(Node::Constant { value, .. }) => Some(*value),
-            _ => None,
-        }
-    }
 
     /// Every dynamic-selector `CaseMux`/`CasezMux` that renders as a statement,
     /// as `(node id, is_casez)`.

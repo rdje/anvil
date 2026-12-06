@@ -1414,41 +1414,16 @@ pub struct Config {
     #[serde(default = "default_nested_generate_loop_emit_prob")]
     pub nested_generate_loop_emit_prob: f64,
 
-    /// `CAPABILITY-BREADTH-EXPANSION.4b.1` (decision `0044`). Per qualifying
-    /// dynamic-selector `CaseMux` / `CasezMux` that still renders as a
-    /// `case` / `casez` **statement**, the probability that it is prefixed with
-    /// the IEEE 1800-2017 §12.5.3 `unique` qualifier.
-    ///
-    /// Unlike the nine `*_emit_prob` projections this changes no shape — it
-    /// *decorates* the statement the emitter writes anyway, routing downstream
-    /// tools through full/parallel-case **inference** and violation-check
-    /// instrumentation, which is exactly where lint, synthesis and simulation
-    /// implementations disagree.
-    ///
-    /// A qualifier is an **assertion**, so it is only safe because the
-    /// generator establishes both halves by construction: the always-written
-    /// `default:` arm gives FULL, and the sequential arm labels give PARALLEL
-    /// (proven over generated output by the property test in
-    /// `crate::ir::case_qualifier`). Gates already projected to an `if`/`else
-    /// if` chain by `case_mux_if_emit_prob` / `casez_mux_if_emit_prob` are
-    /// excluded — they emit no `case` keyword to prefix.
-    ///
-    /// Rolled before [`Config::priority_case_prob`]; on a hit that gate's
-    /// `priority` roll is skipped, so a gate carries at most one qualifier.
-    /// `default = 0.0` keeps every existing output byte-identical.
+    /// Probability of prefixing an eligible direct case statement with
+    /// `unique`. Its explicit labels must be disjoint, and a multi-arm
+    /// `casez` selector must be proven unable to produce Z.
+    /// A successful roll claims the gate before the priority roll.
     #[serde(default = "default_unique_case_prob")]
     pub unique_case_prob: f64,
 
-    /// `CAPABILITY-BREADTH-EXPANSION.4b.1` (decision `0044`). As
-    /// [`Config::unique_case_prob`], for the IEEE 1800-2017 §12.5.3 `priority`
-    /// qualifier, which asserts FULL only (first-match semantics).
-    ///
-    /// Rolled only for gates the `unique` roll did not claim. Kept a separate
-    /// knob rather than a mode of one, because the two qualifiers assert
-    /// different things and carry **different downstream tool plans**: Icarus
-    /// prints `vvp.tgt sorry: Case unique/unique0 qualities are ignored.` for
-    /// `unique` (exit 0) and is silent for `priority`. `default = 0.0` keeps
-    /// every existing output byte-identical.
+    /// Probability of prefixing an eligible direct case statement with
+    /// `priority`. Its default arm covers the unmatched selector values.
+    /// It is rolled when the gate did not receive `unique`.
     #[serde(default = "default_priority_case_prob")]
     pub priority_case_prob: f64,
 

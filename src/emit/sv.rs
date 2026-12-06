@@ -969,9 +969,7 @@ fn to_sv_with_modules(
         // `""` at every site, so the emitted bytes are unchanged **by
         // construction** rather than by test. The pass marks direct data
         // selection statements. The CasezMux ordinal decoder uses plain casez.
-        let case_qualifier = m
-            .case_qualifiers
-            .get(&(idx as NodeId))
+        let case_qualifier = crate::ir::case_qualifier::emitted_case_qualifier(m, idx as NodeId)
             .map_or("", |q| q.prefix());
         writeln!(out, "    always_comb begin").unwrap();
         match op {

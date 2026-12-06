@@ -659,30 +659,10 @@ pub struct Module {
     /// deliberately not hashed into identity.
     pub nested_generate_loop_gates: BTreeSet<NodeId>,
 
-    /// `CAPABILITY-BREADTH-EXPANSION.4b.1` (decision `0044`) — the IEEE
-    /// 1800-2017 §12.5.3 **case qualifier** each marked dynamic-selector
-    /// `CaseMux` / `CasezMux` carries, so the emitter writes `unique case (…)`
-    /// / `priority casez (…)` instead of the bare statement.
-    ///
-    /// Unlike the nine sibling `*_gates` markers this does **not** change how a
-    /// gate renders — it *decorates* a rendering the emitter would produce
-    /// anyway. A qualifier is an **assertion** (FULL for both; PARALLEL also
-    /// for `unique`), emittable only because the generator establishes both:
-    /// the always-written `default:` arm gives FULL, and the sequential arm
-    /// labels — plain indices for `CaseMux`, the single-don't-care-LSB
-    /// care-values of `build_casez_patterns` for `CasezMux` — give PARALLEL.
-    ///
-    /// A **map**, not two sets, so "a gate carries at most one qualifier" is
-    /// unrepresentable-otherwise rather than merely asserted; iterated in
-    /// `NodeId` order, so emission is deterministic. Populated by the
-    /// post-construction `crate::ir::case_qualifier` pass under the opt-in
-    /// `Config::unique_case_prob` / `Config::priority_case_prob` knobs; that
-    /// pass runs **last**, after `case_mux_if` and `casez_mux_if`, and excludes
-    /// their marks. Projected data selection uses an `if`/`else if` chain,
-    /// and the CasezMux decoder keeps its plain first-match `casez`.
-    /// Like the sibling markers this is an **emitter-surface annotation only**:
-    /// the flat IR body, validators, CSE keys and `canonical_module_signature`
-    /// are all unaffected. Empty (the `Default`) ⇒ byte-identical emission.
+    /// Requested qualifier on each direct dynamic CaseMux or CasezMux.
+    /// One gate carries one qualifier. Emission requires eligibility, including
+    /// a four-state disjointness proof for `unique`. A projected CasezMux uses
+    /// plain casez decoding and can qualify its separate if chain.
     pub case_qualifiers: BTreeMap<NodeId, CaseQualifier>,
     /// Qualifier for eligible procedural case-mux chains.
     pub(crate) if_chain_qualifier: crate::config::IfChainQualifier,

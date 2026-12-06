@@ -1449,24 +1449,17 @@ mixture.
 - `priority_case_prob` — prefix `priority`, which asserts **FULL** only, with first-match
   semantics.
 
-Both default `0.0` ⇒ byte-identical, and both are rolled **once per candidate gate** by one
-pass that runs **last**, after every emit-projection. Shared properties worth knowing:
+Both knobs default to `0.0`. One pass considers direct statements after
+the projections and static-selector handling.
 
-- **A qualifier is an assertion, so it is only emittable because both properties are free
-  from the generator**: the emitter writes a `default:` arm for every `CaseMux`/`CasezMux`
-  that renders as a statement (⇒ FULL), and arm labels are distinct by construction — the
-  sequential integers `0..N-1` for `case`, and `casez` patterns built with one don't-care
-  bit and distinct care-values (⇒ PARALLEL). Both are asserted over real generated output by
-  a property test with firing negative controls.
-- **Candidates exclude two classes**, which is what keeps the metrics exact: a
-  **constant-selector** gate (statically collapsed to a continuous `assign`, so there is no
-  `case` statement to qualify) and a gate already claimed by `case_mux_if` / `casez_mux_if`
-  (it renders as an `if`/`else if` chain, which has **no `case` keyword to prefix**). That
-  second one is the only **non-vacuous** sibling exclusion in the whole lane.
-- **`unique` is rolled first, and a gate it claims is not rolled for `priority`.** So each
-  knob's recorded fires equal its metric exactly, and the two metrics sum to the number of
-  qualified statements. With both at `1.0`, `priority` reports *no attempts* rather than a
-  `0/0` rate — which is why the gate runs one scenario per qualifier.
+- A `default:` arm supplies the FULL guarantee for both qualifiers.
+  `unique` also requires pairwise disjoint labels. A multi-arm `casez`
+  selector must be proven unable to produce Z.
+- The pass rolls `unique` before `priority` on gates with that proof.
+  `priority` remains eligible if `unique` is skipped or misses.
+  The recorded fires count the retained qualifiers.
+- The CasezMux decoder of a projected if chain uses ordinary `casez`.
+  `if_chain_qualifier` controls the separate data selection chain.
 - Surfaced via the `num_emitted_unique_cases` / `num_emitted_priority_cases` metrics in
   `--introspect` (schema `1.28`). Proven downstream-clean by the repo-owned `tool_matrix
   --case-qualifier-gate`, whose tool plan is **per qualifier**: `priority` runs Verilator +

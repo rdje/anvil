@@ -1523,26 +1523,20 @@ on:
 | `priority` | **FULL** — some `case_item` matches (first-match semantics) |
 | `unique` | **FULL and PARALLEL** — some `case_item` matches, and no two match |
 
-Emitting a qualifier that could be **false** would manufacture precisely the
-simulation/synthesis divergence ANVIL exists to *find in tools*, never to inject into its
-own output. So the construct is only admissible because both properties are free from the
-generator, with no analysis pass and no generate-then-filter:
+- **FULL** follows from the `default:` arm on every direct CaseMux and
+  CasezMux statement. It supplies a result whenever no explicit item matches.
+- **PARALLEL** requires distinct labels. CaseMux uses sized sequential
+  integers. For a multi-arm CasezMux, ANVIL also checks that the selector
+  cannot produce Z and that every pair of labels disagrees on a bit
+  both labels care about. For example, `3'b0z0` matches both `3'b00?`
+  and `3'b01?`. A selector such as `a & b` produces only 0, 1, or X,
+  so these two labels are disjoint when used with that expression.
 
-- **FULL** holds because `emit/sv.rs` writes a `default:` arm for **every**
-  `CaseMux`/`CasezMux` that renders as a statement. `default` is itself a `case_item`, so
-  a match always exists. (This is also why the `default:` arm is *not* made conditional on
-  the qualifier — it is the thing that makes the assertion true.)
-- **PARALLEL** holds for the distinct integer labels in `CaseMux`. The
-  generated `CasezMux` patterns are disjoint for binary selectors, but a Z
-  in the selector acts as a wildcard. For example, `3'b0z0` matches both
-  `3'b00?` and `3'b01?`. Task `CAPABILITY-BREADTH-EXPANSION.11` tracks
-  this overlap in direct `unique casez` statements.
-
-A property test checks binary pattern disjointness and default arms in generated output in
-`src/ir/case_qualifier.rs`, each with its own firing negative control: delete the emitter's
-`default:` arm and the FULL check reddens; widen the `casez` wildcard mask by one bit and
-the PARALLEL check reddens. See [Correctness guarantees](by-construction.md) for why that
-negative control is the load-bearing half.
+A direct CasezMux reading a Z-capable selector stays plain when only
+`--unique-case-prob` is enabled. It can still receive `priority` when
+`--priority-case-prob` is enabled. Both forms preserve native first-match
+selection. A qualified procedural if chain has a separate eligibility
+rule because its CasezMux decoder resolves the match first.
 
 ### The one exclusion in this lane that actually bites
 

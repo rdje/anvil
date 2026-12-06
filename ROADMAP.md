@@ -954,7 +954,8 @@ Yosys and checks the unqualified control in Icarus.
 `.8` completed the pinned CI-equivalent checks and all 15 downstream
 family gates through `.7k`. `.10` preserves four-state CasezMux selection
 with a first-match decoder followed by the procedural data selection chain.
-`.11` addresses the four-state uniqueness assertion on direct CasezMux blocks.
+`.11` restricts direct `unique casez` to provably disjoint matching over
+the selector's four-state domain.
 
 ## Phase 5b — Synthesizable aggregates (done)
 

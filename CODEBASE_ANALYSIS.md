@@ -1204,12 +1204,13 @@ src/
 │                     `gate_qualifies` takes a `GateOp::CaseMux` (`>= 2`
 │                     operands) or `GateOp::CasezMux` (`>= 4`) whose selector is
 │                     NOT a `Node::Constant` and which is NOT in
-│                     `case_mux_if_gates` / `casez_mux_if_gates` — **the lane's
-│                     first NON-VACUOUS exclusion**, since a chain-projected gate
-│                     emits no `case` keyword to prefix; the remaining sibling
-│                     exclusions are vacuous by target type but kept by
-│                     convention. Per candidate the `unique` knob rolls first and
-│                     the `priority` roll is SKIPPED on a hit, and each roll is
+│                     `case_mux_if_gates` / `casez_mux_if_gates`. The latter
+│                     uses plain `casez` to decode a procedural chain.
+│                     Decision 0141 limits the `unique` roll to provably
+│                     disjoint labels. Multi-arm `CasezMux` also requires a
+│                     selector operation whose result excludes Z.
+│                     The `priority` roll follows a skipped or missed
+│                     `unique` roll, and each roll is
 │                     skipped at probability 0.0 — so `fires(knob)` equals that
 │                     knob's emitted count exactly (`gen_bool` consumes a draw at
 │                     p==0.0, and the steering multiplier cannot lift 0.0).
@@ -1220,13 +1221,10 @@ src/
 │                     qualifier claims only gates those projections declined,
 │                     so pooling the two would average a self-cancelling
 │                     mixture (the reason decision 0035 split `motifs` off).
-│                     The emitter (`emit/sv.rs`) reads
-│                     the map once per structured block and writes the prefix on
-│                     the two UNPROJECTED `case (`/`casez (` branches only; an
-│                     empty map yields `""`, so default emission is
-│                     byte-identical by construction. The `default:` arm is
-│                     deliberately NOT made conditional — it is what makes the
-│                     FULL assertion true. Knobs `unique_case_prob` /
+│                     The emitter and metrics share `emitted_case_qualifier`
+│                     to apply the same proof to retained markers. An empty
+│                     map preserves default emission. Both direct statement
+│                     forms carry a default arm. Knobs `unique_case_prob` /
 │                     `priority_case_prob` (+ `--unique-case-prob` /
 │                     `--priority-case-prob`), default 0.0, in their own
 │                     `case_qualifier` `knob_group` — deliberately NOT
