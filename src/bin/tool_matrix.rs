@@ -1,7 +1,8 @@
 use anvil::config::{
     ConstructionStrategy, CountRange, FactorizationLevel, HierarchyChildSourceMode, IdentityMode,
-    InstanceConnectionStyle, IntegerOutputType, MemoryForm, OutputGenerateForm, SvVersion,
-    WidthParameterType, STRUCTURED_EMISSION_MAX_PROB, STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
+    IfChainQualifier, InstanceConnectionStyle, IntegerOutputType, MemoryForm, OutputGenerateForm,
+    SvVersion, WidthParameterType, STRUCTURED_EMISSION_MAX_PROB,
+    STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
 };
 // AGENT-INTROSPECTION-MCP.5.1 — the hardened downstream-tool invocations live in
 // the library (`anvil::downstream`) so the agent `validate`/`minimize` tools
@@ -168,6 +169,10 @@ struct Cli {
     /// Require retained DUT width parameters, unbased selectors, and package constants.
     #[arg(long)]
     parameter_package_gate: bool,
+
+    /// Require retained procedural if qualifiers with their supported tool plans.
+    #[arg(long)]
+    if_qualifiers_gate: bool,
 
     /// Require each memory form and its inferred port layout in all three construction strategies.
     #[arg(long)]
@@ -1329,6 +1334,7 @@ enum ScenarioSet {
     SystemFunctions,
     Preprocessor,
     ParameterPackage,
+    IfQualifiers,
     MemoryForms,
     InstanceArrays,
     GatePrimitives,
@@ -1622,6 +1628,8 @@ struct MatrixReport {
     preprocessor_gate: bool,
     #[serde(default)]
     parameter_package_gate: bool,
+    #[serde(default)]
+    if_qualifiers_gate: bool,
     memory_forms_gate: bool,
     instance_arrays_gate: bool,
     gate_primitives_gate: bool,
@@ -1847,6 +1855,7 @@ fn main() -> Result<()> {
             | ScenarioSet::SystemFunctions
             | ScenarioSet::Preprocessor
             | ScenarioSet::ParameterPackage
+            | ScenarioSet::IfQualifiers
     ) {
         ensure!(
             !(cli.skip_verilator || cli.skip_yosys),
@@ -2036,13 +2045,24 @@ fn main() -> Result<()> {
             &scenario_reports,
             out_dir,
         )),
+        ScenarioSet::IfQualifiers => Some(emitted_source_count_gaps(
+            &if_qualifier_cases(cli.base_seed),
+            &scenario_reports,
+            out_dir,
+        )),
         _ => None,
     };
     if let Some(emission_gaps) = emission_gaps {
         coverage_gaps.extend(emission_gaps);
+        let expected_icarus = if scenario_set == ScenarioSet::IfQualifiers {
+            plan.modules_per_scenario
+        } else {
+            plan.total_modules
+        };
         coverage_gaps.extend(required_clean_tool_gaps(
             &global_tool_summary,
             plan.total_modules,
+            expected_icarus,
         ));
     }
     let report = MatrixReport {
@@ -2065,6 +2085,7 @@ fn main() -> Result<()> {
         system_functions_gate: cli.system_functions_gate,
         preprocessor_gate: cli.preprocessor_gate,
         parameter_package_gate: cli.parameter_package_gate,
+        if_qualifiers_gate: cli.if_qualifiers_gate,
         memory_forms_gate: cli.memory_forms_gate,
         instance_arrays_gate: cli.instance_arrays_gate,
         gate_primitives_gate: cli.gate_primitives_gate,
@@ -2351,6 +2372,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(1),
     },
     GateSpec {
+        flag: "--if-qualifiers-gate",
+        enabled: |c| c.if_qualifiers_gate,
+        scenario_set: ScenarioSet::IfQualifiers,
+        unit_floor: UnitFloor::PerScenario(1),
+    },
+    GateSpec {
         flag: "--memory-forms-gate",
         enabled: |c| c.memory_forms_gate,
         scenario_set: ScenarioSet::MemoryForms,
@@ -2531,6 +2558,7 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::ParameterPackage => {
             emission_count_scenarios(parameter_package_cases(base_seed))?
         }
+        ScenarioSet::IfQualifiers => emission_count_scenarios(if_qualifier_cases(base_seed))?,
         ScenarioSet::MemoryForms => build_memory_form_scenarios(base_seed)?,
         ScenarioSet::InstanceArrays => emission_count_scenarios(instance_array_cases(base_seed))?,
         ScenarioSet::GatePrimitives => emission_count_scenarios(gate_primitive_cases(base_seed))?,
@@ -5178,6 +5206,89 @@ fn parameter_package_cases(seed: u64) -> Vec<EmissionCountCase<ParameterPackageC
             ..ParameterPackageCounts::default()
         },
     });
+    cases
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+struct IfQualifierCounts {
+    plain_chains: usize,
+    masked_chains: usize,
+    qualifiers: BTreeMap<String, usize>,
+}
+
+fn if_qualifier_cases(seed: u64) -> Vec<EmissionCountCase<IfQualifierCounts>> {
+    let common = Config {
+        min_inputs: 2,
+        max_inputs: 2,
+        min_outputs: 2,
+        max_outputs: 2,
+        min_width: 4,
+        max_width: 4,
+        flop_prob: 0.0,
+        ..Config::default()
+    };
+    let plain = Config {
+        seed: seed.wrapping_add(42),
+        max_depth: 3,
+        case_mux_prob: 0.8,
+        case_mux_if_emit_prob: 1.0,
+        ..common.clone()
+    };
+    let masked = Config {
+        seed,
+        max_depth: 4,
+        case_mux_prob: 0.0,
+        casez_mux_prob: 1.0,
+        casez_mux_if_emit_prob: 1.0,
+        ..common
+    };
+    // This first combinational case also supplies the Icarus-compatible
+    // artifact when optional differential simulation selects the first axis.
+    let mut cases = vec![EmissionCountCase {
+        name: "unqualified_masked_if",
+        description: "Unqualified masked chains accepted by Icarus and the synthesis tools",
+        config: masked.clone(),
+        counts: IfQualifierCounts {
+            masked_chains: 4,
+            ..IfQualifierCounts::default()
+        },
+    }];
+    for (qualifier, label, plain_name, masked_name) in [
+        (
+            IfChainQualifier::Unique,
+            "unique",
+            "unique_plain_if",
+            "unique_masked_if",
+        ),
+        (
+            IfChainQualifier::Priority,
+            "priority",
+            "priority_plain_if",
+            "priority_masked_if",
+        ),
+        (
+            IfChainQualifier::Unique0,
+            "unique0",
+            "unique0_plain_if",
+            "unique0_masked_if",
+        ),
+    ] {
+        for (name, config, plain_chains, masked_chains) in [
+            (plain_name, plain.clone(), 1, 0),
+            (masked_name, masked.clone(), 0, 4),
+        ] {
+            cases.push(EmissionCountCase {
+                name,
+                description: "Qualified procedural chains accepted by Verilator and Yosys; Icarus skips unsupported syntax",
+                config: Config { if_chain_qualifier: qualifier, ..config },
+                counts: IfQualifierCounts {
+                    plain_chains,
+                    masked_chains,
+                    qualifiers: BTreeMap::from([(label.to_owned(), plain_chains + masked_chains)]),
+                },
+            });
+        }
+    }
     cases
 }
 
@@ -7839,6 +7950,13 @@ fn scenario_emits_unique_case_qualifier(scenario: &Scenario) -> bool {
     scenario.config.unique_case_prob > 0.0
 }
 
+/// Decision 0139. Icarus rejects raw qualified procedural if syntax.
+fn scenario_emits_qualified_if_chain(scenario: &Scenario) -> bool {
+    let config = &scenario.config;
+    config.if_chain_qualifier != IfChainQualifier::None
+        && (config.case_mux_if_emit_prob > 0.0 || config.casez_mux_if_emit_prob > 0.0)
+}
+
 fn run_scenario(
     scenario: &Scenario,
     cli: &Cli,
@@ -8086,7 +8204,8 @@ fn run_module_scenario(
     // drops the Icarus column ONLY (an accepting `sorry:` no-op); Verilator and
     // both Yosys modes still run. A separate boolean, not a widening of
     // `verilator_only`, which drops a different pair of columns.
-    let iverilog_no_op = scenario_emits_unique_case_qualifier(scenario);
+    let iverilog_no_op = scenario_emits_unique_case_qualifier(scenario)
+        || scenario_emits_qualified_if_chain(scenario);
 
     let mut generator = Generator::new(scenario.config.clone());
     let mut modules = Vec::with_capacity(plan.modules_per_scenario);
@@ -12348,6 +12467,46 @@ impl EmissionCounts for ParameterPackageCounts {
     }
 }
 
+impl EmissionCounts for IfQualifierCounts {
+    fn add_metrics(&mut self, metrics: &Metrics) {
+        self.plain_chains += metrics.num_emitted_case_mux_if_chains;
+        self.masked_chains += metrics.num_emitted_casez_mux_if_chains;
+        for (qualifier, count) in &metrics.if_chain_qualifiers_by_kind {
+            *self.qualifiers.entry(qualifier.clone()).or_default() += count;
+        }
+    }
+
+    fn add_source(&mut self, source: &str) {
+        for line in source.lines() {
+            let Some((prefix, body)) = line.trim_start().split_once("if (") else {
+                continue;
+            };
+            if !matches!(prefix, "" | "unique " | "priority " | "unique0 ") {
+                continue;
+            }
+            let Some((_, assignment)) = body.rsplit_once(") ") else {
+                continue;
+            };
+            let Some((target, _)) = assignment.split_once(" = ") else {
+                continue;
+            };
+            if target.starts_with("case_mux_") {
+                self.plain_chains += 1;
+            } else if target.starts_with("casez_mux_") {
+                self.masked_chains += 1;
+            } else {
+                continue;
+            }
+            if !prefix.is_empty() {
+                *self
+                    .qualifiers
+                    .entry(prefix.trim_end().to_owned())
+                    .or_default() += 1;
+            }
+        }
+    }
+}
+
 fn preprocessor_gaps(seed: u64, reports: &[ScenarioReport], out_dir: &Path) -> Vec<String> {
     let cases = preprocessor_cases(seed);
     let mut gaps = emitted_source_count_gaps(&cases, reports, out_dir);
@@ -12423,19 +12582,30 @@ fn emitted_source_count_gaps<Counts: EmissionCounts>(
         .collect()
 }
 
-fn required_clean_tool_gaps(summary: &ToolSummary, expected: usize) -> Vec<String> {
+fn required_clean_tool_gaps(
+    summary: &ToolSummary,
+    expected: usize,
+    expected_icarus: usize,
+) -> Vec<String> {
     [
-        "verilator",
-        "yosys-without-abc",
-        "yosys-with-abc",
-        "iverilog-compile",
+        ("verilator", expected),
+        ("yosys-without-abc", expected),
+        ("yosys-with-abc", expected),
+        ("iverilog-compile", expected_icarus),
     ]
     .into_iter()
-    .filter_map(|column| {
-        let accepted = summary.acceptance.get(column).map_or(0, |row| row.accepted);
-        (accepted != expected).then(|| {
-            format!("{column} accepted {accepted} DUTs without warnings, expected {expected}")
-        })
+    .filter_map(|(column, expected_accepted)| {
+        let acceptance = summary.acceptance.get(column);
+        let accepted = acceptance.map_or(0, |row| row.accepted);
+        let skipped = acceptance.map_or(0, |row| row.not_run);
+        let expected_skipped = expected - expected_accepted;
+        if accepted != expected_accepted {
+            return Some(format!(
+                "{column} accepted {accepted} DUTs without warnings, expected {expected_accepted}"
+            ));
+        }
+        (skipped != expected_skipped)
+            .then(|| format!("{column} skipped {skipped} DUTs, expected {expected_skipped}"))
     })
     .collect()
 }
@@ -12548,6 +12718,7 @@ fn compute_coverage_gaps(
             | ScenarioSet::SystemFunctions
             | ScenarioSet::Preprocessor
             | ScenarioSet::ParameterPackage
+            | ScenarioSet::IfQualifiers
     ) {
         // These corpora check specific elaboration shapes in scenario reports.
         return gaps;
@@ -12992,6 +13163,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::SystemFunctions
         | ScenarioSet::Preprocessor
         | ScenarioSet::ParameterPackage
+        | ScenarioSet::IfQualifiers
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13043,6 +13215,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::SystemFunctions
         | ScenarioSet::Preprocessor
         | ScenarioSet::ParameterPackage
+        | ScenarioSet::IfQualifiers
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13879,6 +14052,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::SystemFunctions
         | ScenarioSet::Preprocessor
         | ScenarioSet::ParameterPackage
+        | ScenarioSet::IfQualifiers
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -14045,6 +14219,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::SystemFunctions => "system-functions",
         ScenarioSet::Preprocessor => "preprocessor",
         ScenarioSet::ParameterPackage => "parameter-package",
+        ScenarioSet::IfQualifiers => "if-qualifiers",
         ScenarioSet::SvVersionSweep => "sv-version-sweep",
         ScenarioSet::FunctionEmitSweep => "function-emit-sweep",
         ScenarioSet::GenerateLoopSweep => "generate-loop-sweep",
@@ -14087,6 +14262,7 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::SystemFunctions
         | ScenarioSet::Preprocessor
         | ScenarioSet::ParameterPackage
+        | ScenarioSet::IfQualifiers
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -14152,6 +14328,7 @@ mod tests {
             system_functions_gate: false,
             preprocessor_gate: false,
             parameter_package_gate: false,
+            if_qualifiers_gate: false,
             memory_forms_gate: false,
             instance_arrays_gate: false,
             gate_primitives_gate: false,
@@ -14629,9 +14806,54 @@ mod tests {
     }
 
     #[test]
+    fn if_qualifier_gate_checks_retained_keywords_and_icarus_plan() {
+        let cli = Cli::try_parse_from(["tool_matrix", "--if-qualifiers-gate"]).unwrap();
+        assert_eq!(
+            select_scenario_set(&cli).unwrap(),
+            ScenarioSet::IfQualifiers
+        );
+        let scenarios = build_scenarios(0, ScenarioSet::IfQualifiers).unwrap();
+        let plan = derive_run_plan(&cli, scenarios.len());
+        assert_eq!(plan.total_modules, 7);
+        assert!(plan.fail_on_coverage_gap);
+        assert_eq!(
+            select_diff_sim_subset(&scenarios),
+            ["unqualified_masked_if"]
+        );
+        assert_eq!(
+            scenarios
+                .iter()
+                .filter(|case| scenario_emits_qualified_if_chain(case))
+                .count(),
+            6
+        );
+        assert!(!scenario_emits_qualified_if_chain(&scenarios[0]));
+
+        for case in if_qualifier_cases(0) {
+            let module = Generator::new(case.config.clone()).generate_module();
+            anvil::ir::validate::validate(&module).unwrap();
+            let mut metrics = IfQualifierCounts::default();
+            metrics.add_metrics(&anvil::metrics::compute(&module));
+            assert_eq!(metrics, case.counts, "{}", case.name);
+            let sv = anvil::emit::to_sv_versioned(&module, case.config.sv_version);
+            let mut source = IfQualifierCounts::default();
+            source.add_source(&sv);
+            assert_eq!(source, metrics, "{}", case.name);
+
+            if case.name == "unique0_masked_if" {
+                let mut changed = IfQualifierCounts::default();
+                changed.add_source(&sv.replacen("unique0 if (", "if (", 1));
+                assert_eq!(changed.masked_chains, metrics.masked_chains);
+                assert_eq!(changed.qualifiers.get("unique0"), Some(&3));
+                assert_ne!(changed, metrics);
+            }
+        }
+    }
+
+    #[test]
     fn emission_gates_require_clean_acceptance_in_each_tool_column() {
         let mut summary = ToolSummary::default();
-        assert_eq!(required_clean_tool_gaps(&summary, 1).len(), 4);
+        assert_eq!(required_clean_tool_gaps(&summary, 1, 1).len(), 4);
         for column in [
             "verilator",
             "yosys-without-abc",
@@ -14647,12 +14869,12 @@ mod tests {
                 },
             );
         }
-        assert!(required_clean_tool_gaps(&summary, 1).is_empty());
+        assert!(required_clean_tool_gaps(&summary, 1, 1).is_empty());
         let iverilog = summary.acceptance.get_mut("iverilog-compile").unwrap();
         iverilog.accepted = 0;
         iverilog.warned = 1;
         assert_eq!(
-            required_clean_tool_gaps(&summary, 1),
+            required_clean_tool_gaps(&summary, 1, 1),
             ["iverilog-compile accepted 0 DUTs without warnings, expected 1"]
         );
     }

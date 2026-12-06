@@ -1202,12 +1202,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7j.4 — gate parameter and package forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7k`
-  Status: `active`
+  Status: `done`
   Goal: `if qualifiers.`
   Acceptance: `unique if, priority if and unique0 if, with the per-tool plan unique case has, since Icarus refuses them, and a proof that arms are full and parallel.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7k.1`, `CAPABILITY-BREADTH-EXPANSION.7k.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. All three qualifiers render complete, disjoint procedural CaseMux and CasezMux chains. The exact book gate retains all six qualified cases plus the plain control, checks Verilator and both Yosys plans for all seven, and records the explicit Icarus plan. The legacy four-state difference remains owned in .10.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7k.2 — gate procedural if qualifiers`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7k.1`
   Status: `done`
@@ -1217,21 +1217,21 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7k.1 — emit procedural if qualifiers`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7k.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Gate the retained procedural if qualifiers with their measured tool plans.`
   Acceptance: `Require Verilator and both Yosys plans for qualified artifacts. Record the Icarus no-op for raw qualified syntax and require Icarus for an unqualified control. Check retained forms, a negative control and a book replay.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. The exact mdBook command at base seed zero reports if_qualifiers_gate with no coverage gaps. Seven physical artifacts and their metrics agree with the independent census of five chains per qualifier and four plain masked chains in the control. Verilator and both Yosys plans accept all seven, and Icarus accepts only the control, for 22 clean tool operations and six qualified Icarus skips. The optional differential run selects only the plain control and matches 128 unmasked tokens with one Verilator worker. Removing unique0 from a masked chain leaves the chain count unchanged and fails the focused source comparison. Base seed 1 passes all 22 selected tool operations and fails on seven expected-count gaps. Both tool-skip flags are refused. The existing parameter and package gate replays with its 16 clean operations through the shared acceptance check.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7k.2 — gate procedural if qualifiers`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7l`
-  Status: `pending`
+  Status: `deferred`
   Goal: `Spelling variety.`
   Acceptance: `reg, const, var, literal forms, compound assignment, always @*, static functions and more. Lowest value, so add only alongside CAPABILITY-PROPOSALS.1, where a spelling pair is an oracle.`
-  Verification: `pending`
+  Verification: `2026-12-06. CAPABILITY-PROPOSALS.1 is still proposed. No accepted oracle spelling pair expands the implementation scope before .8.`
   Commit: `pending`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.8`
-  Status: `deferred`
+  Status: `active`
   Goal: `Run full verification for the agreed DUT construct expansion.`
   Acceptance: `After the agreed implementation leaves through .7k and any accepted .7l work have landed, run the pinned CI-equivalent checks and replay the installed downstream family gates. Record passed and failed verification separately from slice results.`
   Verification: `pending`
@@ -1354,9 +1354,9 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 10.3 | `CAPABILITY-BREADTH-EXPANSION.7j.3` | `done` | Qualified constants size concrete power tables in flat, split and grouped output. |
 | 10.4 | `CAPABILITY-BREADTH-EXPANSION.7j.4` | `done` | The counted parameter and package forms pass all four tool columns. |
 | 11.1 | `CAPABILITY-BREADTH-EXPANSION.7k.1` | `done` | All three qualifiers preserve complete and disjoint procedural chains. |
-| 11.2 | `CAPABILITY-BREADTH-EXPANSION.7k.2` | `pending` | Gate each qualifier and the Icarus control. |
-| 12 | `CAPABILITY-BREADTH-EXPANSION.7l` | `pending` | Lowest value. |
-| 12.1 | `CAPABILITY-BREADTH-EXPANSION.8` | `deferred` | Verify the agreed feature set after implementation. |
+| 11.2 | `CAPABILITY-BREADTH-EXPANSION.7k.2` | `done` | The gate checks each qualifier and the Icarus control. |
+| 12 | `CAPABILITY-BREADTH-EXPANSION.7l` | `deferred` | Awaits an accepted spelling pair in CAPABILITY-PROPOSALS.1. |
+| 12.1 | `CAPABILITY-BREADTH-EXPANSION.8` | `active` | Verify the implemented feature set with pinned checks and installed family gates. |
 | 12.2 | `CAPABILITY-BREADTH-EXPANSION.9` | `deferred` | Carry include dependencies in secondary diagnostic exports before publication. |
 | 12.3 | `CAPABILITY-BREADTH-EXPANSION.10` | `deferred` | Restore four-state parity for cared-about Z bits after .8 and before publication. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6d` | `done` | **Every construct ruled.** 12 groups accepted in order, 9 declined with what would reopen them. The first pick is flop forms. |
@@ -1549,6 +1549,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7k.2` | Exact mdBook replay, independent qualifier count, removed-keyword control, shifted seed, optional differential simulation and shared-gate replay. | 22 clean tool operations, six Icarus skips and 128 matched unmasked tokens. The shifted seed has seven retention gaps with clean tool acceptance. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7k.1` | CLI/config/MCP parity, first-keyword comparison, overlap and static controls, four-state condition census, and Verilator assertions. | 36 qualifiers, 1,968 selector checks, 3,072 matched outputs and 30 clean tool operations on supported inputs. Icarus rejects all eight raw qualified inputs. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.10` | Paired Icarus run of native and projected seed-zero CasezMux blocks. | 18,164 output differences with Z-bearing inputs, no differences without Z. Scoped repair scheduled after feature verification. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7j.4` | Exact mdBook replay, independent source census, altered package width, shifted seed and required-tool controls. | 16 clean tool operations on the documented seed. A changed width removes a matched reference. Base seed 1 fails with two retention gaps despite clean tool acceptance. |
@@ -1675,6 +1676,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7k.2` | `CAPABILITY-BREADTH-EXPANSION.7k.2 — gate procedural if qualifiers` | Requires retained qualifiers and the measured acceptance columns. |
 | `CAPABILITY-BREADTH-EXPANSION.7k.1` | `CAPABILITY-BREADTH-EXPANSION.7k.1 — emit procedural if qualifiers` | Qualifies retained disjoint equality and masked equality chains. |
 | `CAPABILITY-BREADTH-EXPANSION.7j.4` | `CAPABILITY-BREADTH-EXPANSION.7j.4 — gate parameter and package forms` | Checks parameter types, selector literals and concrete package width bindings. |
 | `CAPABILITY-BREADTH-EXPANSION.7j.3` | `CAPABILITY-BREADTH-EXPANSION.7j.3 — package guarded power widths` | Uses per-module integer width constants in guarded power table entry counts. |

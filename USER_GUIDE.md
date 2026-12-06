@@ -1367,6 +1367,7 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
 - `--system-functions-gate` checks function calls.
 - `--preprocessor-gate` checks directives, includes, macros, and attributes.
 - `--parameter-package-gate` checks width parameters, unbased selectors, and package constants.
+- `--if-qualifiers-gate` checks qualified chains with Verilator and Yosys, and the plain control with Icarus.
 - `--memory-forms-gate` checks memory forms and inferred ports per strategy.
 - `--instance-arrays-gate` checks clocked, recursive and specialized arrays.
 - `--gate-primitives-gate` checks scalar and vector primitives.

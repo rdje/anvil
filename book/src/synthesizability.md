@@ -524,6 +524,26 @@ DUTs must pass Verilator, both Yosys plans, and Icarus without warnings.
 The report records `parameter_package_gate: true` and any mismatches in
 `coverage_gaps`. A mismatch makes the command exit nonzero.
 
+## Procedural if qualifier acceptance
+
+`--if-qualifiers-gate` compares the actual equality and masked equality
+chains with their metrics. The six qualified cases exercise `unique`,
+`priority`, and `unique0` on both shapes. A seventh DUT has plain masked
+chains and supplies the Icarus control.
+
+<!-- book-test: skip — requires installed Verilator, Yosys and Icarus -->
+```bash
+cargo run --release --bin tool_matrix -- --if-qualifiers-gate --base-seed 0 --out .cache/scratch/if-qualifiers-gate
+```
+
+At base seed zero, the gate requires five qualified chains per keyword
+and four plain masked chains in the control. All seven DUTs must pass
+Verilator and both Yosys plans without warnings. Icarus must compile the
+control, and the report records six Icarus skips for raw qualified syntax.
+The report records `if_qualifiers_gate: true` and any failures in
+`coverage_gaps`. Optional differential simulation uses the plain control.
+[Qualifier rules](structured-emission.md#qualifiers-on-procedural-if-chains)
+
 ## Bitwise gate primitives
 
 Use `--gate-primitives` or set `"gate_primitives": true` to render

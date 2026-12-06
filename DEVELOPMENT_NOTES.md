@@ -28655,3 +28655,8 @@ else assignments intact. The proof checks that each plain label fits
 the selector or that each pair of masked conditions conflicts on a bit
 both conditions check. Overlapping masked chains keep first-match
 semantics with the plain syntax. The setting consumes no RNG draws.
+
+The procedural if qualifier gate places its unqualified control first.
+This gives the optional differential simulator a compatible artifact
+on the combinational axis. The other six cases retain both Yosys plans
+and Verilator, and their Icarus column is recorded as skipped.

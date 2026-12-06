@@ -1739,6 +1739,7 @@ Only the first `if` carries `unique`. The `else if` tests and final
 accept the three qualified forms. Icarus Verilog 13.0 rejects the
 qualified syntax and accepts the same chains with `none`.
 [Qualifier counts](api-introspection.md#procedural-if-qualifiers-schema-173)
+[Tool acceptance](synthesizability.md#procedural-if-qualifier-acceptance)
 
 ## Measuring the surfaces: per-gate fire rates
 

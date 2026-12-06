@@ -2967,6 +2967,9 @@ In code (constructors / generator):
 - The DUT emitter qualifies selected procedural case-mux chains when their
   explicit conditions are disjoint. The final else supplies a result for
   every selector. The metric follows the same selection and static folding.
+- `tool_matrix --if-qualifiers-gate` counts the qualified equality and
+  masked chains in source and metrics. The plain control carries the
+  required Icarus column, and all cases carry Verilator and both Yosys plans.
 - The single-level and nested replication emitters can declare genvars
   in the loop headers. Both spellings use the same bounds and indexing.
 - The DUT emitter uses one region wrapper for replication loops and

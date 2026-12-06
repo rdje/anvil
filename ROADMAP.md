@@ -949,7 +949,8 @@ guarded power table entry counts.
 `.7j.4` checks the parameter declarations, selectors and qualified width
 constants through the focused parameter and package gate.
 `.7k.1` adds the three procedural if qualifiers to full, disjoint
-case-mux chains. The per-tool focused gate is tracked in `.7k.2`.
+case-mux chains. `.7k.2` gates both chain forms through Verilator and
+Yosys and checks the unqualified control in Icarus.
 
 ## Phase 5b — Synthesizable aggregates (done)
 
