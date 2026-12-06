@@ -54,3 +54,7 @@ five-leg report plus a `--history` table; `0061` measured **1,185,432 B = 29.6 %
 read-path rollover-required and **1** at warning, and **6 of 6** historical read-bound
 crossings with the containment trigger reading `ok` at **10.6–23.6** transactions free;
 `0103` left that warning standing and named what it constrains instead
+
+Run `python3 scripts/control_task_part_pressure_probe.py` to check the report.
+U9 supplies two sealed histories and checks the resulting notice and commit IDs.
+The ordinary `--json` invocation reads the repository's actual sealed histories.

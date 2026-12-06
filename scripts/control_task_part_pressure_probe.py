@@ -263,9 +263,8 @@ def main() -> int:
     # --- U1-U9. the ROLLOVER leg (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a, `0062`) ---
     # U1-U3 sweep the declared trigger, so a leg that returned a constant fails them. U4-U7
     # break the DECLARATION the leg reads, because a threshold typed into the probe would make
-    # the registry block documentation nothing reads. U8-U9 are the ones to read: U8 deletes
-    # the subject (DOCTRINE_ENFORCEMENT.md §9) and U9 fabricates the post-seal write the seal
-    # leg reports 0 of, which is 0 BY CONSTRUCTION in the commit that performs a seal.
+    # the registry block documentation nothing reads. U8 deletes the seal and U9
+    # supplies both clean and changed sealed histories to the report.
     forward = [p for p in parts_seen if p["txns"] is not None]
     low = snapshot(["--trigger", "0"])["parts_rollover_required"]
     high = snapshot(["--trigger", "1e9"])["parts_rollover_required"]
@@ -347,26 +346,28 @@ def main() -> int:
               f"{base['parts_sealed']}→{blind_seal['parts_sealed']}, rollover-required "
               f"{base['parts_rollover_required']}→{blind_seal['parts_rollover_required']}")
 
-    # U9 — the post-seal-write leg, on a FABRICATED touch. It reads 0 by construction in the
-    # sealing commit itself, so a control that only observed the real tree would prove nothing.
+    # U9 — drive the report with matched sealed states that differ only in post-seal writes.
     real_seal_state = probe.seal_state
-    _, out_clean, _ = run([])
+    touching: list[str] = []
 
-    def written_since(path: str) -> dict:
+    def fixture_seal_state(path: str) -> dict:
         state = real_seal_state(path)
         if not state["sealed"]:
             return state
-        return {**state, "post_seal_touches": 3,
-                "touching": ["deadbee01", "deadbee02", "deadbee03"]}
+        return {**state, "post_seal_touches": len(touching), "touching": touching}
 
     try:
-        probe.seal_state = written_since
-        _, out_breach, _ = run([])
+        probe.seal_state = fixture_seal_state
+        clean_rc, out_clean, _ = run([])
+        touching = ["deadbee01", "deadbee02", "deadbee03"]
+        breach_rc, out_breach, _ = run([])
     finally:
         probe.seal_state = real_seal_state
-    assert_eq("U9", (True, False),
-              ("BREACH:" in out_breach, "BREACH:" in out_clean),
-              "a fabricated post-seal write is REPORTED; the real tree is silent")
+    write_line = f"post-seal writes {len(touching)} — {' '.join(touching)}"
+    assert_eq("U9", (True, True),
+              (clean_rc == 0 and "BREACH:" not in out_clean,
+               breach_rc == 0 and "BREACH:" in out_breach and write_line in out_breach),
+              "a clean fixture has no notice and a changed fixture reports its exact commits")
 
     # --- V1-V10. the READ PATH leg (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.64, `0102`) ---
     # V1-V3 sweep the reference, so a leg returning a constant fails them. V4-V7 break the

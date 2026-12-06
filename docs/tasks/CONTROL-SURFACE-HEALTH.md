@@ -163,9 +163,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.5j — verify the two exact spellings`
 
 - ID: `CONTROL-SURFACE-HEALTH.5k`
-  Status: `pending`
+  Status: `done`
   Goal: `Preserve detection of writes after sealing without making a real history notice fail the detector's own control.`
   Acceptance: `The actual history reports a91c9733c after the seal of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3 and 21cc6c48c after the seal of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION. The first is an additive claim correction and the second supersedes the obsolete evidence debt during artifact cleanup. Record those bounded dispositions without rewriting the task files or history. Keep real post-seal writes visible and show a positive and a clean case for U9.`
+  Verification: `2026-12-06. The ordinary JSON probe reported two writes after sealing. a91c9733c added a claim correction within a single line after e10d8232e. 21cc6c48c superseded verification debt for retired generated evidence across four changed lines after fd8755358. These historical amendments remain visible in the report. U9 passed with matched sealed states showing no notice for a clean fixture and the exact three sentinel commit IDs for the changed fixture. Both report invocations exited 0. The selected sweep passed all 42 rows in 163.4 s, with no dirty result. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.5k — isolate sealed history controls`
 
 - ID: `CONTROL-SURFACE-HEALTH.5l`
   Status: `pending`
@@ -274,7 +276,7 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.5h` | `done` | The navigation probe reaches all 340 generated shards and detects missing pages. |
 | — | `CONTROL-SURFACE-HEALTH.5i` | `done` | The mandatory-index check measures the generated pages of each declared front door. |
 | — | `CONTROL-SURFACE-HEALTH.5j` | `done` | The exact-token proof holds with two related identifiers. |
-| 6 | `CONTROL-SURFACE-HEALTH.5k` | `pending` | Keep real post-seal writes visible and isolate the U9 control. |
+| — | `CONTROL-SURFACE-HEALTH.5k` | `done` | The report retains the two real amendments, and U9 proves both cases. |
 | 7 | `CONTROL-SURFACE-HEALTH.5l` | `pending` | Read the pass-order control summary. |
 | 8 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
 
@@ -321,6 +323,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.5k` | Live JSON, both commit diffs, selected control and pinned mdBook. | 42/42, including exact U9 commits. The audit still reports both historical writes. |
 | `2026-12-06` | `.5j` | Historical snapshots, saved corpus variants, direct probe, self-test, selected sweep and pinned mdBook. | 5/5 self-test rows and all six fixture cases, including the historical control. |
 | `2026-12-06` | `.5i` | Self-test, live partitions, private missing-root and authored cross-reference cases, snapshot comparison and pinned mdBook. | 18/18. The map resolves 97 fact cards across 341 pages. The task index resolves 118 members across 70 pages. |
 | `2026-12-06` | `.5h` | Selected self-test, live JSON, missing-root, unreadable-leaf, missing-leaf and untracked-fact fixtures, snapshot comparison and pinned mdBook. | 14/14. All 340 generated shards resolve, and authored membership stays at 97. |
@@ -349,6 +352,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.5k` | `CONTROL-SURFACE-HEALTH.5k — isolate sealed history controls` | Exercise both post-seal reporting outcomes while retaining actual history notices. |
 | `.5j` | `CONTROL-SURFACE-HEALTH.5j — verify the two exact spellings` | Preserve the historical observation and enforce the live whole-token and substring predicates. |
 | `.5i` | `CONTROL-SURFACE-HEALTH.5i — bound the generated index walk` | Discover materialized front doors and follow only each index's generated pages. |
 | `.5h` | `CONTROL-SURFACE-HEALTH.5h — follow the generated map shards` | Reuse the materialized map inventory and report missing or unreadable inputs. |
