@@ -716,11 +716,8 @@ Doctrine enforcement asks *"is this rule enforced?"*. A sixth portable
 architecture asks the question that comes first — ***"is this number
 earned?"*** — because a gate built on an unverified measurement enforces
 the wrong thing precisely and forever. ANVIL adopted `CLAIM_VERIFICATION.md`
-on `2026-08-15` (owner directive; decision
-`docs/decisions/0071-a-provenance-tag-is-a-self-tick.md`), which makes it
-ANVIL's sixth such standard alongside task-trees, the memory architecture,
-the Knowledge Map, doctrine enforcement, and live-document size
-containment.
+on August 15, 2026. Its central requirement is to make a claim traceable
+to the command, source or observation that establishes it.
 
 Its thesis is that **checking a claim twice does not make it twice as
 verified — a repeated pass repeats its own blind spot.** Verification has
@@ -802,15 +799,11 @@ over-claim that was false for one member, and a correction whose evidence sat
 in an ignored directory — **all three in decision-record prose, and every one
 caught by a human asking rather than by a mechanism.**
 
-The narrowest of those classes was then measured and **deliberately left
-ungated** (decision
-`docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md`).
-`scripts/prose_interval_census.py` reads every duration published in
-`docs/decisions/` — **18** claims across **8 of 74** records — and scores each
-by the obvious discriminator: *does the surrounding text name an endpoint a
-command can resolve?* It behaves exactly as designed on the two exemplars,
-staying silent on a correct seven-week claim whose start date is right beside
-it and firing on the unsourced one. It was still declined, on four numbers:
+On August 16, 2026, `scripts/prose_interval_census.py` examined 18 duration
+claims across 8 of 74 decision records. It looked for nearby text naming
+an endpoint that a command could resolve. In the two motivating examples
+it accepted the sourced seven-week claim and flagged the unsourced claim.
+The following results explain why duration claims still need review.
 
 - **Precision is 1 in 3.** Of three firings, one is a real defect; the other
   two are the sentence that *retracts* it.
@@ -901,10 +894,9 @@ change. Report missing substitutions and baseline failures separately from
 cases that reached the intended assertion or compiler diagnostic.
 
 The August width-adapter fixture shows why the failure line inside the test
-matters too. Removing the shared predicate failed the named tier-2 test at
-its earlier tier-1 assertion. Removing only the tier-2 filter left the test
-passing because its widest source was already the valid input. The historical
-replay and the fixture repair are tracked as `TRUST-HARDENING.22b` and `.72`.
+matters too. Removing the shared predicate failed an earlier assertion
+about direct selection. Removing only the fallback filter left the test
+passing because the fixture's widest source was already the valid input.
 The repaired test asks for a 2-bit signal with a valid 4-bit input and a stale
 8-bit constant in the pool. It checks that the fallback returns a slice of the
 input. Removing its source filter makes the adapter's constant guard fire.
@@ -924,10 +916,8 @@ grep -rc '#\[test\]' src/ --include='*.rs' |
 cargo test --lib -- --list | tail -1          # what actually runs
 ```
 
-This chapter used to print those numbers, and four of the five had
-decayed — one by 72 % — because nothing forces prose to follow a new
-test (`BOOK-TEST-COUNT-SHADOWS`). They are derived above instead of
-copied here, which is the repair that cannot rot.
+Use the commands above to measure your checkout. In an earlier audit,
+four of five printed counts had drifted, one by 72%.
 
 Where the mass sits, and what each cluster is *for*:
 
@@ -1040,13 +1030,10 @@ uniqueness across batched hierarchy designs),
 compaction/orphan guarantees, knob-roll telemetry, and input-surface
 finalisation.
 
-No total is printed here either, for the reason given above — and this
-paragraph used to be one. It survived the repair that deleted the
-per-file counts, because it was **dated**, and a dated claim reads as a
-record of a past run rather than as an assertion about now. It was not:
-it called itself the count at *"current HEAD"* while carrying a date
-months stale, and by the time it was removed it was reporting under a
-third of the real figure (`DATED-COUNT-SWEEP-EXEMPTION`).
+To count the integration tests, run `cargo test --release --test pipeline -- --list`
+in the checkout you want to measure. A dated result describes the revision
+that was tested. The older count in this chapter called itself current
+months later and had fallen below one third of the actual total.
 
 **External smoke tests** — the matrix CLI runs Verilator and Yosys across
 a curated RTL matrix and treats warnings as failures. The implementation
@@ -1289,4 +1276,7 @@ manifest have somewhere to go.
 - Archive retention and startup reading: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c`.
 - Workflow parsing and list deletion controls: `CI-GATE-HEALTH.7` and decision `0037`.
 - Doctrine and instrument records: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.65` and `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b`.
+- Claim evidence and the duration census: decisions `0071` and `0075`.
+- The pool-source fixture and review: `TRUST-HARDENING.22b` and `TRUST-HARDENING.72`.
+- Historical test count audits: `BOOK-TEST-COUNT-SHADOWS` and `DATED-COUNT-SWEEP-EXEMPTION`.
 <!--/provenance-->

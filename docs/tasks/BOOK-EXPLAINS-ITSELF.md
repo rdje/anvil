@@ -117,7 +117,7 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3c — finish the knobs chapter`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3d`
-  Status: `active`
+  Status: `done`
   Goal: `Explain the architecture chapter's 32 cited subjects in the chapter and move their references to provenance.`
   Acceptance: `Preserve architectural and workflow contracts. Verify each claim against its current public interface, check or canonical record, and build the book after every group.`
   Children: `BOOK-EXPLAINS-ITSELF.3d.1`, `BOOK-EXPLAINS-ITSELF.3d.2`, `BOOK-EXPLAINS-ITSELF.3d.3`, `BOOK-EXPLAINS-ITSELF.3d.4`
@@ -144,8 +144,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3d.3 — explain archive and workflow checks`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3d.4`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain claim evidence and testing contracts. Move the remaining five references and verify the architecture chapter reaches zero.`
+  Acceptance: `Explain how to verify measured claims and locate current tests. Keep dated evidence tied to the measured revision, and confirm the fallback fixture through its focused test.`
+  Verification: `2026-12-06. The final sections distinguish dated results from counts for the current checkout and explain the evidence needed to support duration claims. The existing filtered source fixture passed. The interval probe passed all 24 of its self-test controls. The documented release command listed 144 pipeline tests, with no pipeline tests executed. Pinned mdBook build and tests passed. The architecture chapter has zero repository citations outside provenance and the whole-book count fell from 94 to 89.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3d.4 — finish the architecture chapter`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3e`
   Status: `pending`
@@ -203,7 +206,6 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 4.3 | `BOOK-EXPLAINS-ITSELF.3d.4` | `pending` | Claim verification and testing. |
 | 5 | `BOOK-EXPLAINS-ITSELF.3e` | `pending` | Structured emission. |
 | 6 | `BOOK-EXPLAINS-ITSELF.3f` | `pending` | Synthesizability. |
 | 7 | `BOOK-EXPLAINS-ITSELF.3g` | `pending` | Circuit IR. |
@@ -217,6 +219,7 @@ index into a tracking system the book reader has no map for.
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3d.4` | `done` | The architecture chapter now has zero repository citations outside provenance. |
 | — | `BOOK-EXPLAINS-ITSELF.3d.3` | `done` | The remaining repository checks explain their own scope. |
 | — | `BOOK-EXPLAINS-ITSELF.3d.2` | `done` | The table summary matches the short-row rule and the opening checks explain their own scope. |
 | — | `BOOK-EXPLAINS-ITSELF.3d.1` | `done` | The hierarchy, signed values and contribution history explain their own terms. |
@@ -260,6 +263,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.4` | Focused source-selection test, interval census self-test, pipeline test listing, pinned mdBook and citation scan. | 1 unit test and 24 interval controls passed. The listing found 144 tests. Architecture prose has zero citations and whole-book count is 89. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.3` | Archive retrieval, workflow parsing, archive operations declaration, pinned mdBook and citation scan. | Two descriptor retrievals and five workflow files passed. The citation count fell to 94. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.2` | Repository Markdown check with complete and short rows selected through an isolated index, pinned mdBook and citation scan. | The complete row passed and the added short row failed. Citation count fell to 103. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.1` | Read the hierarchy and publication records, `cargo test --release --lib signed`, pinned mdBook, citation check. | Ten unit tests passed and the whole-book citation count fell to 116. |
@@ -276,6 +280,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3d.4` | `BOOK-EXPLAINS-ITSELF.3d.4 — finish the architecture chapter` | Explains claim evidence and derives current test counts from executable commands. |
 | `BOOK-EXPLAINS-ITSELF.3d.3` | `BOOK-EXPLAINS-ITSELF.3d.3 — explain archive and workflow checks` | Describes repository checks in the chapter and retains historical references in provenance. |
 | `BOOK-EXPLAINS-ITSELF.3d.2` | `BOOK-EXPLAINS-ITSELF.3d.2 — explain the repository checks` | Corrects the stale short-row documentation and explains the first group of checks. |
 | `BOOK-EXPLAINS-ITSELF.3d.1` | `BOOK-EXPLAINS-ITSELF.3d.1 — explain the architecture opening` | Moves architectural and contribution history outside the reader's explanation. |
