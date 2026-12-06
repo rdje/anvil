@@ -213,8 +213,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3j — explain the agent interface`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3k`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain the four cited introspection and analysis contracts with their public names.`
+  Acceptance: `Explain coverage payloads and the schema history in the chapter. Check the current version, coverage parity and analysis query inventory through the CLI and the local MCP server.`
+  Verification: `2026-12-06. Explained the coverage payload and historical query and counter additions. Live seed-7 CLI and MCP both reported schema 1.74 and exactly equal coverage objects. The live analyze schema listed fourteen distinct query names. Pinned mdBook build and tests passed. Four citations moved to provenance, reducing the whole-book count from 21 to 17.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3k — explain introspection schemas`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3l`
   Status: `pending`
@@ -244,13 +247,13 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 11 | `BOOK-EXPLAINS-ITSELF.3k` | `pending` | Introspection and analysis schemas. |
 | 12 | `BOOK-EXPLAINS-ITSELF.3l` | `pending` | Factorization. |
 | 13 | `BOOK-EXPLAINS-ITSELF.3m` | `pending` | Recipes. |
 | 14 | `BOOK-EXPLAINS-ITSELF.3n` | `pending` | Structural rules. |
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3k` | `done` | The schemas and the coverage field explain their content directly. |
 | — | `BOOK-EXPLAINS-ITSELF.3j` | `done` | The agent chapter explains the public interfaces and routes to their book references. |
 | — | `BOOK-EXPLAINS-ITSELF.3i` | `done` | The chapter explains the clock controls and Mealy metrics directly. |
 | — | `BOOK-EXPLAINS-ITSELF.3h` | `done` | The hierarchy chapter explains all three deduplication controls without external task references. |
@@ -303,6 +306,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3k` | Live CLI introspection, MCP coverage and analyze inventory, pinned mdBook and citation scan. | 1.74 and coverage match, 14 distinct queries, whole-book count 17. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3j` | Live read-only stdio handshake, tools/list and adapter resource, pinned mdBook and citation scan. | 5 adapter enums match the 5 catalog entries. Whole-book count 21. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3i` | Clock and Mealy tests, CLI help and effective config, pinned mdBook and citation scan. | 17 tests passed, explicit stage count resolved and the whole-book count fell to 27. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3h` | CLI help, design builder pass order, `cargo test --release --lib ir::dedup`, pinned mdBook and citation scan. | 19 tests passed and the whole-book count fell to 34. |
@@ -329,6 +333,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3k` | `BOOK-EXPLAINS-ITSELF.3k — explain introspection schemas` | Uses current public fields and moves the history references to provenance. |
 | `BOOK-EXPLAINS-ITSELF.3j` | `BOOK-EXPLAINS-ITSELF.3j — explain the agent interface` | Uses public schemas and keeps the background records in provenance. |
 | `BOOK-EXPLAINS-ITSELF.3i` | `BOOK-EXPLAINS-ITSELF.3i — explain sequential controls` | Explains the domain default, supported synchronization and configuration flags. |
 | `BOOK-EXPLAINS-ITSELF.3h` | `BOOK-EXPLAINS-ITSELF.3h — explain hierarchy equivalence` | Keeps deduplication boundaries, flags and measured examples together. |

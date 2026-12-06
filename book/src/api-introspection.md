@@ -356,11 +356,10 @@ contribute zero. Design metrics sum module definitions.
 
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
-`coverage_readout` is the **read** half of coverage steering
-(`COVERAGE-STEERED-GENERATION`): a SCHEMA-DERIVED projection of the per-knob roll
-telemetry + construct histograms ANVIL already records. The same object is
-returned standalone by the [`coverage`](api-tools.md#coverage) tool (wrapped in
-the envelope as a `CoverageDocument`'s `coverage` payload).
+`coverage_readout` reports each knob's attempts and successful rolls,
+totals for knob categories, and construct histograms. The standalone
+[`coverage`](api-tools.md#coverage) tool returns the same object in
+its `coverage` payload for the same resolved request.
 
 ```json
 {
@@ -508,8 +507,8 @@ the server starts emitting 1.74.
   `analyze` query payloads appear only when requested. The **fourteen**
   derived queries are:
 
-  - `output_support`, `input_reach`, `flop_reset_provenance`,
-    `module_reachability` (the four named in decision `0011`)
+  - `output_support`, `input_reach`, `flop_reset_provenance` and
+    `module_reachability` (the original four queries)
   - `flop_dependencies` (`1.17 → 1.18`)
   - `memory_provenance` (`1.18 → 1.19`)
   - `fsm_provenance` (`1.19 → 1.20`)
@@ -534,8 +533,8 @@ the server starts emitting 1.74.
   The structured-emission and capability metric
   counts grew the schema the same way: `1.11 → 1.12` added the `coverage_readout`
   section + the standalone `coverage` tool document, `1.12 → 1.13` added
-  `design_metrics.num_mealy_fsm_modules` (decision `0024`), `1.13 → 1.14` added
-  `module_metrics.num_emitted_multi_output_tasks` (decision `0025`), and
+  `design_metrics.num_mealy_fsm_modules`, `1.13 → 1.14` added
+  `module_metrics.num_emitted_multi_output_tasks`, and
   `1.14 → 1.15`/`1.16`/`1.17` added the procedural-mux / `case`-mux / `casez`-mux
   emit counts.
 - a **MAJOR** bump would be a breaking change to an existing field — none has
@@ -549,3 +548,10 @@ staying put. Combined with content-addressing (same `(seed, knobs)` ⇒ same
 
 See also: [Tools](api-tools.md) (`introspect` / `analyze` call surfaces) and
 [Overview & Protocol](api-reference.md) (the envelope, errors, versioning).
+
+## Provenance
+
+<!--provenance-->
+- Coverage telemetry and the original analysis queries: `COVERAGE-STEERED-GENERATION` and decision `0011`.
+- Mealy FSM and multi-output task metrics: decisions `0024` and `0025`.
+<!--/provenance-->
