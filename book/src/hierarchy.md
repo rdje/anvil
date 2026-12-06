@@ -1,11 +1,8 @@
 # Hierarchy: Modules of Modules
 
-> **Reading an evidence-bank citation.** A bare `anvil-<name>` below names the
-> **run** that produced a result, not a directory you can open. Banks cited
-> before decision `0030` lived under the OS temp dir and are **gone**; they are
-> listed as historical breadcrumbs in `docs/evidence/INVENTORY.md` §1, and the
-> way to re-verify one is to re-run its named gate command. Banks recorded since
-> `0030` carry a committed digest in `docs/evidence/`.
+> A name such as `anvil-<name>` identifies a recorded run. Use the command
+> beside the result to repeat the run. The records under `docs/evidence/`
+> and the evidence inventory describe the available results and older runs.
 
 ANVIL no longer stops at isolated leaf modules only. Phase 4 is now
 live in two deliberately scoped but real forms:
@@ -679,15 +676,11 @@ hierarchy gate. The latest full downstream-clean bank is:
 - `saw_design_with_structurally_duplicate_modules = true`
 - `saw_recursive_hierarchy_module_dedup_active = true`
 
-The `r87` bank closes `HIERARCHY-AWARE-IDENTITY.4` and `.5` by landing
-the post-finalisation module-dedup pass at `src/ir/dedup.rs` under the
-opt-in `Config::hierarchy_module_dedup` knob. The new focus scenario
-`phase4_hier1_module_dedup_active` per construction strategy mirrors
-`phase4_hier1_structurally_duplicate_modules` but with the toggle on
-— both scenarios coexist in the bank so the before/after comparison
-(5 modules with 6 duplicate pairs collapses to 2 distinct modules) is
-visible directly in the matrix output. The `HIERARCHY-AWARE-IDENTITY`
-task tree is complete.
+Enable structural module deduplication with `--hierarchy-module-dedup`
+or `Config::hierarchy_module_dedup`. The Phase 4 closing matrix ran the
+same duplicate-prone scenario with the knob off and on for each
+construction strategy. With it off, five definitions contained six
+duplicate pairs. With it on, two distinct definitions remained.
 
 The dedup pass now also performs a conservative reachability cleanup.
 It snapshots the modules reachable from the design top before dedup;
@@ -709,9 +702,9 @@ their separate definitions even when their local signatures match.
 Different gate sequences also keep their separate structural identities,
 including `input` versus `Not(Not(input))`.
 
-`HIERARCHY-SEMANTIC-IDENTITY.1` and `.2` add a separate, default-off
-semantic layer: `Config::hierarchy_semantic_module_dedup`. It runs only
-when all of the following are true:
+The default-off `--hierarchy-semantic-module-dedup` control can merge
+combinational modules with different structures if they prove equal.
+It runs only when all of the following are true:
 
 - the config knob is `true`;
 - `identity_mode = node-id`;
@@ -790,8 +783,8 @@ modules outside the boundary), and
 `num_semantically_duplicate_module_pairs` records how many proof-equal
 module pairs remain in the emitted design.
 
-`IDENTITY-DEEPENING.3b` adds the **sequential** analogue, a third
-default-off layer: `Config::hierarchy_sequential_module_dedup`. It runs
+The default-off `--hierarchy-sequential-module-dedup` control can merge
+stateful leaf modules. It runs
 under the same `node-id` / `e-graph` gate, after the structural and
 combinational module-dedup passes, and lifts the "skip stateful modules"
 boundary above for **stateful flops-only leaf modules** — proving two of
@@ -806,15 +799,12 @@ full proof discipline lives in
 `num_sequentially_duplicate_module_pairs` mirror the combinational metric
 pair, and the count is derived from the same grouping the pass uses.
 
-The earlier `r86` bank closed `HIERARCHY-AWARE-IDENTITY.2` by proving the
-planner can emit structurally-duplicate Module definitions under
-tight 1-in / 1-out / width-1 / max_depth-1 / terminal_reuse_prob=1.0
-leaf constraints. The new focus scenario
-`phase4_hier1_structurally_duplicate_modules` per construction
-strategy is the one Phase 4 hierarchy scenario whose hierarchy-routing
-probabilities are all 0.0 by design; its sole job is to exercise the
-canonical-signature path with multiple structurally-identical
-Modules so the future dedup pass (H-A-I.4) has live exercise.
+The `phase4_hier1_structurally_duplicate_modules` scenario generates
+duplicate definitions using one input, one output, width one, maximum
+depth one and `terminal_reuse_prob = 1.0`. It leaves hierarchy-routing
+probabilities at zero to exercise structural signatures on equivalent
+leaf definitions. The recorded `r86` run established that the planner
+can generate this case.
 
 The earlier `r85` bank lands the first slice of hierarchy-aware identity by
 adding per-module canonical signatures
@@ -2154,3 +2144,11 @@ cargo run --release --bin tool_matrix -- --no-port-modules-gate \
   --base-seed 0 --yosys-mode both --iverilog-compile --out "$out/matrix"
 python3 scripts/construct_census.py scan-files "$out"/matrix/*/*.sv
 ```
+
+## Provenance
+
+<!--provenance-->
+- Run records and older evidence: decision `0030`.
+- Structural deduplication and the duplicate-prone scenario: `HIERARCHY-AWARE-IDENTITY`, `HIERARCHY-AWARE-IDENTITY.2`, `HIERARCHY-AWARE-IDENTITY.4` and `HIERARCHY-AWARE-IDENTITY.5`.
+- Combinational and sequential proofs: `HIERARCHY-SEMANTIC-IDENTITY.1`, `HIERARCHY-SEMANTIC-IDENTITY.2` and `IDENTITY-DEEPENING.3b`.
+<!--/provenance-->
