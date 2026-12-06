@@ -102,8 +102,8 @@ curl -s -X POST http://127.0.0.1:8765/mcp \
 
 HTTP accepts up to four concurrent connections. An additional connection
 receives HTTP `503`. Each admitted connection has a 5-second idle read
-limit, 30 seconds to send a request and 5 seconds to receive a reply once
-transmission starts. A single application workload can run at a time.
+limit, 30 seconds to send a request and 5 seconds to receive an ordinary
+JSON reply once transmission starts. A single application workload can run at a time.
 While it runs, other clients can list tools and prompts, read cached
 artifacts and call `dump_config`. Reading `anvil://catalog/adapters`
 uses the workload slot because it runs live version probes.
@@ -165,6 +165,32 @@ Unknown and completed IDs are ignored. Legacy stdio uses the same token
 and cancellation fields.
 [Current MCP cancellation](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation)
 [Legacy MCP cancellation](https://modelcontextprotocol.io/specification/2024-11-05/basic/utilities/cancellation)
+
+### HTTP event streams
+
+On the current revision, an application workload sent to `/mcp` with a
+valid progress token receives a `text/event-stream` response. The stream
+carries progress for that token and ends after the final JSON-RPC response.
+Each event has a five-second write limit. Idle streams send comment lines
+that clients can ignore. Calls without a progress token use an ordinary
+JSON reply, as do legacy HTTP calls.
+
+<!-- book-test: skip — POSTs to a running anvil-mcp HTTP server over the network -->
+```bash
+curl -sN -X POST http://127.0.0.1:8765/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2026-07-28' \
+  -H 'Mcp-Method: tools/call' \
+  -H 'Mcp-Name: generate' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"generate","arguments":{"seed":42},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"progressToken":"seed-42"}}}'
+```
+
+Close the response stream to cancel that request. ANVIL checks for closure
+while the operation is quiet, stops its active downstream program, and
+keeps the workload slot until cleanup finishes. Other clients can list tools
+and read available resources while the stream is active.
+[MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)
 
 ## The JSON-RPC envelope
 

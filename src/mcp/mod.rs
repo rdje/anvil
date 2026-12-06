@@ -221,10 +221,14 @@ impl McpServer {
         if let Some(error) = protocol::validate_stateless_request(req, id) {
             return Some(error);
         }
+        Some(self.handle_checked_stateless(req, id))
+    }
+
+    fn handle_checked_stateless(&self, req: &Value, id: &Value) -> Value {
         let method = req["method"].as_str().expect("validated method");
         let mut response = self.dispatch_request(method, id.clone(), &req["params"], true);
         protocol::decorate_result(method, &mut response, Self::server_identity());
-        Some(response)
+        response
     }
 
     fn handle_legacy(&mut self, req: &Value) -> Option<Value> {

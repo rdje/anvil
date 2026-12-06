@@ -2869,6 +2869,8 @@ the same protocol over a minimal hand-rolled HTTP/1.1 POST transport with
 `--http <addr>` — one JSON-RPC request per `POST`, driving the exact same
 dispatcher. Current clients use `/mcp` with the protocol routing headers.
 [Streamable HTTP request example](book/src/api-reference.md#transports)
+A current tool workload with a progress token receives a response stream.
+Closing that stream cancels the request. [HTTP event streams](book/src/api-reference.md#http-event-streams)
 `<addr>` is a bare port (binds loopback,
 `127.0.0.1:<port>` — the safe default) or a full `IP:PORT`:
 

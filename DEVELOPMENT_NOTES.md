@@ -28805,3 +28805,12 @@ cancelled response. Progress is scoped to the client's token and counts
 completed stages. The stdout lock covers a single flushed JSON line,
 so the input reader and dispatcher can both respond without interleaving
 bytes. The normal dispatcher preserves dependencies between queued calls.
+
+## 2026-12-06 — MCP-COMPLETENESS.7.3.2 HTTP event streams
+
+A validated current HTTP workload with a progress token uses the same
+request control as stdio. The worker queues progress and a terminal result,
+while the connection writes complete SSE frames and polls quiet streams with
+comment lines. A failed write signals cancellation and the connection waits
+for worker cleanup. Each flush starts a fresh transfer deadline for the next
+frame. Ordinary HTTP JSON keeps its existing request and response framing.

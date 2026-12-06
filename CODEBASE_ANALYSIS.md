@@ -2208,6 +2208,9 @@ src/
 │                     to four connection workers. `McpServer` shares the cache,
 │                     audit log and a workload slot across those workers. It
 │                     serializes cached payloads after releasing the state lock.
+│                     A current workload with a progress token uses SSE. A
+│                     bounded event queue lets the connection relay progress
+│                     and detect closure while the dispatcher waits for a tool.
 │                     `resolve_http_addr` applies the loopback default
 │                     (bare port ⇒ `127.0.0.1:port`; `IP:port` honored +
 │                     non-loopback flag). NO new Cargo dependency (`std::net` /
@@ -3119,6 +3122,9 @@ In `ir::validate::validate_design`:
   fixture, checks progress and cancellation by request ID, and follows with
   ordinary listing and generation. The request context keeps progress scoped
   to the originating token and lets the child runner stop on cancellation.
+- The HTTP lifecycle test follows a progress event to its terminal result and
+  closes a second stream during validation. It checks that an ordinary listing
+  succeeds during validation and that the next workload runs after cleanup.
 - MCP stdio tests verify discovery and per-request metadata and compare
   application results across both protocol revisions. The shared
   result framing and version checks live in `src/mcp/protocol.rs`.

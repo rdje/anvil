@@ -224,6 +224,10 @@ Stdio clients can request progress with a token and cancel an active tool
 by its request ID while validation is running.
 [Stdio progress and cancellation](api-reference.md#stdio-progress-and-cancellation)
 
+Current HTTP clients can use the same progress token to receive a response
+stream. Closing the stream cancels its request.
+[HTTP event streams](api-reference.md#http-event-streams)
+
 `tools/list` supplies display titles, annotations and output schemas. Tool
 results provide `structuredContent` alongside their JSON text block.
 [API response examples](api-reference.md#the-error-model)

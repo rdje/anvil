@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `MCP-COMPLETENESS`
-- next_action: `MCP-COMPLETENESS.7.3.2` — add request-scoped HTTP events and cancellation on stream closure.
+- next_action: `MCP-COMPLETENESS.7.3.3` — verify the completed MCP request lifecycle.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.

@@ -18,6 +18,8 @@
 //! - **Versioned status codes.** Legacy calls return `200` and notifications
 //!   return `204`. Modern calls map routing errors to `400`, unknown methods
 //!   to `404`, and accepted notifications to `202`.
+//! - **Request-scoped events.** A modern workload with a progress token can
+//!   receive Server-Sent Events. A closed stream cancels the request.
 //! - **Loopback default.** [`resolve_http_addr`] binds a bare port on
 //!   `127.0.0.1`. A non-loopback bind is refused unless a token is set
 //!   ([`HttpPolicy::for_bind`]).
@@ -33,11 +35,15 @@
 //! A client that is not a browser sends no `Origin` and is
 //! unaffected. Any local process can still connect, so set a token if that matters.
 
-use super::{err, protocol, McpServer, METHOD_NOT_FOUND, REQUEST_TIMED_OUT, SERVER_BUSY};
+use super::{
+    err, protocol, McpServer, RequestClass, METHOD_NOT_FOUND, REQUEST_TIMED_OUT, SERVER_BUSY,
+};
+use crate::request_budget::{self, ProgressSink, RequestControl};
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use serde_json::Value;
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, TrySendError};
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
@@ -58,6 +64,8 @@ const READ_TIMEOUT: Duration = Duration::from_secs(5);
 const REQUEST_DEADLINE: Duration = Duration::from_secs(30);
 const RESPONSE_DEADLINE: Duration = Duration::from_secs(5);
 const MAX_CONNECTIONS: usize = 4;
+const STREAM_HEARTBEAT: Duration = Duration::from_millis(250);
+const STREAM_BUFFER: usize = 4;
 // Match the usual main-thread stack budget for recursive hierarchy generation.
 const WORKER_STACK_BYTES: usize = 8 * 1024 * 1024;
 
@@ -218,7 +226,9 @@ impl Write for DeadlineWriter {
     }
 
     fn flush(&mut self) -> io::Result<()> {
-        self.stream.flush()
+        self.stream.flush()?;
+        self.deadline = None;
+        Ok(())
     }
 }
 
@@ -515,6 +525,87 @@ fn write_rpc_response<W: Write>(writer: &mut W, status: u16, result: &Value) -> 
     write_http_response(writer, status, Some(&result.to_string()))
 }
 
+enum StreamEvent {
+    Progress(Value),
+    Response(Value),
+}
+
+fn write_event_stream(writer: &mut impl Write, events: &Receiver<StreamEvent>) -> io::Result<()> {
+    loop {
+        let (message, final_event) = match events.recv_timeout(STREAM_HEARTBEAT) {
+            Ok(StreamEvent::Progress(message)) => (message, false),
+            Ok(StreamEvent::Response(message)) => (message, true),
+            Err(RecvTimeoutError::Disconnected) => return Ok(()),
+            Err(RecvTimeoutError::Timeout) => {
+                // A quiet stream must still promptly observe a closed socket.
+                writer.write_all(b":\r\n\r\n")?;
+                writer.flush()?;
+                continue;
+            }
+        };
+        let data = message.to_string();
+        write!(writer, "event: message\r\ndata: {data}\r\n\r\n")?;
+        writer.flush()?;
+        if final_event {
+            return Ok(());
+        }
+    }
+}
+
+fn serve_event_stream(
+    writer: &mut impl Write,
+    server: &McpServer,
+    request: &Value,
+    id: &Value,
+    token: Value,
+) -> io::Result<()> {
+    writer.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nX-Accel-Buffering: no\r\nConnection: close\r\n\r\n")?;
+    writer.flush()?;
+
+    let control = Arc::new(RequestControl::default());
+    let worker_control = Arc::clone(&control);
+    let (send, events) = mpsc::sync_channel(STREAM_BUFFER);
+    thread::scope(|scope| {
+        let worker = thread::Builder::new()
+            .name("mcp-sse".into())
+            .stack_size(WORKER_STACK_BYTES)
+            .spawn_scoped(scope, move || -> io::Result<()> {
+                let progress = send.clone();
+                let sink: ProgressSink = Box::new(move |count, description| {
+                    let event = StreamEvent::Progress(protocol::progress_notification(
+                        &token,
+                        count,
+                        description,
+                    ));
+                    match progress.try_send(event) {
+                        Ok(()) | Err(TrySendError::Full(_)) => Ok(()),
+                        Err(TrySendError::Disconnected(_)) => {
+                            Err(io::Error::from(io::ErrorKind::BrokenPipe))
+                        }
+                    }
+                });
+                let response =
+                    request_budget::with_control(Arc::clone(&worker_control), Some(sink), || {
+                        server.handle_checked_stateless(request, id)
+                    })?;
+                if worker_control.finish() {
+                    let _ = send.send(StreamEvent::Response(response));
+                }
+                Ok(())
+            })?;
+
+        let sent = write_event_stream(writer, &events);
+        if sent.is_err() {
+            control.cancel();
+        }
+        drop(events);
+        let work = worker
+            .join()
+            .map_err(|_| io::Error::other("SSE worker panicked"))?;
+        sent.and(work)
+    })
+}
+
 fn handle_post<W: Write>(
     writer: &mut W,
     server: &mut McpServer,
@@ -561,9 +652,18 @@ fn handle_post<W: Write>(
         return write_http_response(writer, 406, None);
     }
 
-    let response = server
-        .handle_stateless(&request)
-        .expect("request has an id");
+    if let Some(error) = protocol::validate_stateless_request(&request, id) {
+        return write_rpc_response(writer, 400, &error);
+    }
+    if request["method"] == "tools/call" {
+        let name = request["params"]["name"].as_str().unwrap_or("");
+        if !matches!(RequestClass::for_tool(name), RequestClass::Metadata) {
+            if let Some(token) = protocol::progress_token(&request) {
+                return serve_event_stream(writer, server, &request, id, token.clone());
+            }
+        }
+    }
+    let response = server.handle_checked_stateless(&request, id);
     let status = match response["error"]["code"].as_i64() {
         Some(METHOD_NOT_FOUND) => 404,
         Some(SERVER_BUSY) => 503,
@@ -902,7 +1002,8 @@ mod tests {
     #[test]
     fn stateless_http_rejects_bad_routing_before_dispatch() {
         let mut server = http_server();
-        let request = modern_body("tools/call", serde_json::json!({ "name": "generate" }));
+        let mut request = modern_body("tools/call", serde_json::json!({ "name": "generate" }));
+        request["params"]["_meta"]["progressToken"] = serde_json::json!("bad-routing");
         for headers in [
             format!("{MODERN_HEADERS}Mcp-Method: tools/list\r\nMcp-Name: generate\r\n"),
             format!("{MODERN_HEADERS}Mcp-Method: tools/call\r\n"),
@@ -915,6 +1016,14 @@ mod tests {
             assert_eq!(status, 400, "{headers}");
             assert_eq!(reply["error"]["code"], -32020, "{headers}");
         }
+        request["params"]["_meta"]["io.modelcontextprotocol/clientCapabilities"] = Value::Null;
+        let (status, reply) = modern_response(
+            &mut server,
+            &request,
+            &format!("{MODERN_HEADERS}Mcp-Method: tools/call\r\nMcp-Name: generate\r\n"),
+        );
+        assert_eq!(status, 400);
+        assert_eq!(reply["error"]["code"], -32602);
         assert!(server.shared.cache.lock().unwrap().is_empty());
     }
 

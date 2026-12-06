@@ -10,7 +10,7 @@ date: 2026-12-06
 status: accepted
 tags: [mcp, concurrency, deadlines, cancellation, progress]
 evidence: docs/tasks/MCP-COMPLETENESS.md (.7.1), src/mcp/http.rs, src/downstream/bounded.rs, src/mcp/mod.rs
-reverify: 'cargo test --lib mcp::http::tests && cargo test --release --test mcp_stdio_lifecycle'
+reverify: 'cargo test --lib mcp::http::tests && cargo test --release --test mcp_stdio_lifecycle --test mcp_http_lifecycle'
 ---
 
 # 0143 — Bound MCP work per request
@@ -81,6 +81,15 @@ a terminal response. Requests rejected at queue capacity receive `1001`.
 An opted-in progress count includes completed stages and rate-limits its
 notifications to one every 100 milliseconds.
 
+For current HTTP, validate the request before committing to an event stream.
+An application workload with a valid progress token uses a four-event queue
+and a connection writer with a five-second deadline for each frame. A quiet
+stream writes a comment every 250 milliseconds so the writer observes a
+closed socket while the workload waits. The worker releases the workload
+slot after cleanup, and the connection joins the worker before closing.
+Normal terminal responses finish their stream. The ordinary JSON path handles
+requests without a token.
+
 Use the request lifecycle for this work. The Tasks extension provides
 durable handles, polling and resumption across client reconnections.
 Those outcomes require a persistence and authorization contract of
@@ -88,8 +97,8 @@ their own. Revisit the extension when resumable jobs become an accepted
 product requirement.
 [MCP Tasks extension](https://modelcontextprotocol.io/extensions/tasks/overview)
 
-The record's repeatable checks exercise the current HTTP framing and
-the stdio lifecycle on both revisions. Recreate the ordering probe with
+The record's repeatable checks exercise current HTTP framing and event streams,
+and the stdio lifecycle on both revisions. Recreate the ordering probe with
 a local validator fixture that acknowledges entry and waits for release. Start a
 one-seed request and wait for that acknowledgement before submitting
 the second client's `tools/list` request.
