@@ -39,6 +39,7 @@ use crate::downstream::{
     tool_verdict, validate, InvalidGeneratedArtifact, KnobReduction, MinimizeOptions,
     MinimizeReport, ToolInvocation, ToolVerdict, ValidateOptions, ValidateReport,
 };
+use crate::emit;
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -559,6 +560,36 @@ fn is_yosys_script_option(tool: &str, arg: &str) -> bool {
     tool.starts_with("yosys") && arg == "-p"
 }
 
+fn regenerate_bundle_script(seed: u64, top: &str, grouped: bool, has_header: bool) -> String {
+    let (group_flag, source) = if grouped {
+        (
+            " --group-design-modules",
+            crate::manifest::grouped_design_sv_path(top),
+        )
+    } else {
+        ("", format!("{top}.sv"))
+    };
+    let source = shell_quote(&source);
+    let mut script = format!(
+        r#"#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+regen_dir=$(mktemp -d "$PWD/.regenerate.XXXXXX")
+trap 'rm -rf -- "$regen_dir"' EXIT
+export TMPDIR="$regen_dir" TMP="$regen_dir" TEMP="$regen_dir"
+anvil --seed {seed} --config knobs.json --out "$regen_dir"{group_flag}
+test -f "$regen_dir"/{source}
+"#
+    );
+    if has_header {
+        let header = shell_quote(&crate::manifest::output_assignment_header_path(grouped));
+        let destination = shell_quote(emit::OUTPUT_ASSIGNMENT_HEADER);
+        script.push_str(&format!("mv \"$regen_dir\"/{header} {destination}\n"));
+    }
+    script.push_str(&format!("mv \"$regen_dir\"/{source} repro.sv\n"));
+    script
+}
+
 /// Convert paths at the hunt reporting boundary. Tool invocations and the
 /// bundle recipe still use the arguments captured by `validate`.
 struct ReportPaths {
@@ -711,7 +742,12 @@ fn write_bundle(
 
     // repro.sv — the exact artifact `validate` ran (same `generate_dut_artifact`
     // path, deterministic from `repro_cfg`).
-    let (_kind, _top, sv) = generate_dut_artifact(repro_cfg)?;
+    let (kind, top, sv) = generate_dut_artifact(repro_cfg)?;
+    let has_header = emit::references_output_assignment_header(&sv);
+    if has_header {
+        emit::write_output_assignment_header(&dir)
+            .with_context(|| format!("write companion header in {}", dir.display()))?;
+    }
     let sv_path = dir.join("repro.sv");
     std::fs::write(&sv_path, &sv).with_context(|| format!("write {}", sv_path.display()))?;
 
@@ -722,7 +758,15 @@ fn write_bundle(
         .with_context(|| format!("write {}", knobs_path.display()))?;
 
     // introspection.json — construction truth (IntrospectionDocument).
-    let doc = introspect_dut_artifact(seed, repro_cfg);
+    let mut doc = introspect_dut_artifact(seed, repro_cfg);
+    if repro_cfg.output_assignment_include && doc.artifact.grouped_sv_path.take().is_some() {
+        let grouped_header = crate::manifest::output_assignment_header_path(true);
+        if let Some(header) = doc.artifact.include_files.remove(&grouped_header) {
+            doc.artifact
+                .include_files
+                .insert(emit::OUTPUT_ASSIGNMENT_HEADER.into(), header);
+        }
+    }
     let doc_path = dir.join("introspection.json");
     std::fs::write(&doc_path, format!("{}\n", doc.to_json_pretty()?))
         .with_context(|| format!("write {}", doc_path.display()))?;
@@ -738,21 +782,29 @@ fn write_bundle(
     let logs_dir = dir.join("tool-logs");
     std::fs::create_dir_all(&logs_dir).with_context(|| format!("create {}", logs_dir.display()))?;
     let note_path = logs_dir.join("NOTE.txt");
-    std::fs::write(&note_path, TOOL_LOGS_NOTE)
-        .with_context(|| format!("write {}", note_path.display()))?;
+    let (script_name, script, note) = if repro_cfg.output_assignment_include {
+        (
+            "regenerate.sh",
+            regenerate_bundle_script(seed, &top, kind == "design", has_header),
+            "See hunt-verdict.json for the recorded diagnostic. Run ./regenerate.sh to rebuild the DUT.\n",
+        )
+    } else {
+        (
+            "repro.sh",
+            repro_script(
+                seed,
+                repro_validate,
+                &verdict.detection,
+                verdict.divergence.as_ref(),
+            ),
+            TOOL_LOGS_NOTE,
+        )
+    };
+    std::fs::write(&note_path, note).with_context(|| format!("write {}", note_path.display()))?;
 
-    // repro.sh — one-command regenerate + re-run.
-    let script_path = dir.join("repro.sh");
-    std::fs::write(
-        &script_path,
-        repro_script(
-            seed,
-            repro_validate,
-            &verdict.detection,
-            verdict.divergence.as_ref(),
-        ),
-    )
-    .with_context(|| format!("write {}", script_path.display()))?;
+    let script_path = dir.join(script_name);
+    std::fs::write(&script_path, script)
+        .with_context(|| format!("write {}", script_path.display()))?;
     mark_executable(&script_path);
 
     Ok(HuntBundle {
@@ -1600,6 +1652,70 @@ mod tests {
         assert!(!script.contains(&sv_in_sandbox)); // the dead sandbox path is gone
 
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn write_bundle_keeps_assignment_header_next_to_the_dut() {
+        let root = crate::paths::process_scratch("anvil-hunt-include-bundle-test");
+        for hierarchical in [false, true] {
+            let seed = 7;
+            let cfg = Config {
+                seed,
+                output_assignment_include: true,
+                hierarchy_depth: u32::from(hierarchical),
+                num_leaf_modules: u32::from(hierarchical),
+                num_child_instances: u32::from(hierarchical),
+                group_design_modules: hierarchical,
+                ..Config::default()
+            };
+            let (kind, top, sv) = generate_dut_artifact(&cfg).expect("valid DUT");
+            let run_id = crate::introspect::content_run_id("dut", seed, &cfg);
+            let report = ValidateReport {
+                run_id: run_id.clone(),
+                lane: "dut".into(),
+                kind,
+                top,
+                sandbox: root.join("validation").display().to_string(),
+                tools: Vec::new(),
+                ok: true,
+                declined: None,
+                tools_not_run: Vec::new(),
+            };
+            let record = HuntFailure {
+                seed,
+                run_id: run_id.clone(),
+                failing_tool: String::new(),
+                failing_argv: Vec::new(),
+                first_error: None,
+                detection: "fixture".into(),
+                minimized: None,
+                diff_sim: None,
+                divergence: None,
+                bundle: None,
+            };
+            let paths = ReportPaths::new(Path::new(&report.sandbox));
+            let bundle = write_bundle(&paths, &root, seed, &cfg, &report, &record).unwrap();
+            let dir = paths.root.join(&bundle.path);
+            assert!(emit::references_output_assignment_header(&sv));
+            assert_eq!(std::fs::read_to_string(dir.join("repro.sv")).unwrap(), sv);
+            assert_eq!(
+                std::fs::read_to_string(dir.join(emit::OUTPUT_ASSIGNMENT_HEADER)).unwrap(),
+                emit::OUTPUT_ASSIGNMENT_HEADER_SOURCE
+            );
+            let document: crate::introspect::IntrospectionDocument =
+                serde_json::from_slice(&std::fs::read(dir.join("introspection.json")).unwrap())
+                    .unwrap();
+            assert!(document.artifact.grouped_sv_path.is_none());
+            assert_eq!(document.artifact.include_files.len(), 1);
+            assert!(document
+                .artifact
+                .include_files
+                .contains_key(emit::OUTPUT_ASSIGNMENT_HEADER));
+            let script = std::fs::read_to_string(dir.join("regenerate.sh")).unwrap();
+            assert!(script.contains("--out \"$regen_dir\""));
+            assert_eq!(script.contains("--group-design-modules"), hierarchical);
+        }
+        std::fs::remove_dir_all(&root).expect("remove fixture files");
     }
 
     #[test]

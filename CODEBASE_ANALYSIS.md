@@ -1640,7 +1640,11 @@ src/
 │                     `HuntFailure`, `tool-logs/NOTE.txt`, and a one-command
 │                     `repro.sh` that regenerates the `.sv` then replays the
 │                     failing tool's `argv` with the ephemeral sandbox path
-│                     substituted to `repro.sv`); `HuntFailure.bundle:
+│                     substituted to `repro.sv`). Include-backed bundles
+│                     keep `anvil_dut_assign.svh` beside `repro.sv` and
+│                     publish that relative file in introspection.
+│                     Their `regenerate.sh` uses normal directory output
+│                     to rebuild the DUT and companion. `HuntFailure.bundle:
 │                     Option<HuntBundle>` carries the path + `anvil://` resource
 │                     URIs. Prefers the minimized reproducer when minimize
 │                     confirmed a smaller still-failing config. The MCP `hunt`

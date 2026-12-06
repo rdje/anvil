@@ -1254,21 +1254,22 @@ anvil --seed 1 --dump-config > profile.json
 anvil hunt --seeds 64 --config profile.json --tools verilator --out ./hunt-bundles
 ```
 
-Each `--out` bundle is a directory `<run_id>/` carrying everything needed to
-re-file the bug independently: `repro.sv` (the emitted RTL), `knobs.json` (the
-effective/minimized `Config`), `introspection.json` (construction truth),
-`hunt-verdict.json` (the finding), `tool-logs/`, and a one-command `repro.sh`
-that regenerates the `.sv` from `(seed, knobs.json)` and re-runs the failing
-tool. Because ANVIL is reproducible, `repro.sh` reproduces the artifact
-byte-for-byte. (Full CLI flags: the User Guide's *`anvil hunt`* section.)
+An `--out` bundle stores the emitted RTL as `repro.sv`, the effective
+configuration as `knobs.json`, construction facts as `introspection.json`,
+and the diagnostic as `hunt-verdict.json`. Its `tool-logs/` directory
+describes the captured diagnostic. See the User Guide's *`anvil hunt`*
+section for the full flag list.
 Resolve a reported `bundle.path` inside the project from the project root,
 including when invoking `hunt` from a subdirectory. The bundle's verdict
 uses the same path conventions as stdout.
 
-After moving a bundle, run its `repro.sh` with ANVIL and the recorded tool on
-`PATH`. The script changes to the bundle directory and reads `repro.sv` there.
-Tool outputs such as Icarus's `.vvp` file or Slang's AST JSON are written beside
-it. The recipe removes its per-run temporary directory when it exits.
+The usual `repro.sh` operates from the bundle directory and places tool
+outputs beside the source. When `output_assignment_include` is enabled,
+the bundle supplies `regenerate.sh` to rebuild the DUT files from the
+recorded seed and knobs using ANVIL's directory output. Run it with
+`anvil` on `PATH`, even after moving the bundle. When `repro.sv` includes
+`anvil_dut_assign.svh`, the header sits beside it and the
+`artifact.include_files` entry in `introspection.json` uses that filename.
 
 Since ANVIL's output is legal by construction, a clean sweep (`n_failures = 0`)
 is the **expected** result — `hunt` is the engine that surfaces the rare

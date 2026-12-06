@@ -938,6 +938,8 @@ generated module definitions. `.7i.3` adds a synthesis keep attribute
 on a retained gate declaration. `.7i.4` packages a portable output
 assignment header. `.7i.5` gates the retained preprocessor forms,
 companion headers, and synthesis attributes through the installed tools.
+`.9` carries the assignment header into diagnostic artifact bundles and
+regenerates the bundled DUT through normal directory output.
 
 `CAPABILITY-BREADTH-EXPANSION.7j.1` adds logic and untyped width
 parameters to the existing DUT parameterization. Child overrides and

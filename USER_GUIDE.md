@@ -2572,7 +2572,7 @@ against the struct, so a new hunt flag cannot ship undocumented. clap's built-in
 | `--budget N` | `200` | Per-failure ceiling on minimize `validate` evaluations. |
 | `--diff-sim` | off | Also assert cross-simulator trace agreement on each clean artifact. Each seed reports whether it ran and what it compared, and if it did not run on a seed the terminal says so. |
 | `--divergence` | off | Compare the tools' acceptance results. A disagreement reports `detection = "acceptance_divergence"` with the individual tool verdicts. A deadline stays separate. Disagreement and timeout findings keep the original artifact. |
-| `--out <dir>` | (none) | Write a self-contained reproducer bundle directory per finding (`repro.sv`, `knobs.json`, `introspection.json`, `hunt-verdict.json`, `tool-logs/`, a one-command `repro.sh`). |
+| `--out <dir>` | (none) | Write a bundle directory per finding with the DUT, its companion files, the recorded config and the diagnostic. |
 
 <!--/enum:hunt-flags-->
 
@@ -2597,8 +2597,12 @@ as an `anvil://artifact/<run_id>/…` resource instead).
 
 Resolve a `bundle.path` inside the project relative to its root. The CLI report
 and the saved verdict use project-relative paths for the original tool run.
-The saved `repro.sh` reads its inputs and writes tool outputs beside itself
-after a bundle moves.
+The bundle saves `repro.sv`, `knobs.json`, `introspection.json`,
+`hunt-verdict.json`, and `tool-logs/`. The usual `repro.sh` operates
+from the bundle directory. With `output_assignment_include` enabled,
+`regenerate.sh` rebuilds the DUT files through normal directory output.
+When the DUT references `anvil_dut_assign.svh`, the header sits next to
+`repro.sv` and is listed by that relative name in `introspection.json`.
 
 **Where ANVIL writes its working data.** The default sandbox and scratch
 location stays on **your project's own filesystem volume**. The location

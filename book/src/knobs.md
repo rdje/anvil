@@ -812,6 +812,11 @@ Yosys finds the header beside the source. MCP publishes the same relative
 path under `resources.include_files` and its `validate` tool supplies the
 header in its workspace.
 
+The CLI diagnostic bundle keeps the same header beside its combined
+`repro.sv` and records the local filename under `artifact.include_files`.
+Run its `regenerate.sh` with the recorded configuration to rebuild those
+files after relocating the bundle.
+
 <!-- book-test: skip — runs the local CLI and Icarus -->
 ```bash
 bundle=.cache/scratch/dut-include

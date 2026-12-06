@@ -28679,3 +28679,10 @@ Qualification now requires an operator that excludes Z and an explicit
 pairwise label check before the unique roll. Priority can claim the
 remaining candidates. The emitter and metrics share the same eligibility
 check for stored IR annotations. See decision 0141 and the task replay.
+
+## 2026-12-06 — CAPABILITY-BREADTH-EXPANSION.9 bundled DUT includes
+
+The export stores one combined HDL file, so an include belongs beside
+that file even when the ordinary CLI layout was grouped. The bundled
+generation recipe uses the standard directory output and copies the
+source and its companion to the bundle layout.

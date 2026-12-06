@@ -673,8 +673,9 @@ input to the built executable.
 The Action is a thin wrapper over the same `anvil hunt` engine — no Action-only
 path (decision `0017`). Its inputs are the `anvil hunt` flags mapped 1:1 plus
 `anvil-version` / `anvil-bin` / `artifact-name` / `fail-on-finding`; it exposes a
-`findings` output and uploads the reproducer bundles as a CI artifact. Each
-bundle's `repro.sh` reproduces the exact `.sv` byte-for-byte locally. See
+`findings` output and uploads the bundles as a CI artifact. For a profile
+with output assignment includes, `regenerate.sh` rebuilds the DUT and
+its companion header from the recorded configuration. See
 `USER_GUIDE.md` ("Use ANVIL in your CI") for the full input table.
 
 ## "I want to drive a formal equivalence flow"

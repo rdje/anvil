@@ -1253,11 +1253,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.8.2 — verify the completed DUT expansion`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.9`
-  Status: `active`
+  Status: `done`
   Goal: `Preserve companion header dependencies in diagnostic artifact exports.`
   Acceptance: `Use a valid include-enabled DUT and a synthetic report to verify a portable export that carries the source, header and relative paths. Schedule after the agreed DUT feature verification and before publishing the new option.`
-  Verification: `2026-12-06. Source review of src/hunt/mod.rs write_bundle found that this secondary export writes only the main HDL. Its existing regeneration command also uses stdout, which declines an include-enabled configuration because the header needs a directory. An exported include-dependent HDL file needs its companion to be independently usable. The ordinary CLI output, MCP and controlled validation paths are covered in .7i.4.`
-  Commit: `pending`
+  Verification: `2026-12-06. The export writes the authored header beside the combined repro.sv and normalizes grouped include paths to the bundle directory. The include-enabled recipe regenerates the source through ordinary --out and copies the companion from the CLI layout. Two focused unit tests pass for the original bundle, flat header export, and grouped header export. Two public-CLI exports from valid DUTs and a synthetic width notice were moved to paths containing spaces. Icarus rejects each before its header is restored. The recipes rebuild 609 and 2,821 source bytes respectively and each 334-byte header exactly. Icarus, Verilator and Yosys accept both relocated outputs after regeneration. The recorded diagnostics were synthetic fixtures.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.9 — bundle assignment headers`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.10`
   Status: `done`
@@ -1380,7 +1380,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 12 | `CAPABILITY-BREADTH-EXPANSION.7l` | `deferred` | Awaits an accepted spelling pair in CAPABILITY-PROPOSALS.1. |
 | 12.1.1 | `CAPABILITY-BREADTH-EXPANSION.8.1` | `done` | All 81 runnable book examples pass with the repaired command handling. |
 | 12.1.2 | `CAPABILITY-BREADTH-EXPANSION.8.2` | `done` | The pinned CI-equivalent checks and all 15 family gates pass on the repaired revision. |
-| 12.2 | `CAPABILITY-BREADTH-EXPANSION.9` | `active` | Carry include dependencies in secondary diagnostic exports before publication. |
+| 12.2 | `CAPABILITY-BREADTH-EXPANSION.9` | `done` | The flat and grouped exports package their header and regenerate after moving. |
 | 12.3 | `CAPABILITY-BREADTH-EXPANSION.10` | `done` | The decoded if projection preserves CasezMux first-match selection. |
 | 12.4 | `CAPABILITY-BREADTH-EXPANSION.11` | `done` | Check direct casez uniqueness on the four-state selector domain. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6d` | `done` | **Every construct ruled.** 12 groups accepted in order, 9 declined with what would reopen them. The first pick is flop forms. |
@@ -1573,6 +1573,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.9` | Two unit tests, synthetic public-CLI exports, bundle relocation, missing-header controls and normal regeneration. | Both source files and their companions regenerate byte-for-byte, and all six relocated tool checks pass. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.11` | Three CLI/config/MCP modes, four-state output and selector checks, focused tests and both qualifier tool gates. | 65,536 matched vectors, one proven unique casez and three priority fallbacks, 206 accepted tool operations and 30 configured skips. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.11` | Public CLI direct qualifier and independent single-label Icarus checks. | Both labels match the same Z-bearing selector. Repair scheduled before publication. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.10` | Exhaustive four-state CLI replay, three entry points, split/grouped output, Yosys SAT and mutation, and both affected tool gates. | 65,536 matched vectors, eight matching entry-point cases, 70 accepted tool operations, six configured skips, and six unchanged reproducibility exports. |
@@ -1705,6 +1706,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.9` | `CAPABILITY-BREADTH-EXPANSION.9 — bundle assignment headers` | Publishes bundle-relative header paths and a generation-only recipe for include configurations. |
 | `CAPABILITY-BREADTH-EXPANSION.11` | `CAPABILITY-BREADTH-EXPANSION.11 — prove direct case uniqueness` | Checks the selector and labels before rolling, emitting or counting a direct unique case qualifier. |
 | `CAPABILITY-BREADTH-EXPANSION.10` | `CAPABILITY-BREADTH-EXPANSION.10 — preserve four-state casez selection` | Keeps native first-match decoding and disjoint ordinal conditions. |
 | `CAPABILITY-BREADTH-EXPANSION.8.2` | `CAPABILITY-BREADTH-EXPANSION.8.2 — verify the completed DUT expansion` | Records the pinned and downstream checks on the repaired revision. |
