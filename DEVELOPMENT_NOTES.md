@@ -28926,3 +28926,11 @@ validator PID. It can do so when the process-listing service used by
 `pgrep` is unavailable. The native interface is provided by the existing
 locked `libc` version. Tools stay in their launcher's process group so
 terminal and RAM-watchdog signals still reach them.
+
+## 2026-12-06 — AGENT-APP-INTEGRATION.10.3 post-repair verification
+
+Both launcher repairs passed the full pinned Rust and book verification
+and the three live local client trials. The initial command reached its
+time cap during pipeline testing. The same compiled target finished the
+25 remaining pipeline cases, then the remaining integration targets and
+doctests ran. Desktop and hosted trials stay outside the verified scope.

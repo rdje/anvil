@@ -1491,7 +1491,8 @@ gates and the three installed-client trials. Desktop UI and hosted
 connections remain open. Validator diagnostics are retained when a child
 keeps an output pipe open. macOS timeout and cancellation clean up
 descendants when the system process-listing service is unavailable.
-Both launcher repairs passed focused checks and await the milestone gate.
+Both launcher repairs passed the post-repair pinned verification and live
+local client replay. Hosted and directory work stays deferred.
 
 The seven lanes (north-star-ordered). Lanes 1, 2, and 6 are
 **delivered** (trees closed: lanes 1+2 `2026-06-17`, lane 6

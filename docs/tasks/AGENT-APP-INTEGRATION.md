@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `AGENT-APP-INTEGRATION`
-- Status: `active`
+- Status: `deferred`
 - Roadmap lane: `Agent surface / distribution`
 - Created: `2026-11-06`
 - Last updated: `2026-12-06`
@@ -33,7 +33,7 @@ details. The local installation trials use that matrix to select their setup.
 ## Task Tree
 
 - ID: `AGENT-APP-INTEGRATION`
-  Status: `active`
+  Status: `deferred`
   Goal: `let people and agents use ANVIL from inside ChatGPT, Claude, Kimi and similar apps`
   Children: `AGENT-APP-INTEGRATION.0`, `AGENT-APP-INTEGRATION.1`, `AGENT-APP-INTEGRATION.2`, `AGENT-APP-INTEGRATION.3`, `AGENT-APP-INTEGRATION.4`, `AGENT-APP-INTEGRATION.5`, `AGENT-APP-INTEGRATION.6`, `AGENT-APP-INTEGRATION.7`, `AGENT-APP-INTEGRATION.8`, `AGENT-APP-INTEGRATION.9`, `AGENT-APP-INTEGRATION.10`
 
@@ -95,7 +95,7 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `AGENT-APP-INTEGRATION.3 — define the private generation preview`
 
 - ID: `AGENT-APP-INTEGRATION.4`
-  Status: `active`
+  Status: `deferred`
   Goal: `Remote transport and a staging deployment.`
   Acceptance: `Implement what .3 decides, on a server that has passed MCP-COMPLETENESS.1, .5 and .6 and with .7 for long runs. Prove with a real host connecting to staging through a tunnel, with no public listing.`
   Children: `AGENT-APP-INTEGRATION.4.0`, `AGENT-APP-INTEGRATION.4.1`
@@ -150,8 +150,8 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `AGENT-APP-INTEGRATION.9 — verify the local integration milestone`
 
 - ID: `AGENT-APP-INTEGRATION.10`
-  Status: `active`
-  Goal: `Preserve validator diagnostics and clean up its child processes when process listing is unavailable.`
+  Status: `done`
+  Goal: `Preserve validator diagnostics and clean up its child processes when the macOS process-listing service is unavailable.`
   Acceptance: `The ordinary validator deadline and cancellation paths keep available tool output and stop the process tree. Verify compatibility with local host and supervisor interruption.`
   Children: `AGENT-APP-INTEGRATION.10.1`, `AGENT-APP-INTEGRATION.10.2`, `AGENT-APP-INTEGRATION.10.3`
 
@@ -170,11 +170,11 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `AGENT-APP-INTEGRATION.10.2 — stop local validator descendants`
 
 - ID: `AGENT-APP-INTEGRATION.10.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Run the post-repair local integration milestone checks.`
   Acceptance: `After both launcher repairs are committed, run the pinned full Rust and mdBook verification and replay the installed-client checks on the rebuilt release server. Record the native test result and the smaller confined-runtime checks separately.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. The final Rust 1.98.0 verification covered all 29 targets with 1437 passed, zero failed and 34 ignored. The initial command reached its time cap after 119 of 144 pipeline cases passed. The same compiled target passed the 25 remaining cases by exact name, followed by all six later integration targets and doctests. Pinned format, lint, five executable book examples and both mdBook 0.4.40 checks passed. The release host script passed in Claude Code 2.1.335, Kimi Code 2.8.1 and Codex CLI 0.174.0. All eight focused tests also passed when pgrep could not query the host process list. The four preview paths returned the CLI's 220 RTL bytes, and default discovery matched the retained pre-preview macOS package. The MCP census passed with 199 MCP entries and 29 local entries. Desktop UI, hosted and listing trials remain deferred.`
+  Commit: `AGENT-APP-INTEGRATION.10.3 — verify the launcher repairs`
 
 ## Current Frontier
 
@@ -196,7 +196,7 @@ details. The local installation trials use that matrix to select their setup.
 | 9 | `AGENT-APP-INTEGRATION.9` | `done` | The pinned gates and release host trials passed. |
 | 10.1 | `AGENT-APP-INTEGRATION.10.1` | `done` | Captured diagnostics survive a held pipe and the wait stays bounded. |
 | 10.2 | `AGENT-APP-INTEGRATION.10.2` | `done` | macOS timeout and cancellation reap both fixture processes when pgrep is unavailable. |
-| 10.3 | `AGENT-APP-INTEGRATION.10.3` | `pending` | Verify the completed launcher repairs with the full pinned gates and live clients. |
+| 10.3 | `AGENT-APP-INTEGRATION.10.3` | `done` | The pinned gates and local release client checks passed after both launcher repairs. |
 
 ## Decisions
 
@@ -214,12 +214,13 @@ details. The local installation trials use that matrix to select their setup.
 
 ## Blockers
 
-- None in the active local milestone.
+- The local milestones are complete. A hosted user need or a publication decision can reopen the corresponding deferred leaf.
 
 ## Verification Log
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `AGENT-APP-INTEGRATION.10.3` | Full pinned Rust and mdBook verification, client replay and confined runtime checks. | 1437 Rust tests passed across 29 targets, including all 144 pipeline cases. All three live CLI clients and eight confined checks passed. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.10.2` | Restricted macOS timeout comparison, native child-list buffer probe, six bounded-runner tests, two stdio session tests, and SIGINT/SIGTERM group probes. | The original runner left a child behind. The repaired runner stopped both processes on timeout and cancellation, and both supervisor signals still stopped the whole fixture. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.10.1` | Six bounded-runner tests and the held-pipe fixture against the prior and current runners. | The prior runner lost output. The current runner returned both lines within the bound and passed the focused release checks. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.9` | Pinned Rust and mdBook, installed-client regression, both preview transports and both revisions, pre-preview release comparison, MCP census. | Rust passed 1437 tests. mdBook and all local release checks passed. Confined process handling has its own follow-up. |
@@ -239,6 +240,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `AGENT-APP-INTEGRATION.10.3` | `AGENT-APP-INTEGRATION.10.3 — verify the launcher repairs` | Records full post-repair local verification and parks the remaining hosted and directory work. |
 | `AGENT-APP-INTEGRATION.10.2` | `AGENT-APP-INTEGRATION.10.2 — stop local validator descendants` | Queries the native macOS parent PID relation for descendant cleanup. |
 | `AGENT-APP-INTEGRATION.10.1` | `AGENT-APP-INTEGRATION.10.1 — keep captured validator diagnostics` | Keeps bytes received from inherited output pipes at the end of the bounded wait. |
 | `AGENT-APP-INTEGRATION.9` | `AGENT-APP-INTEGRATION.9 — verify the local integration milestone` | Records pinned verification and owns the confined-validator follow-up. |
