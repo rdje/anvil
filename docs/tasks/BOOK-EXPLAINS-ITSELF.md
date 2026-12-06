@@ -206,8 +206,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3i — explain sequential controls`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3j`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain the six cited agent and MCP behaviors through the current public surfaces.`
+  Acceptance: `Use the book's API references for public contracts and verify the live stdio server's tool and adapter catalog through read-only requests.`
+  Verification: `2026-12-06. Replaced internal references with the published MCP and introspection contracts. The live anvil-mcp stdio server negotiated 2024-11-05, returned the tool list and read the adapter catalog. All five tool schemas with an adapter enum matched the five catalog entries. Pinned mdBook build and tests passed. Six citations moved to provenance, reducing the whole-book count from 27 to 21.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3j — explain the agent interface`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3k`
   Status: `pending`
@@ -241,7 +244,6 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 10 | `BOOK-EXPLAINS-ITSELF.3j` | `pending` | Agent and MCP. |
 | 11 | `BOOK-EXPLAINS-ITSELF.3k` | `pending` | Introspection and analysis schemas. |
 | 12 | `BOOK-EXPLAINS-ITSELF.3l` | `pending` | Factorization. |
 | 13 | `BOOK-EXPLAINS-ITSELF.3m` | `pending` | Recipes. |
@@ -249,6 +251,7 @@ index into a tracking system the book reader has no map for.
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3j` | `done` | The agent chapter explains the public interfaces and routes to their book references. |
 | — | `BOOK-EXPLAINS-ITSELF.3i` | `done` | The chapter explains the clock controls and Mealy metrics directly. |
 | — | `BOOK-EXPLAINS-ITSELF.3h` | `done` | The hierarchy chapter explains all three deduplication controls without external task references. |
 | — | `BOOK-EXPLAINS-ITSELF.3g` | `done` | Circuit IR documents the shipped paths and keeps their references in provenance. |
@@ -300,6 +303,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3j` | Live read-only stdio handshake, tools/list and adapter resource, pinned mdBook and citation scan. | 5 adapter enums match the 5 catalog entries. Whole-book count 21. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3i` | Clock and Mealy tests, CLI help and effective config, pinned mdBook and citation scan. | 17 tests passed, explicit stage count resolved and the whole-book count fell to 27. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3h` | CLI help, design builder pass order, `cargo test --release --lib ir::dedup`, pinned mdBook and citation scan. | 19 tests passed and the whole-book count fell to 34. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3g` | Multi-clock unit tests, frontend seed-321 output naming check, pinned mdBook and citation scan. | 20 tests passed, filenames agree with the manifest top, and the citation count fell to 41. |
@@ -325,6 +329,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3j` | `BOOK-EXPLAINS-ITSELF.3j — explain the agent interface` | Uses public schemas and keeps the background records in provenance. |
 | `BOOK-EXPLAINS-ITSELF.3i` | `BOOK-EXPLAINS-ITSELF.3i — explain sequential controls` | Explains the domain default, supported synchronization and configuration flags. |
 | `BOOK-EXPLAINS-ITSELF.3h` | `BOOK-EXPLAINS-ITSELF.3h — explain hierarchy equivalence` | Keeps deduplication boundaries, flags and measured examples together. |
 | `BOOK-EXPLAINS-ITSELF.3g` | `BOOK-EXPLAINS-ITSELF.3g — explain the circuit IR paths` | Describes multi-clock promotion and artifact lane naming as shipped. |

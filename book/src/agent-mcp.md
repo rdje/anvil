@@ -31,10 +31,9 @@ never use these features, nothing changes.
 | `anvil --introspect` | A one-shot CLI flag that prints a structured JSON **introspection document** instead of SystemVerilog. | You want construction-truth for one `(seed, knobs)` from a script. |
 | `anvil-mcp` | A separate binary: a small [MCP][mcp] server (JSON-RPC over **stdio** by default, or **HTTP** with `--http`) exposing tools, resources, and workflow prompts. | You want an AI agent (Claude Code, Codex, Grok Build, …) to drive the loop. |
 
-Both read the **same facts** ANVIL already records — metrics, the effective
-config, coverage. Neither computes anything new. (The full field-by-field
-contract is [`docs/AGENT_INTROSPECTION_SCHEMA.md`](https://github.com/rdje/anvil/blob/main/docs/AGENT_INTROSPECTION_SCHEMA.md);
-the architecture is decision record `0004`.)
+Both report the effective configuration, metrics and coverage. The MCP
+server also offers focused structural analysis and resources for clients.
+[Introspection and analysis schemas](api-introspection.md)
 
 ## `anvil --introspect`
 
@@ -486,16 +485,10 @@ existing hardened invocations:
   SystemVerilog elaborator — a clean elaboration accepts, a warning/reject is a
   finding — that *additionally* projects a SCHEMA-DERIVED `--ast-json` view of
   the top's ports + child instances (the optional `extract_facts` hook;
-  `supports_facts = true` in the catalog). Both are absent on
-  most hosts today, so selecting them is a friendly no-op until the binary is on
-  `PATH`; the adapter catalog's `present` field tells you which tools are
-  installed.) That allow-list is **derived** from the closed adapter registry
-  wherever the API states it — the `tools` argument's JSON-schema `enum` on all
-  four controlled tools, the unknown-tool error, `validate`'s description, and
-  the server `instructions` — so the API can never advertise fewer tools than it
-  accepts (`SHADOW-ENUMERATION-SWEEP.6`; before that leaf the `instructions`
-  named three adapters and `validate`'s description four, against a registry of
-  five). Registering an adapter is the only edit a new tool needs;
+  `supports_facts = true` in the catalog). The adapter catalog's `present`
+  field tells you which executables are available on `PATH`. The `tools`
+  schemas, unknown-tool errors, `validate` description and server
+  instructions all read their accepted names from the adapter registry;
 - a **sandboxed** per-run temp directory (the agent never supplies a path);
 - the **RAM guard** declines to start more work under memory pressure;
 - **no arbitrary shell** is ever exposed;
@@ -506,15 +499,10 @@ existing hardened invocations:
 fixed — it never mutates or "repairs" emitted RTL. That would violate
 valid-by-construction; ANVIL stays the source of truth.
 
-The `divergence` detector also has a **tool-version-vs-version** axis (one
-allow-listed tool *kind*, two caller-supplied binaries — e.g. `verilator-5.046`
-vs `verilator-4.228` — classified `version_mismatch`). That axis is a **library
-surface only** and is deliberately **not** exposed over MCP or the CLI: an
-allow-listed kind paired with an *arbitrary caller-supplied binary path* is a
-larger trust surface than the fixed-binary controlled tools (decision `0004`),
-so exposing it would need its own trust-boundary design (an operator-configured
-version-binary registry, never an agent-supplied path). The agent-facing
-`divergence` tool runs the fixed allow-list, same as `validate`.
+Tool-version comparisons are a library interface. The agent-facing
+`divergence` and `validate` tools take adapter names from the same fixed
+catalog. The installed executables used by those names come from the
+server's environment.
 
 ### Resources
 
@@ -1471,7 +1459,7 @@ failure → emit a reproducer — and returns one structured `HuntReport`
 (per-seed `verdicts` + `failures` + `summary`). It is a thin shim over
 `validate`/`minimize`; it adds no detector and no minimizer of its own.
 
-It is available **two ways, both shims over the same loop** (decision `0017`):
+The MCP and CLI entry points use the same generator and report format.
 
 - the **MCP `hunt` tool** — an agent calls it with the sweep controls and reads
   each failing reproducer back as an `anvil://artifact/<run_id>/{sv,introspection}`
@@ -1528,8 +1516,13 @@ genuine downstream-tool bug, not a generator of ANVIL failures.
 
 ## Where to look next
 
-- The wire contract, field by field: [`docs/AGENT_INTROSPECTION_SCHEMA.md`](https://github.com/rdje/anvil/blob/main/docs/AGENT_INTROSPECTION_SCHEMA.md).
-- The architecture and the simulator-advice transfer analysis: decision record
-  `0004` (`docs/decisions/0004-agent-introspection-mcp-lane.md`).
+- The wire contract and request fields. [API reference](api-reference.md)
 - The knob taxonomy the agent tunes: [Knobs and Reproducibility](knobs.md).
 - What ANVIL is for, in one page: [The Core Idea](core-idea.md).
+
+## Provenance
+
+<!--provenance-->
+- The agent interface and validation boundaries: decision `0004`.
+- The adapter list and shared batch report: `SHADOW-ENUMERATION-SWEEP.6` and decision `0017`.
+<!--/provenance-->
