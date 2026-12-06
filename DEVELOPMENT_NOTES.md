@@ -29070,3 +29070,10 @@ The parity gate compares local generated shards with their source ledger.
 The development-notes control copies the tracked inputs and generates fresh
 index views inside its fixture. Its stale-file check reads an extra local
 shard directly, with no change to the Git index or the checkout's views.
+
+## 2026-12-06 — CONTROL-SURFACE-HEALTH.6c task-index controls
+
+The task-index control runs its parity cases against the same kind of
+private fixture. Four front-door checks still asked Git for generated
+views. Using the live checker's documentation inventory lets those tests
+reach the intended freshness, source and membership assertions.

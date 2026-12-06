@@ -18,12 +18,9 @@ the carrier is an in-process rebinding or a fabricated argument, so `negative_co
 `exit 9` — *the substitution never matched, and a check that never ran reads exactly like a
 check that correctly did not fire* — cannot occur.
 
-THE PARITY ROWS ARE RUNG R2 AND SAY SO, because that gate is a shell script reading a fixed
-tracked path: there is no parameter to sweep and nothing to rebind. So they edit the real
-file, and they carry the three obligations that class of control needs — **assert the
-mutation landed** (a `perl`-style silent no-match reads exactly like a check that did not
-fire — `ENUMERATION-PARITY.7`), **restore in a `finally`**, and **prove the restore** by
-SHA-256 against the bytes read before the first edit.
+The parity rows run the shipped gate on a private copy of the inputs.
+They edit the fixture's generated index and check that each edit produces
+the intended diagnostic.
 
 IT DISCRIMINATES THE EXIT CODE: `1` = fired, `0` = silent, anything else = the instrument
 is broken. A crash read as a verdict is what cost `control_markdown_tables.sh` four
@@ -41,18 +38,20 @@ from __future__ import annotations
 
 import contextlib
 import copy
-import hashlib
 import io
 import json
 import os
+from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import gen_task_index as gen  # noqa: E402
 import live_doc_inventory as inv  # noqa: E402
+from parity_control_fixture import prepare_parity_fixture  # noqa: E402
 
 SCRATCH = os.path.join(ROOT, ".cache/scratch/task-index-control")
 ROWS: list[str] = []
@@ -119,24 +118,56 @@ def completeness(path: str, mutate=None, parts=None) -> int:
         parts = inv._parts(lim["part_selector"])
     err = io.StringIO()
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
-        rc = inv.front_door_completeness(path, lim, lim["front_door"], parts, inv.tracked())
+        rc = inv.front_door_completeness(path, lim, lim["front_door"], parts,
+                                         inv.documentation_paths())
     completeness.message = err.getvalue()
     return rc
 
 
-# ---------------------------------------------------------------------- R2 mutation
+def check_parity_fixture(fixture: Path, env: dict[str, str]) -> None:
+    def run(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(args, cwd=fixture, env=env, capture_output=True, text=True)
 
+    parity = ("bash", "scripts/check_enumeration_parity.sh")
+    baseline = run(*parity)
+    if baseline.returncode != 0:
+        raise RuntimeError(f"parity fixture failed before its first test\n{baseline.stderr}")
 
-def sh(*args: str) -> tuple[int, str]:
-    p = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
-    return p.returncode, p.stdout + p.stderr
+    index = fixture / gen.INDEX
+    original = index.read_bytes()
+    lines = original.splitlines(keepends=True)
+    # Remove one direction of a real rollover, preserving the member itself.
+    for pos, line in enumerate(lines):
+        if line.startswith(b"| `") and b"| successor `" in line:
+            lines[pos] = line[:line.rindex(b"| successor `")] + "| — |\n".encode()
+            break
+
+    for rid, modified in (
+        ("L1", original.replace(b"| `active` |", b"| `done` |", 1)),
+        ("L6", b"".join(lines)),
+    ):
+        if modified == original:
+            assert_eq(rid, "mutation applied", "mutation NO-OP",
+                      "the fixture did not contain the expected member row")
+            continue
+        index.write_bytes(modified)
+        result = run(*parity)
+        row(rid, "fires", "a mutated index fails member parity", result.returncode,
+            result.stderr, "member rows")
+
+    result = run(sys.executable, "scripts/gen_task_index.py", "--check")
+    row("L3", "fires", "the generator also detects the changed index", result.returncode,
+        result.stderr, "the generated set is STALE")
+    index.write_bytes(original)
+    assert_eq("L4", True, original == index.read_bytes(), "the copied index matches its baseline")
+    result = run(*parity)
+    row("L5", "silent", "the cleaned fixture passes parity again", result.returncode, result.stderr)
 
 
 def main() -> int:
     print(__doc__.split("\n")[0])
     print()
     os.makedirs(SCRATCH, exist_ok=True)
-    index_path = os.path.join(ROOT, gen.INDEX)
 
     # --- A. the saturated-instrument guard, BEFORE any carrier ---------------------
     rc, _, err = run_gen(["--check"])
@@ -146,7 +177,7 @@ def main() -> int:
               "(TOOLBOX.md §7).", file=sys.stderr)
         print(err, file=sys.stderr)
         return 2
-    row("A", "silent", "--check on the committed index", rc)
+    row("A", "silent", "--check on the local generated index", rc)
 
     # --- B. determinism -------------------------------------------------------------
     # `build()` RETURNS THREE VALUES SINCE `-2.6b2`: the root, the emitted shard set and the
@@ -231,10 +262,8 @@ def main() -> int:
     # ROW I WAS REWRITTEN AGAINST THE SURVIVING INVARIANT AT `-2.6b2`, AND THE REVERSAL IS
     # RECORDED RATHER THAN QUIETLY RE-TUNED. It asserted `--check` SILENT on a byte-identical
     # copy of the index. `--check`'s subject is now a SET — the root plus the emitted shards —
-    # and `shard_dir()` is derived from the index path, so a fixture root under `.cache/`
-    # points at a shard directory `git ls-files` reports as empty and every emitted shard is
-    # correctly MISSING. The silent case cannot be constructed in scratch without staging
-    # gitignored files, and row `A` already asserts it on the real tree, where the set is real.
+    # and `shard_dir()` is derived from the index path. This fixture writes only the root,
+    # so every emitted shard is MISSING. Row A checks the complete local set first.
     #
     # What replaces it is STRONGER than what it asserted: the two failure classes must be
     # DISTINGUISHABLE. `I1` fires for the SET reason and says MISSING; `I2` fires for the ROOT
@@ -339,60 +368,16 @@ def main() -> int:
               f"every rollover link resolves in BOTH directions ({len(fwd)} chain link(s), "
               f"{len(linked)} member(s) in a chain), and every other member reports none")
 
-    # --- L. the ENUMERATION-PARITY pairs, on the real file (rung R2) ----------------
-    with open(index_path, "rb") as fh:
-        original = fh.read()
-    before = hashlib.sha256(original).hexdigest()
-
-    def strip_continuation(blob: bytes) -> bytes:
-        """Blank the first member row's forward rollover link — one direction only.
-
-        This is the defect the column exists to catch: a seal that names its successor in the
-        sealed file and nowhere else. If no row carries one the substitution is a no-op and the
-        loop's own guard reports the row as proving nothing, rather than passing.
-        """
-        out, done = [], False
-        for ln in blob.split(b"\n"):
-            if not done and ln.startswith(b"| `") and b"| successor `" in ln:
-                ln = ln[:ln.rindex(b"| successor `")] + b"| \xe2\x80\x94 |"
-                done = True
-            out.append(ln)
-        return b"\n".join(out)
-
+    # L2's node-ID controls live in control_task_index_shards.py. These rows
+    # exercise member parity and whole-file staleness in the copied index.
     try:
-        for rid, needle, mutated in (
-            ("L1", "member rows", original.replace(b"| `active` |", b"| `done` |", 1)),
-            # L2 RETIRED, NOT DELETED, AND ITS SUBJECT MOVED RATHER THAN EXPIRED. It deleted
-            # one `- ID:` line from THIS file to prove pair 9 fires. `-2.6b2` moved the id
-            # domain into `docs/TASK_TREE_INDEX-shards/` (decision `0080`), so the needle is no
-            # longer here and `negative_control`-style no-op detection reported it correctly as
-            # proving nothing. The predicate did NOT stop mattering (`-2.26`): it is asserted on
-            # the surface that now carries it, by
-            # `scripts/control_task_index_shards.py` rows `A2` (an edited shard), `B2` (a
-            # deleted one) and `C2` (a STALE one, the reverse direction) — three rows where this
-            # was one. Keeping a copy here would be two implementations of one predicate, which
-            # is `0033`'s repair-by-deletion and `feedback_full_factorization` in one.
-            ("L6", "member rows", strip_continuation(original)),
-        ):
-            if mutated == original:
-                assert_eq(rid, "mutation applied", "mutation NO-OP",
-                          "the sabotage never landed — the row proves nothing")
-                continue
-            with open(index_path, "wb") as fh:
-                fh.write(mutated)
-            rc, out = sh("bash", "scripts/check_enumeration_parity.sh")
-            row(rid, "fires", f"a mutated index fails the {needle} pair", rc, out, needle)
-        # The same mutation must also be visible to the author-facing whole-file
-        # predicate — two legs over one defect, deliberately.
-        rc, _, err = run_gen(["--check"])
-        row("L3", "fires", "--check sees the same mutation the gate does", rc, err, "STALE")
-    finally:
-        with open(index_path, "wb") as fh:
-            fh.write(original)
-    after = hashlib.sha256(open(index_path, "rb").read()).hexdigest()
-    assert_eq("L4", before, after, "the tracked index is restored byte-for-byte")
-    rc, out = sh("bash", "scripts/check_enumeration_parity.sh")
-    row("L5", "silent", "…and the restored tree passes both pairs again", rc)
+        with TemporaryDirectory(dir=SCRATCH) as path:
+            fixture = Path(path)
+            env = prepare_parity_fixture(Path(ROOT), fixture)
+            check_parity_fixture(fixture, env)
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
+        print(f"[ABORT] {exc}", file=sys.stderr)
+        return 2
 
     print()
     print(f"{len(ROWS)} row(s); {len(FAILED)} failed"

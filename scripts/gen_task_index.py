@@ -595,8 +595,8 @@ def main() -> int:
                   f"{len(rows)} member(s) and {nids} declared node id(s)")
             return 0
         print(f"task-index: FAIL: the generated set is STALE — it does not reproduce from "
-              f"{SURFACE}. Run `python3 scripts/gen_task_index.py` and commit the "
-              "result in the same change.", file=sys.stderr)
+              f"{SURFACE}. Run `python3 scripts/gen_task_index.py` to regenerate the "
+              "local view.", file=sys.stderr)
         for p in missing:
             print(f"task-index:   MISSING (emitted, absent locally): {p}", file=sys.stderr)
         for p in stale:

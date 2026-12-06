@@ -16,10 +16,10 @@ exactly two members, and wrong the moment a member is both a head and a tail. It
 the first **three**-member chain, reading a predecessor as a successor; the row now parses
 each direction from its own labelled part and counts linked members as a SET union rather
 than a sum. `-2.28`'s defect, inside a control. Mostly rung R1 (in-process rebinding,
-fabricated arguments); the parity rows are **rung R2 and say so** — that gate is a shell
-script reading a fixed tracked path, so they edit the real file, and they carry the three
-obligations that class needs: the mutation is **asserted to have landed**, the restore runs
-in a `finally`, and the restore is **proved by SHA-256** against the bytes read first
+fabricated arguments). The parity rows run the shipped gate on a private copy of
+the inputs. Each modification changes the fixture's generated index and requires
+the corresponding parity or staleness diagnostic. The front-door controls use
+the same inventory of tracked and materialized documentation as the live gate.
 
 ## Output
 
