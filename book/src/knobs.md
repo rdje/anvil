@@ -104,6 +104,13 @@ The export writes SystemVerilog under `.cache/scratch/reproducibility/`.
 Keep both sets in ignored storage. The automatic test checks repeatability
 within a revision. The explicit comparison checks drift between revisions.
 
+When evaluating an alternate spelling, compare behavior across the two
+renderings. One experiment retained the width and value of 345 sized integers
+while spelling them in binary instead of hexadecimal. Yosys proved equal
+outputs for 100 paired combinational designs, and Icarus matched all 256
+four-state vectors for each pair. The current generator emits sized IR integer
+constants in hexadecimal.
+
 ### Comparing platforms
 
 On December 5, 2026, nine CLI cases produced 20 `.sv` files totaling

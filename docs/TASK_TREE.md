@@ -92,7 +92,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `AGENT-APP-INTEGRATION` | **None active** — both local milestones passed. Hosted and directory work is deferred. |
 | `TRUST-HARDENING` | **None active** — the scheduled stdout and Rule 9 repairs are complete. |
 | `NOTHING-LEFT-HANGING` | **`.1` next** — a census with definitions, to turn about 1,700 loose hits into a real number. |
-| `CAPABILITY-PROPOSALS` | **`.1` next** — thirty-one proposals, none accepted yet, ordered by evidence, each with the experiment that decides it. Six need an owner ruling on a non-goal. |
+| `CAPABILITY-PROPOSALS` | **`.29` next** — the sized literal proposal is adopted under capability breadth. |
 | `SIGNOFF-AUTOMATION-EXPANSION` | **None active** — both live synthesis plans verified the exact hint exemption and its rewrite boundary. |
 | `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |
 | `STRUCTURED-EMISSION-EXPANSION-2` | **`.4f` next** — a pre-commit doctrine costed on its cheap cases only; `.4d` observed a **97.56 s** rebuild against a **21.48 s** driver. `.4e1a` closed: on an owner challenge, two `.4e` findings hold and the third's **reason** was false — the sweep is blind by its own **ordering**, not structurally, which makes it fixable. |
@@ -103,7 +103,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `KNOB-ERGONOMICS-AND-PRESETS` | **`.5` next** — can anything watch a published claim nothing re-reads? **Two** classes since the owner's `2026-08-30` ruling: one the binary falsified (`.4`), and a **causal** claim whose experiment does not discriminate (`0122` §(D)) — whose tell reads the **producer**, not the prose. |
 | `CI-PACKAGING-DISTRIBUTION` | **None active** — `.2` is complete (release workflow + composite Action + docs); more targets, a Marketplace listing and an MCP-driven variant are optional `.N` picks. |
 | `PHASE-4-HIERARCHY` | **None active** — `.4` closed `2026-08-15`: multi-clock promotion appended ports to children the planner had already bound. **1 of 96 → 0 of 96**. |
-| `CAPABILITY-BREADTH-EXPANSION` | **None active** — both procedural mux repairs are verified. `.7l` awaits an accepted spelling pair. |
+| `CAPABILITY-BREADTH-EXPANSION` | **`.7l.1` next** — implement the verified hexadecimal and binary spelling pair for sized constants. |
 | `YOSYS-ABC-COMPAT` | **`.4` deferred** — whether to report the ABC stall upstream is the owner's call. `.3` closed `2026-11-06`: temporary files stay with the run, and a killed Yosys takes `yosys-abc` with it. |
 | `POLICY-SOURCE-SYNC` | **None active** — both bodies hash equal to their sources as of `2026-11-06`. `.3`, `.4` and `.5` own what the containment update newly obliges, deferred behind the product-first order. |
 | `ARTIFACT-CLEANUP` | **None active** — `.5` closed the repository and retention boundary defects. Daily cleanup remains recurring. |

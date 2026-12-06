@@ -1239,11 +1239,22 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7k.2 — gate procedural if qualifiers`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7l`
-  Status: `deferred`
+  Status: `active`
   Goal: `Spelling variety.`
   Acceptance: `reg, const, var, literal forms, compound assignment, always @*, static functions and more. Lowest value, so add only alongside CAPABILITY-PROPOSALS.1, where a spelling pair is an oracle.`
-  Verification: `2026-12-06. CAPABILITY-PROPOSALS.1 is still proposed. No accepted oracle spelling pair expands the implementation scope before .8.`
-  Commit: `pending`
+  Children: `.7l.1` (sized integer literals), `.7l.2` (other spellings)
+  Verification: `2026-12-06. The feature-set gate .8 closed before a spelling pair was accepted. CAPABILITY-PROPOSALS.1 then accepted hexadecimal and binary sized literals after Yosys SAT and Icarus agreed across 100 real CLI designs.`
+  Commit: `CAPABILITY-PROPOSALS.1 — prove the sized literal spelling pair`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7l.1`
+  Status: `pending`
+  Goal: `Offer a native choice of hexadecimal or binary for sized IR integer constants.`
+  Acceptance: `Preserve size and value at every selected constant use. Keep the existing hexadecimal default and seed stream. Use the existing typed configuration path through Rust, CLI, persisted config and MCP. Verify the pair using the real generation entry points and four-state Icarus comparison. Check byte-identical canonical default RTL and book examples for both spellings.`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7l.2`
+  Status: `deferred`
+  Goal: `Evaluate further equivalent spelling pairs.`
+  Acceptance: `Select each additional spelling after its own paired evidence. The literal experiment does not establish equivalence for declaration keywords, assignment forms or other syntax.`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.8`
   Status: `done`
@@ -1406,7 +1417,9 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 10.4 | `CAPABILITY-BREADTH-EXPANSION.7j.4` | `done` | The counted parameter and package forms pass all four tool columns. |
 | 11.1 | `CAPABILITY-BREADTH-EXPANSION.7k.1` | `done` | All three qualifiers preserve complete and disjoint procedural chains. |
 | 11.2 | `CAPABILITY-BREADTH-EXPANSION.7k.2` | `done` | The gate checks each qualifier and the Icarus control. |
-| 12 | `CAPABILITY-BREADTH-EXPANSION.7l` | `deferred` | Awaits an accepted spelling pair in CAPABILITY-PROPOSALS.1. |
+| — | `CAPABILITY-BREADTH-EXPANSION.7l` | `active` | The first equivalent spelling pair is accepted. |
+| 12 | `CAPABILITY-BREADTH-EXPANSION.7l.1` | `pending` | Implement the proven sized literal choice. |
+| — | `CAPABILITY-BREADTH-EXPANSION.7l.2` | `deferred` | Additional pairs need their own evidence. |
 | 12.1.1 | `CAPABILITY-BREADTH-EXPANSION.8.1` | `done` | All 81 runnable book examples pass with the repaired command handling. |
 | 12.1.2 | `CAPABILITY-BREADTH-EXPANSION.8.2` | `done` | The pinned CI-equivalent checks and all 15 family gates pass on the repaired revision. |
 | 12.2 | `CAPABILITY-BREADTH-EXPANSION.9` | `done` | The flat and grouped exports package their header and regenerate after moving. |

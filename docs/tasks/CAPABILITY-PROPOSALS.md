@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Capability / proposals`
 - Created: `2026-11-06`
-- Last updated: `2026-11-06`
+- Last updated: `2026-12-06`
 - Owner: repo-local workflow (owner request 2026-11-06)
 
 ## Goal
@@ -35,11 +35,11 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
   Children: `CAPABILITY-PROPOSALS.1`, `CAPABILITY-PROPOSALS.2`, `CAPABILITY-PROPOSALS.3`, `CAPABILITY-PROPOSALS.4`, `CAPABILITY-PROPOSALS.5`, `CAPABILITY-PROPOSALS.6`, `CAPABILITY-PROPOSALS.7`, `CAPABILITY-PROPOSALS.8`, `CAPABILITY-PROPOSALS.9`, `CAPABILITY-PROPOSALS.10`, `CAPABILITY-PROPOSALS.11`, `CAPABILITY-PROPOSALS.12`, `CAPABILITY-PROPOSALS.13`, `CAPABILITY-PROPOSALS.14`, `CAPABILITY-PROPOSALS.15`, `CAPABILITY-PROPOSALS.16`, `CAPABILITY-PROPOSALS.17`, `CAPABILITY-PROPOSALS.18`, `CAPABILITY-PROPOSALS.19`, `CAPABILITY-PROPOSALS.20`, `CAPABILITY-PROPOSALS.21`, `CAPABILITY-PROPOSALS.22`, `CAPABILITY-PROPOSALS.23`, `CAPABILITY-PROPOSALS.24`, `CAPABILITY-PROPOSALS.25`, `CAPABILITY-PROPOSALS.26`, `CAPABILITY-PROPOSALS.27`, `CAPABILITY-PROPOSALS.28`, `CAPABILITY-PROPOSALS.29`, `CAPABILITY-PROPOSALS.30`, `CAPABILITY-PROPOSALS.31`
 
 - ID: `CAPABILITY-PROPOSALS.1`
-  Status: `proposed`
+  Status: `done`
   Goal: `Metamorphic pairs: render one design through different surfaces and require the tool to agree with itself.`
   Acceptance: `POWER. ANVIL already renders the same logic many ways: assign versus always_comb, case versus if, function versus inline, generate versus flat. Emit one IR through two renderings and any difference a single tool reports between them is a wrong-code bug, found with no simulator of ours and no second tool. Absent from the records. This is the hardware form of equivalence modulo inputs. [ADDED 2026-11-06: a first data point, from TRUST-HARDENING.31. One seed emitted at 2017 and at 2023 differs only in how slices are written, and on Verilator 16 of 16 seeds, 15 with the overlay, gave equal traces over 64 samples, with a planted mismatch caught. It cost one small scratch program.] EXPERIMENT: pair 100 seeds by hand and compare with Yosys sat and simulation. It needs renderings that do not shift the RNG, so .2 helps. [CORRECTED 2026-11-06, ADDITIVELY (0056): the label is wrong. These pairs are equal on all inputs, which makes this metamorphic testing, as in VeriEQ (33 new bugs, all confirmed, 27 fixed, read from its abstract only); EMI proper is .23. And it need not wait for .2: the survey found flop declarations unchanged in all 262 differing sequential pairs. MEASURED, NOT A BUG HUNT: 438 pairs across 9 surfaces gave 429 proved, 9 timeouts (all one seed), 0 counterexamples, each knob alone at 1.0 on small modules; my own re-run proved 3 of 3 with mux_if_emit_prob. Not yet tried in simulation, which is the half that sees Verilator and Icarus.]`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Accepted sized hexadecimal and binary constants as the first equivalent spelling pair. Generate standalone combinational DUTs with flop_prob 0, exactly two requested two-bit inputs, one or two two-bit outputs, max_depth 3, constant_prob 0.6, comb_mux_prob 1, comb_mux_encoding_prob 1 and two mux arms. Scan seeds 0 through 360 in order and take the 100 DUTs containing sized hex literals. Convert each sized hex literal to the same width and value in binary. Both instances read the same four-bit stimulus and case inequality compares every corresponding output. Yosys read_verilog -sv, prep -top compare -flatten and sat -verify -prove mismatch 0 proved all binary inputs. Icarus matched all 256 shared four-state stimulus vectors for each of the 100 pairs, totaling 25,600 comparisons. The 100 DUTs contain 345 converted literals and 261 seeds produced no converted literals. Invert the observed output of the first paired variant to reproduce a real mismatch in both tools. The experiment covers the literal spelling on these combinational DUTs. CAPABILITY-BREADTH-EXPANSION.7l.1 owns the native choice and its published replay.`
+  Commit: `CAPABILITY-PROPOSALS.1 — prove the sized literal spelling pair`
 
 - ID: `CAPABILITY-PROPOSALS.2`
   Status: `proposed`
@@ -255,7 +255,7 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `CAPABILITY-PROPOSALS.1` | `proposed` | Finds wrong-code bugs with no oracle of ours. |
+| — | `CAPABILITY-PROPOSALS.1` | `done` | The sized hexadecimal and binary pair passed synthesis and four-state simulation. |
 | 2 | `CAPABILITY-PROPOSALS.29` | `proposed` | **It already found three real tool bugs**, in minutes. |
 | 3 | `CAPABILITY-PROPOSALS.30` | `proposed` | **Naming the culprit took 36 cheap builds by hand**, and a machine can do that. |
 | 4 | `CAPABILITY-PROPOSALS.31` | `proposed` | Nothing says whether a campaign exercised logic or constants. |
@@ -289,6 +289,9 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
 
 ## Decisions
 
+- `2026-12-06`: Adopt the sized integer literal pair in
+  `CAPABILITY-BREADTH-EXPANSION.7l.1`. Apply the same evidence requirement to
+  additional spelling pairs.
 - `2026-11-06`: **`proposed` until its experiment says otherwise.** A proposal's appeal is not evidence.
 - `2026-11-06`: **Non-goal conflicts are surfaced, not resolved here.**
 
@@ -307,11 +310,13 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-PROPOSALS.1` | Width-preserving conversion, Yosys SAT, exhaustive Icarus stimulus and planted output inversion. | 100 changed pairs, 345 literals, 25,600 matching Icarus comparisons and both controls detected the inversion. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-PROPOSALS.1` | `CAPABILITY-PROPOSALS.1 — prove the sized literal spelling pair` | Accepts the first width-preserving literal pair and assigns native implementation. |
 
 ## Changelog
 
