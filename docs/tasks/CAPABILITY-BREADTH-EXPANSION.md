@@ -1234,6 +1234,21 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Status: `active`
   Goal: `Run full verification for the agreed DUT construct expansion.`
   Acceptance: `After the agreed implementation leaves through .7k and any accepted .7l work have landed, run the pinned CI-equivalent checks and replay the installed downstream family gates. Record passed and failed verification separately from slice results.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.8.1`, `CAPABILITY-BREADTH-EXPANSION.8.2`
+  Verification: `2026-12-06. Initial run on cb2b3cb0 passed artifact checks, the 14 doctrines and pinned hygiene through lint. The full test command stopped at eight runnable mdBook examples that call anvil by name. Independently all 15 downstream family gates passed 93 units and 366 tool operations with six documented Icarus skips. The CI retry follows the .8.1 repair.`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.8.1`
+  Status: `done`
+  Goal: `Repair the runnable mdBook examples and their command classification.`
+  Acceptance: `Run all eight affected examples using the repository build command. Catch a bare invocation at the start of a block in classification and preserve executable paths containing spaces. Rerun the runnable book test before committing.`
+  Verification: `2026-12-06. On cb2b3cb0, cargo +1.98.0 test --test book_examples fails with exit 127 for seven hierarchy examples and one primitive example. All eight invocations start at byte zero, outside the harness's whitespace-prefixed forbidden patterns. Git blame identifies their introduction in 673b67ab, c9a0ec30, ebfdd784, e869e73c, 8a2df31d, 007f47a0, 548dc056 and 06e99284. The repaired examples use cargo run --release and the harness checks the leading command on every line. A space-bearing executable path fails the former shell export and succeeds through the existing child environment binding. All five focused integration tests pass, exercising all 81 runnable Bash blocks. The 104 tool-gated blocks retain their explicit reasons.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.8.1 — repair runnable book examples`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.8.2`
+  Status: `active`
+  Goal: `Repeat full feature-set verification after the runnable book repair.`
+  Acceptance: `Verify the repaired revision with the pinned CI-equivalent checks and all 15 installed downstream family gates. Preserve the earlier failed CI result and record each new verdict.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1356,7 +1371,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 11.1 | `CAPABILITY-BREADTH-EXPANSION.7k.1` | `done` | All three qualifiers preserve complete and disjoint procedural chains. |
 | 11.2 | `CAPABILITY-BREADTH-EXPANSION.7k.2` | `done` | The gate checks each qualifier and the Icarus control. |
 | 12 | `CAPABILITY-BREADTH-EXPANSION.7l` | `deferred` | Awaits an accepted spelling pair in CAPABILITY-PROPOSALS.1. |
-| 12.1 | `CAPABILITY-BREADTH-EXPANSION.8` | `active` | Verify the implemented feature set with pinned checks and installed family gates. |
+| 12.1.1 | `CAPABILITY-BREADTH-EXPANSION.8.1` | `done` | All 81 runnable book examples pass with the repaired command handling. |
+| 12.1.2 | `CAPABILITY-BREADTH-EXPANSION.8.2` | `active` | Repeat the pinned checks and 15 downstream family gates after the repair. |
 | 12.2 | `CAPABILITY-BREADTH-EXPANSION.9` | `deferred` | Carry include dependencies in secondary diagnostic exports before publication. |
 | 12.3 | `CAPABILITY-BREADTH-EXPANSION.10` | `deferred` | Restore four-state parity for cared-about Z bits after .8 and before publication. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6d` | `done` | **Every construct ruled.** 12 groups accepted in order, 9 declined with what would reopen them. The first pick is flop forms. |
@@ -1549,6 +1565,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.8.1` | Full-suite failure diagnosis, first-line and tab controls, space-bearing binary path and pinned book integration test. | Eight commands migrate to the repository invocation. Five integration tests exercise 81 runnable Bash blocks successfully. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7k.2` | Exact mdBook replay, independent qualifier count, removed-keyword control, shifted seed, optional differential simulation and shared-gate replay. | 22 clean tool operations, six Icarus skips and 128 matched unmasked tokens. The shifted seed has seven retention gaps with clean tool acceptance. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7k.1` | CLI/config/MCP parity, first-keyword comparison, overlap and static controls, four-state condition census, and Verilator assertions. | 36 qualifiers, 1,968 selector checks, 3,072 matched outputs and 30 clean tool operations on supported inputs. Icarus rejects all eight raw qualified inputs. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.10` | Paired Icarus run of native and projected seed-zero CasezMux blocks. | 18,164 output differences with Z-bearing inputs, no differences without Z. Scoped repair scheduled after feature verification. |
@@ -1676,6 +1693,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.8.1` | `CAPABILITY-BREADTH-EXPANSION.8.1 — repair runnable book examples` | Uses the repository build command and tightens book harness command handling. |
 | `CAPABILITY-BREADTH-EXPANSION.7k.2` | `CAPABILITY-BREADTH-EXPANSION.7k.2 — gate procedural if qualifiers` | Requires retained qualifiers and the measured acceptance columns. |
 | `CAPABILITY-BREADTH-EXPANSION.7k.1` | `CAPABILITY-BREADTH-EXPANSION.7k.1 — emit procedural if qualifiers` | Qualifies retained disjoint equality and masked equality chains. |
 | `CAPABILITY-BREADTH-EXPANSION.7j.4` | `CAPABILITY-BREADTH-EXPANSION.7j.4 — gate parameter and package forms` | Checks parameter types, selector literals and concrete package width bindings. |

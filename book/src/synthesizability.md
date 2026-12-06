@@ -561,7 +561,7 @@ Modules with symbolic widths retain their expression drivers.
 A scalar inverter can appear as `not not_0__p (not_0, i_0);`.
 
 ```bash
-anvil --seed 5 --max-depth 4 --min-inputs 3 --max-inputs 3 \
+cargo run --release -- --seed 5 --max-depth 4 --min-inputs 3 --max-inputs 3 \
   --min-outputs 4 --max-outputs 4 --min-width 4 --max-width 4 \
   --flop-prob 0 --gate-primitives
 ```

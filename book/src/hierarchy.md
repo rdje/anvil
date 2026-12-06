@@ -1789,7 +1789,7 @@ that declaration's first slot and keeps the resolved port widths.
 Instances without an override retain the plain instance header.
 
 ```bash
-anvil --seed 42 --width-parameterization-prob 1 --min-width 4 --max-width 8 \
+cargo run --release -- --seed 42 --width-parameterization-prob 1 --min-width 4 --max-width 8 \
   --min-inputs 2 --max-inputs 2 --min-outputs 1 --max-outputs 2 --max-depth 3 \
   --flop-prob 0 --hierarchy-depth 1 --num-leaf-modules 1 --num-child-instances 3 \
   --positional-param-overrides
@@ -1814,7 +1814,7 @@ side is the same literal value used in the direct override. When both
 override options are enabled, `defparam` takes precedence. [IEEE 1800-2017 §23.10.1](https://rfsoc.mit.edu/6S965/_static/F24/documentation/1800-2017.pdf#page=733)
 
 ```bash
-anvil --seed 42 --width-parameterization-prob 1 --min-width 4 --max-width 8 \
+cargo run --release -- --seed 42 --width-parameterization-prob 1 --min-width 4 --max-width 8 \
   --min-inputs 2 --max-inputs 2 --min-outputs 1 --max-outputs 2 --max-depth 3 \
   --flop-prob 0 --hierarchy-depth 1 --num-leaf-modules 1 --num-child-instances 3 \
   --defparam-overrides
@@ -1898,7 +1898,7 @@ Associations with other expressions keep their explicit connections.
 An open child output remains `.port()`.
 
 ```bash
-anvil --seed 42 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 2 \
+cargo run --release -- --seed 42 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 2 \
   --flop-prob 1 --max-flops-per-module 1 --max-depth 3 --min-inputs 2 --max-inputs 2 \
   --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 \
   --instance-connection-style implicit
@@ -1949,7 +1949,7 @@ leaves the fourth port of `u_2` open, with the separating comma before
 the last comment.
 
 ```bash
-anvil --seed 2 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 3 \
+cargo run --release -- --seed 2 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 3 \
   --max-depth 3 --min-inputs 2 --max-inputs 2 --min-outputs 2 --max-outputs 2 \
   --min-width 4 --max-width 8 --flop-prob 0 --instance-connection-style positional
 ```
@@ -1980,7 +1980,7 @@ original inputs, outputs, and independent state.
 [IEEE 1800-2017 §28.3.5](https://fpga.mit.edu/6205/_static/F25/documentation/1800-2017.pdf#page=802)
 
 ```bash
-anvil --seed 0 --hierarchy-depth 1 --num-leaf-modules 1 --num-child-instances 4 \
+cargo run --release -- --seed 0 --hierarchy-depth 1 --num-leaf-modules 1 --num-child-instances 4 \
   --flop-prob 1 --max-flops-per-module 1 --max-depth 3 --min-inputs 2 --max-inputs 2 \
   --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 \
   --instance-arrays --instance-connection-style wildcard
@@ -2044,7 +2044,7 @@ stdout and MCP SystemVerilog. The files are streamed one module at a
 time.
 
 ```bash
-anvil --seed 42 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 2 \
+cargo run --release -- --seed 42 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 2 \
   --count 2 --group-design-modules --out .cache/scratch/grouped-designs
 ```
 
@@ -2107,7 +2107,7 @@ omits the port list and its `u_no_ports` instance has empty parentheses.
 Flat DUTs ignore this setting. The default is off.
 
 ```bash
-anvil --seed 42 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 2 \
+cargo run --release -- --seed 42 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 2 \
   --no-port-module --group-design-modules --out .cache/scratch/portless-dut
 ```
 

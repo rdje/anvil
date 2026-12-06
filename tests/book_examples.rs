@@ -172,7 +172,7 @@ fn run_script(script: &str, tag: &str) -> Result<(), String> {
     let out_f = fs::File::create(&out_path).map_err(|e| e.to_string())?;
     let err_f = fs::File::create(&err_path).map_err(|e| e.to_string())?;
 
-    let full = format!("set -euo pipefail\nexport ANVIL={anvil}\n{script}\n");
+    let full = format!("set -euo pipefail\n{script}\n");
     let mut child = Command::new("bash")
         .arg("-c")
         .arg(&full)
@@ -225,10 +225,29 @@ fn run_script(script: &str, tag: &str) -> Result<(), String> {
     }
 }
 
-/// `cargo run --release --` / `cargo run --bin tool_matrix --` resolve
-/// to the test-built binaries; a bare `anvil ` (defensive) likewise.
+/// Resolve the documented cargo run invocation against the test-built binary.
 fn substitute(body: &str) -> String {
     body.replace("cargo run --release --", "\"$ANVIL\"")
+}
+
+fn unresolved_command(script: &str) -> Option<&'static str> {
+    if script
+        .lines()
+        .any(|line| line.split_whitespace().next() == Some("anvil"))
+    {
+        return Some("anvil");
+    }
+    [
+        "cargo run",
+        "cargo install",
+        " anvil ",
+        "verilator",
+        "yosys",
+        "jq ",
+        "git clone",
+    ]
+    .into_iter()
+    .find(|bad| script.contains(bad))
 }
 
 #[test]
@@ -247,25 +266,14 @@ fn every_runnable_book_bash_block_succeeds() {
             let script = substitute(&b.body);
             // Classification guard: a non-skipped block must be fully
             // resolved to the binary and contain no external tool.
-            for bad in [
-                "cargo run",
-                "cargo install",
-                "\nanvil ",
-                " anvil ",
-                "verilator",
-                "yosys",
-                "jq ",
-                "git clone",
-            ] {
-                if script.contains(bad) {
-                    panic!(
-                        "{tag}: non-skipped bash block still references `{}` after substitution \
-                         — migrate it or add a `<!-- book-test: skip — <reason> -->` sentinel \
-                         on the line before the fence.\n--- block ---\n{}",
-                        bad.trim(),
-                        b.body
-                    );
-                }
+            if let Some(bad) = unresolved_command(&script) {
+                panic!(
+                    "{tag}: non-skipped bash block still references `{}` after substitution \
+                     — migrate it or add a `<!-- book-test: skip — <reason> -->` sentinel \
+                     on the line before the fence.\n--- block ---\n{}",
+                    bad.trim(),
+                    b.body
+                );
             }
             ran += 1;
             if let Err(e) = run_script(&script, &tag) {
@@ -296,6 +304,19 @@ fn harness_detects_a_broken_command() {
     assert!(
         r.is_err(),
         "harness MUST fail on a broken command — a green run would be vacuous"
+    );
+}
+
+#[test]
+fn harness_classifies_bare_anvil_on_the_first_line() {
+    assert_eq!(unresolved_command("anvil --seed 42\n"), Some("anvil"));
+    assert_eq!(
+        unresolved_command("true\n  anvil\t--seed 42\n"),
+        Some("anvil")
+    );
+    assert_eq!(
+        unresolved_command(&substitute("cargo run --release -- --seed 42\n")),
+        None
     );
 }
 

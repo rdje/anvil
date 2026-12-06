@@ -28660,3 +28660,9 @@ The procedural if qualifier gate places its unqualified control first.
 This gives the optional differential simulator a compatible artifact
 on the combinational axis. The other six cases retain both Yosys plans
 and Verilator, and their Icarus column is recorded as skipped.
+
+Runnable book examples use `cargo run --release --`, which the test harness
+replaces with its built binary. The guard checks each line's leading command
+so a bare invocation at byte zero gets a classification error. Passing
+`ANVIL` through the child process environment also preserves spaces in the
+repository path.
