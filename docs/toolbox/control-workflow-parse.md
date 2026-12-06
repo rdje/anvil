@@ -10,9 +10,11 @@ that kept a workflow from ever being scheduled, so if that row stops firing the 
 stopped protecting what it was written for. Asserts the near-misses silent (the block-scalar
 repair, a quoted value, a colon with no following space, the `on:` key YAML 1.1 reads as
 boolean true, a multi-document file), and proves the **missing-parser** path fails *loudly
-and by name* rather than skipping — on a PATH built to exclude `ruby`, since trimming `PATH`
-is not enough where `ruby` lives beside `git` in `/usr/bin`
+and by name* on a PATH that supplies the fixture Git command and omits Ruby.
+The checker skips a malformed workflow when the fixture inventory omits it
+and reports the empty-inventory floor with files still present on disk.
 
 ## Output
 
-13 rows PASS/FAIL + exit status; sandbox under `.cache/`, rebuilt per run
+14 rows and an exit status. The control removes its private `.cache/scratch/`
+directory on exit.

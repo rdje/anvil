@@ -32,31 +32,38 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CHECK="${ROOT}/scripts/check_workflow_parse.sh"
-SANDBOX="${ROOT}/.cache/control-workflow-parse"
 
 pass=0; fail=0
 say() { printf 'control-workflow-parse: %s\n' "$1"; }
 
 [ -x "${CHECK}" ] || { say "FAIL: ${CHECK} is missing or not executable"; exit 1; }
 
-rm -rf "${SANDBOX}"
-mkdir -p "${SANDBOX}/scripts" "${SANDBOX}/.github/workflows"
-cp "${CHECK}" "${SANDBOX}/scripts/check_workflow_parse.sh"
-( cd "${SANDBOX}" && git init -q . && git config user.email c@example.invalid && git config user.name control )
+mkdir -p "${ROOT}/.cache/scratch" || exit 2
+SANDBOX=$(mktemp -d "${ROOT}/.cache/scratch/control-workflow-parse.XXXXXXXX") || exit 2
+trap 'rm -rf -- "$SANDBOX"' EXIT
+mkdir -p "${SANDBOX}/scripts" "${SANDBOX}/.github/workflows" "${SANDBOX}/bin" || exit 2
+cp "${CHECK}" "${SANDBOX}/scripts/check_workflow_parse.sh" || exit 2
+cp "${ROOT}/scripts/fixture_git_inventory.sh" "${SANDBOX}/bin/git" || exit 2
+chmod +x "${SANDBOX}/bin/git" || exit 2
+printf '.github/workflows/case.yml\n' > "${SANDBOX}/.fixture-tracked" || exit 2
+
+run_check() (
+  cd "${SANDBOX}" || exit 2
+  PATH="${SANDBOX}/bin:${PATH}" bash scripts/check_workflow_parse.sh
+)
 
 # case <name> <fires|silent> <workflow body>
 case_run() {
   local name="$1" expect="$2" body="$3" status observed
   printf '%s' "${body}" > "${SANDBOX}/.github/workflows/case.yml"
-  ( cd "${SANDBOX}" && git add -A >/dev/null 2>&1 )
-  ( cd "${SANDBOX}" && bash scripts/check_workflow_parse.sh >/dev/null 2>&1 )
+  run_check >/dev/null 2>&1
   status=$?
   observed="silent"
   if [ "${status}" -eq 1 ]; then
     observed="fires"
   elif [ "${status}" -ne 0 ]; then
     say "FAIL  ${name}  (the CHECK IS BROKEN — exit ${status}, not a verdict)"
-    ( cd "${SANDBOX}" && bash scripts/check_workflow_parse.sh 2>&1 >/dev/null | head -3 | sed 's/^/control-workflow-parse:        /' )
+    run_check 2>&1 >/dev/null | head -3 | sed 's/^/control-workflow-parse:        /'
     fail=$((fail + 1))
     return
   fi
@@ -162,19 +169,19 @@ on: push
 jobs: {}
 '
 
+# An invalid workflow on disk must not be read unless the inventory names it.
+printf 'jobs: [\n' > "${SANDBOX}/.github/workflows/untracked.yml"
+case_run 'an untracked invalid workflow is ignored' silent 'name: Case
+on: push
+jobs: {}
+'
+
 # --- THE ABSENCE OF A PARSER MUST BE A LOUD FAILURE, NEVER A SKIP ------------
-#
-# CI-GATE-HEALTH.7 settled this in advance rather than discovering it: a check
-# that degrades to "the file exists" when no parser is installed is the §9
-# vacuity failure, and it would degrade exactly on a fresh clone or a bare
-# runner — where a backstop matters most. So it is asserted, not assumed.
-#
-# The probe builds a PATH containing every tool the check needs EXCEPT ruby.
-# Trimming PATH is not enough on macOS, where ruby lives in /usr/bin beside git.
+# Keep the fixture Git command and the checker's shell tools on PATH. Omit Ruby.
 printf 'name: C\non: push\njobs: {}\n' > "${SANDBOX}/.github/workflows/case.yml"
-( cd "${SANDBOX}" && git add -A >/dev/null 2>&1 )
-rm -rf "${SANDBOX}/nobin"; mkdir -p "${SANDBOX}/nobin"
-for t in git grep awk sed cat head tr dirname basename env; do
+mkdir -p "${SANDBOX}/nobin" || exit 2
+ln -s "${SANDBOX}/bin/git" "${SANDBOX}/nobin/git" || exit 2
+for t in grep awk sed cat head tr dirname basename env; do
   p="$(command -v "${t}" 2>/dev/null)" || continue
   [ -n "${p}" ] && ln -sf "${p}" "${SANDBOX}/nobin/${t}"
 done
@@ -182,10 +189,10 @@ if [ -e "${SANDBOX}/nobin/ruby" ]; then
   say "FAIL  no-parser probe: the shim PATH still contains ruby — the probe is broken"
   fail=$((fail + 1))
 else
-  noparser_out="$( cd "${SANDBOX}" && env -i PATH="${SANDBOX}/nobin" HOME="${SANDBOX}" \
+  noparser_out="$( cd "${SANDBOX}" && env -i PATH="${SANDBOX}/nobin" \
     /bin/bash scripts/check_workflow_parse.sh 2>&1 )"
   noparser_status=$?
-  if [ "${noparser_status}" -eq 1 ] && printf '%s' "${noparser_out}" | grep -q 'no YAML parser available'; then
+  if [ "${noparser_status}" -eq 1 ] && grep -qF 'no YAML parser available' <<< "${noparser_out}"; then
     say "PASS  a missing parser FAILS LOUDLY and names itself (never a silent skip)"
     pass=$((pass + 1))
   else
@@ -196,11 +203,10 @@ else
 fi
 
 # --- anti-vacuity: an empty file LIST must fail, not read as clean -----------
-rm -f "${SANDBOX}/.github/workflows/case.yml"
-( cd "${SANDBOX}" && git rm -q --cached .github/workflows/case.yml >/dev/null 2>&1 )
-( cd "${SANDBOX}" && bash scripts/check_workflow_parse.sh >/dev/null 2>&1 )
+: > "${SANDBOX}/.fixture-tracked"
+empty_out=$(run_check 2>&1)
 empty_status=$?
-if [ "${empty_status}" -eq 1 ]; then
+if [ "${empty_status}" -eq 1 ] && grep -qF 'no tracked workflow or composite-action file' <<< "${empty_out}"; then
   say "PASS  no tracked workflow at all fails rather than passing vacuously"
   pass=$((pass + 1))
 elif [ "${empty_status}" -eq 0 ]; then

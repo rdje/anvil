@@ -144,9 +144,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.7b — isolate Markdown table fixtures`
 
 - ID: `CONTROL-SURFACE-HEALTH.7c`
-  Status: `pending`
+  Status: `done`
   Goal: `Exercise workflow parsing with a constructed tracked-file inventory.`
   Acceptance: `Verify the valid, invalid and tracked-only cases without creating a Git repository or staging generated workflow inputs.`
+  Verification: `2026-12-06. The selected sweep passed all 14 workflow cases on a private inventory, including the absent Ruby parser, the empty-inventory floor and the malformed unlisted file. A paired run with that same file listed rejected it and named it in the diagnostic. The real gate passed over all five tracked workflows and composite actions. The live Git index kept its bytes and mtime, and the fixture directory was removed. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.7c — isolate workflow parser fixtures`
 
 - ID: `CONTROL-SURFACE-HEALTH.7d`
   Status: `pending`
@@ -166,7 +168,7 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.1` | `done` | All 20 rows pass with measured cases and diagnostic checks for G and M. |
 | — | `CONTROL-SURFACE-HEALTH.7a` | `done` | All 15 controls pass using the bundle's filesystem scan. |
 | — | `CONTROL-SURFACE-HEALTH.7b` | `done` | All 16 checks pass with a private tracked-file inventory. |
-| 5.3 | `CONTROL-SURFACE-HEALTH.7c` | `pending` | The workflow control stages generated workflow inputs in a fixture repository. |
+| — | `CONTROL-SURFACE-HEALTH.7c` | `done` | All 14 workflow controls pass using the fixture inventory. |
 | 5.4 | `CONTROL-SURFACE-HEALTH.7d` | `pending` | The commit-wrapper probe initializes and commits fixture payloads. |
 | — | `CONTROL-SURFACE-HEALTH.5` | `blocked` | The full sweep awaits the four fixture repairs in .7. |
 
@@ -212,6 +214,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.7c` | Selected sweep, paired tracked-file check, live workflow gate, index comparison and pinned mdBook. | 14/14 plus five live workflow and action files. Git index unchanged. |
 | `2026-12-06` | `.7b` | Selected sweep, paired tracked-file check, live table gate, index comparison and pinned mdBook. | 16/16 with the fixture inventory. Real Git index unchanged. |
 | `2026-12-06` | `.7a` | Direct run, selected sweep, inherited Git and map overrides, live checksum and mtime comparison, and pinned mdBook. | 15/15 with no fixture repository. Git index and 341 live map files stayed intact. |
 | `2026-12-06` | `.1` | Private checkout A/B, exact G and M diagnostics, Bash syntax and pinned mdBook. | 18/20 to 20/20. Both stale premises repaired. The registry was restored byte-for-byte. |
@@ -227,6 +230,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.7c` | `CONTROL-SURFACE-HEALTH.7c — isolate workflow parser fixtures` | Uses the fixture file inventory with and without Ruby. |
 | `.7b` | `CONTROL-SURFACE-HEALTH.7b — isolate Markdown table fixtures` | Uses a private file inventory and checks both inclusion and omission. |
 | `.7a` | `CONTROL-SURFACE-HEALTH.7a — isolate knowledge map fixtures` | Uses the existing filesystem scanner in a controlled directory. |
 | `.7` | `CONTROL-SURFACE-HEALTH.7 — track repository-safe control fixtures` | Registers the four direct fixture commands that block an unrestricted sweep. |

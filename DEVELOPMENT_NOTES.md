@@ -29096,3 +29096,9 @@ settings so the generator uses only its copied facts and local destination.
 The table check reads the inventory through `git ls-files`. The control
 supplies that command from its private fixture and keeps the checker itself
 unchanged. A malformed document on disk exercises tracked-only selection.
+
+## 2026-12-06 — CONTROL-SURFACE-HEALTH.7c workflow fixture inventory
+
+The workflow control reuses the tracked-file fixture in both its ordinary
+run and its run without Ruby. Both execute the production checker. An
+invalid file stays on disk while the inventory controls whether it is read.

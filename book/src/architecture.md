@@ -900,9 +900,10 @@ The Knowledge Map shard control generates a small map from fixture facts
 and checks edited, missing and stale shards. Its filesystem scan stays inside
 the fixture, including when invoked from an environment with Git variables set.
 
-The Markdown table control provides a fixture inventory to the copied
-checker. An invalid table in a file outside that inventory is ignored, and
-an empty inventory is reported as an error.
+The Markdown table and workflow controls provide file inventories to copies
+of the live checkers. Each requires an error for an empty inventory and
+verifies that malformed files outside that inventory are ignored. The
+workflow control also checks that a missing YAML parser is reported.
 
 The pass-order control checks the reported reason alongside the exit status.
 A disagreement between the generator lanes and a missing definition both
