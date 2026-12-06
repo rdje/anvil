@@ -145,6 +145,9 @@ def mcp_requests(binary: Path, calls: list[tuple[str, dict]]) -> list:
     replies = [json.loads(line) for line in run([binary], request=request).stdout.splitlines()]
     if len(replies) != len(calls) or {reply.get("id") for reply in replies} != set(range(len(calls))):
         raise ValueError("the MCP server did not return one reply per census request")
+    for reply in replies:
+        if "error" in reply:
+            raise ValueError(f"MCP request {reply['id']} failed: {reply['error']['message']}")
     results = {reply["id"]: reply["result"] for reply in replies}
     return [results[index] for index in range(len(calls))]
 
@@ -177,18 +180,21 @@ def collect_mcp(binary: Path) -> dict:
 
 
 def config_witnesses(binaries: dict[str, Path]) -> list[str]:
-    calls = [("initialize", {})]
-    configs = {}
+    verified = []
     for option, (field, values) in CONFIG_WITNESSES.items():
-        config = json.loads(run([binaries["anvil"], "--seed", "0", option, *values, "--dump-config"]).stdout)
-        if field not in config:
+        expected = json.loads(run([binaries["anvil"], "--seed", "0", option, *values, "--dump-config"]).stdout)
+        if field not in expected:
             raise ValueError(f"{option} did not emit its config field {field}")
-        configs[field] = config
-        calls.append(("tools/call", {"name": "dump_config", "arguments": {"seed": 0, "config": config}}))
-    for (field, expected), echoed in zip(configs.items(), mcp_requests(binaries["anvil-mcp"], calls)[1:], strict=True):
+        # Witnesses are independent. Send one per initialized session so a
+        # burst of configs never fills the server's bounded input queue.
+        _, echoed = mcp_requests(binaries["anvil-mcp"], [
+            ("initialize", {}),
+            ("tools/call", {"name": "dump_config", "arguments": {"seed": 0, "config": expected}}),
+        ])
         if echoed.get("isError") or json.loads(echoed["content"][0]["text"]) != expected:
             raise ValueError(f"the MCP configuration did not round-trip the {field} option")
-    return sorted(configs)
+        verified.append(field)
+    return sorted(verified)
 
 
 def classifications(cli: dict, mcp: dict) -> dict:

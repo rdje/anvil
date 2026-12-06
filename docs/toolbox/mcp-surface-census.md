@@ -13,7 +13,10 @@ python3 scripts/mcp_surface_census.py --self-test
 The JSON goes to stdout. Save it under `.cache/scratch/` when comparing
 revisions. `--surface-only` prints the collected entry points and schema
 fields. The usual census also checks each classification against the
-live tool and config fields. `--self-test` verifies that an unclassified
+live tool and config fields. Each of the 13 config witnesses uses one
+initialized stdio session and checks the full effective config. Queue
+or protocol errors include the request ID and server message.
+`--self-test` verifies that an unclassified
 option and an absent mapped property both fail.
 
 The December 6, 2026 run after `MCP-COMPLETENESS.4` classified 227

@@ -375,6 +375,10 @@ The pinned Rust 1.98.0 suite passed 1,425 tests, with 33 ignored. All 144
 pipeline tests and five book-example tests passed. mdBook 0.4.40 built and
 tested the book.
 
+The CLI-to-MCP census checks 13 representative configurations through
+independent stdio calls and compares the complete effective config with
+the CLI output.
+
 `initialize.result.serverInfo.version` identifies the server's Cargo package
 version, currently `0.1.0`. The same build uses it for `anvil_version`
 in introspection documents. A GitHub release tag identifies the downloadable
