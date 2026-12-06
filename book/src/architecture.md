@@ -914,6 +914,9 @@ and verifies that the check names both the changed number and the measured depth
 The Knowledge Map shard control generates a small map from fixture facts
 and checks edited, missing and stale shards. Its filesystem scan stays inside
 the fixture, including when invoked from an environment with Git variables set.
+The navigation probe walks the generated map and counts its reachable shards
+against the map's own declaration. Run `scripts/refresh_indexes.sh` after
+checkout to materialize the local indexes.
 
 The Markdown table and workflow controls provide file inventories to copies
 of the live checkers. Each requires an error for an empty inventory and

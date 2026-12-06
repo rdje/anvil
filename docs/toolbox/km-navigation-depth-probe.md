@@ -35,6 +35,10 @@ count is also **cross-checked against the walk**, so a basis that does not descr
 is a floor rather than a footnote. **NOT A GATE**: a depth of 9 prints at exit 0 while a
 floor exits **2**
 
+The probe reads the materialized map and its shards on disk and takes the
+fact membership from tracked files. A missing map reports the refresh
+command. An unreadable page or a shard-count mismatch prevents a measurement.
+
 ## Output
 
 the four legs, then every member past the target with its minimal parents, then the flatten

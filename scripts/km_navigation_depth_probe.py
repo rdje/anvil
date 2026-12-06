@@ -48,12 +48,12 @@ import collections
 import json
 import os
 import re
-import subprocess
 import sys
+
+from live_doc_inventory import index_files, tracked
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRONT_DOOR = "KNOWLEDGE_MAP.md"
-SHARD_DIR = "KNOWLEDGE_MAP-shards"
 MEMBER_DIR = "docs/knowledge/"
 LINK_RE = re.compile(r"\]\(([^)#]+)")
 # The generator writes `… (bound 32768 B).` into the map it emits. Read, never typed.
@@ -68,22 +68,17 @@ class Floor(Exception):
     """A measurement that cannot be taken. Exit 2, never a verdict."""
 
 
-def _sh(*args: str) -> str:
-    return subprocess.run(args, cwd=ROOT, capture_output=True, text=True,
-                          check=True).stdout
-
-
-def tracked_files() -> set[str]:
-    return set(_sh("git", "ls-files").split())
+def read_page(path: str) -> str:
+    try:
+        with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+            return fh.read()
+    except (OSError, UnicodeError) as exc:
+        raise Floor(f"could not read {path}: {exc}") from exc
 
 
 def read_links(path: str) -> list[str]:
     """Every markdown link target in `path`, normalised against its own directory."""
-    try:
-        with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
-            body = fh.read()
-    except OSError:
-        return []
+    body = read_page(path)
     return [os.path.normpath(os.path.join(os.path.dirname(path), m.group(1)))
             for m in LINK_RE.finditer(body)]
 
@@ -240,20 +235,20 @@ def measure(front_door: str, links, is_page, is_member, reader,
 
 
 def live(target: int, bound: int | None = None) -> dict:
-    tracked = tracked_files()
-
-    def reader(p: str) -> str:
-        with open(os.path.join(ROOT, p), encoding="utf-8") as fh:
-            return fh.read()
+    pages = set(index_files(FRONT_DOOR))
+    if FRONT_DOOR not in pages:
+        raise Floor(f"{FRONT_DOOR} is missing; run scripts/refresh_indexes.sh")
+    pages.remove(FRONT_DOOR)
+    members = {path for path in tracked() if path.startswith(MEMBER_DIR)}
 
     return measure(
         FRONT_DOOR, read_links,
-        lambda p: p.startswith(SHARD_DIR + "/") and p in tracked,
-        lambda p: p.startswith(MEMBER_DIR) and p in tracked,
-        reader,
-        bound if bound is not None else declared_bound(FRONT_DOOR, reader),
+        lambda path: path in pages,
+        lambda path: path in members,
+        read_page,
+        bound if bound is not None else declared_bound(FRONT_DOOR, read_page),
         target,
-        declared_basis(FRONT_DOOR, reader),
+        declared_basis(FRONT_DOOR, read_page),
     )
 
 

@@ -142,9 +142,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.5g — isolate formatting control fixtures`
 
 - ID: `CONTROL-SURFACE-HEALTH.5h`
-  Status: `pending`
+  Status: `done`
   Goal: `Measure the generated Knowledge Map's reach from the materialized documentation inventory.`
-  Acceptance: `km_navigation_depth_probe.py S0 and F7 see zero reachable shards because the generated map declares 340 but git ls-files supplies no generated views. Verify that working-tree generated views are measured as intended and that a real declared/reachable mismatch still fails.`
+  Acceptance: `km_navigation_depth_probe.py S0 and F7 see zero reachable shards because the generated map declares 340 but git ls-files supplies no generated views. A fresh private directory without the front door also produced FileNotFoundError instead of a named input refusal. Verify materialized views, retain tracked facts as the member set, and require a floor for a missing front door or a real declared/reachable mismatch.`
+  Verification: `2026-12-06. Reuse index_files for materialized views and tracked for authored facts. All 14 selected controls passed. The ordinary JSON report reaches 340 declared shards and 97 tracked members, minimum-depth maximum 3 and worst route 5. In a private view, linking a physically present untracked fact left membership at 97. Removing one reachable leaf returned exit 2 with 340 declared and 339 reached. An unreadable leaf returned exit 2 and named its path. A missing root returned exit 2 with the refresh command. The live Git index and all 341 map views retained their bytes and mtimes. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.5h — follow the generated map shards`
 
 - ID: `CONTROL-SURFACE-HEALTH.5i`
   Status: `pending`
@@ -265,8 +267,9 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.5e` | `done` | All 16 candidate passes are covered by 12 passing measurement controls. |
 | — | `CONTROL-SURFACE-HEALTH.5f` | `done` | All 38 authority controls passed and B reported the exact depth discrepancy. |
 | — | `CONTROL-SURFACE-HEALTH.5g` | `done` | The 13 format controls exercise private staged inputs and backups. |
-| 5 | `CONTROL-SURFACE-HEALTH.5h` | `pending` | Read the materialized Knowledge Map paths when measuring navigation. |
-| 6 | `CONTROL-SURFACE-HEALTH.5i`–`.5l` | `pending` | Repair the remaining independently measured findings. |
+| — | `CONTROL-SURFACE-HEALTH.5h` | `done` | The navigation probe reaches all 340 generated shards and detects missing pages. |
+| 5 | `CONTROL-SURFACE-HEALTH.5i` | `pending` | Let the mandatory-index check follow local generated front doors. |
+| 6 | `CONTROL-SURFACE-HEALTH.5j`–`.5l` | `pending` | Repair the remaining independently measured findings. |
 | 7 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
 
 ## Decisions
@@ -312,6 +315,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.5h` | Selected self-test, live JSON, missing-root, unreadable-leaf, missing-leaf and untracked-fact fixtures, snapshot comparison and pinned mdBook. | 14/14. All 340 generated shards resolve, and authored membership stays at 97. |
 | `2026-12-06` | `.5g` | Legacy refusal reproduction, selected pinned-format control, inherited-state run, live file comparisons and pinned mdBook. | 13/13. Both diagnostics and the backup/lock distinction hold. The checkout and live lock were untouched. |
 | `2026-12-06` | `.5f` | Historical registry selector, private selected sweep, exact B diagnostic, live hashes and mtimes, containment and pinned mdBook. | 38/38. B reports declared depth 3 and measured depth 2. All live files in the comparison held. |
 | `2026-12-06` | `.5e` | Selected self-test, real source-copy substitutions, synthetic failed producer in both modes, live 40-seed test and pinned mdBook. | 12/12. Sixteen mutations applied once each and restored. Incomplete changes and unsuccessful runs are refused. |
@@ -337,6 +341,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.5h` | `CONTROL-SURFACE-HEALTH.5h — follow the generated map shards` | Reuse the materialized map inventory and report missing or unreadable inputs. |
 | `.5g` | `CONTROL-SURFACE-HEALTH.5g — isolate formatting control fixtures` | Use the real gate with private source, Git staged paths and backup storage. |
 | `.5f` | `CONTROL-SURFACE-HEALTH.5f — derive the book depth control` | Derive the existing depth and assert both sides of the mismatch. |
 | `.5e` | `CONTROL-SURFACE-HEALTH.5e — validate node-order measurements` | Include the literal mux fold and require complete mutations and a successful producer. |
