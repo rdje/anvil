@@ -905,6 +905,14 @@ of the live checkers. Each requires an error for an empty inventory and
 verifies that malformed files outside that inventory are ignored. The
 workflow control also checks that a missing YAML parser is reported.
 
+Run `bash scripts/probe_commit_slice.sh` to check the commit wrapper's
+message handling. It runs the shell commands with private Git and Cargo
+stand-ins. A rejected commit preserves the exact message bytes. An accepted
+commit receives the original message before the wrapper clears the file.
+The probe also checks that source changes dispatch the fast tests and that
+the final verdict remains visible through `tail`. Its fixtures stay under
+`.cache/scratch/` and create no Git commits.
+
 The pass-order control checks the reported reason alongside the exit status.
 A disagreement between the generator lanes and a missing definition both
 return status 2. The control checks the diagnostic for each case. Its

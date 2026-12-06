@@ -86,8 +86,7 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.4 — distinguish failed checks from crashes`
 
 - ID: `CONTROL-SURFACE-HEALTH.5`
-  Status: `blocked`
-  Unblocked-by: `CONTROL-SURFACE-HEALTH.7a`, `CONTROL-SURFACE-HEALTH.7b`, `CONTROL-SURFACE-HEALTH.7c`, `CONTROL-SURFACE-HEALTH.7d`
+  Status: `pending`
   Goal: `Decide whether anything re-runs the control sweep, with the by-product route considered before any mechanism.`
   Acceptance: `Deliberately LAST: deciding what re-runs a sweep while four of its members are RED would pin a schedule to a broken baseline. The sweep's own docstring already declines doctrine registration on measurement (nondeterministic timing, 30-80 s members, DOCTRINE_ENFORCEMENT.md §4(3)), so a mechanism here must be something other than a registered check — a COMMIT.md step like ci_verdict.sh and pin_freshness.sh, a periodic obligation, or recorded acceptance. Recorded acceptance is a legitimate outcome. Must state the measured cost of the class it would prevent: how long these four had been RED, which is derivable from git and is not asserted here.`
   Verification: `2026-12-06 preflight. The sweep lists 114 members. Four direct invocations create or write a separate Git fixture repository and are tracked in .7. The full baseline awaits those repairs. Measured from the commits introducing the specific causes to their repairs: debt G's removed literal 109 days 3 h (edaf62ac to 21ac320c), debt M's duplicate-key premise 108 days 21 h (f9d9122d to 21ac320c), the ignored link-form backlink 2 days 1 h (421d101 to 3b43dcf8), USER_GUIDE.md entering the collection probe about 9 days (f9d9122d to 22097218), and the argumentless replication probe 101 days 19 h (512d0b41 to 507a7394). These are source-state intervals, not a daily replay of every control.`
@@ -123,10 +122,10 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.6c — isolate task index checks`
 
 - ID: `CONTROL-SURFACE-HEALTH.7`
-  Status: `active`
+  Status: `done`
   Goal: `Run the sweep's verification fixtures without writing another Git repository or staging generated fixture data.`
   Children: `.7a` (knowledge-map shards), `.7b` (Markdown tables), `.7c` (workflow parse), `.7d` (commit wrapper)
-  Verification: `2026-12-06. Read the direct commands for the four listed paths. Each creates a new Git repository under scratch. The knowledge-map and commit-wrapper probes also commit fixture payloads there. They were not executed during preflight.`
+  Verification: `2026-12-06. At preflight all four direct commands created a separate Git repository, including two that committed fixture payloads. The four replacements passed their selected sweeps using filesystem discovery, a supplied inventory or a controlled command. Each verified preservation of the live Git index.`
   Commit: `CONTROL-SURFACE-HEALTH.7 — track repository-safe control fixtures`
 
 - ID: `CONTROL-SURFACE-HEALTH.7a`
@@ -151,9 +150,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.7c — isolate workflow parser fixtures`
 
 - ID: `CONTROL-SURFACE-HEALTH.7d`
-  Status: `pending`
+  Status: `done`
   Goal: `Exercise commit wrapper outcomes without creating a fixture repository or committing fixture payloads.`
   Acceptance: `Preserve the accepted and rejected commit paths, the message lifetime checks and the source-test dispatch checks. Verify the wrapper against a controlled command fixture and cite the live workflow as its integration evidence.`
+  Verification: `2026-12-06. The direct and selected-sweep runs passed all 22 rows. Each ordinary run compares the exact brief and accepted message bytes, exit and commit attempt, and verifies the Cargo test list and refusal. Adding premature truncation to a private copy of the wrapper failed F, H and I and left 19 passing rows. The selected run with explicit live Git environment paths left the real index bytes, mtime and HEAD unchanged and removed its fixture. Real Git and hook integration were exercised by the ordinary wrapper at 4baa14d7 and the source-test path at 255b864e. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.7d — isolate commit wrapper fixtures`
 
 ## Current Frontier
 
@@ -169,8 +170,8 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.7a` | `done` | All 15 controls pass using the bundle's filesystem scan. |
 | — | `CONTROL-SURFACE-HEALTH.7b` | `done` | All 16 checks pass with a private tracked-file inventory. |
 | — | `CONTROL-SURFACE-HEALTH.7c` | `done` | All 14 workflow controls pass using the fixture inventory. |
-| 5.4 | `CONTROL-SURFACE-HEALTH.7d` | `pending` | The commit-wrapper probe initializes and commits fixture payloads. |
-| — | `CONTROL-SURFACE-HEALTH.5` | `blocked` | The full sweep awaits the four fixture repairs in .7. |
+| — | `CONTROL-SURFACE-HEALTH.7d` | `done` | All 22 commit-wrapper controls pass using private commands. |
+| 5 | `CONTROL-SURFACE-HEALTH.5` | `pending` | Check the current sweep commands, run the quiescent baseline and decide recurrence. |
 
 ## Decisions
 
@@ -208,12 +209,14 @@ negative control in this repository is able to discriminate the thing it was wri
 
 ## Blockers
 
-- `.5` awaits the fixture repairs in `.7` before running the full sweep.
+- None in the four direct fixtures repaired in `.7`. Check the current member
+  commands before launching the full sweep in `.5`.
 
 ## Verification Log
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.7d` | Bash syntax, direct and selected sweep, copied-wrapper mutation, live Git index and HEAD comparison, and pinned mdBook. | 22/22. Premature cleanup fails its three rejection rows. Git index and HEAD unchanged by the probe. |
 | `2026-12-06` | `.7c` | Selected sweep, paired tracked-file check, live workflow gate, index comparison and pinned mdBook. | 14/14 plus five live workflow and action files. Git index unchanged. |
 | `2026-12-06` | `.7b` | Selected sweep, paired tracked-file check, live table gate, index comparison and pinned mdBook. | 16/16 with the fixture inventory. Real Git index unchanged. |
 | `2026-12-06` | `.7a` | Direct run, selected sweep, inherited Git and map overrides, live checksum and mtime comparison, and pinned mdBook. | 15/15 with no fixture repository. Git index and 341 live map files stayed intact. |
@@ -230,6 +233,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.7d` | `CONTROL-SURFACE-HEALTH.7d — isolate commit wrapper fixtures` | Checks message bytes, verdict and Cargo dispatch with private commands. |
 | `.7c` | `CONTROL-SURFACE-HEALTH.7c — isolate workflow parser fixtures` | Uses the fixture file inventory with and without Ruby. |
 | `.7b` | `CONTROL-SURFACE-HEALTH.7b — isolate Markdown table fixtures` | Uses a private file inventory and checks both inclusion and omission. |
 | `.7a` | `CONTROL-SURFACE-HEALTH.7a — isolate knowledge map fixtures` | Uses the existing filesystem scanner in a controlled directory. |
