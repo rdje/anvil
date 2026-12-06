@@ -28758,3 +28758,10 @@ version paths call the same application dispatcher. Modern result
 framing happens after the tool, resource or prompt returns, which
 keeps protocol metadata outside the application documents. HTTP
 continues to call the legacy dispatcher until its transport slice.
+
+## 2026-12-06 — MCP-COMPLETENESS.6.2.2 HTTP routing headers
+
+Current HTTP requests mirror the protocol version, method and selected
+name or URI from the JSON body. Mismatches fail before dispatch. The
+Base64 decoder handles the specification's encoded name form. The older
+JSON POST transport keeps its existing body and response framing.

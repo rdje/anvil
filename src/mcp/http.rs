@@ -1,43 +1,42 @@
 //! Optional hand-rolled HTTP/1.1 transport for `anvil-mcp`
 //! (`AGENT-MCP-EXPANSION.4b`).
 //!
-//! A minimal, dependency-free HTTP/1.1 POST transport that drives the **same**
-//! [`McpServer::handle_line`] dispatcher the stdio loop uses, so tools,
-//! resources, prompts, error codes, and the content-addressed cache behave
-//! identically over both transports. It is **opt-in** (`anvil-mcp --http
-//! <addr>`); without the flag the bin runs the unchanged stdio loop, so the
-//! default build and the `--artifact dut` byte-identical contract are
-//! unaffected.
+//! An HTTP/1.1 POST transport for the shared [`McpServer`] dispatcher.
+//! `anvil-mcp --http <addr>` enables the transport. Current clients POST to
+//! `/mcp`, while legacy JSON POST clients keep their response framing.
 //!
 //! Design (pinned in `AGENT-MCP-EXPANSION.4a`; rationale in
 //! `DEVELOPMENT_NOTES.md` "Hand-rolled HTTP transport design"):
 //!
-//! - **Same dispatcher.** Each connection carries one JSON-RPC POST whose body
-//!   is handed to [`McpServer::handle_line`]; there is no second protocol path.
+//! - **Same dispatcher.** HTTP checks routing headers and picks the wire mode
+//!   before calling the same tool, resource, and prompt methods as stdio.
 //! - **One request per connection, `Connection: close`.** No keep-alive, no
 //!   pipelining — the simplest robust framing for an RPC workload.
 //! - **Single-threaded, one shared server.** [`serve_http`] reuses one
 //!   [`McpServer`] across sequentially-served connections, so the cache and
 //!   audit log persist across calls (as over stdio) with no locking. Short read
 //!   and whole-request deadlines bound how long one client can hold the loop.
-//! - **Tiny status set.** `200` (response), `204` (notification), `401`/`403`
-//!   (who is asking), and `400`/`405`/`411`/`413`/`415`/`431` (malformed framing).
-//!   JSON-RPC-level errors stay inside the `200` body, exactly as over stdio.
+//! - **Versioned status codes.** Legacy calls return `200` and notifications
+//!   return `204`. Modern calls map routing errors to `400`, unknown methods
+//!   to `404`, and accepted notifications to `202`.
 //! - **Loopback default.** [`resolve_http_addr`] binds a bare port on
 //!   `127.0.0.1`. A non-loopback bind is refused unless a token is set
 //!   ([`HttpPolicy::for_bind`]).
-//! - **No new dependency.** `std::net` / `std::io` / `std::time` only.
+//! - **Small transport stack.** HTTP I/O uses `std`, and `base64` decodes
+//!   encoded standard routing-header values.
 //!
 //! ## Who may reach this transport (decision `0133`)
 //!
 //! Loopback does not mean private: a web page in the user's own browser can send
 //! requests to it. So a request is refused when its `Origin` is not loopback, when
 //! its `Host` is not loopback on a loopback bind (DNS rebinding), and when its
-//! `Content-Type` is not JSON, which forces a browser to send a preflight this
-//! transport answers `405`. A client that is not a browser sends no `Origin` and is
+//! `Content-Type` differs from JSON. Browser preflight requests are refused.
+//! A client that is not a browser sends no `Origin` and is
 //! unaffected. Any local process can still connect, so set a token if that matters.
 
-use super::McpServer;
+use super::{err, protocol, McpServer, METHOD_NOT_FOUND};
+use base64::{engine::general_purpose::STANDARD, Engine as _};
+use serde_json::Value;
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
 use std::time::{Duration, Instant};
@@ -195,22 +194,135 @@ impl Read for DeadlineStream {
 #[derive(Debug)]
 enum Request {
     /// A well-formed `POST` carrying this JSON-RPC body.
-    Post(String),
+    Post {
+        target: String,
+        body: String,
+        routing: RoutingHeaders,
+    },
     /// A framing error: respond with this status code + reason and close.
     Error(u16, &'static str),
     /// The client opened then closed the connection without sending a request.
     Eof,
 }
 
+#[derive(Debug, Default)]
+struct RoutingHeaders {
+    version: Option<String>,
+    method: Option<String>,
+    name: Option<String>,
+    stateless: bool,
+    repeated: bool,
+    accepts_json: bool,
+    accepts_events: bool,
+}
+
+impl RoutingHeaders {
+    fn record(&mut self, field: &str, value: &str) {
+        let slot = if field.eq_ignore_ascii_case("mcp-protocol-version") {
+            self.stateless |= value >= protocol::STATELESS_VERSION;
+            &mut self.version
+        } else if field.eq_ignore_ascii_case("mcp-method") {
+            self.stateless = true;
+            &mut self.method
+        } else if field.eq_ignore_ascii_case("mcp-name") {
+            self.stateless = true;
+            &mut self.name
+        } else {
+            if field.eq_ignore_ascii_case("accept") {
+                self.record_accept(value);
+            }
+            return;
+        };
+        self.repeated |= slot.replace(value.to_string()).is_some();
+    }
+
+    fn record_accept(&mut self, value: &str) {
+        for item in value.split(',') {
+            let mut fields = item.split(';');
+            let media_type = fields.next().unwrap_or_default().trim();
+            let enabled = fields
+                .filter_map(|field| field.trim().split_once('='))
+                .filter(|(name, _)| name.trim().eq_ignore_ascii_case("q"))
+                .all(|(_, weight)| {
+                    weight
+                        .trim()
+                        .parse::<f32>()
+                        .is_ok_and(|q| q > 0.0 && q <= 1.0)
+                });
+            self.accepts_json |= enabled && media_type.eq_ignore_ascii_case("application/json");
+            self.accepts_events |= enabled && media_type.eq_ignore_ascii_case("text/event-stream");
+        }
+    }
+
+    fn validate(&self, request: &Value) -> Result<(), &'static str> {
+        if self.repeated {
+            return Err("repeated MCP routing header");
+        }
+        let version = self
+            .version
+            .as_deref()
+            .ok_or("missing MCP-Protocol-Version")?;
+        if !is_ascii_header_value(version)
+            || protocol::request_version(request).is_some_and(|body| body != version)
+        {
+            return Err("MCP-Protocol-Version does not match request metadata");
+        }
+        let method = self.method.as_deref().ok_or("missing Mcp-Method")?;
+        if !is_ascii_header_value(method) || request["method"].as_str() != Some(method) {
+            return Err("Mcp-Method does not match the request method");
+        }
+        let source = match method {
+            "tools/call" | "prompts/get" => Some("name"),
+            "resources/read" => Some("uri"),
+            _ => None,
+        };
+        match (source, self.name.as_deref()) {
+            (Some(source), Some(header)) => {
+                let expected = request["params"][source]
+                    .as_str()
+                    .ok_or("the Mcp-Name source must be a string")?;
+                if !routing_name_matches(header, expected) {
+                    return Err("Mcp-Name does not match the request parameters");
+                }
+            }
+            (Some(_), None) => return Err("missing Mcp-Name"),
+            (None, Some(_)) => return Err("unexpected Mcp-Name"),
+            (None, None) => {}
+        }
+        Ok(())
+    }
+}
+
+fn routing_name_matches(header: &str, expected: &str) -> bool {
+    if let Some(encoded) = header
+        .strip_prefix("=?base64?")
+        .and_then(|value| value.strip_suffix("?="))
+    {
+        return STANDARD
+            .decode(encoded)
+            .is_ok_and(|decoded| decoded == expected.as_bytes());
+    }
+    is_ascii_header_value(header) && header == expected
+}
+
+fn is_ascii_header_value(value: &str) -> bool {
+    value
+        .bytes()
+        .all(|byte| byte.is_ascii_graphic() || matches!(byte, b' ' | b'\t'))
+}
+
 /// The canonical reason phrase for each status this transport emits.
 fn reason_phrase(status: u16) -> &'static str {
     match status {
         200 => "OK",
+        202 => "Accepted",
         204 => "No Content",
         400 => "Bad Request",
         401 => "Unauthorized",
         403 => "Forbidden",
+        404 => "Not Found",
         405 => "Method Not Allowed",
+        406 => "Not Acceptable",
         411 => "Length Required",
         413 => "Payload Too Large",
         415 => "Unsupported Media Type",
@@ -240,8 +352,7 @@ pub fn resolve_http_addr(arg: &str) -> Result<(SocketAddr, bool), String> {
 
 /// Parse one HTTP/1.1 request: the request line, headers (CRLF-delimited,
 /// names matched case-insensitively) up to the blank line, then exactly
-/// `Content-Length` body bytes. Only `POST` is accepted, on any path. Who is asking
-/// is settled before the body is read, so a refused request costs almost nothing.
+/// `Content-Length` body bytes. Access checks run before reading the body.
 fn read_http_request<R: BufRead>(reader: &mut R, policy: &HttpPolicy) -> io::Result<Request> {
     let mut budget = MAX_HEADER_BYTES;
     // Request line: METHOD SP target SP HTTP/x.y
@@ -251,10 +362,9 @@ fn read_http_request<R: BufRead>(reader: &mut R, policy: &HttpPolicy) -> io::Res
         Some(0) => return Ok(Request::Eof),
         Some(_) => {}
     }
-    let method = request_line.split_whitespace().next().unwrap_or("");
-    if !method.eq_ignore_ascii_case("POST") {
-        return Ok(Request::Error(405, "only POST is accepted"));
-    }
+    let mut request_fields = request_line.split_whitespace();
+    let method = request_fields.next().unwrap_or("");
+    let target = request_fields.next().unwrap_or("");
 
     // Headers until a blank line.
     let mut content_length: Option<usize> = None;
@@ -262,6 +372,7 @@ fn read_http_request<R: BufRead>(reader: &mut R, policy: &HttpPolicy) -> io::Res
     let mut host: Option<String> = None;
     let mut authorization: Option<String> = None;
     let mut content_type: Option<String> = None;
+    let mut routing = RoutingHeaders::default();
     loop {
         let mut header = String::new();
         match read_bounded_line(reader, &mut header, &mut budget)? {
@@ -288,6 +399,8 @@ fn read_http_request<R: BufRead>(reader: &mut R, policy: &HttpPolicy) -> io::Res
                 authorization = Some(value.to_string());
             } else if name.eq_ignore_ascii_case("content-type") {
                 content_type = Some(value.to_string());
+            } else {
+                routing.record(name, value);
             }
         }
         // Headers without a colon are ignored (lenient).
@@ -295,6 +408,9 @@ fn read_http_request<R: BufRead>(reader: &mut R, policy: &HttpPolicy) -> io::Res
 
     if origin.as_deref().is_some_and(|o| !origin_is_allowed(o)) {
         return Ok(Request::Error(403, "Origin is not loopback"));
+    }
+    if !method.eq_ignore_ascii_case("POST") {
+        return Ok(Request::Error(405, "only POST is accepted"));
     }
     if policy.loopback_bind
         && host
@@ -326,15 +442,16 @@ fn read_http_request<R: BufRead>(reader: &mut R, policy: &HttpPolicy) -> io::Res
     let mut body = vec![0u8; len];
     reader.read_exact(&mut body)?;
     match String::from_utf8(body) {
-        Ok(s) => Ok(Request::Post(s)),
+        Ok(body) => Ok(Request::Post {
+            target: target.to_string(),
+            body,
+            routing,
+        }),
         Err(_) => Ok(Request::Error(400, "request body is not valid UTF-8")),
     }
 }
 
-/// Write one HTTP/1.1 response. `Some(json)` is a `200 OK` JSON body; `None`
-/// is a bodyless status (`204` notification, or a `4xx` framing error). All
-/// responses carry `Connection: close` since this transport is one-shot per
-/// connection.
+/// Write a JSON or bodyless response for a one-shot HTTP connection.
 fn write_http_response<W: Write>(w: &mut W, status: u16, body: Option<&str>) -> io::Result<()> {
     write!(w, "HTTP/1.1 {status} {}\r\n", reason_phrase(status))?;
     match body {
@@ -360,6 +477,67 @@ fn write_http_response<W: Write>(w: &mut W, status: u16, body: Option<&str>) -> 
     w.flush()
 }
 
+fn write_rpc_response<W: Write>(writer: &mut W, status: u16, result: &Value) -> io::Result<()> {
+    write_http_response(writer, status, Some(&result.to_string()))
+}
+
+fn handle_post<W: Write>(
+    writer: &mut W,
+    server: &mut McpServer,
+    target: &str,
+    body: &str,
+    routing: &RoutingHeaders,
+) -> io::Result<()> {
+    let parsed = protocol::parse_request(body.trim());
+    let stateless = routing.stateless || parsed.as_ref().is_ok_and(protocol::is_stateless_request);
+    if !stateless {
+        return match parsed {
+            Ok(request) => match server.handle_legacy(&request) {
+                Some(response) => write_rpc_response(writer, 200, &response),
+                None => write_http_response(writer, 204, None),
+            },
+            Err(_) if body.trim().is_empty() => write_http_response(writer, 204, None),
+            Err(error) => write_rpc_response(writer, 200, &error),
+        };
+    }
+    let path = target.split_once('?').map_or(target, |(path, _)| path);
+    if path != "/mcp" {
+        return write_http_response(writer, 404, None);
+    }
+    let request = match parsed {
+        Ok(request) => request,
+        Err(error) => return write_rpc_response(writer, 400, &error),
+    };
+    let Some(id) = request.get("id") else {
+        return if request["jsonrpc"] == "2.0" && request["method"].is_string() {
+            write_http_response(writer, 202, None)
+        } else {
+            let error = err(
+                Value::Null,
+                protocol::INVALID_REQUEST,
+                "invalid JSON-RPC request",
+            );
+            write_rpc_response(writer, 400, &error)
+        };
+    };
+    if let Err(message) = routing.validate(&request) {
+        return write_rpc_response(writer, 400, &err(id.clone(), -32020, message));
+    }
+    if !routing.accepts_json || !routing.accepts_events {
+        return write_http_response(writer, 406, None);
+    }
+
+    let response = server
+        .handle_stateless(&request)
+        .expect("request has an id");
+    let status = match response["error"]["code"].as_i64() {
+        Some(METHOD_NOT_FOUND) => 404,
+        Some(_) => 400,
+        None => 200,
+    };
+    write_rpc_response(writer, status, &response)
+}
+
 /// Serve exactly one HTTP request on an accepted connection, dispatching the
 /// JSON-RPC body through the shared [`McpServer`]. One request per connection.
 fn handle_http_connection(
@@ -374,10 +552,11 @@ fn handle_http_connection(
         deadline: Instant::now() + deadline,
     });
     match read_http_request(&mut reader, policy)? {
-        Request::Post(body) => match server.handle_legacy_line(&body) {
-            Some(resp) => write_http_response(&mut writer, 200, Some(&resp)),
-            None => write_http_response(&mut writer, 204, None),
-        },
+        Request::Post {
+            target,
+            body,
+            routing,
+        } => handle_post(&mut writer, server, &target, &body, &routing),
         Request::Error(status, reason) => {
             eprintln!("anvil-mcp: HTTP {status} — {reason}");
             write_http_response(&mut writer, status, None)
@@ -465,9 +644,149 @@ mod tests {
         let raw = post(r#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#);
         let mut r = Cursor::new(raw.into_bytes());
         match read_http_request(&mut r, &loopback()).unwrap() {
-            Request::Post(b) => assert_eq!(b, r#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#),
+            Request::Post { body, .. } => assert_eq!(body, LIST),
             other => panic!("expected Post, got {other:?}"),
         }
+    }
+
+    fn modern_body(method: &str, mut params: Value) -> Value {
+        params["_meta"] = serde_json::json!({
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+        });
+        serde_json::json!({ "jsonrpc": "2.0", "id": 1, "method": method, "params": params })
+    }
+
+    const MODERN_HEADERS: &str = "Accept: application/json, text/event-stream\r\n\
+                                MCP-Protocol-Version: 2026-07-28\r\n";
+
+    fn modern_response(server: &mut McpServer, body: &Value, extra: &str) -> (u16, Value) {
+        let raw = post_with(&body.to_string(), extra);
+        let Request::Post {
+            target,
+            body,
+            routing,
+        } = parse(&raw, &loopback())
+        else {
+            panic!("expected a POST");
+        };
+        let mut response = Vec::new();
+        handle_post(&mut response, server, &target, &body, &routing).unwrap();
+        let response = String::from_utf8(response).unwrap();
+        let (headers, body) = response.split_once("\r\n\r\n").unwrap();
+        let status = headers.split_whitespace().nth(1).unwrap().parse().unwrap();
+        (
+            status,
+            if body.is_empty() {
+                Value::Null
+            } else {
+                serde_json::from_str(body).unwrap()
+            },
+        )
+    }
+
+    #[test]
+    fn stateless_http_discovers_and_reads_standard_routes() {
+        let mut server = http_server();
+        let request = modern_body("server/discover", serde_json::json!({}));
+        let (status, reply) = modern_response(
+            &mut server,
+            &request,
+            &format!("{MODERN_HEADERS}mcp-method: server/discover\r\n"),
+        );
+        assert_eq!(status, 200);
+        assert_eq!(reply["result"]["resultType"], "complete");
+
+        let request = modern_body(
+            "tools/call",
+            serde_json::json!({
+                "name": "dump_config", "arguments": { "seed": 7 },
+            }),
+        );
+        let name = STANDARD.encode("dump_config");
+        let (status, reply) = modern_response(
+            &mut server,
+            &request,
+            &format!("{MODERN_HEADERS}Mcp-Method: tools/call\r\nMcp-Name: =?base64?{name}?=\r\n"),
+        );
+        assert_eq!(status, 200);
+        assert_eq!(reply["result"]["structuredContent"]["seed"], 7);
+
+        let request = modern_body(
+            "resources/read",
+            serde_json::json!({ "uri": "anvil://catalog/knobs" }),
+        );
+        let (status, reply) = modern_response(
+            &mut server,
+            &request,
+            &format!(
+                "{MODERN_HEADERS}Mcp-Method: resources/read\r\nMcp-Name: anvil://catalog/knobs\r\n"
+            ),
+        );
+        assert_eq!(status, 200);
+        assert_eq!(reply["result"]["ttlMs"], 0);
+    }
+
+    #[test]
+    fn stateless_http_rejects_bad_routing_before_dispatch() {
+        let mut server = http_server();
+        let request = modern_body("tools/call", serde_json::json!({ "name": "generate" }));
+        for headers in [
+            format!("{MODERN_HEADERS}Mcp-Method: tools/list\r\nMcp-Name: generate\r\n"),
+            format!("{MODERN_HEADERS}Mcp-Method: tools/call\r\n"),
+            format!("{MODERN_HEADERS}Mcp-Method: tools/call\r\nMcp-Name: dump_config\r\n"),
+            format!("{MODERN_HEADERS}Mcp-Method: tools/call\r\nMcp-Name: =?base64?bad!?=\r\n"),
+            format!("{MODERN_HEADERS}Mcp-Method: tools/call\r\nMcp-Name: generate\r\nmcp-name: generate\r\n"),
+            "Accept: application/json, text/event-stream\r\nMcp-Method: tools/call\r\nMcp-Name: generate\r\n".to_string(),
+        ] {
+            let (status, reply) = modern_response(&mut server, &request, &headers);
+            assert_eq!(status, 400, "{headers}");
+            assert_eq!(reply["error"]["code"], -32020, "{headers}");
+        }
+        assert!(server.cache.is_empty());
+    }
+
+    #[test]
+    fn stateless_http_uses_protocol_status_codes() {
+        let mut server = http_server();
+        let listing = modern_body("tools/list", serde_json::json!({}));
+        let (status, reply) = modern_response(
+            &mut server,
+            &listing,
+            "Accept: application/json, text/event-stream;q=0\r\n\
+             MCP-Protocol-Version: 2026-07-28\r\nMcp-Method: tools/list\r\n",
+        );
+        assert_eq!(status, 406);
+        assert!(reply.is_null());
+
+        let request = modern_body("ping", serde_json::json!({}));
+        let (status, reply) = modern_response(
+            &mut server,
+            &request,
+            &format!("{MODERN_HEADERS}Mcp-Method: ping\r\n"),
+        );
+        assert_eq!(status, 404);
+        assert_eq!(reply["error"]["code"], METHOD_NOT_FOUND);
+
+        let mut request = modern_body("server/discover", serde_json::json!({}));
+        request["params"]["_meta"]["io.modelcontextprotocol/protocolVersion"] =
+            serde_json::json!("2030-01-01");
+        let (status, reply) = modern_response(
+            &mut server, &request,
+            "Accept: application/json, text/event-stream\r\nMCP-Protocol-Version: 2030-01-01\r\nMcp-Method: server/discover\r\n",
+        );
+        assert_eq!(status, 400);
+        assert_eq!(reply["error"]["code"], -32022);
+
+        let notification =
+            serde_json::json!({ "jsonrpc": "2.0", "method": "notifications/example" });
+        let (status, reply) = modern_response(
+            &mut server,
+            &notification,
+            "MCP-Protocol-Version: 2026-07-28\r\n",
+        );
+        assert_eq!(status, 202);
+        assert!(reply.is_null());
     }
 
     #[test]
@@ -481,7 +800,7 @@ mod tests {
         let mut r = Cursor::new(raw.into_bytes());
         assert!(matches!(
             read_http_request(&mut r, &loopback()).unwrap(),
-            Request::Post(_)
+            Request::Post { .. }
         ));
     }
 
@@ -681,11 +1000,14 @@ mod tests {
         ] {
             let raw = post_with(LIST, &format!("Origin: {origin}\r\n"));
             assert!(
-                matches!(parse(&raw, &loopback()), Request::Post(_)),
+                matches!(parse(&raw, &loopback()), Request::Post { .. }),
                 "{origin} must be served"
             );
         }
-        assert!(matches!(parse(&post(LIST), &loopback()), Request::Post(_)));
+        assert!(matches!(
+            parse(&post(LIST), &loopback()),
+            Request::Post { .. }
+        ));
     }
 
     /// DNS rebinding: the socket is loopback and the `Host` names the attacker's
@@ -704,7 +1026,7 @@ mod tests {
         let remote =
             HttpPolicy::for_bind(SocketAddr::from(([10, 0, 0, 1], 0)), Some("t".to_string()))
                 .unwrap();
-        assert!(matches!(parse(&raw, &remote), Request::Post(_)));
+        assert!(matches!(parse(&raw, &remote), Request::Post { .. }));
     }
 
     /// `text/plain` is what lets a browser POST cross-site with no preflight.
@@ -725,7 +1047,7 @@ mod tests {
              Content-Length: {}\r\n\r\n{LIST}",
             LIST.len()
         );
-        assert!(matches!(parse(&charset, &loopback()), Request::Post(_)));
+        assert!(matches!(parse(&charset, &loopback()), Request::Post { .. }));
     }
 
     #[test]
@@ -748,7 +1070,7 @@ mod tests {
             );
         }
         let raw = post_with(LIST, "Authorization: Bearer secret\r\n");
-        assert!(matches!(parse(&raw, &policy), Request::Post(_)));
+        assert!(matches!(parse(&raw, &policy), Request::Post { .. }));
     }
 
     #[test]

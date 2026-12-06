@@ -15,6 +15,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 thiserror = "1"
 anyhow = "1"
+base64 = "0.23.1"
 # No compile-time level cap. `release_max_level_info` once compiled `--trace medium`, `high`
 # and `debug` out of release while the guide tabulated what each shows. Lifting it costs
 # nothing measurable: -0.8 %, +3.0 % and +1.4 % over three workloads with overlapping spreads,

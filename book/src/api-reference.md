@@ -42,8 +42,8 @@ Use `--self-test` to check the missing-option and missing-route controls.
 
 ## Transports
 
-`anvil-mcp` speaks the **same** JSON-RPC 2.0 protocol over two transports; the
-dispatcher is identical, so every method behaves the same on both.
+Stdio and HTTP share the tool, resource and prompt dispatcher.
+HTTP also checks access, routing headers and response status.
 
 - **stdio** (default) — newline-delimited JSON-RPC on stdin/stdout. One JSON
   object per line in, one per line out. This is the transport Claude Code and
@@ -70,6 +70,25 @@ dispatcher is identical, so every method behaves the same on both.
     -H 'Content-Type: application/json' \
     -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
   ```
+
+Current clients POST to `/mcp` and send the two accepted media types,
+`MCP-Protocol-Version`, and `Mcp-Method`. Tool calls, resource reads and
+prompt requests also send `Mcp-Name` with the tool name, resource URI or
+prompt name. These header values must match the request. The server
+returns `400` for header mismatches and invalid request metadata, `404`
+for missing methods, `406` when the required media types are absent,
+and `202` for an accepted modern notification.
+[Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)
+
+<!-- book-test: skip — POSTs to a running anvil-mcp HTTP server over the network -->
+```bash
+curl -s -X POST http://127.0.0.1:8765/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2026-07-28' \
+  -H 'Mcp-Method: tools/list' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}'
+```
 
 > **Security.** The *controlled* tools (`validate` / `minimize` / `hunt` /
 > `divergence`) run real downstream tools, so HTTP **binds loopback by default**, and
@@ -113,7 +132,7 @@ A request with no `id` (a *notification*) is accepted but produces no response.
 | --- | --- | --- |
 | `initialize` | legacy client info | `protocolVersion`, `capabilities`, `serverInfo`, `instructions` |
 | `ping` | legacy only | `{}` |
-| `server/discover` | current stdio request metadata | `supportedVersions`, `capabilities`, `instructions`, and result metadata |
+| `server/discover` | current request metadata | `supportedVersions`, `capabilities`, `instructions`, and result metadata |
 | `tools/list` | — | `{ "tools": [ { name, title, description, inputSchema, outputSchema, annotations } … ] }` |
 | `tools/call` | `{ name, arguments }` | a **tool result** (see [the error model](#the-error-model)) |
 | `resources/list` | — | `{ "resources": [ { uri, name, mimeType } … ] }` |
@@ -133,7 +152,7 @@ three capabilities the server implements.
 }
 ```
 
-Current stdio clients declare the version and capabilities in every request.
+Current clients declare the version and capabilities in every request.
 They can call `server/discover` before listing or invoking tools.
 
 ```json
@@ -231,10 +250,9 @@ a reproducer is fully described by its `(seed, knobs)`.
 
 ## Versioning & stability
 
-Stdio supports stateless `2026-07-28` requests and the `2024-11-05`
-initialization path. HTTP currently uses the legacy initialization and
-result shape. Streamable HTTP support for the current protocol is the
-next transport slice.
+Stdio and HTTP support stateless `2026-07-28` requests and the
+`2024-11-05` initialization path. Current HTTP clients use `/mcp`, and
+legacy clients can use their existing JSON POST endpoint.
 [MCP versioning and compatibility](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)
 
 `initialize.result.serverInfo.version` identifies the server's Cargo package

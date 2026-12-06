@@ -106,12 +106,12 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.6.1 — define MCP protocol compatibility`
 
 - ID: `MCP-COMPLETENESS.6.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Implement the chosen protocol contract on the shipped transports.`
   Acceptance: `Land the lifecycle, discovery, result-shape and transport changes required by .6.1. Verify the supported legacy calls and the new normal client entry points as each slice lands.`
   Children: `MCP-COMPLETENESS.6.2.1`, `MCP-COMPLETENESS.6.2.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `The two implementation slices verified current and legacy stdio and HTTP through release binaries and Inspector. Official conformance is tracked in .6.3.`
+  Commit: `Closed by MCP-COMPLETENESS.6.2.2 — serve stateless MCP over HTTP`
 
 - ID: `MCP-COMPLETENESS.6.2.1`
   Status: `done`
@@ -121,14 +121,14 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.6.2.1 — add stateless MCP over stdio`
 
 - ID: `MCP-COMPLETENESS.6.2.2`
-  Status: `active`
+  Status: `done`
   Goal: `Expose the modern message contract on the loopback HTTP transport.`
   Acceptance: `Route the modern endpoint through the shared dispatcher, enforce version and routing-header agreement, and return the specified HTTP statuses. Keep the existing transport access policy and exercise the legacy HTTP entry point.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Release HTTP serves stateless requests on /mcp. The built-in parser verifies version, method and applicable name or URI headers before dispatch, including Base64-encoded names. The 29 HTTP tests cover routing failures, accepted notifications, negotiation and the existing access policy. Loopback release checks confirmed discovery, an encoded catalog URI, configuration and media-type handling; four header mismatches return 400/-32020. Missing metadata returns 400/-32602, a removed method 404/-32601, accepted modern notifications 202 and legacy notifications 204. A GET without an Origin retains 405 and an unapproved Origin is refused with 403 before method handling. Inspector 2.18.0 lists the same ten tools on both HTTP versions. The stdio regression retains seven exact legacy replies and six valid current-version replies. The only new dependency is base64 0.23.1.`
+  Commit: `MCP-COMPLETENESS.6.2.2 — serve stateless MCP over HTTP`
 
 - ID: `MCP-COMPLETENESS.6.3`
-  Status: `pending`
+  Status: `active`
   Goal: `Verify the supported protocol revisions with ordinary clients.`
   Acceptance: `Run the applicable official conformance checks and at least one supported host client against the shipped entry points. Recheck the older client path and record the coverage and limits in the mdBook.`
   Verification: `pending`
@@ -159,8 +159,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 4 | `MCP-COMPLETENESS.5` | `done` | All ten tools advertise metadata and a verified result schema. |
 | 5.1 | `MCP-COMPLETENESS.6.1` | `done` | Decision `0142` records the measured tradeoff and supported revisions. |
 | 5.2.1 | `MCP-COMPLETENESS.6.2.1` | `done` | The release binary serves both stdio revisions through one application dispatcher. |
-| 5.2.2 | `MCP-COMPLETENESS.6.2.2` | `active` | Map the shared protocol contract to Streamable HTTP. |
-| 5.3 | `MCP-COMPLETENESS.6.3` | `pending` | Exercise the completed support through official checks and a client host. |
+| 5.2.2 | `MCP-COMPLETENESS.6.2.2` | `done` | The current and legacy HTTP paths pass the release checks. |
+| 5.3 | `MCP-COMPLETENESS.6.3` | `active` | Exercise the completed support through official checks and a client host. |
 | 6 | `MCP-COMPLETENESS.7` | `pending` | Gates and sweeps over MCP need it. |
 | 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
 | — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
@@ -183,6 +183,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.6.2.2` | 29 focused HTTP tests, loopback release requests, Inspector in both eras, stdio schema and compatibility checks, pinned lint and mdBook. | Both HTTP eras list the same ten tools. Current header and status rules pass, legacy notifications retain 204, and legacy stdio replies match byte for byte. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.2.1` | Stdio Rust tests, release wire comparison, official 2026-07-28 schema validation, modern and legacy Inspector calls, HTTP baseline and mdBook. | Six modern responses validate and seven legacy replies match byte for byte. Both Inspector modes list the same ten tools. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.1` | Published revision changelogs, release stdio and HTTP baseline, matched Cargo release probes, official runner and Inspector. | Keep the current dispatcher. The SDK probe added 68 package versions and 4,401,408 stripped bytes. The official scenario establishes the legacy baseline and fixture-dependent checks. |
 | `2026-12-06` | `MCP-COMPLETENESS.5` | Maintained metadata test, release stdio calls, Draft 2020-12 schema validation, both published MCP wire schemas, text comparison and census. | 18 calls across all ten tools validate. Missing required fields and a mistyped trace flag fail. Text and structured payloads agree on every call that succeeded. |
@@ -196,6 +197,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.6.2.2` | `MCP-COMPLETENESS.6.2.2 — serve stateless MCP over HTTP` | Adds HTTP routing checks, response statuses and current endpoint support. |
 | `MCP-COMPLETENESS.6.2.1` | `MCP-COMPLETENESS.6.2.1 — add stateless MCP over stdio` | Shares tool, prompt and resource dispatch between legacy and modern stdio. |
 | `MCP-COMPLETENESS.6.1` | `MCP-COMPLETENESS.6.1 — define MCP protocol compatibility` | Registers the measured compatibility plan and its two implementation slices. |
 | `MCP-COMPLETENESS.5` | `MCP-COMPLETENESS.5 — describe MCP tool results` | Publishes tool metadata and adds structured results beside the JSON text. |

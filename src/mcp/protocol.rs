@@ -6,10 +6,20 @@ use serde_json::{json, Value};
 pub(super) const STATELESS_VERSION: &str = "2026-07-28";
 pub(super) const DISCOVER: &str = "server/discover";
 pub(super) const SUPPORTED_VERSIONS: [&str; 2] = [STATELESS_VERSION, PROTOCOL_VERSION];
+pub(super) const INVALID_REQUEST: i64 = -32600;
 const VERSION_KEY: &str = "io.modelcontextprotocol/protocolVersion";
 const CAPABILITIES_KEY: &str = "io.modelcontextprotocol/clientCapabilities";
 const CLIENT_INFO_KEY: &str = "io.modelcontextprotocol/clientInfo";
 const SERVER_INFO_KEY: &str = "io.modelcontextprotocol/serverInfo";
+
+pub(super) fn parse_request(text: &str) -> Result<Value, Value> {
+    serde_json::from_str(text)
+        .map_err(|error| err(Value::Null, -32700, &format!("parse error: {error}")))
+}
+
+pub(super) fn request_version(request: &Value) -> Option<&str> {
+    request["params"]["_meta"][VERSION_KEY].as_str()
+}
 
 pub(super) fn is_stateless_request(request: &Value) -> bool {
     let meta = &request["params"]["_meta"];
@@ -22,10 +32,14 @@ pub(super) fn is_stateless_request(request: &Value) -> bool {
 pub(super) fn validate_stateless_request(request: &Value, id: &Value) -> Option<Value> {
     let valid_id = id.is_string() || id.as_f64().is_some_and(|number| number.fract() == 0.0);
     if request["jsonrpc"] != "2.0" || !request["method"].is_string() || !valid_id {
-        return Some(err(Value::Null, -32600, "invalid JSON-RPC request"));
+        return Some(err(
+            Value::Null,
+            INVALID_REQUEST,
+            "invalid JSON-RPC request",
+        ));
     }
     let meta = &request["params"]["_meta"];
-    let Some(version) = meta[VERSION_KEY].as_str() else {
+    let Some(version) = request_version(request) else {
         return Some(err(
             id.clone(),
             INVALID_PARAMS,

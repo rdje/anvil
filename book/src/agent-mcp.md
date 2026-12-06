@@ -141,9 +141,9 @@ Once connected, the agent sees three kinds of capability: **tools** (actions),
 - **stdio** (the default) — newline-delimited JSON-RPC on stdin/stdout, the
   transport Claude Code and Cursor register. Nothing extra to enable.
 - **HTTP** (opt-in, `--http <addr>`) — one JSON-RPC request per HTTP `POST`,
-  for agents or scripts that prefer a socket. It is a tiny hand-rolled HTTP/1.1
-  transport (no extra dependencies) driving the *exact same* dispatcher, so
-  every tool, resource, and prompt behaves identically.
+  for agents or scripts that prefer a socket. Current clients use `/mcp`
+  and send routing headers to the shared dispatcher.
+  [Streamable HTTP request example](api-reference.md#transports)
 
 `<addr>` is either a **bare port** — which binds loopback (`127.0.0.1:<port>`),
 the safe default — or a full `IP:PORT`:
@@ -216,7 +216,7 @@ apply on both transports.
 
 ### Tools
 
-Stdio accepts current stateless requests and legacy initialization.
+Stdio and HTTP accept current stateless requests and legacy initialization.
 [Protocol version and discovery](api-reference.md#lifecycle-methods)
 
 `tools/list` supplies display titles, annotations and output schemas. Tool

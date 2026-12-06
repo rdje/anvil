@@ -2499,7 +2499,7 @@ Successful MCP tools return a JSON object in `structuredContent`. Clients
 that read `content[0].text` can parse the same object there. `tools/list`
 supplies titles, annotations and result schemas. [MCP response examples](book/src/api-reference.md#the-error-model)
 
-Stdio supports `2026-07-28` discovery and the legacy `2024-11-05`
+Stdio and HTTP support `2026-07-28` discovery and the legacy `2024-11-05`
 initialization path. [Version and discovery examples](book/src/api-reference.md#lifecycle-methods)
 
 ### `anvil hunt` (turnkey CLI bug-hunt)
@@ -2860,7 +2860,9 @@ printf '%s\n' \
 **HTTP transport (opt-in).** Besides stdio (the default), `anvil-mcp` can serve
 the same protocol over a minimal hand-rolled HTTP/1.1 POST transport with
 `--http <addr>` — one JSON-RPC request per `POST`, driving the exact same
-dispatcher (no extra dependencies). `<addr>` is a bare port (binds loopback,
+dispatcher. Current clients use `/mcp` with the protocol routing headers.
+[Streamable HTTP request example](book/src/api-reference.md#transports)
+`<addr>` is a bare port (binds loopback,
 `127.0.0.1:<port>` — the safe default) or a full `IP:PORT`:
 
 ```bash

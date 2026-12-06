@@ -123,36 +123,14 @@ impl McpServer {
     /// notification / blank line). A parse error yields a JSON-RPC parse-error
     /// response with a null id, per JSON-RPC 2.0.
     pub fn handle_line(&mut self, line: &str) -> Option<String> {
-        self.dispatch_line(line, Self::handle)
-    }
-
-    fn handle_legacy_line(&mut self, line: &str) -> Option<String> {
-        self.dispatch_line(line, Self::handle_legacy)
-    }
-
-    fn dispatch_line(
-        &mut self,
-        line: &str,
-        dispatch: fn(&mut Self, &Value) -> Option<Value>,
-    ) -> Option<String> {
         let trimmed = line.trim();
         if trimmed.is_empty() {
             return None;
         }
-        let req: Value = match serde_json::from_str(trimmed) {
-            Ok(v) => v,
-            Err(e) => {
-                return Some(
-                    json!({
-                        "jsonrpc": "2.0",
-                        "id": Value::Null,
-                        "error": { "code": -32700, "message": format!("parse error: {e}") }
-                    })
-                    .to_string(),
-                )
-            }
-        };
-        dispatch(self, &req).map(|resp| resp.to_string())
+        match protocol::parse_request(trimmed) {
+            Ok(req) => self.handle(&req).map(|response| response.to_string()),
+            Err(error) => Some(error.to_string()),
+        }
     }
 
     /// Pure JSON-RPC dispatch. Returns `Some(response)` for a request (a
