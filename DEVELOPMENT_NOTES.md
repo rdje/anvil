@@ -29159,3 +29159,12 @@ selector's new input cone through the existing node references.
 The seed-42 examples use the same-build CLI introspection result to check
 the MCP resource URI because protocol and configuration changes advance
 artifact addresses.
+
+## 2026-12-06 — CAPABILITY-BREADTH-EXPANSION.14d stateful consumer accounting
+
+The memory and FSM input iterator supplies the same bindings to compaction,
+the orphan audit and fanout metrics. Compaction retains each reachable node.
+Fanout counts each port binding, including a memory's shared address when
+both its read and write reference it.
+Presence-only metrics can still inspect an incomplete module. Its bindings
+contribute fanout as soon as the corresponding nodes are present.

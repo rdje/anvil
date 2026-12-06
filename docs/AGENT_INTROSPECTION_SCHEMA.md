@@ -335,6 +335,11 @@ Schema 1.40 adds `num_async_read_memories`, `num_byte_write_memories` and
 within a definition. `design_metrics` sums those blocks across emitted
 definitions, counting a definition once even when several instances use it.
 
+The fanout counters include each memory read or write binding and each FSM
+selector binding. A node bound to more than one port contributes one use
+per binding, including a shared read and write address. These are local
+structural uses of the node.
+
 Schema 1.49 adds `num_emitted_instance_arrays` and
 `num_emitted_instance_array_elements` at both levels. They count
 declarations and grouped logical instances respectively. The design

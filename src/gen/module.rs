@@ -1417,11 +1417,9 @@ fn thread_profiled_input_into_output(
     m.drives[drive_idx].1 = mixed;
 }
 
-/// Count gate nodes with no consumer. A consumer is: another gate's
-/// operand, a flop's data or enable input, or an output drive root. Primary inputs
-/// and constants are allowed to be unused (they don't count as
-/// orphans). Used as a Rule-18 safety-net audit at the end of
-/// `generate_leaf_module`.
+/// Count gate nodes with no consumer among gate operands, stateful input
+/// bindings, instance bindings or output drives. Used as a Rule-18 audit
+/// at the end of leaf generation.
 fn count_orphan_gates(m: &Module) -> usize {
     use crate::ir::Node;
 
@@ -1437,6 +1435,9 @@ fn count_orphan_gates(m: &Module) -> usize {
         for node in f.update_inputs() {
             used[node as usize] = true;
         }
+    }
+    for node in m.memory_and_fsm_inputs() {
+        used[node as usize] = true;
     }
     for (_, root) in &m.drives {
         used[*root as usize] = true;
@@ -1660,11 +1661,11 @@ mod tests {
 
     #[test]
     fn memory_cones_keep_state_and_drive_dependencies() {
-        for (form, gates) in [
-            (MemoryForm::Legacy, 2),
-            (MemoryForm::AsyncRead, 3),
-            (MemoryForm::ByteWrite, 2),
-            (MemoryForm::TrueDualPort, 4),
+        for (form, gates, uses) in [
+            (MemoryForm::Legacy, 2, 9),
+            (MemoryForm::AsyncRead, 3, 11),
+            (MemoryForm::ByteWrite, 2, 10),
+            (MemoryForm::TrueDualPort, 4, 18),
         ] {
             let config = Config {
                 seed: 1,
@@ -1684,6 +1685,11 @@ mod tests {
             assert_eq!(crate::ir::compact_node_ids(&mut composed), 0);
             let metrics = crate::metrics::compute(&composed);
             assert_eq!(metrics.num_gates, gates);
+            assert_eq!(
+                metrics.avg_fanout,
+                uses as f64 / composed.nodes.len() as f64
+            );
+            assert_eq!(count_orphan_gates(&composed), 0);
             assert_eq!(metrics.knob_roll_attempts["stateful_cone_prob"], 1);
             assert_eq!(metrics.knob_roll_fires["stateful_cone_prob"], 1);
             assert_eq!(plain.outputs.len(), composed.outputs.len());
@@ -1744,6 +1750,11 @@ mod tests {
             } else {
                 assert_eq!(memory.read_addresses, plain.memories[0].read_addresses);
             }
+            let source = memory.write_ports[0].data;
+            let width = composed.nodes[source as usize].width();
+            let deps = cone::node_deps(&composed, source);
+            composed.intern_gate(GateOp::Not, vec![source], width, deps);
+            assert_eq!(count_orphan_gates(&composed), 1);
         }
     }
 
@@ -1815,7 +1826,10 @@ mod tests {
             assert_eq!(deps.contains_port(select_mix.id), mealy);
             assert_eq!(select_mix.width, fsm.sel_width);
             assert_eq!(output_mix.width, fsm.out_width);
-            assert_eq!(crate::metrics::compute(&composed).num_gates, 2);
+            let metrics = crate::metrics::compute(&composed);
+            assert_eq!(metrics.num_gates, 2);
+            assert_eq!(metrics.avg_fanout, 1.0);
+            assert_eq!(count_orphan_gates(&composed), 0);
         }
     }
 

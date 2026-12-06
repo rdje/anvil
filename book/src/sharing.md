@@ -73,6 +73,11 @@ Lower sharing means:
 - Each output has its own private cone with little reuse.
 - Closer to fuzzer-style stress patterns.
 
+Fanout metrics count uses of an internal signal by gate operands, flop
+updates, memory port bindings, FSM selectors and output drives. Each
+binding counts once. When a single-port memory uses the same address for
+its read and write, the two bindings contribute two uses of that signal.
+
 ## Forbidden sharing patterns
 
 The non-triviality structural rules still apply post-sharing, now

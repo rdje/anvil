@@ -2992,6 +2992,9 @@ In code (constructors / generator):
 - The same option adds independent selector and output XOR inputs to FSMs.
   The Mealy output gate retains the selector's current input support as
   well as the dependency on registered state.
+- Compaction, orphan checks and fanout share the memory and FSM input
+  iterator. Fanout counts each binding and compaction retains each
+  reachable source.
 - The memory-form matrix selects one case per form and construction strategy.
   Each unit must retain exactly one block of the selected form.
 - The gate runs `memory -nomap` on each emitted leaf and checks inferred

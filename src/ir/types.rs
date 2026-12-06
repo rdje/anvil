@@ -761,6 +761,14 @@ impl Module {
         !self.memories.is_empty()
     }
 
+    /// The data and control bindings of local memories and FSMs.
+    pub(crate) fn memory_and_fsm_inputs(&self) -> impl Iterator<Item = NodeId> + '_ {
+        self.memories
+            .iter()
+            .flat_map(Memory::sources)
+            .chain(self.fsms.iter().map(|fsm| fsm.sel))
+    }
+
     fn async_read_address(&self, mem: MemId, read_port: MemReadPortId) -> Option<&NodeId> {
         let memory = self.memories.get(mem as usize)?;
         if memory.kind == MemKind::AsyncRead {

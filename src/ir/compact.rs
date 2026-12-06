@@ -2538,13 +2538,8 @@ pub fn compact_node_ids(m: &mut Module) -> u32 {
         }
     }
     // Memories and FSMs are retained even without a live read or output.
-    for mem in &m.memories {
-        for source in mem.sources() {
-            mark_node(source, &mut reachable, &mut stack);
-        }
-    }
-    for fsm in &m.fsms {
-        mark_node(fsm.sel, &mut reachable, &mut stack);
+    for source in m.memory_and_fsm_inputs() {
+        mark_node(source, &mut reachable, &mut stack);
     }
 
     while let Some(nid) = stack.pop() {

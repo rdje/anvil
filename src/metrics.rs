@@ -1620,12 +1620,10 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
         }
     }
 
-    // Fanout pass: walk every Gate plus each emitted flop update input to
-    // build a use-count per NodeId. Primary inputs and constants are
-    // included (they can have fanout like any other node). Output
-    // drives also count as a use. Flop-mux operand metadata is
-    // intentionally ignored here: after finalisation it is summary
-    // shape information, not an emitted consumer.
+    // Count each gate operand, flop update input, memory port binding,
+    // FSM selector and output drive as one use. Primary inputs and constants
+    // can have fanout like any other node. Flop-mux metadata describes the
+    // existing drive cone.
     let mut fanout = vec![0usize; m.nodes.len()];
     for node in &m.nodes {
         if let Node::Gate { operands, .. } = node {
@@ -1637,6 +1635,12 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
     for f in &m.flops {
         for node in f.update_inputs() {
             fanout[node as usize] += 1;
+        }
+    }
+    for node in m.memory_and_fsm_inputs() {
+        // Motif counts can be queried on a partially populated module.
+        if let Some(uses) = fanout.get_mut(node as usize) {
+            *uses += 1;
         }
     }
     for (_, root) in &m.drives {

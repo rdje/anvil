@@ -1340,17 +1340,18 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.14b — compose FSM datapaths`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.14c`
-  Status: `deferred`
+  Status: `pending`
   Goal: `Verify the complete stateful composition option after both implementation slices land.`
   Acceptance: `Run the paired behavior and ordinary synthesis checks across memory forms and both FSM forms. Check seed and config replay, metadata parity and interactions with the relevant generator settings.`
   Verification: `pending`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.14d`
-  Status: `pending`
+  Status: `done`
   Goal: `Count stateful input bindings in fanout and orphan-gate accounting.`
   Acceptance: `Priority before combined verification. Generate seed zero with --memory-prob 1 --memory-form async-read --stateful-cone-prob 1 --introspect. avg_fanout times num_nodes reports seven uses across eleven nodes. The RTL uses six XOR operands and the output drive, plus we, waddr, the write-data XOR and the async address XOR at the memory. The metrics loop counts gates, flop updates and output drives and skips those four bindings. The local orphan audit also omits memory sources and FSM selectors even though compaction retains them. Recognize these structural consumers with existing source enumeration, preserving sequential boundaries in the reachability queries. Verify counts against the generated RTL and ensure dead gates still fail the audit.`
-  Verification: `pending`
-  Commit: `pending`
+  Compatibility: `The first release gate found that metrics_count_fsms_split_by_moore_and_mealy and metrics_count_memories construct motif records before populating the node arena. Keep their presence counts available and count fanout only for bindings with a node in that arena.`
+  Verification: `2026-12-06. Compaction, local gate orphan auditing and fanout share the memory and FSM input iterator. The public CLI counts nine uses in each legacy memory form, eleven in async read, ten in byte write, eighteen in true dual port, and six in both Moore and Mealy FSMs with stateful composition enabled. The async reproducer moves from 7/11 to 11/11 uses per node. The reused single-port address contributes two bindings and the two true-dual-port addresses each contribute two bindings. All seven enabled and seven disabled native RTL files match 3c09ead5 byte-for-byte, and ordinary seed-42 metrics match. Seven focused tests passed, including a deliberately unused gate that the orphan check detects. The pinned mdBook passed.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.14d — count stateful signal uses`
 
 ## Current Frontier
 
@@ -1477,8 +1478,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 13.2 | `CAPABILITY-BREADTH-EXPANSION.6e.2` | `done` | The current inventory agrees with the generated source samples. |
 | 14.1 | `CAPABILITY-BREADTH-EXPANSION.14a` | `done` | All five memory variants passed paired simulation and normal synthesis. |
 | 14.2 | `CAPABILITY-BREADTH-EXPANSION.14b` | `done` | Both FSM forms match their reference simulations and pass synthesis. |
-| 14.3 | `CAPABILITY-BREADTH-EXPANSION.14d` | `pending` | Count memory and FSM input bindings before the combined verification pass. |
-| 14.4 | `CAPABILITY-BREADTH-EXPANSION.14c` | `deferred` | Verify both surfaces and their counters after implementation. |
+| 14.3 | `CAPABILITY-BREADTH-EXPANSION.14d` | `done` | The stateful binding census matches all seven variants. |
+| 14.4 | `CAPABILITY-BREADTH-EXPANSION.14c` | `pending` | Verify both surfaces and their counters after implementation. |
 
 ## Decisions
 
@@ -1665,6 +1666,7 @@ control. Point 3 was withdrawn, above.
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7l.1` | CLI/config/MCP parity, hierarchy output, catalog metadata, 100 native pairs, config tests and pinned mdBook. | 345 converted constants, 25,600 matching Icarus comparisons and byte-identical canonical defaults. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.14a` | Retained memory form and dependencies, native CLI/config/MCP, paired Icarus behavior, tool acceptance, default reproducibility and pinned mdBook. | Five forms and 800 sample points match. All six default exports are byte-identical. Schema 1.75 reports both additive fields. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.14b` | Retained FSM tables and dependencies, native CLI/config/MCP, paired Icarus behavior, synthesis, canonical exports and pinned mdBook. | Both FSM forms, 320 matching sample points and identical default RTL. The live provenance query reports both selector input names. |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.14d` | Focused reachability checks, before-and-after CLI fanout and sharing counts, RTL byte comparison and pinned mdBook. | All seven stateful variants report their structural uses, and all 14 enabled or disabled RTL files match. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.13` | Focused library and CLI simulation, paired acceptance gate, source/metric count comparison, six canonical exports and pinned mdBook. | 48 clean tool operations, 30/30 library tests and matching four-state outputs. Canonical RTL is identical. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.12` | Paired CLI simulation, 29 library tests, six exported RTL comparisons, paired 12-DUT acceptance gate and pinned mdBook. | All four selector values match. Canonical RTL is identical. Both matrices have one existing Icarus warning, owned by `.13`. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.6e.2` | Current CLI sources, completed feature-gate DUT sources, emitted-column mutation and missing-row controls. | 277 rows agree on both source sets. The mutated flag and unmapped detectors fail independently. |
@@ -1805,6 +1807,7 @@ control. Point 3 was withdrawn, above.
 | `CAPABILITY-BREADTH-EXPANSION.7l.1` | `CAPABILITY-BREADTH-EXPANSION.7l.1 — emit binary sized constants` | Add a typed constant radix and verify the native pair through the public entry points. |
 | `CAPABILITY-BREADTH-EXPANSION.14a` | `CAPABILITY-BREADTH-EXPANSION.14a — compose memory datapaths` | Add opt-in memory datapaths and publish schema 1.75. |
 | `CAPABILITY-BREADTH-EXPANSION.14b` | `CAPABILITY-BREADTH-EXPANSION.14b — compose FSM datapaths` | Extend stateful composition to Moore and Mealy FSMs. |
+| `CAPABILITY-BREADTH-EXPANSION.14d` | `CAPABILITY-BREADTH-EXPANSION.14d — count stateful signal uses` | Share and verify enumeration of stateful input bindings. |
 | `CAPABILITY-BREADTH-EXPANSION.13` | `CAPABILITY-BREADTH-EXPANSION.13 — keep literal muxes inline` | Keep literal muxes as continuous assignments and count the emitted procedural blocks. |
 | `CAPABILITY-BREADTH-EXPANSION.12` | `CAPABILITY-BREADTH-EXPANSION.12 — preserve procedural mux values` | Use the inline mux expression in the procedural fallback and verify all selector states. |
 | `CAPABILITY-BREADTH-EXPANSION.6e.2` | `CAPABILITY-BREADTH-EXPANSION.6e.2 — verify emitted inventory rows` | Checks the emitted column with current sources and keeps a missing-row control. |
