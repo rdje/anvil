@@ -91,12 +91,12 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.5 — describe MCP tool results`
 
 - ID: `MCP-COMPLETENESS.6`
-  Status: `pending`
+  Status: `done`
   Goal: `Move to a current MCP protocol revision without breaking existing clients.`
   Acceptance: `The server pins 2024-11-05. Current is 2026-07-28, which removes the initialize handshake and sessions, requires server/discover and resultType, and adds CacheableResult fields. Read each revision between them, tabulate what ANVIL must change, and decide which revisions to support and how negotiation works. Decide with evidence whether to keep the hand-rolled transport or adopt an SDK, measuring dependency and binary cost. Test against the official conformance tooling and at least one real host client. [ADDED 2026-11-06, read from the 2026-07-28 Streamable HTTP page: a notification answers 202 where this transport says 204; clients send MCP-Protocol-Version, Mcp-Method and Mcp-Name, and a server must check them against the body; Accept must list both JSON and event-stream; an unknown method answers 404, and GET answers 405, which this already does.]`
   Children: `MCP-COMPLETENESS.6.1`, `MCP-COMPLETENESS.6.2`, `MCP-COMPLETENESS.6.3`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Decision 0142 records the measured native transport choice. The legacy and current versions work through release stdio and HTTP. The final protocol gate in .6.3.2 confirms the implemented surface and documents the official runner's diagnostic-fixture limits.`
+  Commit: `Closed by MCP-COMPLETENESS.6.3.2 — verify both MCP protocol revisions`
 
 - ID: `MCP-COMPLETENESS.6.1`
   Status: `done`
@@ -128,12 +128,12 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.6.2.2 — serve stateless MCP over HTTP`
 
 - ID: `MCP-COMPLETENESS.6.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Verify the supported protocol revisions with ordinary clients.`
   Acceptance: `Run the applicable official conformance checks and at least one supported host client against the shipped entry points. Recheck the older client path and record the coverage and limits in the mdBook.`
   Children: `MCP-COMPLETENESS.6.3.1`, `MCP-COMPLETENESS.6.3.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Six official scenarios and an Inspector artifact session ran on release 5eb5806e after both response repairs. The CI-equivalent Rust and mdBook gate passed on that source revision.`
+  Commit: `Closed by MCP-COMPLETENESS.6.3.2 — verify both MCP protocol revisions`
 
 - ID: `MCP-COMPLETENESS.6.3.1`
   Status: `done`
@@ -143,16 +143,38 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.6.3.1 — correct MCP discovery responses`
 
 - ID: `MCP-COMPLETENESS.6.3.2`
-  Status: `active`
+  Status: `done`
   Goal: `Record the protocol and Inspector results after the response fixes.`
   Acceptance: `Rerun the same official scenarios against the resulting release. Verify generation and resource reads in Inspector across both versions. Distinguish diagnostic-fixture cases from application checks and record their actual verdicts in the book.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Release 5eb5806e returned 51 passes and five skips across conformance 0.2.0-alpha.12 scenarios server-stateless, tools-list, resources-list, prompts-list, caching, and http-header-validation. Five scenarios returned exit 0. server-stateless returned exit 1 for four untestable cases requiring the runner's diagnostic sampling, streaming and logging tools. Inspector 2.18.0 lists the same ten tools on current and legacy HTTP. It generated a traced seed-42 artifact on the current revision and read 80,383 bytes through both revisions, matching the CLI and run_id 345d571d320c98b2. The pinned Rust 1.98.0 gate passed 1,418 tests with 33 ignored, including one ignored doctest. mdBook 0.4.40 build and test both passed. The staged artifact index check passed.`
+  Commit: `MCP-COMPLETENESS.6.3.2 — verify both MCP protocol revisions`
 
 - ID: `MCP-COMPLETENESS.7`
   Status: `pending`
   Goal: `Long-running tools: progress, cancellation, and a server that is not wedged.`
   Acceptance: `HTTP serving is single-threaded with one shared server, and hunt, minimize and validate run downstream tools. Measure what a client sees during a long hunt, including whether a second client is blocked. Add progress and cancellation, and evaluate the tasks extension. State a deadline for every tool. [ADDED 2026-11-06: TRUST-HARDENING.21 gave each downstream program a deadline. A whole hunt call still has none, and seeds no upper bound, which is what remains here.]`
+  Children: `MCP-COMPLETENESS.7.1`, `MCP-COMPLETENESS.7.2`, `MCP-COMPLETENESS.7.3`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.7.1`
+  Status: `active`
+  Goal: `Measure responsiveness and define request-wide limits.`
+  Acceptance: `Exercise the release server with a deliberately held validation step on valid generated RTL and a second client listing tools. Record the observed reply order and current limits. Define bounded request handling and the expected deadline, cancellation and progress behavior for both transports.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.7.2`
+  Status: `pending`
+  Goal: `Bound work and let ordinary clients make progress beside a running check.`
+  Acceptance: `Implement the selected request-wide limits with bounded concurrency. Keep access rules and content-addressed artifacts consistent when requests overlap. Verify that a second client can read the tool catalog during a check.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.7.3`
+  Status: `pending`
+  Goal: `Ship cancellation and progress on the supported transports.`
+  Acceptance: `Exercise progress and cancellation through normal current and legacy MCP entry points as applicable. Evaluate the tasks extension against the working behavior and document the supported contract.`
   Verification: `pending`
   Commit: `pending`
 
@@ -176,8 +198,10 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 5.2.1 | `MCP-COMPLETENESS.6.2.1` | `done` | The release binary serves both stdio revisions through one application dispatcher. |
 | 5.2.2 | `MCP-COMPLETENESS.6.2.2` | `done` | The current and legacy HTTP paths pass the release checks. |
 | 5.3.1 | `MCP-COMPLETENESS.6.3.1` | `done` | The release wire checks verify empty listings and current-version errors. |
-| 5.3.2 | `MCP-COMPLETENESS.6.3.2` | `active` | Repeat the official checks and client session on the repaired release. |
-| 6 | `MCP-COMPLETENESS.7` | `pending` | Gates and sweeps over MCP need it. |
+| 5.3.2 | `MCP-COMPLETENESS.6.3.2` | `done` | The official checks, Inspector session and pinned gate are recorded. |
+| 6.1 | `MCP-COMPLETENESS.7.1` | `active` | Establish the measured responsiveness baseline and request limits. |
+| 6.2 | `MCP-COMPLETENESS.7.2` | `pending` | Apply bounded work and service ordinary concurrent requests. |
+| 6.3 | `MCP-COMPLETENESS.7.3` | `pending` | Verify cancellation, progress and the supported client contract. |
 | 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
 | — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
 | — | `MCP-COMPLETENESS.0` | `done` | **Knobs complete, actions not, and nothing enforces it.** |
@@ -199,6 +223,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.6.3.2` | Six official scenarios, Inspector HTTP generation and resource reads, CLI byte comparison, pinned Rust and mdBook gates. | 51 conformance checks pass, five skip, four require diagnostic fixtures. Both HTTP revisions read the same 80,383 bytes. Rust passes 1,418 tests and mdBook builds and tests. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.3.1` | Three focused stateless tests, the release loopback checks, Inspector, stdio schema and byte comparison, and pinned mdBook. | Template listing returns the empty array and cache hints. Unknown tools return the appropriate error shape on either revision. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.2.2` | 29 focused HTTP tests, loopback release requests, Inspector in both eras, stdio schema and compatibility checks, pinned lint and mdBook. | Both HTTP eras list the same ten tools. Current header and status rules pass, legacy notifications retain 204, and legacy stdio replies match byte for byte. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.2.1` | Stdio Rust tests, release wire comparison, official 2026-07-28 schema validation, modern and legacy Inspector calls, HTTP baseline and mdBook. | Six modern responses validate and seven legacy replies match byte for byte. Both Inspector modes list the same ten tools. |
@@ -214,6 +239,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.6.3.2` | `MCP-COMPLETENESS.6.3.2 — verify both MCP protocol revisions` | Records the release results and opens request lifecycle work. |
 | `MCP-COMPLETENESS.6.3.1` | `MCP-COMPLETENESS.6.3.1 — correct MCP discovery responses` | Fixes two wire discrepancies found by conformance. |
 | `MCP-COMPLETENESS.6.2.2` | `MCP-COMPLETENESS.6.2.2 — serve stateless MCP over HTTP` | Adds HTTP routing checks, response statuses and current endpoint support. |
 | `MCP-COMPLETENESS.6.2.1` | `MCP-COMPLETENESS.6.2.1 — add stateless MCP over stdio` | Shares tool, prompt and resource dispatch between legacy and modern stdio. |

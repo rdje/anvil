@@ -256,6 +256,22 @@ Stdio and HTTP support stateless `2026-07-28` requests and the
 legacy clients can use their existing JSON POST endpoint.
 [MCP versioning and compatibility](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)
 
+### Protocol verification
+
+On December 6, 2026, the release at `5eb5806e` passed 51 checks in six
+official conformance scenarios for `2026-07-28`. Five scenarios exited
+successfully: tool, resource and prompt listing, caching, and HTTP
+header validation. The stateless scenario passed 21 checks and skipped
+five. It reported four failures as untestable because they require
+dedicated diagnostic tools for sampling, streaming or logging.
+[Official conformance runner](https://github.com/modelcontextprotocol/conformance)
+
+MCP Inspector 2.18.0 listed the same ten tools on both HTTP revisions.
+It generated seed 42 through the current protocol and fetched the
+80,383-byte SystemVerilog artifact through both revisions. Both reads
+matched the CLI output. The pinned Rust suite passed 1,418 tests with
+33 ignored, and mdBook 0.4.40 built and tested the book.
+
 `initialize.result.serverInfo.version` identifies the server's Cargo package
 version, currently `0.1.0`. The same build uses it for `anvil_version`
 in introspection documents. A GitHub release tag identifies the downloadable
