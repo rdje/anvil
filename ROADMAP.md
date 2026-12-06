@@ -1433,7 +1433,8 @@ execution order is `2 → 3 → 1`:
   proven-zero shifts in the historical profile corpus. On the three
   default seeds in the constant gate census, replay identified two
   cleanup gaps. Literal propagation now follows equal-literal mux
-  folding. The input-narrowing repair is next.
+  folding, and bounded cleanup uses the required bits of sliced
+  primary inputs. The construction-side OR bound is next.
 - `IDENTITY-DEEPENING` (`active`) — advance steering gap 2
   (NodeId-as-identity): bounded hierarchical/module semantic identity
   beyond canonical structural signatures and broader bounded sequential

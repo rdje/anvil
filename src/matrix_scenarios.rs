@@ -4424,7 +4424,13 @@ pub fn case_qualifier_focus_config(
         (GateCaseQualifier::Unique, GateSelectorKind::CasezMux)
     ) {
         config.casez_mux_prob = 0.6;
-        config.max_depth = 4;
+        // The sequential anchor needs one more level to retain a
+        // dynamic selector after bounded cleanup folds sliced cones.
+        config.max_depth = if strategy == ConstructionStrategy::Sequential {
+            5
+        } else {
+            4
+        };
     }
     config
 }

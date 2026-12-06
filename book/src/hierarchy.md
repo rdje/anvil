@@ -155,6 +155,13 @@ pass-through shell:
   site (`.port()`) instead of being forced into fake top-level
   pass-throughs.
 
+When cleanup removes a constant selector, an output may be left with
+only child support. The parent-output repair can add a live parent
+input to that branch. For example, on-demand seed 11 exposes a branch
+driven by the complement of a child output. The repair adds the low
+twelve bits of `u_0__i_2` to that branch and keeps its twelve-bit output
+interface.
+
 The clock follows sequential state up the instantiated ancestor chain.
 The reset follows the children that declare one and the parent's own
 reset-defined state. A clock-only child receives its clock and data ports

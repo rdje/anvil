@@ -275,6 +275,9 @@ showed only one value in the 24 sampled assignments. SAT found a second
 value for each one. The three seeds were chosen for the earlier shift
 review and describe only this corpus.
 
+Revision `49deab31` emits the measured artifacts and includes both
+the census and the cleanup replay.
+
 With Yosys on `PATH` and a release build of ANVIL, rerun from the
 repository root. The JSON report gives counts by gate kind, individual
 signal verdicts and artifact hashes.
@@ -299,6 +302,12 @@ Finalization now revisits the consumers of a mux when the equal-literal
 fold changes it. For example, if `sel ? 1'b0 : 1'b0` becomes zero,
 `{2{mux_value}}` can become `2'b00`, along with an AND that reads only
 that replication and a zero literal.
+
+Exact cleanup can also use a primary input's low-bit slices before
+final port sizing. On a 29-bit input, a cone whose only read is
+`data[3:0]` can be proved by enumerating those four bits. Reading bit 28
+keeps that bit in the proof budget. The hardware continues to use the
+normal live-input sizing rules.
 
 The other 529 hit the bounded proof's limits. In order of the first
 limit hit, 11 returned more than eight bits, 454 had more than three

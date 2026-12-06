@@ -148,7 +148,7 @@ lanes; it is opened `proposed` and promoted to `active` after
   Commit: `SIGNOFF-AUTOMATION-EXPANSION.4k — handle wide arithmetic wrap`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4g`
-  Status: `active`
+  Status: `done`
   Goal: `Measure and attribute retained constant gates, then align cleanup and the book with the measured limits.`
   Children: `SIGNOFF-AUTOMATION-EXPANSION.4g.1`, `SIGNOFF-AUTOMATION-EXPANSION.4g.2`, `SIGNOFF-AUTOMATION-EXPANSION.4g.3`, `SIGNOFF-AUTOMATION-EXPANSION.4g.4`
 
@@ -174,11 +174,12 @@ lanes; it is opened `proposed` and promoted to `active` after
   Commit: `SIGNOFF-AUTOMATION-EXPANSION.4g.3 — propagate mux literals`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4g.4`
-  Status: `pending`
+  Status: `done`
   Goal: `Let exact cleanup use the narrower support revealed by final input sizing.`
   Acceptance: `For default seed 131, prove the 19 literals that become reachable after i_3 narrows and handle the associated mux simplification where the existing rules permit it. Preserve validity, output activity, compactness and planned profile interface widths. Exercise a directed wide-to-narrow case and show that a nearby cone with genuine live upper bits retains its behavior. Review the affected default module and canonical exports. Keep proof budgets bounded.`
-  Verification: `pending`
-  Commit: `pending`
+  Notes: `The first required source gate found zero qualified statements across the sequential unique CasezMux anchor. In the e3ab955d seed-3 replay, mod_3_0001 emitted the sole unique casez on and_0 = 3'h0 & casez_mux_3. The projected proof folds that selector and emits its selected arm directly. Depth 5 for this one scenario restores a unique casez on add_0 = slice_0 + 2'h2 in mod_3_0000. All four artifacts from the adjusted anchor passed Verilator and both Yosys plans with zero warnings. The existing non-vacuity test passes all 13 scenarios with its original assertions. The normal qualifier proof still checks the selector and arm patterns.`
+  Verification: `2026-12-06. Cleanup now counts the prefix actually read from a primary input in a small cone. It uses the same operand-width rule as port sizing and fixes unused upper bits when enumerating assignments. It keeps declared port widths and the existing repair order. The base at e3ab955d failed both directed tests: seed 131 still simplified 20 gates on replay, and the 29-bit fixture retained a zero low-slice cone. Both tests passed on the candidate, including the live bit-28 output. Twelve exact-fold tests, four budget tests, two planned-interface tests and six repeatability tests passed. Seed 131 has 26 fewer gate declarations with the same interface. Yosys synthesis and check -assert passed. The removed shl_2 is SAT-proved zero with flop outputs free. The before/after review found 3 versus 2 zero shifts and 21 nonzero witnesses in each. Four outputs matched across 16,000 defined Icarus samples, with 4,000 differences from the inversion control. Two attempts at a whole-module seed 131 miter reached their solver time limits. Two canonical exports match e3ab955d byte for byte; four change within 8 module bodies with identical module lists and port headers. Yosys SAT also proved removed shl_8 in on-demand mod_11_0004 and shl_22 in parent-composed mod_42_0001 zero with flop outputs free. Paired Icarus runs checked 25,600 defined words after reset and caught each inversion control. Of these, 512 check the expected change on on-demand seed 11 u_1__o_0. Its baseline mux selector emits zero, leaving only the complement of the child output. Once cleanup exposes that child-only branch, the existing hierarchy support repair adds u_0__i_2[11:0] modulo 4096. On the first sample, 0x03c plus 0xc1c gives the candidate 0xc58. Every sample of that output matches the adjusted equation. All other canonical output samples match directly.`
+  Commit: `SIGNOFF-AUTOMATION-EXPANSION.4g.4 — prove sliced input support`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4h`
   Status: `pending`
@@ -224,7 +225,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 | 3 | `SIGNOFF-AUTOMATION-EXPANSION.4g.1` | `done` | Proved 550 retained gates constant and found two different values on each of the nine primary outputs. |
 | 3a | `SIGNOFF-AUTOMATION-EXPANSION.4g.2` | `done` | Replayed 21 additional literals and separated the two late-stage causes from the 529 constants outside the proof budget. |
 | 3b | `SIGNOFF-AUTOMATION-EXPANSION.4g.3` | `done` | Normal finalization folds both seed 95 consumers and the canonical library constant. |
-| 3c | `SIGNOFF-AUTOMATION-EXPANSION.4g.4` | `pending` | Give the exact cleanup access to the support widths after final input narrowing. |
+| 3c | `SIGNOFF-AUTOMATION-EXPANSION.4g.4` | `done` | Count live bit prefixes and retain both hierarchy support and qualifier coverage. |
 | 4 | `SIGNOFF-AUTOMATION-EXPANSION.4h` | `pending` | `.4d`'s reason for two bound policies weakened when `.4e` moved output anyway. |
 | 5 | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `pending` | An exemption resting on a string, never on an observed line. |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4j` | `done` | **The census now runs its whole plan.** 402 of 440 runs finish, 0 warnings, 0 classes; the other 38 are `union soft`, which Yosys cannot parse. |
@@ -296,6 +297,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4g.4` | Baseline controls, focused cleanup and planned-interface tests, six snapshot pairs, Yosys synthesis and per-shift SAT, paired Icarus. | Seed 131 loses 26 gate declarations and retains the interface. One on-demand top output gains a verified parent-port term. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4g.3` | Baseline and repaired seed 95 regression, mux policy fixture, six repeatability tests and canonical pairs, Yosys synthesis, paired output review. | Seed 95 has two fewer gates, one canonical module has one fewer NOT, and every changed byte is explained by literal substitution, normalization and renumbering. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4g.2` | Cleanup replay, planted wrong SAT value, and stage-by-stage replay in an isolated build. | 21 literal folds match SAT, 529 exceed a proof budget, and stage probes isolate mux folding and input narrowing. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4g.1` | Real Yosys controls, stuck-low negative control, exact gate inventory and three-seed census, pinned mdBook. | 3,444 gates classified, 550 proved constant, all 9 primary outputs varying, 0 unresolved. |
@@ -315,6 +317,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `SIGNOFF-AUTOMATION-EXPANSION.4g.4` | `SIGNOFF-AUTOMATION-EXPANSION.4g.4 — prove sliced input support` | Uses the required bits of wide primary inputs in a bounded proof before sizing or root repair. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4g.3` | `SIGNOFF-AUTOMATION-EXPANSION.4g.3 — propagate mux literals` | Propagates constants exposed by equal-literal mux folding before output repair and compaction. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4g.2` | `SIGNOFF-AUTOMATION-EXPANSION.4g.2 — explain retained constants` | Adds a reproducible cleanup replay, records two repair causes, and documents the current bounds. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4g.1` | `SIGNOFF-AUTOMATION-EXPANSION.4g.1 — measure retained constants` | Regenerable word-level census of every retained gate and primary output in the three default modules. |

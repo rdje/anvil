@@ -1443,6 +1443,14 @@ pub enum GateOp {
 }
 
 impl GateOp {
+    /// Width of the low-bit prefix that includes every input bit this operand reads.
+    pub(crate) fn primary_input_bits_used(self, operand: usize, width: u32) -> u32 {
+        match (self, operand) {
+            (Self::Slice { hi, .. }, 0) => hi + 1,
+            _ => width,
+        }
+    }
+
     /// The output is 1-bit regardless of input width.
     pub fn is_reduction_like(&self) -> bool {
         matches!(

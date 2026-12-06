@@ -28990,3 +28990,24 @@ This removes a zero replication and its zero AND on seed 95. In the
 canonical library example it also exposes a three-bit NOT of zero.
 Its replacement feeds a modular constant sum, and another normalization
 pass drops zero operands from four existing OR gates.
+
+## 2026-12-06 — SIGNOFF-AUTOMATION-EXPANSION.4g.4: count the input bits read by the cone
+
+The bounded proof uses a low-bit prefix for a primary input when the
+cone only reads slices of that input. It applies the same per-operand
+rule as final port sizing. The proof runs at its existing point so
+normal output repair, compaction and planned interface checks still
+follow it.
+
+On-demand seed 11 exposed a parent dependency that appeared only in
+the dead selector of a mux. With that selector eliminated, the
+hierarchy support check added the low twelve bits of `u_0__i_2` to
+the existing child-derived `u_1__o_0`. The output follows the new
+equation at every replay sample. The other ports agree directly.
+
+The sequential unique CasezMux anchor previously qualified a selector
+driven by an AND of zero and a sliced cone. The new proof folds that
+selector, so the four-module anchor needs another candidate. One extra
+cone level retains a qualified case with a dynamic addition as its
+selector. The ordinary uniqueness check still validates the selector
+and labels.

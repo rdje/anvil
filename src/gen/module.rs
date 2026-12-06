@@ -1099,10 +1099,7 @@ fn compute_required_primary_input_widths(m: &Module) -> std::collections::HashMa
                 let Node::PrimaryInput { port, width } = &m.nodes[*operand as usize] else {
                     continue;
                 };
-                let needed = match (op, operand_idx) {
-                    (GateOp::Slice { hi, .. }, 0) => hi + 1,
-                    _ => *width,
-                };
+                let needed = op.primary_input_bits_used(operand_idx, *width);
                 note_use(*port, needed);
             }
         }
@@ -1420,6 +1417,17 @@ mod tests {
         crate::ir::validate::validate(&module).unwrap();
         // The equal-arm mux fold exposes a zero replication and an AND
         // that reads it. Both must fold during normal finalization.
+        assert_eq!(crate::ir::compact::fold_proven_gates(&mut module), 0);
+    }
+
+    #[test]
+    fn generated_module_bounded_cleanup_uses_live_input_bits() {
+        let mut module = Generator::new(Config {
+            seed: 131,
+            ..Config::default()
+        })
+        .generate_module();
+        crate::ir::validate::validate(&module).unwrap();
         assert_eq!(crate::ir::compact::fold_proven_gates(&mut module), 0);
     }
 

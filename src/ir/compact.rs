@@ -890,53 +890,116 @@ fn semantic_cone_proof_with_limits(
     Some(SemanticConeProof { endpoints, outputs })
 }
 
-fn cleanup_exact_proof_eligible(
+struct CleanupAssignments {
+    offsets: HashMap<LeafEndpoint, u32>,
+    projected_inputs: Vec<(NodeId, u32, u32)>,
+    count: usize,
+}
+
+fn cleanup_exact_assignments(
     m: &Module,
     node_id: NodeId,
     endpoint_memo: &mut HashMap<NodeId, BTreeSet<LeafEndpoint>>,
-) -> bool {
-    // This cleanup-only exact prover is intentionally stricter than the
-    // bounded semantic merge passes above: it exists to scrub obvious
-    // constants for downstream-tool cleanliness, not to widen the main
-    // semantic-sharing contract at any runtime cost. Both the bounds-
-    // based exact prover and the semantic truth-table fallback must
-    // obey this gate so cleanup never walks large associative cones.
+) -> Option<CleanupAssignments> {
+    // Keep exhaustive cleanup smaller than the semantic merge pass.
     if m.nodes[node_id as usize].width() > 8 {
-        return false;
+        return None;
     }
 
     let endpoints = collect_leaf_endpoints(m, node_id, endpoint_memo, None);
     if endpoints.len() > MAX_SEMANTIC_EXACT_ENDPOINTS {
-        return false;
+        return None;
+    }
+
+    let support_bits: u32 = endpoints.iter().map(|endpoint| endpoint.width()).sum();
+    let needs_projection = support_bits > CLEANUP_SEMANTIC_LIMITS.max_support_bits;
+    if needs_projection
+        && !endpoints
+            .iter()
+            .any(|endpoint| matches!(endpoint, LeafEndpoint::PrimaryInput { .. }))
+    {
+        return None;
     }
 
     let mut seen = HashSet::new();
-    let support_bits: u32 = endpoints.iter().map(|endpoint| endpoint.width()).sum();
-    let Some(assignment_count) = assignment_count_for_support(support_bits) else {
-        return false;
-    };
-    support_bits <= CLEANUP_SEMANTIC_LIMITS.max_support_bits
-        && cone_within_node_budget(
-            m,
-            node_id,
-            CLEANUP_SEMANTIC_LIMITS.max_cone_nodes,
-            &mut seen,
-        )
-        && semantic_work_within_budget(
-            assignment_count,
-            seen.len(),
-            CLEANUP_SEMANTIC_LIMITS.max_work_units,
-        )
+    if !cone_within_node_budget(
+        m,
+        node_id,
+        CLEANUP_SEMANTIC_LIMITS.max_cone_nodes,
+        &mut seen,
+    ) {
+        return None;
+    }
+
+    // A wide primary input can fit the budget when this cone reads only
+    // low slices of it. Account for all reads before fixing any upper bits.
+    let mut used_widths = HashMap::<PortId, u32>::new();
+    if needs_projection {
+        for &id in &seen {
+            if let Node::Gate { op, operands, .. } = &m.nodes[id as usize] {
+                for (index, &operand) in operands.iter().enumerate() {
+                    if let Node::PrimaryInput { port, width } = m.nodes[operand as usize] {
+                        let needed = op.primary_input_bits_used(index, width);
+                        used_widths
+                            .entry(port)
+                            .and_modify(|used| *used = (*used).max(needed))
+                            .or_insert(needed);
+                    }
+                }
+            }
+        }
+    }
+
+    let mut offsets = HashMap::new();
+    let mut support_bits = 0;
+    for endpoint in endpoints {
+        let width = match endpoint {
+            LeafEndpoint::PrimaryInput { port, width } => {
+                used_widths.get(&port).copied().unwrap_or(width)
+            }
+            _ => endpoint.width(),
+        };
+        offsets.insert(endpoint, support_bits);
+        support_bits += width;
+    }
+    if support_bits > CLEANUP_SEMANTIC_LIMITS.max_support_bits {
+        return None;
+    }
+    let count = assignment_count_for_support(support_bits)?;
+    if !semantic_work_within_budget(count, seen.len(), CLEANUP_SEMANTIC_LIMITS.max_work_units) {
+        return None;
+    }
+
+    let projected_inputs = seen
+        .into_iter()
+        .filter_map(|id| {
+            let Node::PrimaryInput { port, width } = m.nodes[id as usize] else {
+                return None;
+            };
+            let used = *used_widths.get(&port)?;
+            (used < width).then(|| {
+                (
+                    id,
+                    offsets[&LeafEndpoint::PrimaryInput { port, width }],
+                    used,
+                )
+            })
+        })
+        .collect();
+    Some(CleanupAssignments {
+        offsets,
+        projected_inputs,
+        count,
+    })
 }
 
 fn cleanup_exact_value(
     m: &Module,
     node_id: NodeId,
     endpoint_memo: &mut HashMap<NodeId, BTreeSet<LeafEndpoint>>,
-    bounds_exact_memo: &mut HashMap<NodeId, Option<u128>>,
-    semantic_exact_memo: &mut HashMap<NodeId, Option<u128>>,
+    exact_memo: &mut HashMap<NodeId, Option<u128>>,
 ) -> Option<u128> {
-    if let Some(value) = bounds_exact_memo.get(&node_id) {
+    if let Some(value) = exact_memo.get(&node_id) {
         return *value;
     }
     let exact = match &m.nodes[node_id as usize] {
@@ -958,17 +1021,8 @@ fn cleanup_exact_value(
         } => crate::gen::cone::prove_node_exact_value_from_bounds(m, node_id),
         _ => None,
     }
-    .or_else(|| {
-        if !cleanup_exact_proof_eligible(m, node_id, endpoint_memo) {
-            return None;
-        }
-        // Cleanup is intentionally cheaper than the generator's own
-        // intern-time exact prover: at this late stage we only want
-        // cheap downstream-cleanliness wins, not a second pass over the
-        // full small-set / bounds search surface.
-        semantic_exact_value(m, node_id, endpoint_memo, semantic_exact_memo)
-    });
-    bounds_exact_memo.insert(node_id, exact);
+    .or_else(|| semantic_exact_value(m, node_id, endpoint_memo));
+    exact_memo.insert(node_id, exact);
     exact
 }
 
@@ -976,27 +1030,22 @@ fn semantic_exact_value(
     m: &Module,
     node_id: NodeId,
     endpoint_memo: &mut HashMap<NodeId, BTreeSet<LeafEndpoint>>,
-    memo: &mut HashMap<NodeId, Option<u128>>,
 ) -> Option<u128> {
-    if let Some(value) = memo.get(&node_id) {
-        return *value;
-    }
-    if !cleanup_exact_proof_eligible(m, node_id, endpoint_memo) {
-        memo.insert(node_id, None);
-        return None;
-    }
-    let exact =
-        semantic_cone_proof_with_limits(m, node_id, endpoint_memo, CLEANUP_SEMANTIC_LIMITS, None)
-            .and_then(|proof| {
-                let first = *proof.outputs.first()?;
-                proof
-                    .outputs
-                    .iter()
-                    .all(|&value| value == first)
-                    .then_some(first)
-            });
-    memo.insert(node_id, exact);
-    exact
+    let plan = cleanup_exact_assignments(m, node_id, endpoint_memo)?;
+    let mut memo = HashMap::new();
+    let mut value_at = |assignment: usize| {
+        let assignment = assignment as u128;
+        memo.clear();
+        for &(id, offset, width) in &plan.projected_inputs {
+            // Seed only the bits this input can contribute to the cone.
+            memo.insert(id, (assignment >> offset) & bitmask(width));
+        }
+        evaluate_node_under_assignment(m, node_id, assignment, &plan.offsets, &mut memo, None)
+    };
+    let first = value_at(0);
+    (1..plan.count)
+        .all(|assignment| value_at(assignment) == first)
+        .then_some(first)
 }
 
 fn cone_proof(
@@ -2044,8 +2093,7 @@ pub fn fold_proven_gates(m: &mut Module) -> u32 {
     let strict_arithmetic = m.operand_duplication_rate < 1.0;
     let strict_mux = m.mux_arm_duplication_rate <= 0.0;
     let mut endpoint_memo: HashMap<NodeId, BTreeSet<LeafEndpoint>> = HashMap::new();
-    let mut bounds_exact_memo: HashMap<NodeId, Option<u128>> = HashMap::new();
-    let mut semantic_exact_memo: HashMap<NodeId, Option<u128>> = HashMap::new();
+    let mut exact_memo: HashMap<NodeId, Option<u128>> = HashMap::new();
     let mut simplified = 0u32;
 
     for node_id in 0..m.nodes.len() as NodeId {
@@ -2071,13 +2119,7 @@ pub fn fold_proven_gates(m: &mut Module) -> u32 {
             continue;
         };
 
-        let exact_value = cleanup_exact_value(
-            m,
-            node_id,
-            &mut endpoint_memo,
-            &mut bounds_exact_memo,
-            &mut semantic_exact_memo,
-        );
+        let exact_value = cleanup_exact_value(m, node_id, &mut endpoint_memo, &mut exact_memo);
 
         if let Some(value) = exact_value {
             let value = value & bitmask(width);
@@ -2099,13 +2141,9 @@ pub fn fold_proven_gates(m: &mut Module) -> u32 {
                 Node::Gate { operands, .. } => (operands[0], operands[1], operands[2]),
                 _ => continue,
             };
-            if let Some(sel_value) = cleanup_exact_value(
-                m,
-                sel,
-                &mut endpoint_memo,
-                &mut bounds_exact_memo,
-                &mut semantic_exact_memo,
-            ) {
+            if let Some(sel_value) =
+                cleanup_exact_value(m, sel, &mut endpoint_memo, &mut exact_memo)
+            {
                 let chosen = match sel_value {
                     0 => on_false,
                     1 => on_true,
@@ -6594,6 +6632,43 @@ mod tests {
     }
 
     #[test]
+    fn bounded_cleanup_uses_live_input_bits_without_losing_a_high_slice() {
+        let mut m = Module {
+            max_ast_instances: u32::MAX,
+            factorization_level: FactorizationLevel::None,
+            ..Module::default()
+        };
+        let data = push_primary(&mut m, 0, 29);
+        let low = push_raw_gate(&mut m, GateOp::Slice { hi: 3, lo: 0 }, vec![data], 4);
+        let not_low = push_raw_gate(&mut m, GateOp::Not, vec![low], 4);
+        let zero = push_raw_gate(&mut m, GateOp::And, vec![low, not_low], 4);
+        let zero_bit = push_raw_gate(&mut m, GateOp::RedOr, vec![zero], 1);
+        let high = push_raw_gate(&mut m, GateOp::Slice { hi: 28, lo: 28 }, vec![data], 1);
+        let out = push_raw_gate(&mut m, GateOp::Or, vec![zero_bit, high], 1);
+        m.outputs.push(Port {
+            id: 1,
+            name: "o_0".into(),
+            width: 1,
+            dir: Direction::Out,
+        });
+        m.drives.push((1, out));
+        crate::ir::validate::validate(&m).unwrap();
+
+        fold_proven_gates(&mut m);
+
+        crate::ir::validate::validate(&m).unwrap();
+        assert!(matches!(
+            m.nodes[zero as usize],
+            Node::Constant { width: 4, value: 0 }
+        ));
+        assert!(matches!(
+            m.nodes[out as usize],
+            Node::Gate { op: GateOp::Or, .. }
+        ));
+        assert_eq!(m.nodes[data as usize].width(), 29);
+    }
+
+    #[test]
     fn cleanup_exact_proof_skips_four_endpoint_cones() {
         let mut m = Module {
             max_ast_instances: 1,
@@ -6608,7 +6683,7 @@ mod tests {
 
         let mut endpoint_memo = std::collections::HashMap::new();
         assert!(
-            !cleanup_exact_proof_eligible(&m, concat, &mut endpoint_memo),
+            cleanup_exact_assignments(&m, concat, &mut endpoint_memo).is_none(),
             "post-construction exact cleanup must skip cones with more than three canonical leaf endpoints"
         );
     }
@@ -6628,7 +6703,7 @@ mod tests {
 
         let mut endpoint_memo = std::collections::HashMap::new();
         assert!(
-            cleanup_exact_proof_eligible(&m, root, &mut endpoint_memo),
+            cleanup_exact_assignments(&m, root, &mut endpoint_memo).is_some(),
             "tiny cleanup proofs may use up to twelve support bits across three endpoints"
         );
     }
@@ -6649,7 +6724,7 @@ mod tests {
 
         let mut endpoint_memo = std::collections::HashMap::new();
         assert!(
-            !cleanup_exact_proof_eligible(&m, root, &mut endpoint_memo),
+            cleanup_exact_assignments(&m, root, &mut endpoint_memo).is_none(),
             "post-construction exact cleanup must skip large cones even when the endpoint support stays tiny"
         );
     }
@@ -6674,7 +6749,7 @@ mod tests {
 
         let mut endpoint_memo = std::collections::HashMap::new();
         assert!(
-            !cleanup_exact_proof_eligible(&m, root, &mut endpoint_memo),
+            cleanup_exact_assignments(&m, root, &mut endpoint_memo).is_none(),
             "cleanup proofs keep the tighter old 10-bit work envelope"
         );
     }
@@ -6700,7 +6775,7 @@ mod tests {
 
         let mut endpoint_memo = std::collections::HashMap::new();
         assert!(
-            !cleanup_exact_proof_eligible(&m, ge, &mut endpoint_memo),
+            cleanup_exact_assignments(&m, ge, &mut endpoint_memo).is_none(),
             "the general cleanup exact prover should skip this large-endpoint compare"
         );
 
@@ -6730,7 +6805,7 @@ mod tests {
 
         let mut endpoint_memo = std::collections::HashMap::new();
         assert!(
-            !cleanup_exact_proof_eligible(&m, shr, &mut endpoint_memo),
+            cleanup_exact_assignments(&m, shr, &mut endpoint_memo).is_none(),
             "the general cleanup exact prover should skip this large-endpoint shift"
         );
 

@@ -1538,6 +1538,12 @@ A direct CasezMux reading a Z-capable selector stays plain when only
 selection. A qualified procedural if chain has a separate eligibility
 rule because its CasezMux decoder resolves the match first.
 
+The sequential unique CasezMux test scenario allows a fifth cone level.
+On the four-module anchor that gives the gate a surviving selector
+driven by an addition, which excludes Z from its result. The previous
+anchor's qualifying selector became constant under the sliced-input
+cleanup proof and its case folded to an assignment.
+
 ### The one exclusion in this lane that actually bites
 
 Sibling exclusions in this lane are mostly vacuous — the passes want different gate *kinds*, so

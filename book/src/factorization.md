@@ -331,6 +331,14 @@ width up to 8 bits, no more than 3 canonical endpoints, endpoint
 support up to 12 bits, at most 64 cone nodes, and
 `assignment_count * cone_node_count <= 65536`.
 
+The cleanup proof can count the bits a cone reads from a primary input.
+An input declared as `logic [28:0] data` contributes four support bits
+to a cone that only reads `data[3:0]`. A cone that also reads
+`data[28]` needs the full 29-bit prefix and exceeds the support limit.
+Every non-slice read also needs the full width. This affects the proof
+assignments. Port declarations and output repair follow the usual
+finalization rules.
+
 After mixed-constant folding on the settled graph, the default mux policy checks
 for two literal data operands with the same width and value. For example,
 `sel ? 8'h9c : 8'h9c` becomes `8'h9c`, including when `sel` is X or Z.
