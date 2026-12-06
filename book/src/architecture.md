@@ -932,6 +932,10 @@ Run `python3 scripts/task_part_pressure_probe.py --json` to inspect writes made
 after a task tree was sealed. The report includes the seal and later commit IDs.
 Its control exercises a clean sealed history and a history with later writes.
 
+Run `python3 scripts/sweep_controls.py --only control_pass_order_claims.sh`
+to check the pass-order control and reconcile its summary with its exit code.
+A successful run with `10 row(s) PASS, 0 FAIL` reports ten passing rows.
+
 The Markdown table and workflow controls provide file inventories to copies
 of the live checkers. Each requires an error for an empty inventory and
 verifies that malformed files outside that inventory are ignored. The

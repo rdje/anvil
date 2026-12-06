@@ -170,9 +170,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.5k — isolate sealed history controls`
 
 - ID: `CONTROL-SURFACE-HEALTH.5l`
-  Status: `pending`
+  Status: `done`
   Goal: `Read the pass-order control's zero-failure summary without treating it as a failing row.`
   Acceptance: `control_pass_order_claims.sh exits 0 and prints 10 row(s) PASS, 0 FAIL. The sweep's fallback counts FAIL once because this summary shape is absent. Prove exact zero and nonzero cases and rerun the real member.`
+  Verification: `2026-12-06. The saved baseline reproduced exit 0 with no parsed rows and one fallback FAIL match. The new parser accepts the exact pass-order totals line. The self-test passed all 26 rows, including a real subprocess with 10 passes and 0 failures and another with 8 passes and 2 failures at exit 0. Only the second fixture reported a disagreement. The selected live pass-order control reported 10 rows and 0 failures in 51.3 s, with no disagreement or dirty result. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.5l — read pass-order control totals`
 
 - ID: `CONTROL-SURFACE-HEALTH.5m`
   Status: `pending`
@@ -277,7 +279,7 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.5i` | `done` | The mandatory-index check measures the generated pages of each declared front door. |
 | — | `CONTROL-SURFACE-HEALTH.5j` | `done` | The exact-token proof holds with two related identifiers. |
 | — | `CONTROL-SURFACE-HEALTH.5k` | `done` | The report retains the two real amendments, and U9 proves both cases. |
-| 7 | `CONTROL-SURFACE-HEALTH.5l` | `pending` | Read the pass-order control summary. |
+| — | `CONTROL-SURFACE-HEALTH.5l` | `done` | The sweep reads the live pass-order control as ten passing rows. |
 | 8 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
 
 ## Decisions
@@ -323,6 +325,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.5l` | Previous baseline replay, sweep self-test, selected live pass-order control and pinned mdBook. | 26/26 and 10/10. No reporting disagreement or dirty result. |
 | `2026-12-06` | `.5k` | Live JSON, both commit diffs, selected control and pinned mdBook. | 42/42, including exact U9 commits. The audit still reports both historical writes. |
 | `2026-12-06` | `.5j` | Historical snapshots, saved corpus variants, direct probe, self-test, selected sweep and pinned mdBook. | 5/5 self-test rows and all six fixture cases, including the historical control. |
 | `2026-12-06` | `.5i` | Self-test, live partitions, private missing-root and authored cross-reference cases, snapshot comparison and pinned mdBook. | 18/18. The map resolves 97 fact cards across 341 pages. The task index resolves 118 members across 70 pages. |
@@ -352,6 +355,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.5l` | `CONTROL-SURFACE-HEALTH.5l — read pass-order control totals` | Decode the reported pass and failure counts and check both agreement outcomes. |
 | `.5k` | `CONTROL-SURFACE-HEALTH.5k — isolate sealed history controls` | Exercise both post-seal reporting outcomes while retaining actual history notices. |
 | `.5j` | `CONTROL-SURFACE-HEALTH.5j — verify the two exact spellings` | Preserve the historical observation and enforce the live whole-token and substring predicates. |
 | `.5i` | `CONTROL-SURFACE-HEALTH.5i — bound the generated index walk` | Discover materialized front doors and follow only each index's generated pages. |

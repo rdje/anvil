@@ -38,6 +38,9 @@ per-executable exit code, verdict, wall-clock and rows, then five finding classe
 BROKEN · NO-RUN · DISAGREEING · LEFT THE TREE DIRTY). Run `--self-test` to
 exercise discovery, a deliberate exit `1`, an uncaught Python exception,
 and a child that produces output before its deadline.
+For `10 row(s) PASS, 0 FAIL`, the sweep reports ten rows, zero failed rows,
+and no disagreement. For `8 row(s) PASS, 2 FAIL` at exit `0`, it reports ten
+rows, two failed rows, and a disagreement.
 `S0` asserts the live derivation clears every floor first, `S2` is *delete the subject*,
 `S3` holds class precedence so the three counts still sum, and **`F6` is the recursion guard
 the instrument earned by finding itself in its own universe** — named `control_sweep.py`, it

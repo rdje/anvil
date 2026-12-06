@@ -137,6 +137,7 @@ SUMMARY_RES = (
     (re.compile(r"PASS=(\d+)\s+FAIL=(\d+)"), lambda a, b: (a + b, b)),
     (re.compile(r"passed=(\d+)\s+failed=(\d+)"), lambda a, b: (a + b, b)),
     (re.compile(r"(\d+)\s*/\s*(\d+)\s+PASS"), lambda a, b: (b, b - a)),
+    (re.compile(r"(?m)^(\d+) row\(s\) PASS, (\d+) FAIL$"), lambda a, b: (a + b, b)),
 )
 
 
@@ -483,6 +484,14 @@ def self_test() -> int:
                                   "=== a broken extractor must FAIL, not pass ===\n"
                                   "passed=10 failed=0")}),
         "`passed=n failed=0` beside the word FAIL in a header ⇒ not DISAGREEING")
+
+    for rid, passed, failed in (("S7d", 10, 0), ("S7e", 8, 2)):
+        summary = f"{passed} row(s) PASS, {failed} FAIL"
+        res = run_one({"path": "fixture.py", "class": "control",
+                       "argv": [sys.executable, "-S", "-c", f"print({summary!r})"]}, 2, None)
+        row(rid, (res["rows"], res["failed"], disagrees(res))
+            == (passed + failed, failed, failed > 0),
+            f"the pass-order summary yields 10 rows and {failed} failures at exit 0")
 
     # S7b — the LAST summary anywhere wins, across shapes rather than shape-by-shape: a row
     # line that is itself summary-shaped must not outrank the totals line that follows it.
