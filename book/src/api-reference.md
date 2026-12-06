@@ -97,14 +97,22 @@ curl -s -X POST http://127.0.0.1:8765/mcp \
 > `415` without `Content-Type: application/json`, `401` without a set token, and `431`
 > over 64 KiB of headers. Over HTTP, `coverage_gaps` refuses `report_path`. The
 > per-call guardrails (fixed allow-list, sandboxed temp dir, RAM guard, audit log)
-> apply on both transports. A call has no overall time limit, so one long `hunt`
-> holds every other client. See [Who the HTTP transport will talk
+> apply on both transports. See [Who the HTTP transport will talk
 > to](agent-mcp.md#who-the-http-transport-will-talk-to).
 
-A release check held a validation fixture while a second HTTP client
-requested `tools/list`. The listing arrived after the fixture was
-released. The upcoming lifecycle work adds bounded concurrent reads,
-whole-request limits, and progress and cancellation for an active call.
+HTTP accepts up to four concurrent connections. An additional connection
+receives HTTP `503`. Each admitted connection has a 5-second idle read
+limit, 30 seconds to send a request and 5 seconds to receive a reply once
+transmission starts. A single application workload can run at a time.
+While it runs, other clients can list tools and prompts, read cached
+artifacts and call `dump_config`. Reading `anvil://catalog/adapters`
+uses the workload slot because it runs live version probes.
+
+A competing tool call returns HTTP `200` with `isError: true` and the
+text `server busy; retry after the active workload completes`. A busy
+adapter-catalog read returns JSON-RPC `-32000` with HTTP `503` on the
+current protocol and HTTP `200` on the legacy route. Whole-call execution
+deadlines and cancellation are covered by the subsequent lifecycle slices.
 
 ## The JSON-RPC envelope
 
@@ -197,6 +205,7 @@ The request itself was malformed or unroutable. These appear in the response's
 | `-32700` | parse error | the request body was not valid JSON |
 | `-32601` | method not found | an unknown `method` |
 | `-32602` | invalid params | a missing or ill-typed argument, an unknown tool on `2026-07-28`, an unknown resource URI or prompt, or an unknown `analyze` query or target |
+| `-32000` | server busy | a live adapter catalog read while a workload occupies the slot |
 
 ```json
 { "jsonrpc": "2.0", "id": 7, "error": { "code": -32602,

@@ -28,6 +28,12 @@ is a protocol error (`-32602`).
 `resources/templates/list` returns an empty `resourceTemplates` array.
 Read resources using the concrete URIs listed below.
 
+HTTP connections share the artifact cache and completed audit records. A
+client can read those resources while another client runs a tool. A live
+`anvil://catalog/adapters` read shares the workload slot with tools and can
+return `-32000` while the slot is occupied. Retry that read after the active
+workload completes. [MCP transport limits](api-reference.md#transports)
+
 ### Static resources (always present)
 
 | URI | mimeType | Content |

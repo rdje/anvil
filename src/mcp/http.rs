@@ -12,10 +12,9 @@
 //!   before calling the same tool, resource, and prompt methods as stdio.
 //! - **One request per connection, `Connection: close`.** No keep-alive, no
 //!   pipelining — the simplest robust framing for an RPC workload.
-//! - **Single-threaded, one shared server.** [`serve_http`] reuses one
-//!   [`McpServer`] across sequentially-served connections, so the cache and
-//!   audit log persist across calls (as over stdio) with no locking. Short read
-//!   and whole-request deadlines bound how long one client can hold the loop.
+//! - **Bounded concurrency.** [`serve_http`] admits four connections. They share
+//!   the artifact cache, audit log and a single workload slot. Read and write
+//!   deadlines bound the time a client can spend transferring a request or reply.
 //! - **Versioned status codes.** Legacy calls return `200` and notifications
 //!   return `204`. Modern calls map routing errors to `400`, unknown methods
 //!   to `404`, and accepted notifications to `202`.
@@ -34,11 +33,13 @@
 //! A client that is not a browser sends no `Origin` and is
 //! unaffected. Any local process can still connect, so set a token if that matters.
 
-use super::{err, protocol, McpServer, METHOD_NOT_FOUND};
+use super::{err, protocol, McpServer, METHOD_NOT_FOUND, SERVER_BUSY};
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use serde_json::Value;
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
+use std::sync::Arc;
+use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 /// Maximum request body we will read — defense-in-depth against a giant
@@ -49,13 +50,16 @@ const MAX_BODY_BYTES: usize = 16 * 1024 * 1024;
 /// sends a newline grows one header line without limit.
 const MAX_HEADER_BYTES: u64 = 64 * 1024;
 
-/// Longest wait for any single read. The loop is single-threaded, so this is how
-/// long one silent client can make every other client wait.
+/// A silent client releases its connection slot after this long.
 const READ_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Longest one whole request may take to arrive. A per-read timeout alone lets a
 /// client send one byte just inside it, forever.
 const REQUEST_DEADLINE: Duration = Duration::from_secs(30);
+const RESPONSE_DEADLINE: Duration = Duration::from_secs(5);
+const MAX_CONNECTIONS: usize = 4;
+// Match the usual main-thread stack budget for recursive hierarchy generation.
+const WORKER_STACK_BYTES: usize = 8 * 1024 * 1024;
 
 /// The environment variable the bin reads the bearer token from. A variable rather
 /// than a flag, because a process's arguments are visible to every local user.
@@ -187,6 +191,34 @@ impl Read for DeadlineStream {
         }
         self.stream.set_read_timeout(Some(left.min(READ_TIMEOUT)))?;
         self.stream.read(buf)
+    }
+}
+
+/// Bound the time to send a reply starting at the first response byte. Tool
+/// execution time is separate from the time a client takes to accept its reply.
+struct DeadlineWriter {
+    stream: TcpStream,
+    deadline: Option<Instant>,
+}
+
+impl Write for DeadlineWriter {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        let deadline = self
+            .deadline
+            .get_or_insert_with(|| Instant::now() + RESPONSE_DEADLINE);
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(io::Error::new(
+                io::ErrorKind::TimedOut,
+                "response deadline passed",
+            ));
+        }
+        self.stream.set_write_timeout(Some(left))?;
+        self.stream.write(buf)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.stream.flush()
     }
 }
 
@@ -327,6 +359,7 @@ fn reason_phrase(status: u16) -> &'static str {
         413 => "Payload Too Large",
         415 => "Unsupported Media Type",
         431 => "Request Header Fields Too Large",
+        503 => "Service Unavailable",
         _ => "Error",
     }
 }
@@ -532,6 +565,7 @@ fn handle_post<W: Write>(
         .expect("request has an id");
     let status = match response["error"]["code"].as_i64() {
         Some(METHOD_NOT_FOUND) => 404,
+        Some(SERVER_BUSY) => 503,
         Some(_) => 400,
         None => 200,
     };
@@ -546,7 +580,10 @@ fn handle_http_connection(
     policy: &HttpPolicy,
     deadline: Duration,
 ) -> io::Result<()> {
-    let mut writer = stream.try_clone()?;
+    let mut writer = DeadlineWriter {
+        stream: stream.try_clone()?,
+        deadline: None,
+    };
     let mut reader = BufReader::new(DeadlineStream {
         stream,
         deadline: Instant::now() + deadline,
@@ -571,11 +608,9 @@ fn http_server() -> McpServer {
 }
 
 /// Bind `addr` and serve the MCP protocol over the hand-rolled HTTP/1.1 POST
-/// transport, driving the same dispatcher as the stdio loop. Single-threaded:
-/// one shared [`McpServer`] serves connections sequentially, so the
-/// content-addressed cache and audit log persist across calls (exactly as over
-/// stdio) with no locking. Per-connection errors are logged and swallowed; the
-/// loop runs until the process is terminated.
+/// transport, driving the same dispatcher as the stdio loop. The accept loop
+/// starts at most four workers and rejects excess connections with HTTP 503.
+/// Per-connection errors are logged and the loop keeps serving.
 ///
 /// `policy` comes from [`HttpPolicy::for_bind`], which refuses a non-loopback bind
 /// without a token. The server is [`McpServer::for_network`], so a client here
@@ -584,14 +619,48 @@ pub fn serve_http(addr: SocketAddr, policy: HttpPolicy) -> io::Result<()> {
     let listener = TcpListener::bind(addr)?;
     let bound = listener.local_addr().unwrap_or(addr);
     eprintln!("anvil-mcp: HTTP transport listening on http://{bound} (POST JSON-RPC)");
-    let mut server = http_server();
+    let server = http_server();
+    let policy = Arc::new(policy);
+    let mut workers: Vec<JoinHandle<()>> = Vec::with_capacity(MAX_CONNECTIONS);
     for incoming in listener.incoming() {
         match incoming {
             Ok(stream) => {
-                if let Err(e) =
-                    handle_http_connection(stream, &mut server, &policy, REQUEST_DEADLINE)
-                {
-                    eprintln!("anvil-mcp: connection error: {e}");
+                let mut index = 0;
+                while index < workers.len() {
+                    if workers[index].is_finished() {
+                        if workers.swap_remove(index).join().is_err() {
+                            eprintln!("anvil-mcp: connection worker panicked");
+                        }
+                    } else {
+                        index += 1;
+                    }
+                }
+                if workers.len() == MAX_CONNECTIONS {
+                    // This admission response has no request-specific content.
+                    let mut writer = DeadlineWriter {
+                        stream,
+                        deadline: None,
+                    };
+                    let _ = write_http_response(&mut writer, 503, None);
+                    continue;
+                }
+                let mut connection = server.for_connection();
+                let policy = Arc::clone(&policy);
+                match thread::Builder::new()
+                    .name("mcp-http".into())
+                    .stack_size(WORKER_STACK_BYTES)
+                    .spawn(move || {
+                        if let Err(e) = handle_http_connection(
+                            stream,
+                            &mut connection,
+                            &policy,
+                            REQUEST_DEADLINE,
+                        ) {
+                            eprintln!("anvil-mcp: connection error: {e}");
+                        }
+                    }) {
+                    Ok(worker) => workers.push(worker),
+                    Err(e) => eprintln!("anvil-mcp: cannot start connection worker: {e}"),
                 }
             }
             Err(e) => eprintln!("anvil-mcp: accept error: {e}"),
@@ -728,6 +797,70 @@ mod tests {
     }
 
     #[test]
+    fn busy_workload_leaves_catalog_and_shared_state_available() {
+        use serde_json::json;
+
+        let server = http_server();
+        let mut connection = server.for_connection();
+        let generate = modern_body(
+            "tools/call",
+            json!({"name": "generate", "arguments": {"seed": 42}}),
+        );
+        let generate_headers =
+            format!("{MODERN_HEADERS}mcp-method: tools/call\r\nmcp-name: generate\r\n");
+        let (status, reply) = modern_response(&mut connection, &generate, &generate_headers);
+        assert_eq!(status, 200);
+        assert_eq!(reply["result"]["isError"], false);
+
+        let sv_uri = reply["result"]["structuredContent"]["resources"]["sv"]
+            .as_str()
+            .expect("generated SV resource URI");
+        let active = server.shared.try_workload().unwrap();
+        let mut reader = server.for_connection();
+        let listing = modern_body("tools/list", json!({}));
+        let (status, reply) = modern_response(
+            &mut reader,
+            &listing,
+            &format!("{MODERN_HEADERS}mcp-method: tools/list\r\n"),
+        );
+        assert_eq!(status, 200);
+        assert_eq!(reply["result"]["tools"].as_array().unwrap().len(), 10);
+
+        let read = modern_body("resources/read", json!({"uri": sv_uri}));
+        let (status, reply) = modern_response(
+            &mut reader,
+            &read,
+            &format!("{MODERN_HEADERS}mcp-method: resources/read\r\nmcp-name: {sv_uri}\r\n"),
+        );
+        assert_eq!(status, 200);
+        assert_eq!(reply["result"]["contents"][0]["uri"], sv_uri);
+
+        let (status, reply) = modern_response(&mut reader, &generate, &generate_headers);
+        assert_eq!(status, 200);
+        assert_eq!(reply["result"]["isError"], true);
+        assert_eq!(
+            reply["result"]["content"][0]["text"],
+            super::super::BUSY_MESSAGE
+        );
+
+        let adapters = modern_body("resources/read", json!({"uri": "anvil://catalog/adapters"}));
+        let (status, reply) = modern_response(
+            &mut reader, &adapters, &format!("{MODERN_HEADERS}mcp-method: resources/read\r\nmcp-name: anvil://catalog/adapters\r\n"),
+        );
+        assert_eq!(status, 503);
+        assert_eq!(reply["error"]["code"], SERVER_BUSY);
+
+        drop(active);
+        let (status, reply) = modern_response(&mut reader, &generate, &generate_headers);
+        assert_eq!(status, 200);
+        assert_eq!(reply["result"]["isError"], false);
+        assert_eq!(
+            reply["result"]["structuredContent"]["resources"]["sv"],
+            sv_uri
+        );
+    }
+
+    #[test]
     fn stateless_http_rejects_bad_routing_before_dispatch() {
         let mut server = http_server();
         let request = modern_body("tools/call", serde_json::json!({ "name": "generate" }));
@@ -743,7 +876,7 @@ mod tests {
             assert_eq!(status, 400, "{headers}");
             assert_eq!(reply["error"]["code"], -32020, "{headers}");
         }
-        assert!(server.cache.is_empty());
+        assert!(server.shared.cache.lock().unwrap().is_empty());
     }
 
     #[test]
@@ -1146,7 +1279,7 @@ mod tests {
     }
 
     /// A client that sends a byte just inside each read timeout is cut off at the
-    /// whole-request deadline, rather than holding the single-threaded loop forever.
+    /// whole-request deadline, releasing the connection slot.
     #[test]
     fn a_slow_client_is_cut_off_at_the_request_deadline() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();

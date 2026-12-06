@@ -25,7 +25,7 @@ observation window. Releasing the validator let the first call report
 one clean artifact and let the second client read ten tools. The
 fixture controlled the ordering independently of host throughput.
 
-The current transport bounds an inbound request to 30 seconds. The
+At the baseline, the transport bounded an inbound request to 30 seconds. The
 individual downstream program limit defaults to 600 seconds and is
 configurable through `ANVIL_TOOL_DEADLINE_SECS`. A combined MCP tool call
 has no overall time limit. `hunt.seeds` accepts any positive `u32`.
@@ -39,6 +39,11 @@ A competing workload receives a busy response, so a client can retry
 after the active workload completes. This keeps generator and downstream
 work within one admitted workload per server.
 
+The HTTP implementation admits four connection workers and gives each reply
+five seconds to transmit. The adapter catalog includes live tool-version
+probes, so that one resource read also uses the workload slot. The 30-second
+resource-read budget applies to its probes in `.7.2.2`.
+
 | Tool class | Whole-request budget |
 | --- | ---: |
 | Tool, resource and prompt listing and reads, plus `dump_config` | 30 seconds |
@@ -49,7 +54,7 @@ Apply the budget from admission, independent of progress messages.
 Limit each child to the smaller of its existing deadline and the
 request's remaining time. Limit MCP `hunt` to 256 seeds. The normal
 default stays 16. Expiry returns a request deadline error. Stop active
-owned subprocesses through the existing process-group handling and
+owned subprocesses through the existing process-tree cleanup and
 check cancellation at safe boundaries in in-process work. Keep the
 workload slot until the active operation has released its resources.
 

@@ -173,14 +173,14 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `pending`
 
 - ID: `MCP-COMPLETENESS.7.2.1`
-  Status: `active`
+  Status: `done`
   Goal: `Keep catalog reads responsive during one admitted workload.`
   Acceptance: `Bound concurrent HTTP connections and workload admission. Keep shared cache and audit access short. Repeat the held-validation baseline and prove the second client can read the complete catalog before the first workload is released. Preserve HTTP and stdio compatibility and access policy.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. The release probe held one ordinary validation step on generated RTL. Before release, a second client listed all ten tools, read identical cached RTL and an empty audit log, and called dump_config. A second generation returned the busy tool error, a live adapter read returned 503/-32000, and a fifth connection received 503. Releasing the fixture returned one clean artifact, exposed the completed audit entry and let the second generation succeed on retry. The legacy and current tool listings matched. A depth-two artifact returned the same summary and 330,030 RTL bytes over HTTP and stdio. All 127 focused MCP tests and the pinned mdBook build/test passed.`
+  Commit: `MCP-COMPLETENESS.7.2.1 — keep MCP reads responsive`
 
 - ID: `MCP-COMPLETENESS.7.2.2`
-  Status: `pending`
+  Status: `active`
   Goal: `Enforce whole-request deadlines and a sweep limit.`
   Acceptance: `Apply the budgets in decision 0143 and cap MCP sweep seeds. Bound downstream child time by the remaining request time and return an explicit deadline response. Verify cleanup and that a later ordinary request still succeeds.`
   Verification: `pending`
@@ -215,8 +215,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 5.3.1 | `MCP-COMPLETENESS.6.3.1` | `done` | The release wire checks verify empty listings and current-version errors. |
 | 5.3.2 | `MCP-COMPLETENESS.6.3.2` | `done` | The official checks, Inspector session and pinned gate are recorded. |
 | 6.1 | `MCP-COMPLETENESS.7.1` | `done` | The held-validation baseline and limits are recorded in decision `0143`. |
-| 6.2.1 | `MCP-COMPLETENESS.7.2.1` | `active` | Keep catalog reads responsive during a held validation step. |
-| 6.2.2 | `MCP-COMPLETENESS.7.2.2` | `pending` | Apply whole-request deadlines and a sweep limit. |
+| 6.2.1 | `MCP-COMPLETENESS.7.2.1` | `done` | The release catalog and cached RTL arrived before validation was released. |
+| 6.2.2 | `MCP-COMPLETENESS.7.2.2` | `active` | Apply whole-request deadlines and a sweep limit. |
 | 6.3 | `MCP-COMPLETENESS.7.3` | `pending` | Verify cancellation, progress and the supported client contract. |
 | 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
 | — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
@@ -239,6 +239,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.7.2.1` | Held-validation release probe, four-connection cap, focused MCP tests and pinned mdBook. | Catalog, cached read and config finish during a held workload. Busy responses and retry pass, and the 127 MCP tests pass. |
 | `2026-12-06` | `MCP-COMPLETENESS.7.1` | Held-validation release probe, current child-timeout source and published progress, cancellation and Tasks contracts. | The second client's listing waited for the held validation to finish. Decision `0143` defines bounds for the implementation slices. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.3.2` | Six official scenarios, Inspector HTTP generation and resource reads, CLI byte comparison, pinned Rust and mdBook gates. | 51 conformance checks pass, five skip, four require diagnostic fixtures. Both HTTP revisions read the same 80,383 bytes. Rust passes 1,418 tests and mdBook builds and tests. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.3.1` | Three focused stateless tests, the release loopback checks, Inspector, stdio schema and byte comparison, and pinned mdBook. | Template listing returns the empty array and cache hints. Unknown tools return the appropriate error shape on either revision. |
@@ -256,6 +257,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.7.2.1` | `MCP-COMPLETENESS.7.2.1 — keep MCP reads responsive` | Bounds connections and admits one workload while keeping ordinary reads available. |
 | `MCP-COMPLETENESS.7.1` | `MCP-COMPLETENESS.7.1 — define MCP request limits` | Records the release baseline and selects bounded request lifecycle handling. |
 | `MCP-COMPLETENESS.6.3.2` | `MCP-COMPLETENESS.6.3.2 — verify both MCP protocol revisions` | Records the release results and opens request lifecycle work. |
 | `MCP-COMPLETENESS.6.3.1` | `MCP-COMPLETENESS.6.3.1 — correct MCP discovery responses` | Fixes two wire discrepancies found by conformance. |

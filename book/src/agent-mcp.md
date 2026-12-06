@@ -205,11 +205,12 @@ of it on any network you do not fully trust.
 
 - Any process on this machine can reach a loopback port. Set a token if you share
   the machine.
-- The transport serves one client at a time. A silent client holds the others for up
-  to 5 seconds, and a request must finish arriving within 30.
-- **A call has no overall time limit.** Each downstream program stops at its deadline,
-  but a long `hunt` holds every other client until it ends, and `seeds` has no upper
-  bound.
+- HTTP serves up to four connections. During an active workload, use another
+  connection to list tools or read a cached artifact. Retry a competing workload
+  after the first completes. [Connection limits and busy responses](api-reference.md#transports)
+- Each downstream program has a deadline. An application call can run several
+  steps, and the total execution time and number of sweep seeds still have no
+  request-wide limit.
 
 The per-call guardrails (fixed allow-list, sandboxed temp dir, RAM guard, audit log)
 apply on both transports.

@@ -28773,3 +28773,15 @@ remain discoverable through their existing catalog and artifact URIs.
 Current-version tool lookup failures use JSON-RPC `-32602`. The legacy
 path retains its text tool error. This gives a current client a distinct
 signal before it interprets a tool result.
+
+## 2026-12-06 — MCP-COMPLETENESS.7.2.1 HTTP workload admission
+
+Four HTTP connection workers share the content-addressed cache and audit
+log. They hold short locks to snapshot references to immutable payloads,
+then format the reply outside the lock. A single workload slot covers
+artifact-producing tools, report projection and the adapter catalog's
+live version probes. Cached artifact reads and metadata can finish
+while a validation step is still running. Ingress and reply transfers
+have their own deadlines. Workers reserve the usual main-thread stack
+allowance for recursive hierarchy generation. Decision 0143 records the
+lifecycle contract.

@@ -2203,16 +2203,16 @@ src/
 │                     helpers (`read_http_request` over `BufRead`,
 │                     `write_http_response` over `Write`), the `Request` enum,
 │                     `handle_http_connection` (one request per connection,
-│                     read-timeout, dispatch through the SAME
-│                     `McpServer::handle_line`, `Some`→`200`/`None`→`204`,
-│                     framing errors → `400`/`405`/`411`/`413`), and `serve_http`
-│                     (a single-threaded sequential accept loop over ONE shared
-│                     `McpServer`, so cache+audit persist across calls with no
-│                     lock). `resolve_http_addr` applies the loopback default
+│                     ingress and reply deadlines, dispatch through the shared
+│                     modern or legacy request handler). `serve_http` admits up
+│                     to four connection workers. `McpServer` shares the cache,
+│                     audit log and a workload slot across those workers. It
+│                     serializes cached payloads after releasing the state lock.
+│                     `resolve_http_addr` applies the loopback default
 │                     (bare port ⇒ `127.0.0.1:port`; `IP:port` honored +
 │                     non-loopback flag). NO new Cargo dependency (`std::net` /
-│                     `std::io` / `std::time`); 15 in-process tests incl. 2
-│                     real-socket round-trips. Default stdio path byte-identical.
+│                     `std::io` / `std::time` / `std::thread`); focused HTTP tests
+│                     include real-socket round-trips and shared admission checks.
 ├── bin/
 │   ├── anvil_mcp.rs Thin transport shell over `mcp::McpServer` (the `anvil-mcp`
 │   │                target, `AGENT-INTROSPECTION-MCP.4`). Default: the stdio

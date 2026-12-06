@@ -2880,8 +2880,12 @@ The HTTP transport **binds loopback by default** because the controlled
 is not private, since a browser can reach it, so a request also needs
 `Content-Type: application/json` and is refused when its `Origin` or loopback `Host`
 is not this machine. Over HTTP, `coverage_gaps` takes `report` and refuses
-`report_path`. The per-call guardrails are identical on both transports. A call has no
-overall time limit, so one long `hunt` holds every other client.
+`report_path`. HTTP accepts up to four concurrent connections and admits one
+workload at a time. Tool and prompt listings, cached resource reads and
+`dump_config` can finish while that workload runs. An additional workload,
+including a live adapter catalog read, returns a busy response. Requests have
+a transport deadline, and downstream programs have individual execution limits.
+[Connection limits and busy responses](book/src/api-reference.md#transports)
 
 The agent is an experiment driver and explainer, never a signoff oracle: a
 downstream tool rejecting valid-by-construction RTL is the bug signal; ANVIL's

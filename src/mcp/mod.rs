@@ -42,6 +42,7 @@ use crate::{emit, Generator};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 
 /// Optional hand-rolled HTTP/1.1 transport beside the default stdio loop
 /// (`AGENT-MCP-EXPANSION.4b`). It drives the same [`McpServer::handle_line`]
@@ -65,40 +66,57 @@ pub const PROTOCOL_VERSION: &str = "2024-11-05";
 const METHOD_NOT_FOUND: i64 = -32601;
 /// JSON-RPC: invalid params.
 const INVALID_PARAMS: i64 = -32602;
+const SERVER_BUSY: i64 = -32000;
+const BUSY_MESSAGE: &str = "server busy; retry after the active workload completes";
 
 /// One cached artifact, keyed by its content-addressed `run_id`.
 #[derive(Debug, Clone)]
 struct CachedArtifact {
     kind: String,
     top: String,
-    sv: String,
+    sv: Arc<String>,
     /// The full introspection document (schema-conformant), as a JSON value.
-    document: Value,
+    document: Arc<Value>,
     /// The lane's expected-facts manifest JSON, for the non-DUT lanes
     /// (`AGENT-MCP-EXPANSION.3b`). `None` for the DUT lane (it has no
     /// semantic manifest — its check plan is synth-acceptance, not parity).
     /// Served read-only as the `anvil://artifact/<run_id>/manifest` resource.
-    manifest: Option<String>,
+    manifest: Option<Arc<String>>,
     /// Whether this DUT publishes the static output assignment header.
     has_output_assignment_header: bool,
     /// Derived-relation analysis documents for this artifact, keyed by query
     /// kind (`SEMANTIC-INTROSPECTION-EXPANSION.2b.2`). Populated lazily by the
     /// pure `analyze` tool; each is served read-only as
     /// `anvil://artifact/<run_id>/analysis/<query>`.
-    analyses: BTreeMap<String, Value>,
+    analyses: BTreeMap<String, Arc<Value>>,
 }
 
-/// The read-only MCP server: a JSON-RPC dispatcher plus a content-addressed
-/// artifact cache. Hold one per connection (the `anvil-mcp` bin owns one).
+#[derive(Debug, Default)]
+struct SharedState {
+    cache: Mutex<BTreeMap<String, CachedArtifact>>,
+    /// Append-only audit records for controlled tool calls, exposed through
+    /// the `anvil://audit/log` resource.
+    audit: Mutex<Vec<Arc<Value>>>,
+    workload: Mutex<()>,
+}
+
+impl SharedState {
+    fn try_workload(&self) -> Option<MutexGuard<'_, ()>> {
+        match self.workload.try_lock() {
+            Ok(slot) => Some(slot),
+            // This mutex only admits work. It protects no data to recover.
+            Err(TryLockError::Poisoned(slot)) => Some(slot.into_inner()),
+            Err(TryLockError::WouldBlock) => None,
+        }
+    }
+}
+
+/// JSON-RPC dispatcher. HTTP connections share the cache, audit log and workload
+/// slot while each connection keeps its own protocol handling state.
 #[derive(Debug, Default)]
 pub struct McpServer {
-    cache: BTreeMap<String, CachedArtifact>,
+    shared: Arc<SharedState>,
     initialized: bool,
-    /// Append-only audit trail of controlled `validate` calls
-    /// (`AGENT-INTROSPECTION-MCP.5.2`): one record per call with the
-    /// reproducible `(run_id, seed)` and the exact command line of every tool
-    /// spawned. Exposed read-only as the `anvil://audit/log` resource.
-    audit: Vec<Value>,
     /// The client came over a network transport, so it does not get to name files
     /// on this machine (decision `0133`).
     network_client: bool,
@@ -116,6 +134,28 @@ impl McpServer {
             network_client: true,
             ..Self::default()
         }
+    }
+
+    fn for_connection(&self) -> Self {
+        Self {
+            shared: Arc::clone(&self.shared),
+            initialized: false,
+            network_client: self.network_client,
+        }
+    }
+
+    fn record_audit(&self, record: Value) {
+        let record = Arc::new(record);
+        self.shared.audit.lock().expect("audit lock").push(record);
+    }
+
+    fn cached_artifact(&self, run_id: &str) -> Option<CachedArtifact> {
+        self.shared
+            .cache
+            .lock()
+            .expect("cache lock")
+            .get(run_id)
+            .cloned()
     }
 
     /// Drive one line of the stdio transport: parse a JSON-RPC message,
@@ -763,8 +803,16 @@ impl McpServer {
         })
     }
 
-    fn tools_call(&mut self, id: Value, params: &Value, stateless: bool) -> Value {
+    fn tools_call(&self, id: Value, params: &Value, stateless: bool) -> Value {
         let name = params.get("name").and_then(Value::as_str).unwrap_or("");
+        let _slot = match name {
+            "generate" | "introspect" | "analyze" | "coverage" | "coverage_gaps" | "validate"
+            | "minimize" | "hunt" | "divergence" => match self.shared.try_workload() {
+                Some(slot) => Some(slot),
+                None => return ok(id, tool_error(BUSY_MESSAGE)),
+            },
+            _ => None,
+        };
         let args = params.get("arguments").cloned().unwrap_or(json!({}));
 
         // `coverage_gaps` (`AGENT-MCP-EXPANSION.2`) is a pure projection of a
@@ -869,7 +917,7 @@ impl McpServer {
         }
     }
 
-    fn run_generate(&mut self, lane: &str, args: &Value) -> Result<String, String> {
+    fn run_generate(&self, lane: &str, args: &Value) -> Result<String, String> {
         let level = match args.get("trace") {
             Some(trace) => {
                 TraceLevel::deserialize(trace).map_err(|e| format!("invalid trace level: {e}"))?
@@ -885,7 +933,7 @@ impl McpServer {
         serde_json::to_string_pretty(&summary).map_err(|e| format!("serialize summary: {e}"))
     }
 
-    fn generation_summary(&mut self, lane: &str, args: &Value) -> Result<Value, String> {
+    fn generation_summary(&self, lane: &str, args: &Value) -> Result<Value, String> {
         if lane != introspect::LANE_DUT {
             let seed = args.get("seed").and_then(Value::as_u64).unwrap_or(0);
             tracing::info!(seed, lane, "building artifact lane");
@@ -931,7 +979,7 @@ impl McpServer {
     /// dir / the standard names) — the agent controls only *which* vetted tools
     /// run and the Yosys mode; there is no arbitrary-path or arbitrary-command
     /// surface.
-    fn run_validate(&mut self, seed: u64, cfg: &Config, args: &Value) -> Result<String, String> {
+    fn run_validate(&self, seed: u64, cfg: &Config, args: &Value) -> Result<String, String> {
         let opts = ValidateOptions {
             tools: parse_validate_tools(args)?,
             yosys_mode: parse_yosys_mode_arg(args)?,
@@ -941,7 +989,7 @@ impl McpServer {
 
         // Audit-log the reproducible call: the run_id, the seed, and the exact
         // command line of every tool spawned (the verdict too, for triage).
-        self.audit.push(json!({
+        self.record_audit(json!({
             "tool": "validate",
             "run_id": report.run_id,
             "seed": seed,
@@ -968,7 +1016,7 @@ impl McpServer {
     /// is bounded. The reproducible call — the minimized config's content
     /// address, the knob reductions, the spent budget, and the surviving tool
     /// command lines — is audit-logged.
-    fn run_minimize(&mut self, seed: u64, cfg: &Config, args: &Value) -> Result<String, String> {
+    fn run_minimize(&self, seed: u64, cfg: &Config, args: &Value) -> Result<String, String> {
         let max_oracle_calls = parse_max_oracle_calls(args)?;
         let opts = MinimizeOptions {
             validate: ValidateOptions {
@@ -990,7 +1038,7 @@ impl McpServer {
             .as_ref()
             .map(|r| r.tools.iter().map(|t| t.argv.join(" ")).collect())
             .unwrap_or_default();
-        self.audit.push(json!({
+        self.record_audit(json!({
             "tool": "minimize",
             "seed": seed,
             "lane": "dut",
@@ -1026,7 +1074,7 @@ impl McpServer {
     /// MCP-native artifact mechanism, exactly like `generate`/`introspect` — the
     /// agent never supplies a filesystem path). The on-disk bundle directory is
     /// the `anvil hunt --out` CLI convenience (`.2d`).
-    fn run_hunt(&mut self, seed: u64, cfg: &Config, args: &Value) -> Result<String, String> {
+    fn run_hunt(&self, seed: u64, cfg: &Config, args: &Value) -> Result<String, String> {
         let req = HuntRequest {
             base_seed: seed,
             seeds: parse_hunt_seeds(args)?,
@@ -1056,7 +1104,7 @@ impl McpServer {
 
         // Audit-log the sweep: the parameters + summary + each finding's seed /
         // run_id / failing tool / detection kind.
-        self.audit.push(json!({
+        self.record_audit(json!({
             "tool": "hunt",
             "base_seed": report.base_seed,
             "seeds": report.seeds,
@@ -1089,7 +1137,7 @@ impl McpServer {
     /// one). Each insertion regenerates deterministically from `(seed, knobs)`
     /// through the shared `downstream::introspect_dut_artifact`, so the cached
     /// `run_id` is exactly the finding's content address. Runs no external tool.
-    fn cache_hunt_failures(&mut self, base_cfg: &Config, report: &HuntReport) {
+    fn cache_hunt_failures(&self, base_cfg: &Config, report: &HuntReport) {
         for f in &report.failures {
             // The originally-detected artifact: the base knob profile stamped
             // with this finding's seed (the sweep's per-iteration config).
@@ -1122,7 +1170,7 @@ impl McpServer {
     /// `anvil://artifact/<run_id>/{sv,introspection}` resolve for the reproducer
     /// (the MCP-native artifact mechanism — the agent supplies no filesystem path).
     /// The reproducible call is audit-logged.
-    fn run_divergence(&mut self, seed: u64, cfg: &Config, args: &Value) -> Result<String, String> {
+    fn run_divergence(&self, seed: u64, cfg: &Config, args: &Value) -> Result<String, String> {
         let opts = DivergenceOptions {
             validate: ValidateOptions {
                 tools: parse_validate_tools(args)?,
@@ -1146,7 +1194,7 @@ impl McpServer {
 
         // Audit-log the reproducible call: the run_id, the seed, the per-tool
         // verdicts, and the classified divergences (for triage).
-        self.audit.push(json!({
+        self.record_audit(json!({
             "tool": "divergence",
             "run_id": report.run_id,
             "seed": seed,
@@ -1171,7 +1219,7 @@ impl McpServer {
     /// `-32602` protocol error for an unknown query kind or target (the
     /// `prompts/get` validation precedent). The analysis is cached under
     /// `anvil://artifact/<run_id>/analysis/<query>`.
-    fn run_analyze(&mut self, id: Value, seed: u64, cfg: &Config, args: &Value) -> Value {
+    fn run_analyze(&self, id: Value, seed: u64, cfg: &Config, args: &Value) -> Value {
         let query = args
             .get("query")
             .and_then(Value::as_str)
@@ -1337,9 +1385,16 @@ impl McpServer {
         // stash the analysis under anvil://artifact/<run_id>/analysis/<query>.
         let run_id = self.cache_artifact(&doc);
         let analysis_value = serde_json::to_value(&analysis_doc).unwrap_or(Value::Null);
-        if let Some(art) = self.cache.get_mut(&run_id) {
-            art.analyses.insert(query.to_string(), analysis_value);
-        }
+        let previous = self
+            .shared
+            .cache
+            .lock()
+            .expect("cache lock")
+            .get_mut(&run_id)
+            .expect("base artifact just cached")
+            .analyses
+            .insert(query.to_string(), Arc::new(analysis_value));
+        drop(previous);
         match analysis_doc.to_json_pretty() {
             Ok(text) => ok(id, tool_json(&text)),
             Err(e) => ok(id, tool_error(&format!("serialize analysis: {e}"))),
@@ -1355,7 +1410,7 @@ impl McpServer {
     /// [`CoverageDocument`](introspect::CoverageDocument). The base artifact is
     /// cached so its `sv` / `introspection` resources resolve. No filesystem, no
     /// spawn (unlike `validate` / `minimize`).
-    fn run_coverage(&mut self, id: Value, seed: u64, cfg: &Config) -> Value {
+    fn run_coverage(&self, id: Value, seed: u64, cfg: &Config) -> Value {
         let (_sv, _kind, _top, doc) = build_artifact(seed, cfg);
         // The readout is computed once, inside `module_document` /
         // `design_document`, and embedded in the document — reuse it rather than
@@ -1376,27 +1431,40 @@ impl McpServer {
 
     /// Build the artifact for `(seed, cfg)`, store it in the content-addressed
     /// cache keyed by the document's `run_id`, and return that `run_id`.
-    fn cache_artifact(&mut self, doc: &introspect::IntrospectionDocument) -> String {
+    fn cache_artifact(&self, doc: &introspect::IntrospectionDocument) -> String {
         self.cache_artifact_with_sv(doc, || rebuild_sv_for(doc))
     }
 
     fn cache_artifact_with_sv(
-        &mut self,
+        &self,
         doc: &introspect::IntrospectionDocument,
         sv: impl FnOnce() -> String,
     ) -> String {
         let run_id = doc.request.run_id.clone();
-        self.cache
-            .entry(run_id.clone())
-            .or_insert_with(|| CachedArtifact {
+        // Only the admitted workload writes. Build and serialize before taking
+        // the lock so content readers can continue during generation.
+        if !self
+            .shared
+            .cache
+            .lock()
+            .expect("cache lock")
+            .contains_key(&run_id)
+        {
+            let artifact = CachedArtifact {
                 kind: doc.artifact.kind.clone(),
                 top: doc.artifact.top.clone().unwrap_or_default(),
-                sv: sv(),
-                document: serde_json::to_value(doc).unwrap_or(Value::Null),
+                sv: Arc::new(sv()),
+                document: Arc::new(serde_json::to_value(doc).unwrap_or(Value::Null)),
                 manifest: None, // DUT lane carries no semantic manifest.
                 has_output_assignment_header: !doc.artifact.include_files.is_empty(),
                 analyses: BTreeMap::new(),
-            });
+            };
+            self.shared
+                .cache
+                .lock()
+                .expect("cache lock")
+                .insert(run_id.clone(), artifact);
+        }
         run_id
     }
 
@@ -1409,7 +1477,7 @@ impl McpServer {
     /// `anvil://artifact/<run_id>/manifest` resource; the introspection
     /// document points at it (schema §6.6) rather than inlining it.
     fn build_and_cache_lane(
-        &mut self,
+        &self,
         lane: &str,
         seed: u64,
         args: &Value,
@@ -1437,15 +1505,21 @@ impl McpServer {
             &manifest_facts,
             manifest.len(),
         );
-        self.cache.entry(run_id.clone()).or_insert(CachedArtifact {
+        let artifact = CachedArtifact {
             kind: kind.to_string(),
             top: top.unwrap_or_default(),
-            sv: artifact.sv,
-            document: doc.clone(),
-            manifest: Some(manifest),
+            sv: Arc::new(artifact.sv),
+            document: Arc::new(doc.clone()),
+            manifest: Some(Arc::new(manifest)),
             has_output_assignment_header: false,
             analyses: BTreeMap::new(),
-        });
+        };
+        {
+            let mut cache = self.shared.cache.lock().expect("cache lock");
+            if let std::collections::btree_map::Entry::Vacant(entry) = cache.entry(run_id.clone()) {
+                entry.insert(artifact);
+            }
+        }
         Ok((run_id, doc))
     }
 
@@ -1482,7 +1556,8 @@ impl McpServer {
                 "mimeType": "application/json",
             }),
         ];
-        for (run_id, art) in &self.cache {
+        let artifacts = self.shared.cache.lock().expect("cache lock").clone();
+        for (run_id, art) in &artifacts {
             resources.push(json!({
                 "uri": introspect::artifact_resource_uri(run_id, introspect::ARTIFACT_PART_SV),
                 "name": format!("{} {} SystemVerilog", art.kind, art.top),
@@ -1560,13 +1635,20 @@ impl McpServer {
             // which downstream tools exist and which are installed over the API
             // alone. A missing tool reports `present: false` (a friendly no-op
             // everywhere it is used), never a hard failure.
-            "anvil://catalog/adapters" => (
-                "application/json",
-                serde_json::to_string_pretty(&json!({
-                    "adapters": downstream::adapter_catalog(),
-                }))
-                .unwrap_or_default(),
-            ),
+            "anvil://catalog/adapters" => {
+                // This particular read probes live binaries. Share the slot
+                // used by tools so probes never overlap another workload.
+                let Some(_slot) = self.shared.try_workload() else {
+                    return err(id, SERVER_BUSY, BUSY_MESSAGE);
+                };
+                (
+                    "application/json",
+                    serde_json::to_string_pretty(&json!({
+                        "adapters": downstream::adapter_catalog(),
+                    }))
+                    .unwrap_or_default(),
+                )
+            }
             // KNOB-ERGONOMICS-AND-PRESETS.2b.2a — the preset registry projected
             // for discovery (decision `0017`): each `--profile` bundle's name,
             // description, and the exact knob overrides it sets.
@@ -1584,14 +1666,15 @@ impl McpServer {
                 serde_json::to_string_pretty(&json!({ "knobs": crate::config::knob_catalog() }))
                     .unwrap_or_default(),
             ),
-            "anvil://audit/log" => (
-                "application/json",
-                serde_json::to_string_pretty(&self.audit).unwrap_or_default(),
-            ),
+            "anvil://audit/log" => {
+                let records = self.shared.audit.lock().expect("audit lock").clone();
+                let records: Vec<_> = records.iter().map(Arc::as_ref).collect();
+                ("application/json", serde_json::to_string_pretty(&records).unwrap_or_default())
+            }
             other => match parse_artifact_uri(other) {
-                Some((run_id, part)) => match self.cache.get(run_id) {
+                Some((run_id, part)) => match self.cached_artifact(run_id) {
                     Some(art) if part == introspect::ARTIFACT_PART_SV => {
-                        ("text/x-systemverilog", art.sv.clone())
+                        ("text/x-systemverilog", art.sv.as_ref().clone())
                     }
                     Some(art)
                         if art.has_output_assignment_header
@@ -1602,10 +1685,10 @@ impl McpServer {
                     }
                     Some(art) if part == introspect::ARTIFACT_PART_INTROSPECTION => (
                         "application/json",
-                        serde_json::to_string_pretty(&art.document).unwrap_or_default(),
+                        serde_json::to_string_pretty(art.document.as_ref()).unwrap_or_default(),
                     ),
                     Some(art) if part == introspect::ARTIFACT_PART_MANIFEST => match &art.manifest {
-                        Some(m) => ("application/json", m.clone()),
+                        Some(m) => ("application/json", m.as_ref().clone()),
                         None => {
                             return err(
                                 id,
@@ -1623,7 +1706,7 @@ impl McpServer {
                         match art.analyses.get(query) {
                             Some(a) => (
                                 "application/json",
-                                serde_json::to_string_pretty(a).unwrap_or_default(),
+                                serde_json::to_string_pretty(a.as_ref()).unwrap_or_default(),
                             ),
                             None => {
                                 return err(
@@ -2585,7 +2668,7 @@ mod tests {
         let legacy = server.handle(&req(2, "tools/call", params)).unwrap();
         assert_eq!(legacy["result"]["isError"], true);
         assert_eq!(tool_text_of(&legacy), "unknown tool: unregistered_tool");
-        assert!(server.audit.is_empty());
+        assert!(server.shared.audit.lock().unwrap().is_empty());
     }
 
     #[test]
@@ -4214,7 +4297,7 @@ mod tests {
         );
         assert_eq!(invalid["result"]["isError"], true);
         assert!(tool_text_of(&invalid).contains("invalid trace level"));
-        assert_eq!(server.cache.len(), 1);
+        assert_eq!(server.shared.cache.lock().unwrap().len(), 1);
     }
 
     #[test]
