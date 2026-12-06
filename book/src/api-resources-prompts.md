@@ -47,8 +47,8 @@ workload completes. [MCP transport limits](api-reference.md#transports)
 | `anvil://catalog/knobs` | `application/json` | the default `Config` — the full knob taxonomy with default values (the starting point you edit and pass back as a `config` argument) |
 | `anvil://catalog/lanes` | `application/json` | the artifact lane catalog: `{ "default": "dut", "lanes": [ {name, description} … ] }` for `dut` / `microdesign` / `frontend` |
 | `anvil://catalog/adapters` | `application/json` | the **downstream adapter catalog**: `{ "adapters": [ { id, binary, present, supports_facts } … ] }`, one entry per registered acceptance tool (today `verilator` / `yosys` / `iverilog` / `sv2v` / `slang`, the last two being the adapters added beyond the three originals — `sv2v`, a SystemVerilog→Verilog-2005 transpile accept/reject column, and `slang`, a strict independent elaborator that is the first **fact-bearing** adapter: `supports_facts = true`, projecting a SCHEMA-DERIVED `--ast-json` view of the top's ports + child instances), so you can discover which tools exist and which are installed (`present` — a live `<binary> --version` probe) over the API alone. The `id` is the token you pass in a `tools` array; `supports_facts` flags an adapter that exposes richer structured facts beyond accept/warn/reject |
-| `anvil://catalog/presets` | `application/json` | the **knob preset registry** (`KNOB-ERGONOMICS-AND-PRESETS.2b.2a`): `{ "presets": [ { name, description, overrides } … ] }`, one entry per `--profile` bundle (`arithmetic-heavy` / `deep-hierarchy` / `structured-emission-max` / `sv2023-upopts`). `overrides` is the SCHEMA-DERIVED projection of the preset's `Config` field overrides with the unset knobs filtered out, so you see exactly what a preset changes. Apply one via the `profile` tool argument (below) |
-| `anvil://catalog/knob-schema` | `application/json` | the **per-knob catalog** (`KNOB-ERGONOMICS-AND-PRESETS.2b.2b`): `{ "knobs": [ { name, group, ty, default, validation, cli_flag, config_only } … ] }`, one entry per `Config` field — a SCHEMA-DERIVED projection (names + defaults from `Config::default()`, `cli_flag` from the `Overrides` serde shape, `group`/`validation` classified). This is the richer companion to `anvil://catalog/knobs` (the bare `Config::default()` dump, kept unchanged): use it to discover every knob's group, default, validation summary, and whether it has a CLI flag |
+| `anvil://catalog/presets` | `application/json` | `{ "presets": [ { name, description, overrides } … ] }`. The `overrides` object lists the configuration fields that preset changes. Pass its `name` as `profile` to apply it. |
+| `anvil://catalog/knob-schema` | `application/json` | `{ "knobs": [ { name, group, ty, default, validation, cli_flag, config_only } … ] }`. Each entry gives the field's JSON type, group, default, validation summary and CLI availability. The `anvil://catalog/knobs` resource gives the default configuration as an object you can pass back to a tool. |
 | `anvil://catalog/matrix-gates` | `application/json` | Registered matrix gates. Each entry in `gates` has the CLI `flag`, the `scenario_set`, and a `unit_floor` carrying `scope` (`total_at_least` or `per_scenario`) and `units`. Pass the flag to [`matrix_plan`](api-tools.md#matrix_plan). |
 | `anvil://audit/log` | `application/json` | Audit trail of completed controlled calls. `validate`, `minimize`, `hunt`, and `divergence` record per-tool details. `matrix_run` records the gate, base seed, effective total units and verdict. |
 
@@ -141,3 +141,9 @@ Run this tool chain in order:
 See also: [Tools](api-tools.md) for the actions the prompts orchestrate, and
 [Introspection & Analysis Schemas](api-introspection.md) for the document shapes
 they read.
+
+## Provenance
+
+<!--provenance-->
+- Preset and per-knob catalogs: `KNOB-ERGONOMICS-AND-PRESETS.2b.2a` and `KNOB-ERGONOMICS-AND-PRESETS.2b.2b`.
+<!--/provenance-->

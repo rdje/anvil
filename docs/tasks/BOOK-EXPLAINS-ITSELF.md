@@ -248,8 +248,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3o — explain protocol discovery`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3p`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain the two cited resource and prompt claims through the public MCP contract.`
+  Acceptance: `Explain how to discover presets and knob metadata. Confirm current defaults, entry sets and prompt and template discovery through local stdio.`
+  Verification: `2026-12-06. Explained the preset override fields and the per-knob metadata alongside the default configuration resource. Read the resources from the live stdio server. All 120 knob defaults matched the 120 configuration fields by name and value. The server listed four presets, five artifact templates and five prompts. Pinned mdBook build and tests passed. Two references moved to provenance, reducing the whole-book count from 4 to 2.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3p — explain preset and knob catalogs`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3q`
   Status: `pending`
@@ -259,8 +262,8 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3p` | `done` | The resource chapter explains how to discover presets and knob metadata. |
 | — | `BOOK-EXPLAINS-ITSELF.3o` | `done` | The protocol overview explains live discovery and the source of its reported facts. |
 | — | `BOOK-EXPLAINS-ITSELF.3n` | `done` | The structural rules chapter explains the picker and bounded output activity check. |
 | — | `BOOK-EXPLAINS-ITSELF.3m` | `done` | The recipe matches current mux output and the repaired output behavior. |
@@ -318,6 +321,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3p` | Live read-only stdio resource and prompt discovery, pinned mdBook and citation scan. | 120 matching defaults, 4 presets, 5 templates and 5 prompts. Whole-book count 2. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3o` | Read-only stdio protocol controls, pinned mdBook and citation scan. | 13 default tools, 3 preview tools, correct method error on both. Whole-book count 4. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3n` | Current repair source, three pool picker tests, pinned mdBook, rendered recipe anchor and citation scan. | 3 focused tests passed. Whole-book count 6. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3m` | Action inputs, four live mux configurations, focused repair regression, pinned mdBook and citation scan. | Forced mux result 0 of 1,165 and repair passed. Whole-book count 9. |
@@ -349,6 +353,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3p` | `BOOK-EXPLAINS-ITSELF.3p — explain preset and knob catalogs` | Uses public resource fields and retains the original decisions in provenance. |
 | `BOOK-EXPLAINS-ITSELF.3o` | `BOOK-EXPLAINS-ITSELF.3o — explain protocol discovery` | Replaces a stale fixed tool count with live discovery. |
 | `BOOK-EXPLAINS-ITSELF.3n` | `BOOK-EXPLAINS-ITSELF.3n — explain output-root repair` | Describes current structural and sampled checks and retains the stale-pool evidence. |
 | `BOOK-EXPLAINS-ITSELF.3m` | `BOOK-EXPLAINS-ITSELF.3m — refresh the mux recipes` | Keeps current measured counts and the behavior of the repaired output visible. |
