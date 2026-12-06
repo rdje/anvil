@@ -212,14 +212,40 @@ Yosys proved that each removed shift produced zero even when flop
 outputs were unconstrained. The six canonical examples and all 200
 default-seed outputs in the comparison kept their exact bytes.
 
-**Two readings of the same `Or`.** Construction reads that `Or` more
-loosely, as anything up to all-ones. Tightening it there changes which
-comparisons get built, and it changed 27 of 200 default modules when
-measured on 2026-11-06. So only the cleanup pass uses the tighter
-reading. That still moves some output: 3 of the same 200 modules gained a
-fold. In each one a SAT check confirmed the replaced shift is zero in
-every state, with flops left free, and simulating the module before and
-after over 4,000 random cycles found no output difference.
+**Two readings of the same `Or`.** Construction and the late comparison
+proof use a conservative upper bound for a multi-term OR. The cleanup
+proof for shifts uses the tighter covering mask. Tightening the shared
+bound changed 27 of 200 default modules on November 6, 2026. A separate
+shift-cleanup change folded shifts on three of those 200 seeds. SAT
+confirmed each replaced shift is zero with flops left free, and the
+paired simulation agreed over 4,000 cycles.
+
+The December 6 comparison at `d41aa307` changed just the shared OR
+bound in an isolated build. It changed 26 of 200 default outputs and
+changed the declared input count on nine. The comparison and repair
+counts gave the same reason to keep the current policies. The shared
+change emitted 62 more comparisons and left the count of output-root
+repairs identical for every seed.
+
+| What the census counted | Current bound | Tighter shared OR bound |
+|---|---:|---:|
+| Comparisons proved constant during building | 29,973 | 30,149 |
+| Comparisons left to interning during building | 29,629 | 29,826 |
+| Comparisons folded during exact cleanup | 2,039 | 2,053 |
+| Emitted comparisons | 20,881 | 20,943 |
+| Emitted gates | 185,562 | 185,869 |
+| Output-root repairs | 51 | 51 |
+
+These are totals across the designs produced by each policy. An early
+decision can change the rest of a seeded design. To rerun the comparison,
+use a release binary from the measured revision or the commit that
+adds the census. The script confirms all 200 reference files byte for
+byte and reports the gate mix and repair counts.
+
+<!-- book-test: skip — requires the measured git revision, a release binary and the pinned Rust toolchain -->
+```bash
+python3 scripts/or_bound_census.py
+```
 
 Run the review on two flat generated artifacts from the same seed and
 configuration. It looks up each shift destination inside its own artifact

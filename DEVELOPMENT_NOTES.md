@@ -29011,3 +29011,14 @@ selector, so the four-module anchor needs another candidate. One extra
 cone level retains a qualified case with a dynamic addition as its
 selector. The ordinary uniqueness check still validates the selector
 and labels.
+
+## 2026-12-06 — SIGNOFF-AUTOMATION-EXPANSION.4h: keep the current OR bound in construction
+
+The tighter shared OR bound in the probe applies to construction
+and to comparisons during cleanup. The shift-only proof already
+uses the covering bound. On the 200 default seeds at d41aa307, the
+shared change moves 26 RTL files and nine declared input counts.
+It increases the number of emitted comparisons by 62 and leaves
+every seed's output-root repair count identical. Keeping the
+split preserves the seeded interfaces and structure used by the
+current book examples.

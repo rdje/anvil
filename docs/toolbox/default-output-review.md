@@ -85,5 +85,16 @@ original RTL bytes, checks that each newly folded literal agrees with
 SAT, and prints each proved constant's result width, support size,
 cone size and whether the pass turned it into a literal.
 
+## Shared OR bound census
+
+Run `python3 scripts/or_bound_census.py` from the repository root with
+Python 3.12 or newer, Rust 1.98.0, and a release reference binary
+from `d41aa307` or the commit that introduces the census. It builds an
+isolated instrumented copy of that revision, measures both policies on
+default seeds 1–200, and checks every baseline RTL file against the
+reference binary. The probe tightens the OR branch while preserving
+the current XOR branch. The JSON report and build log are ignored under
+`.cache/scratch/or-bound-census/`.
+
 [Non-Triviality and Dependency Tracking](../../book/src/non-triviality.md)
 describes the measured corpus.

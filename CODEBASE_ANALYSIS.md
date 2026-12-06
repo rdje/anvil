@@ -236,6 +236,8 @@ into four explicit gaps:
    the remaining candidate constants. The `review_constant_cleanup`
    example reruns the built-in cleanup on the exact measured graphs
    and checks every new literal against its SAT value.
+   The `scripts/or_bound_census.py` probe measures the shared OR-bound
+   policy on the 200 default seeds in a repository-local build.
    The per-version acceptance gate landed the same way as
    `SV-VERSION-TARGETING.2b.2b`: `tool_matrix` gains a new
    `ScenarioSet::SvVersionSweep` + the opt-in `--sv-version-gate` flag +

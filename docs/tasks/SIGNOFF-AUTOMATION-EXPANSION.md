@@ -182,11 +182,11 @@ lanes; it is opened `proposed` and promoted to `active` after
   Commit: `SIGNOFF-AUTOMATION-EXPANSION.4g.4 — prove sliced input support`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4h`
-  Status: `pending`
+  Status: `done`
   Goal: `Measure the wide Or bound again, now that the narrow route moves default output too.`
   Acceptance: `.4d rejected tightening the shared bound because it moved 27 of 200 default modules through build_comparison_gate, keeping construction at AllOnes and the post-construction proof at Covering. That choice was made to keep bytes still, and .4e then moved some anyway, so the reason needs re-weighing. A tighter bound at construction may stop ANVIL building comparisons it later has to fold, which would be a gain. Measure folded gates, skipped repairs and gate mix under the wide variant, then rule: keep two policies with the reason stated, or unify under the snapshot protocol.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Replayed default seeds 1–200 at d41aa307 with python3 scripts/or_bound_census.py. The instrumented baseline matched the release reference byte for byte for all 200 seeds. The alternate branch tightened OR alone, including callers in construction and the late comparison proof, and left the already tighter shift proof and XOR behavior intact. It changed 26 RTL files and the declared input count on nine. A separate count of the emitted SV input declarations agreed. Early proven comparisons were 29,973 versus 30,149, comparisons left to interning were 29,629 versus 29,826, exact cleanup comparisons were 2,039 versus 2,053, and total late literals were 18,549 versus 18,556. Emission kept 20,881 versus 20,943 comparisons, 185,562 versus 185,869 gates, and 5,499 versus 5,457 flops. The largest positive changes in the gate mix were MUL +66 and AND +52. Output-root repairs matched per seed and totaled 51 in each cohort. Both had zero decision repairs or skips. The tracked replay matched every RTL digest and gate-kind inventory from the separate first probe. Deliberately changing the reference bytes fails the check. These are cohort comparisons because the shared policy can change subsequent construction. Keep the existing split because the wider route changes seeded outputs and interfaces without lowering either the emitted comparison count or the repair count. Pinned mdBook build and test passed.`
+  Commit: `SIGNOFF-AUTOMATION-EXPANSION.4h — retain the split OR bound`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4i`
   Status: `pending`
@@ -226,7 +226,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 | 3a | `SIGNOFF-AUTOMATION-EXPANSION.4g.2` | `done` | Replayed 21 additional literals and separated the two late-stage causes from the 529 constants outside the proof budget. |
 | 3b | `SIGNOFF-AUTOMATION-EXPANSION.4g.3` | `done` | Normal finalization folds both seed 95 consumers and the canonical library constant. |
 | 3c | `SIGNOFF-AUTOMATION-EXPANSION.4g.4` | `done` | Count live bit prefixes and retain both hierarchy support and qualifier coverage. |
-| 4 | `SIGNOFF-AUTOMATION-EXPANSION.4h` | `pending` | `.4d`'s reason for two bound policies weakened when `.4e` moved output anyway. |
+| 4 | `SIGNOFF-AUTOMATION-EXPANSION.4h` | `done` | The tighter shared bound moves 26 seeded outputs and increases emitted comparisons without changing root repair counts. |
 | 5 | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `pending` | An exemption resting on a string, never on an observed line. |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4j` | `done` | **The census now runs its whole plan.** 402 of 440 runs finish, 0 warnings, 0 classes; the other 38 are `union soft`, which Yosys cannot parse. |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4e` | `done` | **The fix now reaches its module.** Census read 0 lines, against the 2 at `56a9d035`. 3 of 200 default modules moved, each reviewed by SAT and simulation. **[Corrected `2026-11-06`: that census read `synth -noabc` only; see `.4j`.]** |
@@ -297,6 +297,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4h` | Replayed 200 seed pairs, exact reference byte check, independent input-declaration census, deliberate reference mismatch, pinned mdBook. | 26 changed files, 9 changed input counts, 62 more emitted comparisons, equal repair counts for every seed. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4g.4` | Baseline controls, focused cleanup and planned-interface tests, six snapshot pairs, Yosys synthesis and per-shift SAT, paired Icarus. | Seed 131 loses 26 gate declarations and retains the interface. One on-demand top output gains a verified parent-port term. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4g.3` | Baseline and repaired seed 95 regression, mux policy fixture, six repeatability tests and canonical pairs, Yosys synthesis, paired output review. | Seed 95 has two fewer gates, one canonical module has one fewer NOT, and every changed byte is explained by literal substitution, normalization and renumbering. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4g.2` | Cleanup replay, planted wrong SAT value, and stage-by-stage replay in an isolated build. | 21 literal folds match SAT, 529 exceed a proof budget, and stage probes isolate mux folding and input narrowing. |
@@ -317,6 +318,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `SIGNOFF-AUTOMATION-EXPANSION.4h` | `SIGNOFF-AUTOMATION-EXPANSION.4h — retain the split OR bound` | Reproducible census supports the current construction and cleanup policies. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4g.4` | `SIGNOFF-AUTOMATION-EXPANSION.4g.4 — prove sliced input support` | Uses the required bits of wide primary inputs in a bounded proof before sizing or root repair. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4g.3` | `SIGNOFF-AUTOMATION-EXPANSION.4g.3 — propagate mux literals` | Propagates constants exposed by equal-literal mux folding before output repair and compaction. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4g.2` | `SIGNOFF-AUTOMATION-EXPANSION.4g.2 — explain retained constants` | Adds a reproducible cleanup replay, records two repair causes, and documents the current bounds. |

@@ -1434,7 +1434,9 @@ execution order is `2 → 3 → 1`:
   default seeds in the constant gate census, replay identified two
   cleanup gaps. Literal propagation now follows equal-literal mux
   folding, and bounded cleanup uses the required bits of sliced
-  primary inputs. The construction-side OR bound is next.
+  primary inputs. The shared OR bound stays conservative after the
+  200-seed comparison. The next check verifies the exempt synthesis
+  hint against Yosys.
 - `IDENTITY-DEEPENING` (`active`) — advance steering gap 2
   (NodeId-as-identity): bounded hierarchical/module semantic identity
   beyond canonical structural signatures and broader bounded sequential
