@@ -1,11 +1,8 @@
 # Knobs and Reproducibility
 
-> **Reading an evidence-bank citation.** A bare `anvil-<name>` below names the
-> **run** that produced a result, not a directory you can open. Banks cited
-> before decision `0030` lived under the OS temp dir and are **gone**; they are
-> listed as historical breadcrumbs in `docs/evidence/INVENTORY.md` §1, and the
-> way to re-verify one is to re-run its named gate command. Banks recorded since
-> `0030` carry a committed digest in `docs/evidence/`.
+> A name such as `anvil-<name>` identifies a recorded run. Use the command
+> beside the result to repeat the run. The records under `docs/evidence/`
+> and the evidence inventory describe the available results and older runs.
 
 This chapter is the full catalog. You don't need to read it
 top-to-bottom — it's organised as a reference. **Most users only
@@ -188,9 +185,8 @@ Control the size and topology of generated modules.
 - `hierarchy_module_dedup` — opt-in post-finalisation pass that collapses
   structurally-identical `Module` definitions in a `Design` to one
   survivor and, after a real merge, prunes module definitions no longer
-  reachable from the top (Phase 4, hierarchy-aware identity). On-only
-  `--hierarchy-module-dedup` CLI flag (since
-  `KNOB-ERGONOMICS-AND-PRESETS.2b.1`), `Config`, or config file.
+  reachable from the top. Enable it with `--hierarchy-module-dedup`, or set
+  `hierarchy_module_dedup` to `true` in `Config` or a config file.
 
 ### Process-safety governor (runtime, not generation)
 
@@ -341,14 +337,13 @@ instead of creating fresh logic.
   structured gate's **decision operand** (the `case` / `casez` selector,
   or the for-fold source) is swapped for a dep-bearing terminal when
   construction would otherwise have handed it a constant. Default `0.0`.
-- Why it exists: the emitter resolves a constant-decision-operand block
-  at emit time and prints only the surviving arm, which leaves every
-  other arm declared, driven and read by nobody. That single emitted
-  form accounts for **99.2 %** of the signals Verilator reports as read
-  nowhere (decision `0120`). The knob refuses that operand *at
-  construction*, one statement before the arms are built, so no arm that
-  will be dropped is ever created — see
-  [Generation by Construction](by-construction.md).
+- A selector known during generation lets the emitter print only the
+  selected result. Gates built for the other arms can then have no readers
+  in the emitted RTL. A successful roll replaces the constant selector before
+  ANVIL builds the arms, so the result can still choose an arm at runtime.
+  In a 40-seed default run on August 30, 2026, Verilator reported 591 signals
+  with no readers. Of these, 586 came from gates whose only readers were
+  folded `case` or `casez` muxes. [Dynamic selectors and unread signals](by-construction.md#how-the-gap-can-be-closed)
 - It is rolled **only when the operand really is a constant**, so its
   attempt count in the coverage readout is its opportunity count rather
   than a count of every structured gate.
@@ -360,18 +355,14 @@ instead of creating fresh logic.
   3 motifs x 3 strategies x 8 seeds: **258 -> 5** foldable structured
   gates; and on the population ANVIL actually emits, **80** survivors
   across **28 of 40** default-knob modules.
-- **The flat sample reached zero when the constraint ran twice.**
-  The test runs again after the last pass that can re-create the condition
-  (decision `0124`). The late repair chooses an existing source of the
-  same width. Re-measured over 40
-  modules, one per seed, at default knobs: **34.8 % -> 0.0 %** of the
-  structured gates present, **0** folds in **0 of 40** modules. That is
-  elimination on that corpus and not a reduction, and the test asserts
-  it as such.
-- **It is still α.** Substituting an operand discards nothing: the arms
-  that were dead in the emitted *text* become referenced by a real
-  `case` / `casez` / `for` block, so the emitted logic goes **up**. See
-  [Generation by Construction](by-construction.md).
+- After cleanup, ANVIL checks again and can use a safe, existing signal
+  of the same width. If it finds no suitable signal, the selector stays
+  constant. In the 40-seed flat sample, 34.8% of the structured gates
+  folded with the default probability of zero. With the probability set
+  to `1.0`, zero folded across the same 40 seeds.
+- An existing signal can keep more logic in the emitted RTL. The arms
+  remain reachable through a `case`, `casez`, or `for` block.
+  [Generation by Construction](by-construction.md)
 - **It decides how much of a design moves.** A net reading a folded block
   cannot move, and neither can a net reading that one. Over 4 seeds and 256
   vectors, moving nets went from 16,103 to 58,714 in `all-live` and from 7,934
@@ -382,7 +373,7 @@ instead of creating fresh logic.
 - **How to watch it, from ANVIL's own surfaces.** `--introspect` publishes
   `num_statically_folded_case_mux_blocks`,
   `num_statically_folded_casez_mux_blocks` and
-  `num_statically_folded_for_fold_blocks` (schema `1.31`): the per-op
+  `num_statically_folded_for_fold_blocks`: the per-op
   count of structured gates the emitter resolves away. Raising this knob
   drives all three toward zero — that is the `258 -> 5` above, read back
   through the published metrics. They are **not** a correction of
@@ -1049,8 +1040,7 @@ Yosys lists `mod_42_0000/or_0` for this example.
     up-opt now ships:** see `soft_union_slice_prob` below (a heterogeneous-
     width IEEE 1800-2023 `union soft` overlay).
 
-- `soft_union_slice_prob` — the **first version-distinctive up-opt**
-  (decision `0010`). Probability, per *proper low-bits* slice
+- `soft_union_slice_prob` — probability, per *proper low-bits* slice
   (`a[hi:0]` over a wider source), that ANVIL renders it through an
   internal IEEE 1800-2023 `union soft` overlay
 
@@ -1068,9 +1058,9 @@ Yosys lists `mod_42_0000/or_0` for this example.
   are LSB-aligned, so `slc__u.n == a[3:0]`). It fires only when **both**
   `soft_union_slice_prob > 0.0` **and** the target permits 2023; below
   2023 a marked slice **down-gates** to the plain `a[3:0]`. `default =
-  0.0` ⇒ byte-identical. Verilator accepts it under `--language
-  1800-2023`; Yosys/Icarus have no 1800 selector and reject the syntax, so
-  they are a recorded no-op for this construct.
+  0.0` leaves the syntax unchanged. Verilator accepts `union soft` under
+  `--language 1800-2023`. The Yosys and Icarus modes used by ANVIL reject
+  `union soft`, so the 2023 overlay scenario uses Verilator for acceptance.
 
   **Default `2012` is the honest floor.** ANVIL's entire *default* emitted
   subset (`logic` / `always_ff` / `always_comb` / `case` / `casez` /
@@ -1080,9 +1070,14 @@ Yosys lists `mod_42_0000/or_0` for this example.
   targets emit byte-identical SystemVerilog** (down-gating removes
   nothing). Output diverges across targets *only* once an up-opt knob
   (today: `soft_union_slice_prob`) fires **and** the target is high enough
-  — and then only for that higher target. The `sv_version` knob is
-  surfaced in `--dump-config` and the `--introspect` document
-  (introspection schema `1.2`).
+  — and then only for that higher target. `--dump-config` and
+  `--introspect` both report the selected `sv_version`.
+
+  Generate a design with the 2023 overlay enabled for eligible slices.
+
+  ```bash
+  cargo run --release -- --profile sv2023-upopts --seed 1
+  ```
 
   **Per-version downstream acceptance is proven, not assumed.** The
   repo-owned `tool_matrix --sv-version-gate` sweeps all three targets
@@ -1091,15 +1086,11 @@ Yosys lists `mod_42_0000/or_0` for this example.
   runs **Verilator in the matching `--language 1800-20xx` standard
   mode** plus Yosys `-sv`, failing on any coverage gap unless every
   target's corpus is accepted in its matching mode
-  (`saw_sv_version_<year>_targeted_acceptance`). The same gate also
-  carries the **up-opt scenario** (`SV-VERSION-TARGETING.3b.2b`): a
-  slice-heavy 2023-targeted leaf with `soft_union_slice_prob = 1.0` that
-  genuinely emits the IEEE 1800-2023 `union soft` overlay. Because
-  Yosys/Icarus reject the `union soft` syntax, that scenario runs
-  **Verilator-only** (Yosys/Icarus are a recorded no-op, decision
-  `0010`) and lights the dedicated `saw_sv_version_2023_soft_union_upopt`
-  fact, which requires only matching-mode Verilator acceptance of a
-  *genuinely emitted* overlay. Banked clean at
+  (`saw_sv_version_<year>_targeted_acceptance`). The 2023 overlay
+  scenario sets `soft_union_slice_prob = 1.0` on a slice-heavy design.
+  The `saw_sv_version_2023_soft_union_upopt` coverage flag requires an
+  emitted overlay and acceptance by Verilator in its 2023 mode. The
+  recorded run is
   `anvil-sv-version-gate-upopt-r1` (10 scenarios / 20 units /
   `coverage_gaps = []` / Verilator 20/0 / Yosys 18/0 both modes — the
   up-opt scenario's two modules are the Yosys no-op).
@@ -2343,3 +2334,12 @@ is deliberately **per-knob and two-sided**: it asserts an up-weight raises *and*
 down-weight lowers each probed knob, because a one-sided proof is satisfied by a
 mechanism that only ever raises a probability, and a whole-category average is
 satisfied by any one member moving.
+
+## Provenance
+
+<!--provenance-->
+- Run records and older evidence: decision `0030`.
+- The hierarchy deduplication CLI flag: `KNOB-ERGONOMICS-AND-PRESETS.2b.1`.
+- Dynamic selectors and the cleanup repair: decisions `0120` and `0124`.
+- The SystemVerilog 2023 overlay and its gate: decision `0010` and `SV-VERSION-TARGETING.3b.2b`.
+<!--/provenance-->

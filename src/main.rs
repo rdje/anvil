@@ -452,13 +452,9 @@ struct Cli {
     /// NodeIds for every AST.
     #[arg(long, value_enum)]
     identity_mode: Option<IdentityMode>,
-    /// Target IEEE 1800 SystemVerilog standard (`2012` / `2017` /
-    /// `2023`). Default `2012` is the honest floor: ANVIL's current
-    /// emitted subset is 1800-2012-valid, so the default reproduces
-    /// today's output byte-for-byte. Down-gating is a guarantee (never
-    /// emit a construct newer than the target); up-opting newer
-    /// standards' distinctive constructs lands in a later slice
-    /// (`SV-VERSION-TARGETING.3`). See `book/src/knobs.md`.
+    /// Target IEEE 1800 SystemVerilog version. The default is 2012. Emission
+    /// stays within the selected version. With 2023, use `--soft-union-slice-prob`
+    /// to enable `union soft` for eligible low-bit slices.
     #[arg(long, value_enum)]
     sv_version: Option<SvVersion>,
     /// Convenience alias for `--identity-mode node-id

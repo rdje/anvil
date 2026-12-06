@@ -431,7 +431,7 @@ separate flag namespace; its flags are tabled under
 | `--max-ast-instances`   | 1        | Max times one AST (gate expression / constant) may be materialised as a named node in one module. `1` = strict uniqueness (CSE); higher N permits N copies; `u32::MAX` effectively disables dedup |
 | `--operand-duplication-rate` | 0.0 | At `operand-unique` and above, values below `1.0` require distinct add and multiply operands, including signed forms. Set `1.0` to allow repeats. Weaker levels can emit repeats at any rate. |
 | `--mux-arm-duplication-rate` | 0.0 | Positive values allow equal branches in assembled muxes. `1.0` also allows them in generic mux gates. |
-| `--sv-version`          | 2012     | Target IEEE 1800 standard (`2012` / `2017` / `2023`). Default `2012` is the honest floor — the current default emitted subset is 1800-2012-valid, so the default (and, with every up-opt knob off, all three targets) reproduce current output byte-for-byte. A **down-gating guarantee**: the emitter never emits a construct newer than the target. Surfaced in `--dump-config` / `--introspect` (schema `1.31`). The first **up-opt** now ships — see `--soft-union-slice-prob`. |
+| `--sv-version`          | 2012     | Target IEEE 1800 standard (`2012` / `2017` / `2023`). All three targets emit the same SystemVerilog with default feature options. The emitter stays within the selected version. Combine `2023` with `--soft-union-slice-prob` to enable `union soft`. The resolved value appears in `--dump-config` and `--introspect`. |
 | `--profile`             | none     | Apply a curated knob preset *before* explicit flags: `arithmetic-heavy` / `deep-hierarchy` / `structured-emission-max` / `sv2023-upopts`. Explicit flags override the preset. See "Presets" below |
 | `--steer`               | none     | Bias construction-time coverage steering: repeatable `--steer <key>=<weight>` (knob name or category → a non-negative probability multiplier). Layers after `--profile`. See "Coverage steering" below |
 | `--function-emit-prob`  | 0.0      | Per-qualifying-gate probability of the `function automatic` emit-projection |
@@ -652,9 +652,9 @@ field name: `steering` is the repeatable `--steer <key>=<weight>`, and
 `--child-instances-per-depth DEPTH=MIN:MAX`. Subtract those two and the
 remainder is the config-file-only set named above.
 
-The `--sv-version 2023` target unlocks the first version-distinctive
-**up-opt** (the `--soft-union-slice-prob` CLI flag since
-`KNOB-ERGONOMICS-AND-PRESETS.2b.1`, or `--config` JSON):
+Set `--sv-version 2023 --soft-union-slice-prob 1.0` to use the 2023
+overlay on eligible low-bit slices. You can also set both fields in
+a `--config` JSON file.
 
 - `soft_union_slice_prob` (default `0.0`) — per *proper low-bits* slice
   (`a[hi:0]` over a wider source), the probability the emitter renders it
