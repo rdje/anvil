@@ -178,8 +178,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3e.3 — finish the emission chapter`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3f`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain the supported subset and evidence behind the 11 cited synthesizability claims.`
+  Acceptance: `Explain the supported modes and preserve historical results without implying current retests. Correct the statement that a tool disagreement alone proves a tool defect. Verify the documented adapter options and contrast the verdict columns through the current contracts.`
+  Verification: `2026-12-06. Verified eight documented options against the current tool_matrix help and read the shared acceptance and equivalence contracts. Rephrased the recorded timing as a bounded observation and kept the newer-Yosys validation pending. Clarified that language support and configuration can explain verdict disagreement, and equivalence answers a different question from synthesis acceptance. No historical tool run was repeated for this prose-only slice. Pinned mdBook build and tests passed. The synthesizability chapter has zero repository citations outside provenance and the whole-book count fell from 60 to 49.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3f — explain tool acceptance evidence`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3g`
   Status: `pending`
@@ -229,7 +232,6 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 6 | `BOOK-EXPLAINS-ITSELF.3f` | `pending` | Synthesizability. |
 | 7 | `BOOK-EXPLAINS-ITSELF.3g` | `pending` | Circuit IR. |
 | 8 | `BOOK-EXPLAINS-ITSELF.3h` | `pending` | Hierarchy. |
 | 9 | `BOOK-EXPLAINS-ITSELF.3i` | `pending` | Sequential logic. |
@@ -241,6 +243,7 @@ index into a tracking system the book reader has no map for.
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3f` | `done` | The chapter distinguishes acceptance from equivalence and keeps historical evidence in provenance. |
 | — | `BOOK-EXPLAINS-ITSELF.3e.3` | `done` | The chapter explains combined emission and readouts with zero repository citations outside provenance. |
 | — | `BOOK-EXPLAINS-ITSELF.3e.2` | `done` | The later recipes are directly runnable and verified. |
 | — | `BOOK-EXPLAINS-ITSELF.3e.1` | `done` | The first five emission recipes are directly runnable and verified. |
@@ -288,6 +291,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3f` | Current matrix help, acceptance and equivalence contracts, pinned mdBook and citation scan. | Eight documented options verified and all eleven references moved to provenance. Whole-book count 49. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3e.3` | Current seed-7 introspection and saturated control, source pass order, pinned mdBook, `cargo test --release --test book_examples` and citation scan. | 9 preset forms and 3 saturated forms. 523 multi-task leader rolls yielded 163 groups. All five example-harness tests passed. Whole-book count 60. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3e.2` | Extracted book commands, probability-zero controls, Icarus -g2012, pinned mdBook and citation scan. | All five names appeared, all five disabled controls omitted them, and Icarus accepted the examples. Whole-book count 67. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3e.1` | Extracted book commands, probability-zero controls, Icarus -g2012, pinned mdBook and citation scan. | All five commands emitted the named constructs, all five controls omitted them, and Icarus accepted the examples. Whole-book count 74. |
@@ -309,6 +313,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3f` | `BOOK-EXPLAINS-ITSELF.3f — explain tool acceptance evidence` | Explains tool modes, the meaning of disagreement and the scope of reported equivalence. |
 | `BOOK-EXPLAINS-ITSELF.3e.3` | `BOOK-EXPLAINS-ITSELF.3e.3 — finish the emission chapter` | Separates selected candidates from emitted groups and records the current readout. |
 | `BOOK-EXPLAINS-ITSELF.3e.2` | `BOOK-EXPLAINS-ITSELF.3e.2 — make the later recipes runnable` | Explains procedural forms and nested-loop eligibility and gives direct generation commands. |
 | `BOOK-EXPLAINS-ITSELF.3e.1` | `BOOK-EXPLAINS-ITSELF.3e.1 — make five emission recipes runnable` | Explains procedural forms and gives commands that emit each one. |

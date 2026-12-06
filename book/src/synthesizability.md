@@ -633,7 +633,7 @@ third optional acceptance column: each emitted module/design is
 compiled with `iverilog -g2012`, warnings included as failures. This
 does not run a testbench.
 
-<!-- book-test: skip — opt-in column requires Icarus Verilog on PATH; documented in the verification log of SIGNOFF-SURFACE-EXPANSION.3 -->
+<!-- book-test: skip — matrix column requires Icarus Verilog on PATH -->
 ```bash
 # Add Icarus compile/elaboration acceptance to a matrix run
 cargo run --bin tool_matrix -- --out ./tool-matrix --iverilog-compile
@@ -653,7 +653,7 @@ is the first new entry in ANVIL's closed
 over the MCP/CLI `tools` arg. The matrix omits the column when `sv2v`
 is missing.
 
-<!-- book-test: skip — opt-in column requires sv2v on PATH; documented in the verification log of DOWNSTREAM-ADAPTER-EXPANSION.2b.2 -->
+<!-- book-test: skip — matrix column requires sv2v on PATH -->
 ```bash
 # Add the sv2v transpile-acceptance column to a matrix run
 cargo run --bin tool_matrix -- --out ./tool-matrix --sv2v
@@ -672,7 +672,7 @@ MCP/CLI `tools` arg, and a **friendly no-op** when `slang` is absent (a
 presence probe means a requested-but-missing `slang` records no column
 and never fails the run).
 
-<!-- book-test: skip — opt-in column requires slang on PATH; documented in the verification log of DOWNSTREAM-ADAPTER-EXPANSION.2c.2a -->
+<!-- book-test: skip — matrix column requires slang on PATH -->
 ```bash
 # Add the slang elaboration-acceptance column to a matrix run
 cargo run --bin tool_matrix -- --out ./tool-matrix --slang
@@ -768,7 +768,7 @@ operand width from two through eight. The checks compare the result
 to a count of bits exactly equal to one. Replacing `$onehot` with
 `$onehot0` fails on a zero count.
 
-<!-- book-test: skip — opt-in column requires iverilog + verilator on PATH; runtime is multi-minute even on the per-axis subset; documented in the verification log of DIFFERENTIAL-SIMULATION.3b.2 -->
+<!-- book-test: skip — simulation column requires Icarus and Verilator and can take several minutes -->
 ```bash
 # Add the diff-sim column to a tool_matrix run
 cargo run --bin tool_matrix -- --diff-sim --out ./tool-matrix
@@ -1113,9 +1113,10 @@ same command with `--resume`. The matrix fills the skipped equivalence column
 for accepted modules and designs whose checkpoints have no result for it.
 Compatible equivalence results are reused on subsequent resumes.
 
-The gate above ran 12 modules in 46 s, against 1 s without the column, mostly on the small
-designs and the replays of the plants. Each of its 24 questions took under 0.5 s. Run again for `TRUST-HARDENING.8d1`, with
-a census running beside it, it took 83 s, so that time is not one to compare. The column
+The recorded 12-module run took 46 s with the column and 1 s without it.
+Each of its 24 solver questions took under 0.5 s. A second run shared the
+machine with a census and took 83 s, so that run cannot isolate the cost
+of the column. The column
 runs `scripts/rtl_netlist_equiv.py`, so there is one implementation of these verdicts, and it
 finds `yosys`, `iverilog` and `verilator` on `PATH`, not through `--yosys-bin`.
 `--netlist-equiv-cycles` and `--netlist-equiv-limit` set the bound.
@@ -1522,10 +1523,10 @@ in each of 10 profiles, and 0 of 10 at default knobs. The third is `all-live` se
 which shows no difference in 64 steps of random stimulus, so the shape does not always
 reach an output.
 
-I have not run these on a fixed Yosys. `TRUST-HARDENING.50` holds that, and moving this
-host's Yosys is the owner's call. Until then, a netlist made here can be wrong on this
-shape, and the synthesis columns cannot see it, since they only ask whether Yosys accepted
-the design.
+These observations apply to the Yosys build tested. Verification with a
+newer build remains pending. The acceptance columns report
+whether Yosys synthesizes the design. The equivalence column checks the
+resulting netlist against the RTL within its configured bound.
 
 ### When a defined bit was an unknown's choice
 
@@ -1565,14 +1566,13 @@ question about **behaviour**, and only after both tools already
 **accept** the artifact. The complementary, earlier-in-the-pipeline
 question is *do two tools even agree the artifact is legal?* When one
 tool accepts an artifact and another **warns or rejects** it, that is
-an **acceptance divergence**. On RTL that is legal by construction
-every such disagreement is a real downstream-tool bug — exactly the
-north star — because the RTL cannot be at fault.
+an **acceptance divergence**. Establish the language mode and supported
+subset before attributing a disagreement. A mode mismatch or an
+unsupported construct can explain a rejection. A disagreement within the
+shared subset is a finding to investigate.
 
-The acceptance-divergence detector lives in one shared place
-(`divergence::run`, decision
-[`0019`](https://github.com/rdje/anvil/blob/main/docs/decisions/0019-acceptance-divergence-hunting.md))
-and is **default-off** everywhere it is surfaced — it changes no
+The acceptance-divergence detector lives in `divergence::run`. It is
+off by default and changes no
 emitted RTL. It does not run a generator or a behavioural oracle of
 its own: it **composes** the same hardened `validate` orchestration the
 parse/synth columns already use, projects each tool's run into an
@@ -1634,8 +1634,7 @@ compiler version and arguments alongside each verdict.
 like. And a crash inside something a tool starts, and survives, reads as `reject`: if
 `yosys-abc` dies and Yosys reports that as an error and exits 1, the verdict is what Yosys said.
 
-It is surfaced three ways over the one detector (decision `0017`: one
-home, no drift):
+The matrix, hunt and MCP surfaces use the same verdict classification.
 
 - **the `tool_matrix --divergence` column** — a per-unit
   `DivergenceReport` over the tools the matrix already ran (no extra
@@ -1647,7 +1646,7 @@ home, no drift):
 - **the MCP `divergence` controlled tool** — for an agent (see
   [Driving anvil from an AI Agent](agent-mcp.md)).
 
-<!-- book-test: skip — opt-in column requires verilator + yosys on PATH; documented in the verification log of ACCEPTANCE-DIVERGENCE-HUNTING.2c.2 -->
+<!-- book-test: skip — matrix column requires Verilator and Yosys on PATH -->
 ```bash
 # Add the per-unit acceptance-divergence column to a tool_matrix run
 cargo run --bin tool_matrix -- --divergence --out ./tool-matrix
@@ -1684,9 +1683,14 @@ allow-listed kind with a caller-supplied binary path is a larger trust
 surface than the fixed-binary tools and is not exposed over the agent
 interface.
 
-The contract (`ACCEPTANCE-DIVERGENCE-HUNTING.2f`,
-`tests/divergence_e2e.rs`): on a machine with Verilator (and
-optionally Yosys) installed, an all-agree sweep records the full
-per-tool verdict matrix with `diverged: false`, and an injected
-accept/reject pair classifies `accept_reject` — proving the matrix is
-produced, correctly classified, and queryable.
+The integration test in `tests/divergence_e2e.rs` checks that an all-agree
+run records the per-tool verdicts with `diverged: false`. A separate
+synthetic accept/reject pair checks the `accept_reject` classification.
+
+## Provenance
+
+<!--provenance-->
+- Icarus, sv2v and slang adapter checks: `SIGNOFF-SURFACE-EXPANSION.3`, `DOWNSTREAM-ADAPTER-EXPANSION.2b.2` and `DOWNSTREAM-ADAPTER-EXPANSION.2c.2a`.
+- Differential simulation, equivalence timing and pending Yosys verification: `DIFFERENTIAL-SIMULATION.3b.2`, `TRUST-HARDENING.8d1` and `TRUST-HARDENING.50`.
+- Shared acceptance verdicts and their checks: decisions `0017` and `0019`, `ACCEPTANCE-DIVERGENCE-HUNTING.2c.2` and `ACCEPTANCE-DIVERGENCE-HUNTING.2f`.
+<!--/provenance-->
