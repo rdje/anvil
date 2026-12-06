@@ -91,7 +91,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `OVERFLOW-DESTINATION-INSTRUMENTATION` | **`.4` next** — carry the corrected rule into the portable policy. `.9` **superseded** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2`, which executed it. |
 | `UNGATED-PRACTICE-AUDIT` | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. |
 | `MCP-COMPLETENESS` | **None active** — `.9` closed with the full pinned gates and live checks of the batch, matrix, and resource surfaces. |
-| `AGENT-APP-INTEGRATION` | **`.1.3` active** — prove direct local registration in the Codex CLI. |
+| `AGENT-APP-INTEGRATION` | **`.2` active** — verify the native server and optional validator installation. |
 | `TRUST-HARDENING` | **None active** — the scheduled stdout and Rule 9 repairs are complete. |
 | `NOTHING-LEFT-HANGING` | **`.1` next** — a census with definitions, to turn about 1,700 loose hits into a real number. |
 | `CAPABILITY-PROPOSALS` | **`.1` next** — thirty-one proposals, none accepted yet, ordered by evidence, each with the experiment that decides it. Six need an owner ruling on a non-goal. |

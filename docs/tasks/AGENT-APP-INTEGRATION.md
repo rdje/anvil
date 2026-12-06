@@ -45,12 +45,12 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `AGENT-APP-INTEGRATION.0 — verify MCP host requirements`
 
 - ID: `AGENT-APP-INTEGRATION.1`
-  Status: `active`
+  Status: `done`
   Goal: `Local integration first: a package a user installs and uses.`
   Acceptance: `Package anvil-mcp for local stdio hosts: a Claude Code plugin through an unlisted marketplace first, the plugin bundle form the Claude directory now takes, and a config snippet for Kimi Code CLI. Report clearly when a downstream tool is absent rather than failing obscurely. Prove each by running it in the real host on a clean setup, recording what was done, not just by validating the manifest.`
   Children: `AGENT-APP-INTEGRATION.1.0`, `AGENT-APP-INTEGRATION.1.1`, `AGENT-APP-INTEGRATION.1.2`, `AGENT-APP-INTEGRATION.1.3`
-  Verification: `2026-12-06. An ordinary validation request through the release STDIO binary with an empty PATH returned ok=false, a declined reason and a tools_not_run entry naming Verilator. All five adapter catalog entries reported present=false. This existing contract covers missing local dependencies for the host trials.`
-  Commit: `pending`
+  Verification: `2026-12-06. The Claude Code plugin installed through a local marketplace using the Git-hosted plugin format that the Anthropic directory documents. Kimi Code and Codex launched the installed local server from their own stdio configuration. All three hosts returned the expected seed-42 descriptor. An empty PATH check reported all five downstream adapters absent, and the Kimi session returned an explicit declined validation for missing Verilator. The desktop and publication routes remain documented separately.`
+  Commit: `AGENT-APP-INTEGRATION.1.3 — verify local Codex registration`
 
 - ID: `AGENT-APP-INTEGRATION.1.0`
   Status: `done`
@@ -74,14 +74,14 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `AGENT-APP-INTEGRATION.1.2 — verify local Kimi Code registration`
 
 - ID: `AGENT-APP-INTEGRATION.1.3`
-  Status: `active`
+  Status: `done`
   Goal: `Prove the direct OpenAI local registration route available from this machine.`
   Acceptance: `Use the installed Codex CLI's project or invocation-scoped configuration to prove local discovery. Document how the same server is registered in ChatGPT Desktop and distinguish any untested application behavior from the observed CLI result.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Codex CLI 0.174.0 reported the invocation-scoped stdio entry via mcp get --json. With a fresh repository-derived profile, its app-server discovered 13 live tools and five resource templates. An ephemeral thread called generate for seed 42 via mcpServer/tool/call and read the returned URI via mcpServer/resource/read. All 80383 SystemVerilog bytes matched the generator CLI. The trial used the local app-server and no hosted inference. ChatGPT Desktop setup comes from its current guide and the UI has yet to be exercised.`
+  Commit: `AGENT-APP-INTEGRATION.1.3 — verify local Codex registration`
 
 - ID: `AGENT-APP-INTEGRATION.2`
-  Status: `pending`
+  Status: `active`
   Goal: `A clean install story for the server and its tools.`
   Acceptance: `How a user gets the binary and the EDA tools on macOS and Linux, including version requirements and what happens on an unsupported tool version. Builds on CI-PACKAGING-DISTRIBUTION, which ships the release workflow. Test from a clean environment.`
   Verification: `pending`
@@ -130,8 +130,8 @@ details. The local installation trials use that matrix to select their setup.
 | 2.0 | `AGENT-APP-INTEGRATION.1.0` | `done` | The current clients and missing-validator behavior establish the local baseline. |
 | 2.1 | `AGENT-APP-INTEGRATION.1.1` | `done` | Claude Code installed the private package, launched the bundled binary and called generate. |
 | 2.2 | `AGENT-APP-INTEGRATION.1.2` | `done` | Kimi Code reached the local stdio server and successfully called generate and validate. |
-| 2.3 | `AGENT-APP-INTEGRATION.1.3` | `active` | Verify the direct OpenAI local route. |
-| 3 | `AGENT-APP-INTEGRATION.2` | `pending` | A plugin is only as good as its install. |
+| 2.3 | `AGENT-APP-INTEGRATION.1.3` | `done` | Codex discovered the app-server tools, generated RTL and read it back by URI. |
+| 3 | `AGENT-APP-INTEGRATION.2` | `active` | Verify the clean installation path for the native server and optional adapters. |
 | 4 | `AGENT-APP-INTEGRATION.3` | `pending` | A design question to settle before any code. |
 | 5 | `AGENT-APP-INTEGRATION.4` | `pending` | Needs `.3` and the MCP-side leaves. |
 | 6 | `AGENT-APP-INTEGRATION.5` | `pending` | Outward-facing, so the owner decides each one. |
@@ -156,6 +156,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `AGENT-APP-INTEGRATION.1.3` | Installed Codex CLI configuration query, fresh app-server discovery, ephemeral generation and resource read, pinned mdBook. | 13 tools, five templates and a byte-for-byte match to the seed-42 CLI output. The book gives the desktop setup separately from observed CLI behavior. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.1.2` | Fresh Kimi Code CLI config, loopback model trial with installed and absent Verilator, and pinned mdBook. | Kimi saw all 13 tools and received the expected seed-42 descriptor. Validation reported a successful lint check and, in the isolated PATH trial, named the missing validator. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.1.1` | Marketplace staging, input failures, live Claude Code install, relocation and scripted loopback tool trial. | Version matches the bundled native binary. The relocated installation connected and returned the expected seed-42 artifact. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.1.0` | Installed client help, release packaging and live STDIO adapter catalog and ordinary validation under an empty PATH. | The known local clients can be tried separately. All five absent adapters and the declined Verilator check are explicit. |
@@ -165,6 +166,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `AGENT-APP-INTEGRATION.1.3` | `AGENT-APP-INTEGRATION.1.3 — verify local Codex registration` | Records the direct Codex route and closes the local host trials. |
 | `AGENT-APP-INTEGRATION.1.2` | `AGENT-APP-INTEGRATION.1.2 — verify local Kimi Code registration` | Adds the authored config and the verified local install instructions. |
 | `AGENT-APP-INTEGRATION.1.1` | `AGENT-APP-INTEGRATION.1.1 — package the Claude Code marketplace` | Adds authored marketplace manifests, a staging recipe and the installed-host proof. |
 | `AGENT-APP-INTEGRATION.1.0` | `AGENT-APP-INTEGRATION.1.0 — assign local host trials` | Establishes the binary and absence contract and owns each local trial. |

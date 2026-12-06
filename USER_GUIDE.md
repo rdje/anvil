@@ -2780,6 +2780,8 @@ Use the [private Claude Code marketplace](book/src/agent-mcp.md#install-from-a-p
 to bundle and register a native `anvil-mcp` build.
 Use [Kimi Code registration](book/src/agent-mcp.md#set-up-kimi-code)
 to add the local server from `integrations/kimi/mcp.json`.
+Use the [Codex and ChatGPT Desktop setup](book/src/agent-mcp.md#set-up-codex-and-chatgpt-desktop)
+to connect the same server to a local Codex host.
 
 The handshake reports the Cargo package version in `serverInfo.version` and
 the wire protocol in `protocolVersion`. [API versioning](book/src/api-reference.md#versioning--stability)

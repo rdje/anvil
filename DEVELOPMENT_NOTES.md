@@ -28850,3 +28850,11 @@ The installed Verilator passed the seed-42 lint check. To exercise
 the declined response, the trial narrowed PATH immediately before
 starting the server and confirmed that the same call named the
 unavailable validator.
+
+## 2026-12-06 — AGENT-APP-INTEGRATION.1.3 Codex app-server trial
+
+The CLI configuration inspection confirms the stdio entry. The app-server
+trial separately exercised live discovery, a tool call and a resource read.
+The app-server trial needed a writable Codex profile before it could
+start an ephemeral thread. It used a fresh child-process profile on the
+repository volume and kept its SQLite state and logs there.

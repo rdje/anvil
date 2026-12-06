@@ -214,6 +214,42 @@ from the server process's PATH, the client returned the declined
 validation. Kimi Code Desktop uses the same config format according
 to its guide. [Kimi Code Desktop settings](https://www.kimi.com/code/docs/en/kimi-code-desktop/settings-and-extensions.html)
 
+### Set up Codex and ChatGPT Desktop
+
+From the ANVIL checkout, build the release server and start Codex with an
+invocation-scoped stdio entry. The command looks up the binary on PATH.
+In Codex, use `/mcp` to see the connection and ask to generate a DUT with
+seed `42`. The default-knob result has run ID `494072a81212846d`.
+
+<!-- book-test: skip — launches the external Codex CLI with a local MCP registration -->
+```bash
+cargo build --release --locked --bin anvil-mcp
+PATH="$PWD/target/release:$PATH" codex -c 'mcp_servers.anvil.command="anvil-mcp"'
+```
+
+For regular use, install the executable on the host's PATH and add
+the table below to your Codex config. A trusted project can also keep
+the table in `.codex/config.toml`.
+
+```toml
+[mcp_servers.anvil]
+command = "anvil-mcp"
+```
+
+In ChatGPT Desktop, open **Settings → MCP servers**, add a server
+named `anvil`, choose **STDIO**, and enter the installed executable as
+the command. Use the executable's full path if the desktop app has a
+different PATH from your shell. Open a local thread and use `/mcp` to see
+available servers. The desktop app and CLI share MCP settings when they
+use the same Codex host. [OpenAI's MCP setup guide](https://learn.chatgpt.com/docs/extend/mcp)
+
+On macOS, Codex CLI 0.174.0 loaded the invocation-scoped stdio entry.
+Its app-server listed all 13 tools and five resource templates, called
+`generate` for seed `42`, and read the returned SystemVerilog URI.
+The source matched the generator CLI output byte for byte. This trial
+covered the local app-server protocol. The Desktop walkthrough follows
+the vendor guide and awaits a desktop UI trial.
+
 ### MCP host requirements
 
 Primary sources checked on **2026-12-06**. The project starts with local
