@@ -28723,3 +28723,12 @@ Cargo metadata supplies the binary list. Each binary supplies its help,
 and the MCP launcher help is collected from stderr as well as stdout.
 The stdio response supplies tool properties, knob flags and effective
 configuration keys for the next classification check.
+
+## 2026-12-06 — MCP-COMPLETENESS.2.2 config witnesses
+
+The default JSON omits optional configuration fields until a CLI option
+sets them. For those fields the census captures the effective JSON from
+the CLI and sends it back through MCP `dump_config`. A matching catalog
+flag and a complete config round-trip provide evidence for the route.
+Actions use explicit mappings that the census checks against live tool
+properties.

@@ -48,12 +48,12 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.1 — loopback is not private, so the HTTP transport now judges who is asking`
 
 - ID: `MCP-COMPLETENESS.2`
-  Status: `active`
+  Status: `done`
   Goal: `A census of the surface and a check that keeps it complete.`
   Acceptance: `scripts/mcp_surface_census.py reads the live tools/list and every binary help text, and classifies each flag and action as: has an MCP path, or exempt with a recorded reason. Assert its denominators. A check fails when an entry has neither, and a negative control proves it fails. This is what makes 0017 true over time, and without it the next feature reopens the gap. [ADDED 2026-11-06: ANVIL_TOOL_DEADLINE_SECS is process-level, so an MCP client cannot set it per call, and the census must classify it.]`
   Children: `MCP-COMPLETENESS.2.1`, `MCP-COMPLETENESS.2.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `The collector reads release help and the live MCP surface. The verifier classifies all 227 entries and rejects both an unclassified option and a missing mapped tool property.`
+  Commit: `Closed by MCP-COMPLETENESS.2.2 — verify CLI entries against MCP`
 
 - ID: `MCP-COMPLETENESS.2.1`
   Status: `done`
@@ -63,24 +63,24 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.2.1 — collect the live API surface`
 
 - ID: `MCP-COMPLETENESS.2.2`
-  Status: `active`
+  Status: `done`
   Goal: `Require a known MCP path, local reason or assigned gap for each CLI entry.`
   Acceptance: `Validate the mapping against the collected live tool schemas. Refuse an unclassified new flag and an absent mapped route in independent negative controls. Update the action-gap tasks using the measured denominators.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. The checker classifies 220 reported options, five command or default actions and two process environment settings. 158 entries have a live path, 20 are local, and 49 have assigned gaps. The normal server echoes the complete config for 13 non-default CLI controls. Each reported MCP path is checked against live properties and validated config fields. Removing generate.lane and adding an unclassified flag each fail for the expected reason. The bulk/matrix work owns 47 gaps and trace owns two.`
+  Commit: `MCP-COMPLETENESS.2.2 — verify CLI entries against MCP`
 
 - ID: `MCP-COMPLETENESS.3`
-  Status: `pending`
+  Status: `deferred`
   Goal: `Close the action gaps the census names.`
-  Acceptance: `At minimum: count, out, hunt budget, the 19 tool_matrix gate modes, and the sweep. Each gets an MCP path with the same sandboxed, allow-listed, audit-logged discipline as validate, or a recorded reason it needs none. Long gates must not wedge the server, so this depends on .7.`
-  Verification: `pending`
+  Acceptance: `Address the 47 gaps assigned by .2.2. They cover batch generation and matrix execution, including 34 focused gate switches. Each gets an MCP path with the existing bounded execution discipline or a recorded product reason for local operation. Activate after .7 establishes long-call behavior.`
+  Verification: `2026-12-06. The live census confirms that hunt --budget already maps to hunt.max_oracle_calls. CLI artifact destinations are classified as local because MCP publishes artifact resources for clients to save. The matrix-specific orchestrator and multi-artifact generator stream are the remaining action gaps in this leaf.`
   Commit: `pending`
 
 - ID: `MCP-COMPLETENESS.4`
-  Status: `pending`
+  Status: `active`
   Goal: `Generation trace over MCP.`
   Acceptance: `An agent diagnosing a generator decision has no way to ask for the trace. Expose it through a tool or resource, after TRUST-HARDENING.1 makes the levels mean something in the shipped build.`
-  Verification: `pending`
+  Verification: `2026-12-06. .2.2 records --trace and --trace-file as the two CLI trace entries without an MCP route. TRUST-HARDENING.1 already verifies the trace levels in a release build.`
   Commit: `pending`
 
 - ID: `MCP-COMPLETENESS.5`
@@ -116,9 +116,9 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1.1 | `MCP-COMPLETENESS.2.1` | `done` | The shipped help and live MCP catalog agree with the recorded denominators. |
-| 1.2 | `MCP-COMPLETENESS.2.2` | `active` | Check classified options and actions against the live surfaces. |
-| 2 | `MCP-COMPLETENESS.3` | `pending` | The 19 gate modes alone are out of an automating agent's reach. |
-| 3 | `MCP-COMPLETENESS.4` | `pending` | Depends on `TRUST-HARDENING.1`. |
+| 1.2 | `MCP-COMPLETENESS.2.2` | `done` | All entries are classified and the independent controls fail as expected. |
+| 2 | `MCP-COMPLETENESS.3` | `deferred` | The 47 batch and matrix entries need `.7` long-call handling. |
+| 3 | `MCP-COMPLETENESS.4` | `active` | `TRUST-HARDENING.1` verified the shipped trace levels. |
 | 4 | `MCP-COMPLETENESS.5` | `pending` | Small, and required by a host's published rules. |
 | 5 | `MCP-COMPLETENESS.6` | `pending` | Several revisions behind, and hosts move with the specification. |
 | 6 | `MCP-COMPLETENESS.7` | `pending` | Gates and sweeps over MCP need it. |
@@ -143,6 +143,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.2.2` | Live classification, 13 non-default config round-trips, `--self-test` and output comparisons. | 158 MCP paths, 20 local entries and 49 gaps across 227 entries. Both failure controls respond to the intended change. The surface-only output matches the original census byte for byte. |
 | `2026-12-06` | `MCP-COMPLETENESS.2.1` | Release help, local MCP schema queries, configuration round-trip and malformed help controls. | Three binaries and four help surfaces expose 220 options. The live MCP response has 10 tools and 120 catalog entries. |
 | `2026-11-06` | `MCP-COMPLETENESS.1` | The same live probe before and after; 10 `negative_control.sh probe` runs; `cargo test --lib`; `--test hunt_e2e`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Hostile requests `200` → `403`/`415`. Idle hold 30.0 s → 5.0 s. All 10 controls exit 101. |
 | `2026-11-06` | `MCP-COMPLETENESS.0` | The measurements quoted in this leaf's Verification field. | **Knobs complete, actions not, and nothing enforces it.** |
@@ -151,6 +152,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.2.2` | `MCP-COMPLETENESS.2.2 — verify CLI entries against MCP` | Connects each live entry to a schema route, local reason or task. |
 | `MCP-COMPLETENESS.2.1` | `MCP-COMPLETENESS.2.1 — collect the live API surface` | Establishes the CLI and MCP inputs for the completeness check. |
 | `MCP-COMPLETENESS.1` | `MCP-COMPLETENESS.1 — loopback is not private, so the HTTP transport now judges who is asking` | Threat model at `0133`. Deliberately breaks clients omitting `Content-Type`, and non-loopback binds with no token. |
 | `MCP-COMPLETENESS.0` | this registration commit | Registers the tree. |

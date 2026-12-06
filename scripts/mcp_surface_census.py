@@ -8,6 +8,8 @@ The report is JSON on stdout and can be saved under .cache/scratch/.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
+import copy
 import json
 import os
 from pathlib import Path
@@ -20,6 +22,36 @@ ROOT = Path(__file__).resolve().parents[1]
 OPTION_LINE = re.compile(r"^ {2,6}(?:(-[A-Za-z0-9]), )?(--[a-z][a-z0-9-]*)(?:\s|$)")
 SHORT_OPTION_LINE = re.compile(r"^ {2,6}(-[A-Za-z0-9])(?:\s|$)")
 COMMAND_LINE = re.compile(r"^ {2}([a-z][a-z0-9-]*) {2,}\S")
+
+CONFIG_WITNESSES = {
+    "--bare-generate": ("bare_generate", ()),
+    "--defparam-overrides": ("defparam_overrides", ()),
+    "--gate-primitives": ("gate_primitives", ()),
+    "--group-design-modules": (
+        "group_design_modules", ("--hierarchy-depth", "1", "--num-leaf-modules", "1"),
+    ),
+    "--inline-genvar": ("inline_genvar", ()),
+    "--instance-arrays": ("instance_arrays", ()),
+    "--instance-connection-style": ("instance_connection_style", ("wildcard",)),
+    "--memory-form": ("memory_form", ("byte-write",)),
+    "--no-port-module": ("no_port_module", ()),
+    "--non-ansi-ports": ("non_ansi_ports", ()),
+    "--output-generate-form": ("output_generate_form", ("if",)),
+    "--positional-param-overrides": ("positional_param_overrides", ()),
+    "--steer": ("steering", ("flop_prob=1.5",)),
+}
+
+MATRIX_GATES = """
+--case-mux-if-gate --case-qualifier-gate --casez-mux-if-gate --cone-function-gate
+--data-types-gate --decision-operand-gate --defparam-gate --emit-surface-interaction-gate
+--extended-logic-gate --flop-forms-gate --function-emit-gate --gate-primitives-gate
+--generate-loop-gate --guarded-arithmetic-gate --hierarchy-syntax-gate --if-qualifiers-gate
+--instance-arrays-gate --memory-forms-gate --multi-output-task-gate --mux-if-gate
+--nested-generate-loop-gate --no-port-modules-gate --parameter-package-gate --phase1-gate
+--phase2-share-gate --phase3-structured-gate --phase4-hierarchy-gate --preprocessor-gate
+--signed-operators-gate --signoff-knob-sweep-gate --slice-read-source-gate --sv-version-gate
+--system-functions-gate --task-emit-gate
+""".split()
 
 
 def run(
@@ -105,13 +137,7 @@ def collect_cli(binaries: dict[str, Path]) -> dict:
     return dict(sorted(surfaces.items()))
 
 
-def collect_mcp(binary: Path) -> dict:
-    calls = [
-        ("initialize", {}),
-        ("tools/list", {}),
-        ("resources/read", {"uri": "anvil://catalog/knob-schema"}),
-        ("tools/call", {"name": "dump_config", "arguments": {"seed": 0}}),
-    ]
+def mcp_requests(binary: Path, calls: list[tuple[str, dict]]) -> list:
     request = "".join(
         json.dumps({"jsonrpc": "2.0", "id": index, "method": method, "params": params}) + "\n"
         for index, (method, params) in enumerate(calls)
@@ -120,6 +146,16 @@ def collect_mcp(binary: Path) -> dict:
     if len(replies) != len(calls) or {reply.get("id") for reply in replies} != set(range(len(calls))):
         raise ValueError("the MCP server did not return one reply per census request")
     results = {reply["id"]: reply["result"] for reply in replies}
+    return [results[index] for index in range(len(calls))]
+
+
+def collect_mcp(binary: Path) -> dict:
+    results = mcp_requests(binary, [
+        ("initialize", {}),
+        ("tools/list", {}),
+        ("resources/read", {"uri": "anvil://catalog/knob-schema"}),
+        ("tools/call", {"name": "dump_config", "arguments": {"seed": 0}}),
+    ])
     if results[0]["serverInfo"]["name"] != "anvil-mcp":
         raise ValueError("the MCP server identified as a different program")
     tools = results[1]["tools"]
@@ -140,16 +176,165 @@ def collect_mcp(binary: Path) -> dict:
     return {"tools": properties, "knobs": cli_knobs, "config_fields": sorted(config)}
 
 
+def config_witnesses(binaries: dict[str, Path]) -> list[str]:
+    calls = [("initialize", {})]
+    configs = {}
+    for option, (field, values) in CONFIG_WITNESSES.items():
+        config = json.loads(run([binaries["anvil"], "--seed", "0", option, *values, "--dump-config"]).stdout)
+        if field not in config:
+            raise ValueError(f"{option} did not emit its config field {field}")
+        configs[field] = config
+        calls.append(("tools/call", {"name": "dump_config", "arguments": {"seed": 0, "config": config}}))
+    for (field, expected), echoed in zip(configs.items(), mcp_requests(binaries["anvil-mcp"], calls)[1:], strict=True):
+        if echoed.get("isError") or json.loads(echoed["content"][0]["text"]) != expected:
+            raise ValueError(f"the MCP configuration did not round-trip the {field} option")
+    return sorted(configs)
+
+
+def classifications(cli: dict, mcp: dict) -> dict:
+    rules = {}
+
+    def add(scope, entries, status, **attributes):
+        for entry in entries:
+            rules[scope, entry] = {"status": status, **attributes}
+
+    for scope, help_text in cli.items():
+        local = {"--help", "--version"} & help_text["options"].keys()
+        add(scope, local, "local", reason="Command-line documentation and version display")
+
+    aliases = {"child_instances_per_module_by_depth": "--child-instances-per-depth"}
+    for field, has_flag in mcp["knobs"].items():
+        if has_flag:
+            option = aliases.get(field, "--" + field.replace("_", "-"))
+            add("anvil", [option], "mcp", paths=[f"generate.config.{field}"])
+    for option, (field, _) in CONFIG_WITNESSES.items():
+        add("anvil", [option], "mcp", paths=[f"generate.config.{field}"])
+
+    generation_routes = {
+        "generate": ("generate",),
+        "hunt": ("hunt",),
+        "--artifact": ("generate.lane", "introspect.lane"),
+        "--config": ("generate.config",),
+        "--dump-config": ("dump_config",),
+        "--introspect": ("introspect",),
+        "--lane-n-children": ("generate.n_children", "introspect.n_children"),
+        "--lane-n-params": ("generate.n_params", "introspect.n_params"),
+        "--metrics": ("introspect",),
+        "--profile": ("generate.profile",),
+        "--seed": ("generate.seed",),
+        "--full-factorization": ("generate.config.identity_mode", "generate.config.factorization_level"),
+        "--no-full-factorization": ("generate.config.identity_mode", "generate.config.factorization_level"),
+    }
+    for entry, paths in generation_routes.items():
+        add("anvil", [entry], "mcp", paths=list(paths))
+    add("anvil", ["help"], "local", reason="Command-line documentation")
+    add("anvil", ["--out"], "local", reason="CLI filesystem export; MCP publishes artifact resources")
+    add("anvil", ["--count"], "gap", owner="MCP-COMPLETENESS.3",
+        reason="A single MCP generation call produces one artifact rather than a generator batch")
+    add("anvil", ["--trace", "--trace-file"], "gap", owner="MCP-COMPLETENESS.4",
+        reason="Generation trace is currently a CLI output")
+
+    hunt_fields = {
+        "--budget": "max_oracle_calls", "--config": "config", "--diff-sim": "diff_sim",
+        "--divergence": "divergence", "--no-minimize": "minimize", "--profile": "profile",
+        "--seed": "seed", "--seeds": "seeds", "--tools": "tools", "--yosys-mode": "yosys_mode",
+    }
+    for option, field in hunt_fields.items():
+        add("anvil hunt", [option], "mcp", paths=[f"hunt.{field}"])
+    add("anvil hunt", ["--out"], "local", reason="CLI bundle directory; MCP publishes artifact resources")
+
+    add("anvil-mcp", ["serve", "--http"], "local", reason="Server startup and transport selection")
+    add("environment", ["ANVIL_MCP_TOKEN"], "local", reason="Server startup credential configuration")
+    add("environment", ["ANVIL_TOOL_DEADLINE_SECS"], "local",
+        reason="Process-level tool deadline configuration")
+
+    add("tool_matrix", MATRIX_GATES + """
+        run --base-seed --diff-sim --divergence --fail-on-coverage-gap --list-scenarios
+        --modules-per-scenario --netlist-equiv --netlist-equiv-cycles --netlist-equiv-limit
+        --out --resume
+    """.split(), "gap", owner="MCP-COMPLETENESS.3",
+        reason="The matrix runner owns the scenario plan, its reports and checkpoints")
+    add("tool_matrix", """
+        --iverilog-bin --netlist-equiv-python --netlist-equiv-script --slang-bin
+        --sv2v-bin --verilator-bin --yosys-bin
+    """.split(), "local", reason="Executable or script selection belongs to the local runner")
+    add("tool_matrix", """
+        --iverilog-compile --skip-verilator --skip-yosys --slang --sv2v
+    """.split(), "mcp", paths=["validate.tools"])
+    add("tool_matrix", ["--yosys-mode"], "mcp", paths=["validate.yosys_mode"])
+    return rules
+
+
+def check_surface(cli: dict, mcp: dict, verified_fields: list[str]) -> dict:
+    entries = {
+        (scope, entry) for scope, help_text in cli.items()
+        for entry in (*help_text["options"], *help_text["commands"])
+    }
+    entries.update({
+        ("anvil", "generate"), ("anvil-mcp", "serve"), ("tool_matrix", "run"),
+        ("environment", "ANVIL_MCP_TOKEN"), ("environment", "ANVIL_TOOL_DEADLINE_SECS"),
+    })
+    rules = classifications(cli, mcp)
+    if missing := entries - rules.keys():
+        raise ValueError("unclassified CLI entries: " + ", ".join(" ".join(key) for key in sorted(missing)))
+    if stale := rules.keys() - entries:
+        raise ValueError("classifications for absent entries: " + ", ".join(" ".join(key) for key in sorted(stale)))
+    config_fields = set(mcp["config_fields"]) | set(verified_fields)
+    for key, rule in rules.items():
+        for path in rule.get("paths", ()):
+            tool, *fields = path.split(".")
+            fields_present = (
+                tool in mcp["tools"]
+                and (not fields or fields[0] in mcp["tools"][tool])
+                and (len(fields) < 2 or fields[1] in config_fields)
+            )
+            if not fields_present:
+                raise ValueError(f"{' '.join(key)} references missing MCP path {path}")
+    return {" ".join(key): rule for key, rule in sorted(rules.items())}
+
+
+def self_test(cli: dict, mcp: dict, fields: list[str]) -> None:
+    new_cli = copy.deepcopy(cli)
+    new_cli["anvil"]["options"]["--new-census-fixture"] = []
+    missing_route = copy.deepcopy(mcp)
+    missing_route["tools"]["generate"].remove("lane")
+    for changed_cli, changed_mcp, expected in [
+        (new_cli, mcp, "unclassified CLI entries: anvil --new-census-fixture"),
+        (cli, missing_route, "anvil --artifact references missing MCP path generate.lane"),
+    ]:
+        try:
+            check_surface(changed_cli, changed_mcp, fields)
+        except ValueError as error:
+            if expected not in str(error):
+                raise ValueError(f"self-test failed for a different reason: {error}") from error
+        else:
+            raise ValueError(f"self-test expected: {expected}")
+    print("mcp surface census: unclassified-option and missing-route controls passed", file=sys.stderr)
+
+
 def main() -> int:
-    argparse.ArgumentParser(description="Read ANVIL's shipped CLI and MCP surfaces").parse_args()
+    parser = argparse.ArgumentParser(description="Check ANVIL's shipped CLI against its MCP surface")
+    parser.add_argument("--surface-only", action="store_true", help="Collect help and tool schemas without classification")
+    parser.add_argument("--self-test", action="store_true", help="Run the independent classification controls")
+    args = parser.parse_args()
+    if args.self_test and args.surface_only:
+        parser.error("--self-test requires classification")
     try:
         binaries = release_binaries()
         cli = collect_cli(binaries)
         mcp = collect_mcp(binaries["anvil-mcp"])
+        report = {"cli": cli, "mcp": mcp}
+        if not args.surface_only:
+            fields = config_witnesses(binaries)
+            rows = check_surface(cli, mcp, fields)
+            report["classifications"] = rows
+            report["counts"] = dict(Counter(rule["status"] for rule in rows.values()))
+            if args.self_test:
+                self_test(cli, mcp, fields)
     except (OSError, ValueError, KeyError, IndexError, TypeError, subprocess.TimeoutExpired) as error:
         print(f"mcp surface census: {error}", file=sys.stderr)
         return 1
-    print(json.dumps({"cli": cli, "mcp": mcp}, indent=2, sort_keys=True))
+    print(json.dumps(report, indent=2, sort_keys=True))
     return 0
 
 

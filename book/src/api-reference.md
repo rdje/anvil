@@ -27,8 +27,9 @@ config, coverage, IR relations). Neither computes anything new — the
 
 From a source checkout, build the release binaries and run
 `python3 scripts/mcp_surface_census.py` to see the shipped options beside
-the current tool and configuration fields. It reads release help and
-queries the MCP catalog over stdio.
+the current tool and configuration fields. The census checks MCP paths,
+records local options and names the task that owns each remaining gap.
+Use `--self-test` to check the missing-option and missing-route controls.
 
 ## The reference pages
 

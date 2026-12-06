@@ -3101,6 +3101,10 @@ In `ir::validate::validate_design`:
 
 ## Testing surface
 
+- `scripts/mcp_surface_census.py` checks the release CLI help against
+  live MCP tool schemas and config round-trips. Its self-test removes a
+  mapped property and adds an unclassified option in separate controls.
+
 - `src/ir/types.rs` — inline unit tests covering commutative normalization, constant folding, mixed-constant aggregation, peephole rewrites, all-constant evaluation, associative flattening, identity-mode gates, unsigned-boundary tautologies, const-selector mux collapse, and the design-aware control-port visibility rule for sequential vs comb-only descendants.
 - `src/ir/compact.rs` — bounded output-table comparisons around each settled combinational pass exercise exact folds, mixed constant folds, associative flattening and gate merging. Selected merge fixtures also compare the graph after liveness compaction. Construction tests compare `intern_gate` at adjacent rungs and require a rewrite for each observed expression.
 - `src/ir/validate.rs` — inline unit tests covering valid modules, including literal and expression forms of constant outputs, plus a broad rejection surface: undefined drive roots, dense flop-id enforcement, missing D, undefined mux-held refs, canonical `Flop.q` / `FlopQ` backrefs and widths, dangling / duplicate `FlopQ`s, representative gate-shape failures, the landed structured `case`, `casez`, and `for-fold` shapes, plus design-level hierarchy acceptance/rejection.
