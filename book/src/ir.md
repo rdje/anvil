@@ -669,6 +669,10 @@ The named and positional emitters consume the same resolved value.
 
 The port declaration style is a rendering choice. Non-ANSI declarations
 use the same symbolic or concrete widths and the same emitted port order.
+Width parameter declarations can use `int`, inference from an untyped
+decimal value, or signed 32-bit `logic`. The bound value and symbolic
+width expressions use the same `ParamEnv` in all three forms.
+[Width parameter types](knobs.md#width-parameter-types)
 
 Goal: emit modules that take `parameter` declarations and are
 reused at multiple widths / depths. Requires:

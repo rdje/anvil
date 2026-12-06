@@ -939,6 +939,10 @@ on a retained gate declaration. `.7i.4` packages a portable output
 assignment header. `.7i.5` gates the retained preprocessor forms,
 companion headers, and synthesis attributes through the installed tools.
 
+`CAPABILITY-BREADTH-EXPANSION.7j.1` adds logic and untyped width
+parameters to the existing DUT parameterization. Child overrides and
+interface widths follow the original parameter environment.
+
 ## Phase 5b — Synthesizable aggregates (done)
 
 **Status:** done as of 2026-05-18 (exit criteria met and banked at

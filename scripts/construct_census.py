@@ -1291,7 +1291,7 @@ def scan_group(root: pathlib.Path):
 EMITTER_CLAIMS = [
     # (claim, corpus_id, anchor substring in src/emit/sv.rs, gate per source)
     ("module header without params", "kw.module", 'writeln!(out, "module {} (", m.name)', "always"),
-    ("`#(parameter int W=..)` width parameter", "param.parameter_int", 'parameter int {} = {}', "width_parameterization_prob"),
+    ("`#(parameter int W=..)` width parameter", "param.parameter_int", 'WidthParameterType::Int => "int "', "width_parameterization_prob and width_parameter_type int"),
     ("ANSI `input logic [..]` port", "port.ansi_typed", 'input  logic {} {}', "always"),
     ("aggregate-typed port", "hdr.aggregate_port", 'input  {} {}', "aggregate_prob / aggregate_array_prob"),
     ("`typedef struct packed`", "type.typedef_struct_packed", 'typedef struct packed {{', "aggregate_prob"),
@@ -1389,10 +1389,10 @@ fam("Data types", "`union soft` (1800-2023)", "type.union_soft", "soft_union_sli
 fam("Data types", "`union tagged`", "kw.tagged", "", "no literal")
 fam("Data types", "Unpacked array", "type.unpacked_array_decl", "memory_prob", "sv.rs:260 memory only")
 fam("Data types", "`parameter type`", "param.parameter_type", "", "no literal")
-fam("Data types", "`parameter int`", "param.parameter_int", "width_parameterization_prob; lanes always", "sv.rs:139; microdesign/mod.rs:498; frontend/mod.rs:533,:552")
-fam("Data types", "`parameter logic` / untyped `parameter`", "param.parameter_logic param.parameter_untyped", "", "only `parameter int` is written")
+fam("Data types", "`parameter int`", "param.parameter_int", "width_parameterization_prob with width_parameter_type int; lanes always", "sv.rs emit_module_header; microdesign and frontend lanes")
+fam("Data types", "`parameter logic` / untyped `parameter`", "param.parameter_logic param.parameter_untyped", "width_parameterization_prob with width_parameter_type logic or untyped", "sv.rs emit_module_header preserves the width binding")
 fam("Data types", "`localparam logic [..]`", "param.localparam_logic", "fsm_prob", "sv.rs:1020")
-fam("Data types", "`localparam int`", "param.localparam_int", "lanes only", "microdesign/mod.rs:508-515; frontend/mod.rs:573")
+fam("Data types", "`localparam int`", "param.localparam_int", "output_bits_width or guarded_arithmetic_prob; other lanes", "sv.rs emit_output_forwarder and emit_power_tables; microdesign and frontend lanes")
 fam("Data types", "`const` variable", "kw.const", "", "no literal")
 fam("Data types", "`var` keyword", "kw.var", "", "no literal")
 fam("Data types", "`string` / `chandle` / `event` / `void`", "kw.string kw.chandle kw.event kw.void", "", "no literal")

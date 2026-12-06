@@ -445,6 +445,7 @@ separate flag namespace; its flags are tabled under
 | `--unique-case-prob`    | 0.0      | Per-qualifying-gate probability of prefixing the emitted `case`/`casez` statement with the IEEE 1800-2017 §12.5.3 `unique` qualifier — asserts FULL **and** PARALLEL. A decoration, not a projection: strip the keyword and the output is byte-identical (decision `0044`) |
 | `--priority-case-prob`  | 0.0      | Per-qualifying-gate probability of the `priority` qualifier — asserts FULL only, first-match semantics. Rolled **after** `--unique-case-prob`, and skipped for a gate `unique` already claimed (decision `0044`) |
 | `--width-parameterization-prob` | 0.0 | Per-module probability of width parameterization (Phase 5) |
+| `--width-parameter-type` | `int` | Select `int`, `untyped`, or signed 32-bit `logic` for generated width parameters |
 | `--positional-param-overrides` | off | Emit a child's width override as `#(value)` |
 | `--defparam-overrides` | off | Emit a child's width override as `defparam instance.W = value;` |
 | `--non-ansi-ports` | off | List port names in the module header and declare them in the body |
@@ -2750,6 +2751,7 @@ Schema `1.66` adds output assignment macro invocation counts.
 Schema `1.67` adds module compilation directive block counts.
 Schema `1.68` adds synthesis keep attribute counts.
 Schema `1.69` adds companion include resources and emitted assignment include counts.
+Schema `1.70` adds counts for emitted width parameter declaration types.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

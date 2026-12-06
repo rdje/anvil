@@ -449,6 +449,8 @@ pub struct Module {
     /// Set by the post-construction `crate::ir::param` pass under the
     /// opt-in `Config::width_parameterization_prob` knob.
     pub param_env: Option<ParamEnv>,
+    /// Declaration spelling of the width parameter when the environment is present.
+    pub(crate) width_parameter_type: crate::config::WidthParameterType,
     /// Input port ids whose width the emitter renders symbolically as
     /// `[<param>-1:0]` and whose width
     /// `canonical_module_signature` hashes as the parameter's

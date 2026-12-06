@@ -833,6 +833,7 @@ impl Generator {
             self.check_design_ir("design case qualifiers", &design);
         }
         for module in &mut design.modules {
+            module.width_parameter_type = self.cfg.width_parameter_type;
             module.output_generate_form = self.cfg.output_generate_form;
             module.packed_union_output_drives = self.cfg.packed_union_output_drives;
             module.output_bits_width = self.cfg.output_bits_width;

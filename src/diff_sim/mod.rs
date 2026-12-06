@@ -780,8 +780,8 @@ pub fn parse_dut_ports(sv: &str, top_name: &str) -> Option<Vec<DutPort>> {
 /// - `input logic name`, `input logic [7:0] name` and adjacent packed ranges,
 /// - `output bit name` and `output bit [7:0] name`,
 /// - `output byte unsigned name` and the other native integer output types,
-/// - `input logic [W-1:0] name`, sized from `parameter int W = 32` in the header,
-///   since the testbench leaves the parameter at its default,
+/// - `input logic [W-1:0] name`, sized from the default of an emitted width
+///   parameter (int, untyped or signed 32-bit logic),
 /// - `input some_t name`, sized from the packed array or struct typedef.
 ///
 /// Non-ANSI headers use the corresponding body declarations in header order.
@@ -860,10 +860,13 @@ fn read_port_declarations<'a>(
         .collect()
 }
 
-/// `parameter int W = 32,` to `("W", 32)`.
+/// Read the default value of one emitted width parameter.
 fn read_parameter(line: &str) -> Result<(String, i64), String> {
     let tokens: Vec<&str> = line.trim_end_matches(',').split_whitespace().collect();
-    if let ["parameter", "int", name, "=", value] = tokens.as_slice() {
+    if let ["parameter", "int", name, "=", value]
+    | ["parameter", name, "=", value]
+    | ["parameter", "logic", "signed", "[31:0]", name, "=", value] = tokens.as_slice()
+    {
         if let Ok(value) = value.parse() {
             return Ok(((*name).to_string(), value));
         }
@@ -1374,9 +1377,12 @@ module top #(\n\
     output bit [W-1:0] o_0\n\
 );\n\
 endmodule\n";
-        let ports = read_dut_ports(sv, "top").expect("parse should succeed");
-        let widths: Vec<_> = ports.iter().map(|p| (p.name.as_str(), p.width)).collect();
-        assert_eq!(widths, vec![("i_0", 32), ("i_1", 1), ("o_0", 32)]);
+        for declaration_type in ["int ", "", "logic signed [31:0] "] {
+            let source = sv.replace("parameter int ", &format!("parameter {declaration_type}"));
+            let ports = read_dut_ports(&source, "top").expect("parse should succeed");
+            let widths: Vec<_> = ports.iter().map(|p| (p.name.as_str(), p.width)).collect();
+            assert_eq!(widths, vec![("i_0", 32), ("i_1", 1), ("o_0", 32)]);
+        }
     }
 
     #[test]

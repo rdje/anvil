@@ -1166,9 +1166,38 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7i.5 — gate preprocessor forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7j`
-  Status: `pending`
+  Status: `active`
   Goal: `Parameter and package forms in the DUT lane.`
   Acceptance: `localparam int, package, package-qualified references, untyped and logic parameters, and unbased '0 and '1, which the lanes already write.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7j.1`, `CAPABILITY-BREADTH-EXPANSION.7j.2`, `CAPABILITY-BREADTH-EXPANSION.7j.3`, `CAPABILITY-BREADTH-EXPANSION.7j.4`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7j.1`
+  Status: `done`
+  Goal: `Emit untyped and logic alternatives for ordinary DUT width parameters.`
+  Acceptance: `Keep the original int spelling by default. Preserve valid overrides and width bindings, report actual declaration types, and accept each emitted header through the ordinary differential simulator parser.`
+  Verification: `2026-12-06. Seven CLI/config/MCP cases match exact RTL and metrics, with one int, three untyped and four logic declarations in the independent census. Normalizing the header spelling recovers the original RTL bytes. Grouped positional overrides and split defparam overrides retain their original bindings. A concrete DUT has zero parameter declarations. All 28 Verilator, Yosys and Icarus checks pass without warnings. Icarus compares 2,304 four-state vectors at widths 2, 3 and 7 across the alternate spellings and non-ANSI form. Narrowing the logic parameter to two bits fails the width-seven check. The ordinary differential parser and both simulators agree on 576 unmasked output tokens across three variants with one Verilator worker. The exact mdBook example emits a signed 32-bit logic declaration with W defaulting to 3 and compiles. The parser regression and six canonical export byte comparisons pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7j.1 — emit width parameter types`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7j.2`
+  Status: `pending`
+  Goal: `Emit unbased zero and one in eligible ordinary DUT expressions.`
+  Acceptance: `Preserve constant width, binary value and four-state behavior at each selected context. Count actual emitted literals.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7j.3`
+  Status: `pending`
+  Goal: `Emit package-qualified constants and typed localparams in ordinary DUTs.`
+  Acceptance: `Share a portable, deterministic package declaration and preserve the original constant values and widths through normal generation entry points.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7j.4`
+  Status: `pending`
+  Goal: `Gate the retained DUT parameter and package forms.`
+  Acceptance: `Verify actual source, retained counts, tool acceptance, a negative control and a book replay.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1298,7 +1327,10 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 9.3 | `CAPABILITY-BREADTH-EXPANSION.7i.3` | `done` | The selected gate signal carries a keep attribute through both Yosys plans. |
 | 9.4 | `CAPABILITY-BREADTH-EXPANSION.7i.4` | `done` | Flat, split and grouped bundles carry portable companion headers. |
 | 9.5 | `CAPABILITY-BREADTH-EXPANSION.7i.5` | `done` | The retained forms and both companion headers pass the focused gate. |
-| 10 | `CAPABILITY-BREADTH-EXPANSION.7j` | `pending` | The lanes already write them. |
+| 10.1 | `CAPABILITY-BREADTH-EXPANSION.7j.1` | `done` | All three declaration types preserve generated specialization and port parsing. |
+| 10.2 | `CAPABILITY-BREADTH-EXPANSION.7j.2` | `pending` | Render eligible unbased fills. |
+| 10.3 | `CAPABILITY-BREADTH-EXPANSION.7j.3` | `pending` | Emit package-qualified constants. |
+| 10.4 | `CAPABILITY-BREADTH-EXPANSION.7j.4` | `pending` | Gate retained DUT parameter and package forms. |
 | 11 | `CAPABILITY-BREADTH-EXPANSION.7k` | `pending` | Needs the per-tool plan. |
 | 12 | `CAPABILITY-BREADTH-EXPANSION.7l` | `pending` | Lowest value. |
 | 12.1 | `CAPABILITY-BREADTH-EXPANSION.8` | `deferred` | Verify the agreed feature set after implementation. |
@@ -1493,6 +1525,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7j.1` | CLI/config/MCP parity, type census, specialization and truncation checks, differential simulation, and exact mdBook replay. | Eight declarations, 28 clean tool operations, 2,304 paired four-state vectors and 576 unmasked differential tokens. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.5` | Exact mdBook replay, independent source census, shifted seed and changed-timescale controls, and header resume checks. | 12 tool operations pass. The shifted seed has three coverage gaps. Resume rejects a changed header and restores a missing one. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.4` | CLI/config/MCP parity, real header relocation, missing-header control, Icarus preprocessing, acceptance and differential checks. | Seven emitted includes, 12 relocated tool operations, eight MCP validation operations and 128 unmasked cross-simulator tokens. The grouped sibling layout passes the path-with-spaces control. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.3` | CLI/config/MCP parity, token census, Yosys keep checks before and after synthesis, an altered-attribute control, and paired Icarus simulation. | Six emitted and retained attributes, 20 clean tool operations and 65,536 matched four-state vectors. The control removes the recognized keep attribute. |
@@ -1613,6 +1646,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7j.1` | `CAPABILITY-BREADTH-EXPANSION.7j.1 — emit width parameter types` | Adds untyped and signed 32-bit logic alternatives to existing int width parameters. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.5` | `CAPABILITY-BREADTH-EXPANSION.7i.5 — gate preprocessor forms` | Checks source counts, companion files and warning-free acceptance in all four columns. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.4` | `CAPABILITY-BREADTH-EXPANSION.7i.4 — bundle portable DUT includes` | Publishes the companion header with relative paths and materializes it for controlled compilation and differential simulation. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.3` | `CAPABILITY-BREADTH-EXPANSION.7i.3 — emit synthesis keep attributes` | Marks the first eligible module-scope retained gate declaration and counts the actual annotation. |

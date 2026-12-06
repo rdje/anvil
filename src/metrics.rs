@@ -118,6 +118,9 @@ pub struct Metrics {
     /// Synthesis keep attributes on emitted gate signal declarations.
     #[serde(default)]
     pub num_emitted_keep_attributes: usize,
+    /// Actual width parameter declarations keyed by their emitted type.
+    #[serde(default)]
+    pub width_parameter_declarations_by_type: BTreeMap<String, usize>,
     /// Generated loop headers that declare their genvar inline.
     #[serde(default)]
     pub num_emitted_inline_genvars: usize,
@@ -775,6 +778,9 @@ pub struct DesignMetrics {
     /// Synthesis keep attributes on emitted gate signals across module definitions.
     #[serde(default)]
     pub num_emitted_keep_attributes: usize,
+    /// Width parameter declaration types across module definitions.
+    #[serde(default)]
+    pub width_parameter_declarations_by_type: BTreeMap<String, usize>,
     /// Inline genvar declarations across module definitions.
     #[serde(default)]
     pub num_emitted_inline_genvars: usize,
@@ -1449,6 +1455,7 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
         num_emitted_output_assignment_includes: generate.output_assignment_includes,
         num_emitted_module_directive_blocks: generate.module_directive_blocks,
         num_emitted_keep_attributes: generate.keep_attributes,
+        width_parameter_declarations_by_type: generate.width_parameter_declarations_by_type,
         num_emitted_inline_genvars: generate.inline_genvars,
         num_emitted_bare_generate_constructs: generate.bare_constructs,
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,
@@ -2040,6 +2047,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_emitted_output_assignment_includes: generate.output_assignment_includes,
         num_emitted_module_directive_blocks: generate.module_directive_blocks,
         num_emitted_keep_attributes: generate.keep_attributes,
+        width_parameter_declarations_by_type: generate.width_parameter_declarations_by_type,
         num_emitted_inline_genvars: generate.inline_genvars,
         num_emitted_bare_generate_constructs: generate.bare_constructs,
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,

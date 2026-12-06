@@ -28623,3 +28623,8 @@ When a scenario includes grouped HDL, the adapter's include search path
 follows that source directory. The relocation control with a stale header
 in the scenario root caught Verilator and Icarus resolving the wrong file
 before the adapter followed the grouped source path.
+
+The width parameter declaration type is an emission choice. The default
+int, untyped decimal and signed 32-bit logic spellings share one symbolic
+width environment and do not consume additional RNG draws. The raw RTL
+testbench parser accepts each spelling and reads its decimal default.

@@ -828,6 +828,28 @@ iverilog -g2012 -s mod_42_0000 -o .cache/scratch/module-directives.vvp \
   .cache/scratch/module-directives.sv
 ```
 
+### Width parameter types
+
+`--width-parameter-type` or `"width_parameter_type"` selects the
+declaration of an existing generated width parameter. `int` is the
+default. `untyped` infers the type from the decimal value. `logic`
+declares a signed 32-bit packed vector. The chosen default width,
+per-instance overrides and symbolic port ranges are preserved.
+
+Enable width parameterization to generate a suitable DUT. This example
+requests the `logic` declaration.
+
+<!-- book-test: skip — runs the local CLI -->
+```bash
+target/release/anvil --seed 42 --min-width 2 --max-width 8 \
+  --width-parameterization-prob 1 --width-parameter-type logic
+```
+
+The example declares `parameter logic signed [31:0] W = 3`.
+`width_parameter_declarations_by_type` counts each emitted declaration.
+The differential simulator reads the default width from each supported
+declaration, including with non-ANSI ports.
+
 ### Synthesis keep attributes
 
 Set `--keep-gate-signal` or `"keep_gate_signal": true` to emit
@@ -1944,7 +1966,7 @@ that set is exactly the drift this section just paid for.
 - `width_parameterization_prob` (Phase 5, default `0.0`) — per-module
   probability that a finalized width-homogeneous leaf is emitted with
   a width `parameter` and instantiated with per-instance `#(.W(v))`
-  overrides. Default-off is byte-identical.
+  overrides. See [Width parameter types](#width-parameter-types).
 - `positional_param_overrides` (`--positional-param-overrides`, default
   `false`) places each existing child width override in its declared
   positional slot. See [Positional width overrides](hierarchy.md#positional-width-overrides).

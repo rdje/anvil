@@ -1,6 +1,7 @@
 use anvil::config::{
     ConstructionStrategy, CountRange, FactorizationLevel, HierarchyChildSourceMode, IdentityMode,
     InstanceConnectionStyle, IntegerOutputType, MemoryForm, OutputGenerateForm, SvVersion,
+    WidthParameterType,
 };
 use anvil::downstream::{AcceptanceTool, ValidateOptions, YosysMode};
 use anvil::umbrella::{ArtifactLane, FrontendLane, MicrodesignLane};
@@ -610,6 +611,9 @@ struct Cli {
     /// Per-module probability of width parameterization (Phase 5).
     #[arg(long)]
     width_parameterization_prob: Option<f64>,
+    /// Declaration type for generated DUT width parameters.
+    #[arg(long, value_enum)]
+    width_parameter_type: Option<WidthParameterType>,
     /// Emit child width parameter overrides in the declared positional slot.
     #[arg(long)]
     positional_param_overrides: bool,
@@ -1345,6 +1349,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         priority_case_prob: cli.priority_case_prob,
         soft_union_slice_prob: cli.soft_union_slice_prob,
         width_parameterization_prob: cli.width_parameterization_prob,
+        width_parameter_type: cli.width_parameter_type,
         positional_param_overrides: cli.positional_param_overrides.then_some(true),
         defparam_overrides: cli.defparam_overrides.then_some(true),
         non_ansi_ports: cli.non_ansi_ports.then_some(true),

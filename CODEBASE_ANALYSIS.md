@@ -2910,6 +2910,9 @@ In code (constructors / generator):
   macro invocations, and keep annotations in the first artifact of each
   scenario. Its grouped scenario resolves the companion header beside
   the grouped SystemVerilog file.
+- `width_parameter_type` changes the emitted header declaration while
+  sharing the existing parameter environment and width validation. The
+  differential reader resolves the default width from all three forms.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

@@ -78,6 +78,30 @@ impl OutputGenerateForm {
     }
 }
 
+/// Declaration type for a generated DUT width parameter.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
+#[serde(rename_all = "kebab-case")]
+#[clap(rename_all = "kebab-case")]
+pub enum WidthParameterType {
+    /// Declare the width parameter as `int`.
+    #[default]
+    Int,
+    /// Infer the parameter type from its decimal default or override.
+    Untyped,
+    /// Declare the width parameter as a signed 32-bit `logic` vector.
+    Logic,
+}
+
+impl WidthParameterType {
+    pub(crate) fn label(self) -> &'static str {
+        match self {
+            Self::Int => "int",
+            Self::Untyped => "untyped",
+            Self::Logic => "logic",
+        }
+    }
+}
+
 /// Native-width declaration to use for matching ordinary DUT outputs.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
 #[serde(rename_all = "kebab-case")]
@@ -1064,6 +1088,9 @@ pub struct Config {
     /// `DEVELOPMENT_NOTES.md` "Phase 5 parameterization design".
     #[serde(default = "default_width_parameterization_prob")]
     pub width_parameterization_prob: f64,
+    /// Type of the generated width parameter declaration.
+    #[serde(default)]
+    pub width_parameter_type: WidthParameterType,
 
     /// Render child width overrides using the declared positional slot.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -1673,6 +1700,7 @@ impl Default for Config {
             bisimulation_flop_merge: false,
             hierarchy_sequential_module_dedup: false,
             width_parameterization_prob: default_width_parameterization_prob(),
+            width_parameter_type: WidthParameterType::default(),
             positional_param_overrides: false,
             defparam_overrides: false,
             non_ansi_ports: false,
@@ -2421,6 +2449,9 @@ impl Config {
         if let Some(v) = o.width_parameterization_prob {
             self.width_parameterization_prob = v;
         }
+        if let Some(v) = o.width_parameter_type {
+            self.width_parameter_type = v;
+        }
         if let Some(v) = o.positional_param_overrides {
             self.positional_param_overrides = v;
         }
@@ -2619,6 +2650,7 @@ pub struct Overrides {
     pub priority_case_prob: Option<f64>,
     pub soft_union_slice_prob: Option<f64>,
     pub width_parameterization_prob: Option<f64>,
+    pub width_parameter_type: Option<WidthParameterType>,
     pub positional_param_overrides: Option<bool>,
     pub defparam_overrides: Option<bool>,
     pub non_ansi_ports: Option<bool>,
@@ -2923,7 +2955,9 @@ fn knob_group(name: &str) -> &'static str {
         "operand_duplication_rate" | "mux_arm_duplication_rate" | "max_ast_instances" => {
             return "duplication"
         }
-        "width_parameterization_prob" | "output_bits_width" => return "parameterization",
+        "width_parameterization_prob" | "width_parameter_type" | "output_bits_width" => {
+            return "parameterization";
+        }
         "output_assignment_macros"
         | "output_assignment_include"
         | "module_compilation_directives" => {
@@ -3292,6 +3326,7 @@ mod tests {
             priority_case_prob: Some(0.937),
             soft_union_slice_prob: Some(0.937),
             width_parameterization_prob: Some(0.937),
+            width_parameter_type: Some(WidthParameterType::Logic),
             positional_param_overrides: Some(true),
             defparam_overrides: Some(true),
             non_ansi_ports: Some(true),
@@ -3399,6 +3434,7 @@ mod tests {
         fields.remove("output_assignment_include");
         fields.remove("module_compilation_directives");
         fields.remove("keep_gate_signal");
+        fields.remove("width_parameter_type");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
@@ -3419,6 +3455,7 @@ mod tests {
         assert!(!cfg.output_assignment_include);
         assert!(!cfg.module_compilation_directives);
         assert!(!cfg.keep_gate_signal);
+        assert_eq!(cfg.width_parameter_type, WidthParameterType::Int);
     }
 
     #[test]

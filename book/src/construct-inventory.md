@@ -306,6 +306,15 @@ directives for each DUT definition. The census counts each raw directive.
 The metric counts each wrapped definition once.
 [Module compilation directives](knobs.md#module-compilation-directives)
 
+## Width parameter declarations
+
+The generated width parameter uses `parameter int` by default.
+`--width-parameter-type logic` and `--width-parameter-type untyped`
+select the declaration spelling while preserving the original default
+and overrides. The census counts each form, and introspection reports
+the actual declaration types.
+[Width parameter types](knobs.md#width-parameter-types)
+
 ## Synthesis attributes
 
 `--keep-gate-signal` attaches `(* keep *)` to an eligible module-scope

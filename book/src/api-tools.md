@@ -144,6 +144,11 @@ definition in compilation directives. The metric
 `num_emitted_module_directive_blocks` counts the wrapped definitions.
 [Module compilation directives](knobs.md#module-compilation-directives)
 
+Set `config.width_parameter_type` to `"int"`, `"untyped"`, or `"logic"`
+for generated width parameters. The metric
+`width_parameter_declarations_by_type` counts actual declarations.
+[Width parameter types](knobs.md#width-parameter-types)
+
 Set `config.keep_gate_signal` to mark the first eligible module-scope
 gate declaration with `(* keep *)`. The metric
 `num_emitted_keep_attributes` counts the emitted annotations.
@@ -164,11 +169,11 @@ See [Grouped design files](hierarchy.md#grouped-design-files).
 { "name": "generate", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "run_id": "69bc0bfd82a41e10", "lane": "dut", "kind": "module",
+{ "run_id": "d9e3d46b23693c1c", "lane": "dut", "kind": "module",
   "top": "mod_42_0000",
   "resources": {
-    "sv": "anvil://artifact/69bc0bfd82a41e10/sv",
-    "introspection": "anvil://artifact/69bc0bfd82a41e10/introspection" } }
+    "sv": "anvil://artifact/d9e3d46b23693c1c/sv",
+    "introspection": "anvil://artifact/d9e3d46b23693c1c/introspection" } }
 ```
 
 ### `introspect`
@@ -183,11 +188,11 @@ Schemas](api-introspection.md).
 { "name": "introspect", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "schema_version": "1.69", "anvil_version": "0.1.0", "lane": "dut",
+{ "schema_version": "1.70", "anvil_version": "0.1.0", "lane": "dut",
   "request": { "seed": 42, "lane": "dut", "knobs": { "…": "Config" },
-               "run_id": "69bc0bfd82a41e10" },
+               "run_id": "d9e3d46b23693c1c" },
   "artifact": { "kind": "module", "top": "mod_42_0000",
-                "sv": { "uri": "anvil://artifact/69bc0bfd82a41e10/sv",
+                "sv": { "uri": "anvil://artifact/d9e3d46b23693c1c/sv",
                         "bytes": 80383 } },
   "introspection": { "module_metrics": { "…": "Metrics" },
                      "coverage_readout": { "…": "achieved coverage readout" } },
@@ -251,7 +256,7 @@ forward complement to `longest_path` and the path-witness for `node_reach`). Omi
   "arguments": { "seed": 7, "query": "output_support", "target": "o_0" } }
 ```
 ```json
-{ "schema_version": "1.69", "lane": "dut", "request": { "seed": 7, "run_id": "…" },
+{ "schema_version": "1.70", "lane": "dut", "request": { "seed": 7, "run_id": "…" },
   "analysis": { "query": "output_support",
     "results": [ { "target": "o_0", "support_inputs": ["i_1"],
                    "support_flops": [], "support_instance_outputs": [],
@@ -281,7 +286,7 @@ byte-stable; `attempts`/`fires` are the exact integers.
 { "name": "coverage", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "schema_version": "1.69", "lane": "dut", "request": { "seed": 42, "run_id": "…" },
+{ "schema_version": "1.70", "lane": "dut", "request": { "seed": 42, "run_id": "…" },
   "coverage": {
     "knob_fire_rates": { "flop_prob": { "attempts": 295, "fires": 36, "fire_rate": 0.122034 } },
     "category_fire_rates": { "state": { "attempts": 331, "fires": 53, "fire_rate": 0.160121 } },

@@ -5,7 +5,9 @@
 //! specified in the IR. Generated flops use active-low asynchronous reset.
 //! A memory's block has the clock and no reset.
 
-use crate::config::{InstanceConnectionStyle, IntegerOutputType, OutputGenerateForm, SvVersion};
+use crate::config::{
+    InstanceConnectionStyle, IntegerOutputType, OutputGenerateForm, SvVersion, WidthParameterType,
+};
 use crate::ir::{
     AggregateGroup, AggregateKind, AggregateLayout, BitQueryOp, Design, Direction, Flop,
     ForFoldKind, GateOp, GuardedOp, Instance, InstanceId, InstanceRole, LogicOp, MemKind, Module,
@@ -210,7 +212,17 @@ fn emit_module_header(out: &mut String, m: &Module, modules: Option<&BTreeMap<&s
     // case emission is byte-identical to before.
     if let Some(env) = &m.param_env {
         writeln!(out, "module {} #(", m.name).unwrap();
-        writeln!(out, "    parameter int {} = {}", env.name, env.design_value).unwrap();
+        let declaration_type = match m.width_parameter_type {
+            WidthParameterType::Int => "int ",
+            WidthParameterType::Untyped => "",
+            WidthParameterType::Logic => "logic signed [31:0] ",
+        };
+        writeln!(
+            out,
+            "    parameter {declaration_type}{} = {}",
+            env.name, env.design_value
+        )
+        .unwrap();
         write!(out, ")").unwrap();
     } else {
         write!(out, "module {}", m.name).unwrap();
@@ -1446,6 +1458,7 @@ pub(crate) struct GenerateSyntaxCounts {
     pub(crate) output_assignment_includes: usize,
     pub(crate) module_directive_blocks: usize,
     pub(crate) keep_attributes: usize,
+    pub(crate) width_parameter_declarations_by_type: BTreeMap<String, usize>,
     pub(crate) inline_genvars: usize,
     pub(crate) bare_constructs: usize,
 }
@@ -1476,6 +1489,12 @@ pub(crate) fn generate_syntax_counts<'a>(
 ) -> GenerateSyntaxCounts {
     let mut counts = GenerateSyntaxCounts::default();
     for m in modules {
+        if m.param_env.is_some() {
+            *counts
+                .width_parameter_declarations_by_type
+                .entry(m.width_parameter_type.label().to_string())
+                .or_default() += 1;
+        }
         counts.module_directive_blocks += usize::from(m.module_compilation_directives);
         counts.keep_attributes += usize::from(kept_gate_signal(m).is_some());
         let output_form = selected_output_generate_form(m);
