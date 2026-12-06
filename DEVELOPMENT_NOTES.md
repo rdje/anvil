@@ -28869,3 +28869,11 @@ library was checksum-verified and used from a project-local sysroot.
 The macOS trial isolated PATH to show what the installed validator
 executables add. An incompatible-option fixture exposed the missing
 MCP diagnostic tracked in `AGENT-APP-INTEGRATION.8`.
+
+## 2026-12-06 — AGENT-APP-INTEGRATION.8 validation diagnostics
+
+Ordinary MCP validation fills an empty failure explanation while the
+shared validation function still owns the sandbox. The existing
+`error` field carries a bounded preview and keeps any higher-level
+explanation the runner has already produced. Local callers select
+sandbox retention in `ValidateOptions`.

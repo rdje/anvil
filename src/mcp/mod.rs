@@ -1160,7 +1160,7 @@ impl McpServer {
             yosys_mode: parse_yosys_mode_arg(args)?,
             ..ValidateOptions::default()
         };
-        let report = downstream::validate(seed, cfg, &opts).map_err(|e| e.to_string())?;
+        let report = downstream::validate_for_mcp(seed, cfg, &opts).map_err(|e| e.to_string())?;
 
         // Audit-log the reproducible call: the run_id, the seed, and the exact
         // command line of every tool spawned (the verdict too, for triage).

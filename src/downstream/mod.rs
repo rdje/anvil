@@ -49,6 +49,7 @@ pub(crate) use bounded::{bounded_output, run_bounded, signal_of, Bounded};
 pub use bounded::{tool_deadline, DEFAULT_TOOL_DEADLINE, TOOL_DEADLINE_ENV};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
@@ -1651,6 +1652,25 @@ pub fn prepare_dut_sandbox(
 }
 
 pub fn validate(seed: u64, cfg: &Config, opts: &ValidateOptions) -> Result<ValidateReport> {
+    validate_inner(seed, cfg, opts, false)
+}
+
+/// Include a bounded explanation in the returned report before temporary logs
+/// are removed. MCP callers cannot read those logs after the request.
+pub(crate) fn validate_for_mcp(
+    seed: u64,
+    cfg: &Config,
+    opts: &ValidateOptions,
+) -> Result<ValidateReport> {
+    validate_inner(seed, cfg, opts, true)
+}
+
+fn validate_inner(
+    seed: u64,
+    cfg: &Config,
+    opts: &ValidateOptions,
+    include_failure_diagnostics: bool,
+) -> Result<ValidateReport> {
     // Fresh per-run sandbox under the caller-fixed root (shared lifecycle).
     let sb = prepare_dut_sandbox(seed, cfg, &opts.sandbox_root, "anvil-validate")?;
     let _cleanup = SandboxCleanup((!opts.keep_sandbox).then_some(&sb.dir));
@@ -1716,6 +1736,18 @@ pub fn validate(seed: u64, cfg: &Config, opts: &ValidateOptions) -> Result<Valid
         tools.extend(ran);
     }
     crate::request_budget::check()?;
+    if include_failure_diagnostics {
+        for invocation in tools
+            .iter_mut()
+            .filter(|tool| !tool.success && tool.error.is_none())
+        {
+            invocation.error = [&invocation.stderr_log, &invocation.stdout_log]
+                .into_iter()
+                .flatten()
+                .find_map(|name| validation_diagnostic(&sb.dir.join(name)));
+        }
+    }
+
     // Nothing that was asked for could run, so this is neither clean nor a finding.
     if declined.is_none() && tools.is_empty() && !tools_not_run.is_empty() {
         let first = &tools_not_run[0];
@@ -1739,6 +1771,32 @@ pub fn validate(seed: u64, cfg: &Config, opts: &ValidateOptions) -> Result<Valid
         declined,
         tools_not_run,
     })
+}
+
+fn validation_diagnostic(log_path: &Path) -> Option<String> {
+    const LIMIT: usize = 4096;
+    const TRUNCATED: &str = "\n[diagnostic truncated]";
+
+    if !log_path.symlink_metadata().ok()?.is_file() {
+        return None;
+    }
+    let mut bytes = Vec::new();
+    std::fs::File::open(log_path)
+        .ok()?
+        .take((LIMIT + 1) as u64)
+        .read_to_end(&mut bytes)
+        .ok()?;
+
+    let decoded = String::from_utf8_lossy(&bytes);
+    let text = decoded.trim();
+    if text.is_empty() {
+        return None;
+    }
+    if bytes.len() > LIMIT || text.len() > LIMIT {
+        let end = text.floor_char_boundary(text.len().min(LIMIT - TRUNCATED.len()));
+        return Some(format!("{}{TRUNCATED}", &text[..end]));
+    }
+    Some(text.to_owned())
 }
 
 /// Run a set of caller-supplied [`ToolSpec`]s over the DUT for `(seed, cfg)` in

@@ -88,7 +88,7 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `AGENT-APP-INTEGRATION.2 — verify native installation`
 
 - ID: `AGENT-APP-INTEGRATION.3`
-  Status: `pending`
+  Status: `active`
   Goal: `Decide what a remote ANVIL is, as a decision record.`
   Acceptance: `Which tools a public server offers: generate, introspect and analyze are pure and cheap; validate, minimize and hunt run EDA tools on arbitrary configs. Tenant isolation, resource limits, abuse, cost, retention of user configs, anonymous versus OAuth. State the recommended shape with costs, and name what only the owner can decide.`
   Verification: `pending`
@@ -123,11 +123,11 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `pending`
 
 - ID: `AGENT-APP-INTEGRATION.8`
-  Status: `active`
+  Status: `done`
   Goal: `Make ordinary MCP validation failures actionable after the sandbox is removed.`
   Acceptance: `Return bounded diagnostic text for a started validator that rejects an option or source. Preserve existing verdict fields, leave no sandbox residue, and cover a harmless adapter fixture that prints a brief stderr diagnostic and exits nonzero. Document where the client can see the diagnostic.`
-  Verification: `Discovered 2026-12-06 in .2. Put a local mock executable named verilator on the test server PATH. Its version probe succeeds and its --lint-only invocation writes an unsupported-option message to stderr and exits 2. The seed-42 MCP validate reply has exit_code=2, error=null and a stderr_log name, while the named sandbox is already gone. run_tool_within records the output as a sandbox file and ValidateOptions defaults to removing the directory when downstream::validate returns. The client can see the failure but loses its explanation. Scheduled before the remote design slice.`
-  Commit: `pending`
+  Verification: `2026-12-06. The .2 fixture wrote a harmless unsupported-option message to stderr and exited 2. The original seed-42 MCP validate reply had error=null and a stderr_log name for a removed file. Ordinary MCP validation now fills an empty failure explanation with up to 4096 UTF-8 bytes from stderr, falling back to stdout. The stdio regression exercises both revisions, the real tool-call decoder and cleanup, short stderr, stdout fallback, UTF-8 truncation and a succeeding adapter. Existing error strings and local report construction remain in place. The pinned mdBook describes the preview.`
+  Commit: `AGENT-APP-INTEGRATION.8 — retain validation failure diagnostics`
 
 ## Current Frontier
 
@@ -139,8 +139,8 @@ details. The local installation trials use that matrix to select their setup.
 | 2.2 | `AGENT-APP-INTEGRATION.1.2` | `done` | Kimi Code reached the local stdio server and successfully called generate and validate. |
 | 2.3 | `AGENT-APP-INTEGRATION.1.3` | `done` | Codex discovered the app-server tools, generated RTL and read it back by URI. |
 | 3 | `AGENT-APP-INTEGRATION.2` | `done` | Verified clean native packages and documented optional validator installation. |
-| 3.1 | `AGENT-APP-INTEGRATION.8` | `active` | Show the reason for an ordinary downstream failure before expanding the host surface. |
-| 4 | `AGENT-APP-INTEGRATION.3` | `pending` | A design question to settle before any code. |
+| 3.1 | `AGENT-APP-INTEGRATION.8` | `done` | MCP validation retains a bounded explanation after cleanup. |
+| 4 | `AGENT-APP-INTEGRATION.3` | `active` | Prepare the design and owner decision before remote work. |
 | 5 | `AGENT-APP-INTEGRATION.4` | `pending` | Needs `.3` and the MCP-side leaves. |
 | 6 | `AGENT-APP-INTEGRATION.5` | `pending` | Outward-facing, so the owner decides each one. |
 | 7 | `AGENT-APP-INTEGRATION.6` | `pending` | The owner reviews the book. |
@@ -164,6 +164,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `AGENT-APP-INTEGRATION.8` | Focused stdio lifecycle tests, pinned hygiene and pinned mdBook. | Both protocol revisions returned early failure output in the tool entry and removed the sandbox. The existing cancellation and follow-up checks passed. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.2` | macOS arm64 and Linux GNU x86-64 clean archive installs, real macOS validator runs, incompatible-option control, and pinned mdBook. | Both installed servers initialized, and absent Verilator was explicit. The installed CLIs matched seed-42 source by SHA-256. Three real validators accepted the small book DUT. The control exposed the missing diagnostic owned by .8. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.1.3` | Installed Codex CLI configuration query, fresh app-server discovery, ephemeral generation and resource read, pinned mdBook. | 13 tools, five templates and a byte-for-byte match to the seed-42 CLI output. The book gives the desktop setup separately from observed CLI behavior. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.1.2` | Fresh Kimi Code CLI config, loopback model trial with installed and absent Verilator, and pinned mdBook. | Kimi saw all 13 tools and received the expected seed-42 descriptor. Validation reported a successful lint check and, in the isolated PATH trial, named the missing validator. |
@@ -175,6 +176,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `AGENT-APP-INTEGRATION.8` | `AGENT-APP-INTEGRATION.8 — retain validation failure diagnostics` | Makes an ordinary validator rejection actionable from the MCP reply. |
 | `AGENT-APP-INTEGRATION.2` | `AGENT-APP-INTEGRATION.2 — verify native installation` | Records the package checks, version expectations and install steps. |
 | `AGENT-APP-INTEGRATION.1.3` | `AGENT-APP-INTEGRATION.1.3 — verify local Codex registration` | Records the direct Codex route and closes the local host trials. |
 | `AGENT-APP-INTEGRATION.1.2` | `AGENT-APP-INTEGRATION.1.2 — verify local Kimi Code registration` | Adds the authored config and the verified local install instructions. |

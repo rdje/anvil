@@ -31,6 +31,75 @@ fn cancellation(id: &Value) -> Value {
 }
 
 #[test]
+fn validation_reply_carries_bounded_failure_diagnostics_after_cleanup() {
+    let root = anvil::paths::process_scratch("mcp-validation-diagnostics");
+    let sandbox = root.join("workspace");
+    std::fs::create_dir_all(&sandbox).unwrap();
+    let long_output = format!("printf '%s' '{}' >&2\nexit 4", "é".repeat(2200));
+    for (name, body) in [
+        (
+            "verilator",
+            "printf 'stdout banner\\n'\nprintf 'Unsupported lint option\\n' >&2\nexit 2",
+        ),
+        ("yosys", "printf 'Unsupported synthesis option\\n'\nexit 3"),
+        ("iverilog", long_output.as_str()),
+        ("slang", "printf 'Validation complete\\n'"),
+    ] {
+        let fixture = root.join(name);
+        std::fs::write(&fixture, format!("#!/bin/sh\n{body}\n")).unwrap();
+        std::fs::set_permissions(&fixture, std::fs::Permissions::from_mode(0o700)).unwrap();
+    }
+
+    for modern in [false, true] {
+        let validation = request(
+            &json!(1),
+            "tools/call",
+            json!({
+                "name": "validate",
+                "arguments": {
+                    "seed": 42, "tools": ["verilator", "yosys", "iverilog", "slang"]
+                },
+            }),
+            modern,
+        );
+        let mut server = Command::new(env!("CARGO_BIN_EXE_anvil-mcp"))
+            .env("ANVIL_SANDBOX_ROOT", &sandbox)
+            .env("ANVIL_TOOL_DEADLINE_SECS", "3")
+            .env("PATH", &root)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        writeln!(server.stdin.take().unwrap(), "{validation}").unwrap();
+        let output = server.wait_with_output().unwrap();
+        assert!(output.status.success());
+        let reply: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(reply["result"]["isError"], false);
+        let report: Value =
+            serde_json::from_str(reply["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+        if modern {
+            assert_eq!(reply["result"]["structuredContent"], report);
+        }
+
+        assert_eq!(report["ok"], false);
+        assert!(report["declined"].is_null());
+        let tools = report["tools"].as_array().unwrap();
+        assert_eq!(tools.len(), 4);
+        assert_eq!(tools[0]["error"], "Unsupported lint option");
+        assert_eq!(tools[0]["exit_code"], 2);
+        assert!(tools[0]["stderr_log"].is_string());
+        assert_eq!(tools[1]["error"], "Unsupported synthesis option");
+        let excerpt = tools[2]["error"].as_str().unwrap();
+        assert!(excerpt.starts_with('é') && excerpt.ends_with("[diagnostic truncated]"));
+        assert!(excerpt.len() <= 4096);
+        assert_eq!(tools[3]["success"], true);
+        assert!(tools[3]["error"].is_null());
+        assert!(std::fs::read_dir(&sandbox).unwrap().next().is_none());
+    }
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
 fn stdio_progress_and_cancellation_follow_the_issued_request() {
     for (modern, id, progress_token) in [
         (false, json!(7), json!(9)),

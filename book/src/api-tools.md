@@ -512,6 +512,23 @@ vetted tools on it; return structured per-tool reports + an overall verdict.
 Yosys `both` yields two entries. Check `tools_not_run` for selected adapters
 that did not start or could not read the artifact format.
 
+For a failed tool entry, read `error` first. If the verdict already includes
+an explanation, the reply keeps it. If the tool writes a diagnostic,
+`error` can carry a preview of its stderr, with stdout as a fallback.
+The preview is capped at 4,096 UTF-8 bytes and marks truncation.
+
+For example, the entry for a validator that exits with an unsupported
+option can include these fields.
+
+```json
+{
+  "tool": "verilator",
+  "success": false,
+  "exit_code": 2,
+  "error": "Unsupported lint option"
+}
+```
+
 > **Where the sandbox lands.** ANVIL writes its working data on **your
 > project's own filesystem volume**, never the OS temp directory: it uses
 > `$ANVIL_SANDBOX_ROOT` if you set it, otherwise
@@ -521,8 +538,8 @@ that did not start or could not read the artifact format.
 > whenever the project lives on a mounted disk, and is purged behind your
 > back — which is fatal for an artifact you intended to keep. The
 > MCP removes the run directory before returning the reply. The log names
-> describe files produced during the run. To inspect ordinary tool output,
-> read the generated artifact and run the same validator locally.
+> describe files produced during the run. For full output, read the
+> generated artifact and run the same validator locally.
 >
 > **Why the directory ends in `-p<pid>`.** `run_id` is a *content address*, so
 > two runs of the same `(seed, knobs)` agree on it by design — and would

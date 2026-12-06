@@ -1482,6 +1482,8 @@ src/
 │                     `ToolInvocation`s + an overall verdict. No arbitrary shell,
 │                     no agent-supplied path. Reuses `introspect::content_run_id`
 │                     for the shared content address.
+│                     Ordinary MCP validation fills a missing failure explanation
+│                     from a bounded log preview before sandbox cleanup.
 │                     `.5.3` adds the controlled `minimize(seed, &Config,
 │                     &MinimizeOptions) -> MinimizeReport` delta-debugger here: a
 │                     deterministic coordinate-descent (`search_minimal`, generic
@@ -3141,6 +3143,8 @@ In `ir::validate::validate_design`:
   fixture, checks progress and cancellation by request ID, and follows with
   ordinary listing and generation. The request context keeps progress scoped
   to the originating token and lets the child runner stop on cancellation.
+  The diagnostic fixture checks stderr preference, stdout fallback, UTF-8
+  truncation, and workspace cleanup for both protocol revisions.
 - The HTTP lifecycle test follows a progress event to its terminal result and
   closes a second stream during validation. It checks that an ordinary listing
   succeeds during validation and that the next workload runs after cleanup.

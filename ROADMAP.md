@@ -1478,6 +1478,8 @@ work on host packaging and installation trials. The book records the current
 and [local Codex registration](book/src/agent-mcp.md#set-up-codex-and-chatgpt-desktop).
 The [installation guide](book/src/getting-started.md#install) covers
 unreleased source builds, tagged packages, and optional validators.
+The [MCP validation report](book/src/api-tools.md#validate) keeps a bounded
+diagnostic for ordinary downstream failures after sandbox cleanup.
 
 The seven lanes (north-star-ordered). Lanes 1, 2, and 6 are
 **delivered** (trees closed: lanes 1+2 `2026-06-17`, lane 6

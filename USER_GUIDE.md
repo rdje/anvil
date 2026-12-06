@@ -2865,6 +2865,8 @@ It exposes three MCP primitives:
   (`verilator` / `yosys` / `iverilog` / `sv2v` / `slang`, a fixed allow-list), in an
   auto-removed sandbox on the project's own volume, RAM-guarded, with no
   arbitrary shell and an audit log of every call.
+  When a validator fails, `validate` includes the verdict's explanation
+  or a bounded tool-output preview in the tool entry's `error` field.
   `minimize` shrinks the input `(seed, knobs)` (seed held fixed); it never
   mutates or repairs RTL.
 - **Resources** — `anvil://catalog/knobs`, `anvil://catalog/lanes`,
