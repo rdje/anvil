@@ -29047,3 +29047,12 @@ the emitter. After an internal validation failure, calling introspection
 to populate the MCP cache can encounter the same invalid circuit again.
 Only findings with an emitted artifact go through that cache path. The
 report keeps the diagnostic. The audit keeps the detection kind and seed.
+
+## 2026-12-06 — CONTROL-SURFACE-HEALTH.4 script verdicts
+
+An explicit Python exit 1 and an uncaught exception both give the runner
+status 1. The traceback marker on stderr distinguishes them in the sweep.
+`TimeoutExpired` exposes partial streams in bytes even when ordinary
+completion supplies text. Decode those streams before recording a deadline.
+The replication scanner's argumentless check and corpus command now exercise
+the same module-scoped matching rule.

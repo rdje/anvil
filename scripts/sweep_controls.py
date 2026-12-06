@@ -32,17 +32,18 @@ loudly at exit 2 instead of hanging. The honest consequence is stated rather tha
 implicit: **this sweep exercises its own control mode, never its live mode** — the live mode
 is exercised by the act of running the sweep at all.
 
-THE VERDICT IS THE EXIT CODE, AND ONLY THE EXIT CODE. `TOOLBOX.md` §6 records what a
+THE EXIT CODE NORMALLY SUPPLIES THE VERDICT. `TOOLBOX.md` §6 records what a
 row-counting sweep is worth here: `control_markdown_tables.sh` once reported four PASSes it
 had not earned, because an unescaped backtick made bash exit **2** — a syntax error, not a
 verdict — on every case. So this sweep discriminates:
 
   * `0` green — the control ran and every row held.
-  * `1` RED — the control ran and something failed. §7 item 4's *fix or delete it*.
+  * `1` RED — the control ran and something failed. An exit `1` from a Python
+    member with a traceback on stderr is BROKEN because the member crashed.
   * `2` BROKEN — a floor tripped or the executable is malformed. Its numbers mean nothing.
   * `9` NO-RUN — `negative_control.sh`'s *the mutation never landed*: the experiment did not
     happen, which is neither a pass nor a failure.
-  * anything else — UNKNOWN, reported as itself rather than folded into a bucket.
+  * anything else — UNKNOWN, with `124` and partial output for a timeout.
 
 Row counts ARE parsed, and they are published as **lexical and supplementary**: a summary
 line is prose, and no regex over prose can be an authority on a verdict. Their one load-
@@ -108,6 +109,10 @@ PROBE_RE = re.compile(r"(?:^|/)(?:probe_|reverify_)[^/]*\.(?:sh|py)$")
 
 # Exit-code vocabulary. `TOOLBOX.md` §6: a nonzero exit is not automatically "it fired".
 VERDICTS = {0: "GREEN", 1: "RED", 2: "BROKEN", 9: "NO-RUN"}
+PYTHON_TRACEBACK = re.compile(
+    r"^(?:Traceback|[ \t]*\+ Exception Group Traceback) \(most recent call last\):$",
+    re.MULTILINE,
+)
 
 # Lexical row-summary shapes actually emitted in this repository, DERIVED FROM THE LIVE
 # OUTPUT of all 31 members rather than guessed. Supplementary, never a verdict — see the
@@ -227,12 +232,19 @@ def run_one(ex: dict, timeout: int, log_dir: str | None) -> dict:
     started = time.monotonic()
     env = {**os.environ, ACTIVE_ENV: "1"}
     try:
-        proc = subprocess.run(ex["argv"], cwd=ROOT, capture_output=True, text=True,
-                              timeout=timeout, env=env)
-        code, out = proc.returncode, proc.stdout + proc.stderr
+        proc = subprocess.run(ex["argv"], cwd=ROOT, capture_output=True, encoding="utf-8",
+                              errors="replace", timeout=timeout, env=env)
+        code, stdout, stderr = proc.returncode, proc.stdout, proc.stderr
     except subprocess.TimeoutExpired as exc:
         code = 124
-        out = (exc.stdout or "") + (exc.stderr or "") + f"\n[timeout after {timeout}s]\n"
+        # TimeoutExpired carries bytes even when CompletedProcess carries text.
+        stdout = (exc.stdout or b"").decode("utf-8", errors="replace")
+        stderr = (exc.stderr or b"").decode("utf-8", errors="replace")
+        stderr += f"\n[timeout after {timeout}s]\n"
+    out = stdout + stderr
+    verdict = VERDICTS.get(code, "UNKNOWN")
+    if code == 1 and ex["path"].endswith(".py") and PYTHON_TRACEBACK.search(stderr):
+        verdict = "BROKEN"
     elapsed = time.monotonic() - started
     after = porcelain()
 
@@ -246,7 +258,7 @@ def run_one(ex: dict, timeout: int, log_dir: str | None) -> dict:
     return {
         **ex,
         "exit": code,
-        "verdict": VERDICTS.get(code, "UNKNOWN"),
+        "verdict": verdict,
         "seconds": round(elapsed, 1),
         "rows": rows[0] if rows else None,
         "failed": rows[1] if rows else None,
@@ -313,8 +325,7 @@ def report(res: dict) -> None:
 
     for key, title in (
         ("red", "RED — the control ran and something failed (§7 item 4: fix or delete)"),
-        ("broken", "BROKEN/UNKNOWN — the exit code is not a verdict; its numbers mean "
-                   "nothing"),
+        ("broken", "BROKEN/UNKNOWN — the script did not supply a usable verdict"),
         ("norun", "NO-RUN — the experiment did not happen (`0047`: neither pass nor fail)"),
         ("disagreeing", "DISAGREEING — exit 0 while the output reports a failure"),
         ("dirtied", "LEFT THE TREE DIRTY — a restore that did not restore"),
@@ -347,7 +358,7 @@ def self_test() -> int:
 
     IT NEVER INVOKES THE LIVE SWEEP. This module is itself a member of the universe it
     derives — it declares `--self-test`, so the sweep runs it — and a self-test that swept
-    would not terminate. Derivation is exercised; execution is not.
+    would not terminate. Derivation and single-process fixtures exercise the runner.
     """
     rows: list[tuple[str, bool, str]] = []
 
@@ -415,11 +426,26 @@ def self_test() -> int:
         and invocation("scripts/probe_b.py", "probe") == ["python3", "scripts/probe_b.py"],
         "interpreter from the suffix, `--self-test` only for the selftest class")
 
-    # S5 — THE VERDICT IS THE EXIT CODE. Every documented code maps to its own bucket and
-    # an undocumented one is reported as itself rather than folded into a neighbour.
+    # S5 — Each documented exit code carries a default outcome.
     row("S5", [VERDICTS.get(c, "UNKNOWN") for c in (0, 1, 2, 9, 124)]
         == ["GREEN", "RED", "BROKEN", "NO-RUN", "UNKNOWN"],
         "exit codes 0/1/2/9 discriminate; anything else is UNKNOWN, not GREEN")
+
+    for rid, body, code, expected, message in (
+        ("S5a", "print('1 row, 1 failed'); raise SystemExit(1)",
+         1, "RED", "1 row, 1 failed"),
+        ("S5b", "raise RuntimeError('fixture exception')",
+         1, "BROKEN", "RuntimeError: fixture exception"),
+        ("S5c", "import sys, time; print('started', flush=True); "
+         "print('diagnostic', file=sys.stderr, flush=True); time.sleep(30)",
+         124, "UNKNOWN", "started\ndiagnostic\n\n[timeout after 2s]"),
+        ("S5d", "print('Traceback (most recent call last):'); raise SystemExit(1)",
+         1, "RED", "Traceback (most recent call last):"),
+    ):
+        res = run_one({"path": "fixture.py", "class": "selftest",
+                       "argv": [sys.executable, "-S", "-c", body]}, 2, None)
+        row(rid, (res["exit"], res["verdict"], message in res["tail"])
+            == (code, expected, True), f"exit {code} → {expected}; output retained")
 
     # S6 — the DISAGREEMENT leg, in both directions: a run that exits 0 while printing a
     # failing row is the class `TOOLBOX.md` §6 records, and a clean run is not.

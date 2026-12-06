@@ -868,6 +868,13 @@ compiler rejection itself is the intended result. For a failure expectation,
 the probe verifies the baseline before editing. It restores the edited file
 and prints its local transcript path.
 
+Run `python3 scripts/sweep_controls.py --only reverify_0105_leg1.py` to see
+the replication check run over a nested assignment and a cross-module
+near miss. The runner reports a test's explicit exit `1` as `RED`. A Python
+traceback on stderr with the same exit code is `BROKEN`. A timed-out process
+is `UNKNOWN` with exit `124`, and its transcript keeps output produced before
+the deadline.
+
 The pass-order control checks the reported reason alongside the exit status.
 A disagreement between the generator lanes and a missing definition both
 return status 2. The control checks the diagnostic for each case. Its

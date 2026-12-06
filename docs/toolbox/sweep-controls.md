@@ -10,12 +10,12 @@ carries this instrument's one-line summary and its invocation.
 re-runnable. **The universe is DERIVED, never listed** (`0033`): three disjoint,
 precedence-ordered classes from `git ls-files` — `control_*.{sh,py}`,
 `probe_*`/`reverify_*`, and any tracked `*.py`/`*.sh` whose text declares `--self-test` — so
-a control added tomorrow is swept the day it lands. **THE VERDICT IS THE EXIT CODE AND ONLY
-THE EXIT CODE**, discriminated `0` green · `1` RED · `2` BROKEN · `9`
-[`0047`](../decisions/0047-negative-control-carrier-is-the-mutation.md)'s *the experiment
-did not run* · anything else UNKNOWN reported as itself — because §6's own opening paragraph
-records a control that reported four PASSes it had not earned when a bash syntax error
-exited `2` on every case. Row counts are parsed and published as **lexical and
+a control added tomorrow is swept the day it lands. Exit `0` is GREEN, `1` is
+RED, `2` is BROKEN and `9` means the experiment did not run.
+An exit `1` from a Python script with a standard traceback marker on stderr
+is BROKEN. A timeout uses exit `124` (UNKNOWN) and keeps partial output from
+both streams. These outcomes are independent of the reported row count.
+Row counts are parsed and published as **lexical and
 supplementary**; their one load-bearing use is the **DISAGREEMENT** leg, an executable that
 prints a failing row and exits `0`. **`git status --porcelain` is taken either side of every
 member**, so a control that mutates a real file and fails to restore it is caught — the one
@@ -35,7 +35,9 @@ subject; that is §9's *delete the subject*, per control
 ## Output
 
 per-executable exit code, verdict, wall-clock and rows, then five finding classes (RED ·
-BROKEN · NO-RUN · DISAGREEING · LEFT THE TREE DIRTY). **19 rung-R1 `--self-test` rows**;
+BROKEN · NO-RUN · DISAGREEING · LEFT THE TREE DIRTY). Run `--self-test` to
+exercise discovery, a deliberate exit `1`, an uncaught Python exception,
+and a child that produces output before its deadline.
 `S0` asserts the live derivation clears every floor first, `S2` is *delete the subject*,
 `S3` holds class precedence so the three counts still sum, and **`F6` is the recursion guard
 the instrument earned by finding itself in its own universe** — named `control_sweep.py`, it
