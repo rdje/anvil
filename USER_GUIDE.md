@@ -467,7 +467,7 @@ separate flag namespace; its flags are tabled under
 | `--direct-packed-array-ports` | off | Place both packed ranges on eligible aggregate port declarations, using the existing array bit order |
 | `--memory-prob`         | 0.0      | Per-module probability of an inferrable memory block (Phase 6) |
 | `--memory-form`         | `legacy` | Choose `legacy`, `async-read`, `byte-write`, or `true-dual-port` when generating a memory |
-| `--stateful-cone-prob`   | 0.0 | Probability of adding combinational logic around a selected memory block |
+| `--stateful-cone-prob`   | 0.0 | Probability of adding combinational logic around a selected memory or FSM |
 | `--output-generate-form` | `direct` | Choose `direct`, `if`, or `case` for DUT output assignments |
 | `--unbased-output-select` | `false` | Spell an output generate selector as `'0` or `'1` in its one-bit declaration |
 | `--packed-union-output-drives` | off | Drive each DUT output through two equal-width views of an internal packed union |

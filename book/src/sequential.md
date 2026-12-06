@@ -406,6 +406,26 @@ cast for the ternary assignment in a separate control.
 
 [IEEE 1800-2017 §6.19](https://fpga.mit.edu/6205/_static/F23/documentation/1800-2017.pdf#page=117)
 
+## Combinational FSM paths
+
+Set `--stateful-cone-prob 1` alongside `--fsm-prob 1` to add logic before
+and after an FSM. The machine uses `sel ^ select_mix` as its selector,
+and `q` reports the decoded value XORed with `output_mix`. Each added input
+matches the width of the signal it modifies. The clock, reset, state
+encoding and transition and output tables follow the original FSM template.
+
+```bash
+cargo run --release -- --seed 3 --fsm-prob 1 --fsm-mealy-prob 1 \
+  --stateful-cone-prob 1
+```
+
+In the Mealy form, the mixed selector affects both the next state and the
+current decoded result. In the Moore form, the mixed selector affects
+state transitions, and the decoded value changes when the state changes.
+`output_mix` can change the final output between clock edges in either form.
+`fsm_provenance` shows the selector's input support. `--introspect` reports
+the two XOR gates.
+
 ## FSM outputs: Moore vs Mealy
 
 A generated FSM (the Phase-6 `fsm_prob` motif) is a **Moore** machine by

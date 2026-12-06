@@ -1461,7 +1461,7 @@ pub struct Config {
     #[serde(default, skip_serializing_if = "MemoryForm::is_legacy")]
     pub memory_form: MemoryForm,
 
-    /// Probability of adding width-preserving logic around a selected memory leaf.
+    /// Probability of adding width-preserving logic around a selected memory or FSM.
     #[serde(default)]
     pub stateful_cone_prob: f64,
 

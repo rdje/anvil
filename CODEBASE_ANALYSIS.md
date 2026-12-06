@@ -2989,6 +2989,9 @@ In code (constructors / generator):
   writes and outputs. The asynchronous read address also receives an XOR.
   The read node's dependency helper includes its address support when
   computing the output gate's dependencies.
+- The same option adds independent selector and output XOR inputs to FSMs.
+  The Mealy output gate retains the selector's current input support as
+  well as the dependency on registered state.
 - The memory-form matrix selects one case per form and construction strategy.
   Each unit must retain exactly one block of the selected form.
 - The gate runs `memory -nomap` on each emitted leaf and checks inferred

@@ -53,12 +53,12 @@ cargo run --release -- --seed 42 --introspect
     "seed": 42,
     "lane": "dut",
     "knobs": { "...": "the full effective Config" },
-    "run_id": "494072a81212846d"
+    "run_id": "520b57b37baca40a"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/494072a81212846d/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/520b57b37baca40a/sv", "bytes": 72103 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -247,9 +247,12 @@ After starting the client with its local ANVIL connection, send this prompt.
 > Call ANVIL's generate tool with seed 42 and default DUT settings.
 > Return the run ID and its SystemVerilog resource URI.
 
-The expected run ID is `494072a81212846d`, and the resource URI is
-`anvil://artifact/494072a81212846d/sv`. The generation call uses the
-local binary. The interactive chat still needs a working model provider.
+For ANVIL 0.1.0 at schema 1.75, this example returns run ID
+`520b57b37baca40a` and URI `anvil://artifact/520b57b37baca40a/sv`.
+Compare the values with `request.run_id` and `artifact.sv.uri` from
+`cargo run --release -- --seed 42 --introspect` using the same build.
+The generation call uses the local binary. The interactive chat still
+needs a working model provider.
 In a client that supports MCP resource reads, read the URI in the same
 connection. Codex's app-server trial read an exact match to the
 generator CLI's seed-42 output.

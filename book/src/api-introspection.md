@@ -38,12 +38,12 @@ Every document is a thin, versioned envelope:
     "seed": 42,
     "lane": "dut",
     "knobs": { "…": "the full effective Config" },
-    "run_id": "494072a81212846d"
+    "run_id": "520b57b37baca40a"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/494072a81212846d/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/520b57b37baca40a/sv", "bytes": 72103 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -497,7 +497,7 @@ The document schema is **`1.75`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 
-Schema 1.75 adds configuration fields for logic around memory blocks and
+Schema 1.75 adds configuration fields for logic around stateful blocks and
 spelling of sized integer literals. The schema version is part of each
 content address, so the same request receives a new address under 1.75.
 

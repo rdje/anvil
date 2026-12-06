@@ -325,16 +325,16 @@ Use the advertised `outputSchema` to validate the structured object.
   "id": 2,
   "result": {
     "content": [
-      { "type": "text", "text": "{\"run_id\":\"494072a81212846d\",\"lane\":\"dut\",\"kind\":\"module\",\"top\":\"mod_42_0000\",\"resources\":{\"sv\":\"anvil://artifact/494072a81212846d/sv\",\"introspection\":\"anvil://artifact/494072a81212846d/introspection\"}}" }
+      { "type": "text", "text": "{\"run_id\":\"520b57b37baca40a\",\"lane\":\"dut\",\"kind\":\"module\",\"top\":\"mod_42_0000\",\"resources\":{\"sv\":\"anvil://artifact/520b57b37baca40a/sv\",\"introspection\":\"anvil://artifact/520b57b37baca40a/introspection\"}}" }
     ],
     "structuredContent": {
-      "run_id": "494072a81212846d",
+      "run_id": "520b57b37baca40a",
       "lane": "dut",
       "kind": "module",
       "top": "mod_42_0000",
       "resources": {
-        "sv": "anvil://artifact/494072a81212846d/sv",
-        "introspection": "anvil://artifact/494072a81212846d/introspection"
+        "sv": "anvil://artifact/520b57b37baca40a/sv",
+        "introspection": "anvil://artifact/520b57b37baca40a/introspection"
       }
     },
     "isError": false

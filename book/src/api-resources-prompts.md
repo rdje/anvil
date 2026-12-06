@@ -69,7 +69,7 @@ substitute the `run_id` from the tool result and, for an analysis, its
 
 When a tool already returns the concrete URI, pass it through verbatim.
 For example, `generate` with seed `42` returns the SystemVerilog URI
-`anvil://artifact/494072a81212846d/sv` for the default DUT.
+`anvil://artifact/520b57b37baca40a/sv` for the default DUT.
 [Artifact URI contract](api-introspection.md#the-introspection-document-envelope)
 
 While cached, an artifact's SystemVerilog, introspection, manifest and

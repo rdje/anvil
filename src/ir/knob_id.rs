@@ -227,7 +227,7 @@ knob_ids! {
     /// `Config::memory_prob` — chance that a free-standing leaf is built as
     /// an inferrable-memory module (Phase 6).
     MemoryProb => "memory_prob", "motifs";
-    /// `Config::stateful_cone_prob` — chance of adding logic around a selected memory.
+    /// `Config::stateful_cone_prob` — chance of adding logic around a selected memory or FSM.
     StatefulConeProb => "stateful_cone_prob", "motifs";
     /// `Config::fsm_prob` — chance that a free-standing leaf is built as a
     /// generated-encoding FSM module (Phase 6).

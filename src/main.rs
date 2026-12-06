@@ -626,7 +626,7 @@ struct Cli {
     /// Form to emit when --memory-prob selects a memory leaf.
     #[arg(long, value_enum)]
     memory_form: Option<MemoryForm>,
-    /// Given a generated memory, probability of adding logic to its input and output paths.
+    /// Given a generated memory or FSM, probability of adding logic to its input and output paths.
     #[arg(long)]
     stateful_cone_prob: Option<f64>,
     /// Emit DUT output assignments directly or in a generate-if or generate-case region.

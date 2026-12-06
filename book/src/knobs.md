@@ -2002,11 +2002,12 @@ that set is exactly the drift this section just paid for.
   [Per-form metrics](api-introspection.md#retained-memory-forms-schema-140)
   report the retained blocks.
 - `stateful_cone_prob` (`--stateful-cone-prob`, default `0.0`) controls
-  how often a selected memory receives [combinational paths](construct-inventory.md#memory-forms).
-  The roll runs only on selected memory leaves and only at a positive
-  probability. Use `--memory-prob 1 --stateful-cone-prob 1` to enable it on
-  every eligible leaf. With the default probability, the same seed retains
-  its original RTL and random draw sequence.
+  how often a selected [memory](construct-inventory.md#combinational-memory-paths)
+  or [FSM](sequential.md#combinational-fsm-paths) receives combinational paths.
+  The roll runs only on eligible leaves and only at a positive probability.
+  Set it to `1` alongside `--memory-prob 1` or `--fsm-prob 1` to force
+  composition when that motif is selected. With the default probability, the
+  same seed retains its original RTL and random draw sequence.
 - `output_generate_form` (`--output-generate-form`, default `direct`) renders
   the DUT output assignments at module scope or selects them in a
   `generate if` or `generate case` region. The selector comes from the

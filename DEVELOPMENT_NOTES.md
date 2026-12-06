@@ -29148,3 +29148,14 @@ original read address so a caller can select the word through the wrapper.
 The effective configuration gained a field in the sized literal slice
 while the introspection version remained 1.74. The stateful composition
 slice advances the protocol to 1.75 and accounts for both additive fields.
+
+## 2026-12-06 — CAPABILITY-BREADTH-EXPANSION.14b composed FSM selectors
+
+Run the composition roll after building the original state and output tables.
+The new output XOR depends on the FSM state and its own independent input.
+When the FSM is Mealy, the XOR gate's dependency set also includes both
+inputs in the selector XOR. The provenance query can already follow the
+selector's new input cone through the existing node references.
+The seed-42 examples use the same-build CLI introspection result to check
+the MCP resource URI because protocol and configuration changes advance
+artifact addresses.

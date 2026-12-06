@@ -112,11 +112,13 @@ Set `config.fsm_state_enum` to declare generated FSM state with an enum.
 `fsm_provenance` reports the state declaration kind.
 [Enum state declarations](sequential.md#enum-state-declarations)
 
-Set `config.stateful_cone_prob` to add logic around selected memories.
+Set `config.stateful_cone_prob` to add logic around selected memories or FSMs.
 For example, set it and `config.memory_prob` to `1.0` with
 `config.memory_form` set to `"async-read"` in the configuration from
-`dump_config`. The retained XORs appear in `gates_by_kind`.
-[Combinational memory paths](construct-inventory.md#combinational-memory-paths)
+`dump_config`. To compose an FSM, set `config.fsm_prob` and
+`config.stateful_cone_prob` to `1.0`. The XORs appear in `gates_by_kind`.
+[Memory paths](construct-inventory.md#combinational-memory-paths) ·
+[FSM paths](sequential.md#combinational-fsm-paths)
 
 Set `config.enum_case_outputs` to generate literal-valued case results
 with enum declarations. `config.case_mux_prob` controls case selection.
@@ -212,11 +214,11 @@ See [Grouped design files](hierarchy.md#grouped-design-files).
 { "name": "generate", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "run_id": "494072a81212846d", "lane": "dut", "kind": "module",
+{ "run_id": "520b57b37baca40a", "lane": "dut", "kind": "module",
   "top": "mod_42_0000",
   "resources": {
-    "sv": "anvil://artifact/494072a81212846d/sv",
-    "introspection": "anvil://artifact/494072a81212846d/introspection" } }
+    "sv": "anvil://artifact/520b57b37baca40a/sv",
+    "introspection": "anvil://artifact/520b57b37baca40a/introspection" } }
 ```
 
 #### Generation trace
@@ -360,10 +362,10 @@ Schemas](api-introspection.md).
 ```json
 { "schema_version": "1.75", "anvil_version": "0.1.0", "lane": "dut",
   "request": { "seed": 42, "lane": "dut", "knobs": { "…": "Config" },
-               "run_id": "494072a81212846d" },
+               "run_id": "520b57b37baca40a" },
   "artifact": { "kind": "module", "top": "mod_42_0000",
-                "sv": { "uri": "anvil://artifact/494072a81212846d/sv",
-                        "bytes": 80383 } },
+                "sv": { "uri": "anvil://artifact/520b57b37baca40a/sv",
+                        "bytes": 72103 } },
   "introspection": { "module_metrics": { "…": "Metrics" },
                      "coverage_readout": { "…": "achieved coverage readout" } },
   "warnings": [ "coverage section absent: single-artifact generate" ] }

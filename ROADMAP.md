@@ -1106,9 +1106,9 @@ is not a faithful projection.
   rule; Moore-output only (Mealy is a recorded post-`.3`
   extension, not a Phase-6 blocker).
 - Optional post-delivery work adds width-preserving combinational expressions
-  around standalone memories and FSMs. Memory generation supports the
-  default-off `stateful_cone_prob` control for all forms. FSM generation
-  and combined verification are tracked under
+  around standalone memories and FSMs. The default-off
+  `stateful_cone_prob` control works for all memory forms and both Moore
+  and Mealy FSMs. Consumer accounting and combined verification are tracked under
   [capability breadth](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 - Multi-clock with CDC-safe handshakes — optional, expensive. Until
   this lands, every module remains fully synchronous to a single clock.

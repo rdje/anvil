@@ -272,7 +272,19 @@ fn mix_motif_signal(m: &mut Module, source: NodeId, name: &str) -> NodeId {
         dir: Direction::In,
     });
     m.nodes.push(Node::PrimaryInput { port, width });
-    let deps = DepSet::union(&[&cone::node_deps(m, source), &DepSet::from_port(port)]);
+    // The FSM state remains a dependency boundary. A Mealy result also
+    // reads the selector on the same cycle.
+    let selector_deps = match m.nodes[source as usize] {
+        Node::FsmOut { fsm, .. } if m.fsms[fsm as usize].is_mealy() => {
+            cone::node_deps(m, m.fsms[fsm as usize].sel)
+        }
+        _ => DepSet::new(),
+    };
+    let deps = DepSet::union(&[
+        &cone::node_deps(m, source),
+        &selector_deps,
+        &DepSet::from_port(port),
+    ]);
     m.intern_gate(GateOp::Xor, vec![source, input], width, deps)
         .0
 }
@@ -302,9 +314,9 @@ fn add_memory_cones(m: &mut Module, kind: MemKind) {
 /// reset + `always_comb` next-state / Moore-output `case`s).
 /// Valid by construction — not a post-hoc filter. All random choices
 /// (state count, encoding, selector width, output width) go through
-/// `g.rng` (reproducible). No combinational gates, no flops; the FSM
-/// is the only state. The single `sel` input drives the next-state
-/// decode; one output is driven by the opaque `Node::FsmOut` leaf.
+/// `g.rng` (reproducible). The FSM is the only state. By default
+/// `sel` drives the next-state decode and the opaque `Node::FsmOut`
+/// drives the output. The composition option adds logic on both paths.
 fn build_fsm_block(g: &mut Generator, index: u64) -> Module {
     let mut m = Module {
         name: g.module_name(index),
@@ -412,7 +424,15 @@ fn build_fsm_block(g: &mut Generator, index: u64) -> Module {
         fsm: 0,
         width: out_width,
     });
-    m.drives.push((3, fo));
+    let output = if g.cfg.stateful_cone_prob > 0.0
+        && g.roll_knob(&mut m, KnobId::StatefulConeProb, g.cfg.stateful_cone_prob)
+    {
+        m.fsms[0].sel = mix_motif_signal(&mut m, sel, "select_mix");
+        mix_motif_signal(&mut m, fo, "output_mix")
+    } else {
+        fo
+    };
+    m.drives.push((3, output));
     m
 }
 
@@ -1742,6 +1762,61 @@ mod tests {
             m.fsms[0].mealy_outputs.is_none(),
             "fsm_mealy_prob=0.0 must build a Moore FSM (byte-identical path)"
         );
+    }
+
+    #[test]
+    fn fsm_cones_preserve_tables_and_mealy_select_support() {
+        for mealy in [false, true] {
+            let config = Config {
+                seed: 3,
+                fsm_prob: 1.0,
+                fsm_mealy_prob: if mealy { 1.0 } else { 0.0 },
+                ..Config::default()
+            };
+            let baseline = Generator::new(config.clone()).generate_module();
+            let mut composed = Generator::new(Config {
+                stateful_cone_prob: 1.0,
+                ..config
+            })
+            .generate_module();
+            crate::ir::validate::validate(&composed).unwrap();
+            assert_eq!(crate::ir::compact_node_ids(&mut composed), 0);
+            let original = &baseline.fsms[0];
+            let fsm = &composed.fsms[0];
+            assert_eq!(fsm.encoding, original.encoding);
+            assert_eq!(fsm.transitions, original.transitions);
+            assert_eq!(fsm.outputs, original.outputs);
+            assert_eq!(fsm.mealy_outputs, original.mealy_outputs);
+            assert_eq!(composed.clock, baseline.clock);
+            assert_eq!(composed.reset, baseline.reset);
+
+            let mix_port = |name| {
+                composed
+                    .inputs
+                    .iter()
+                    .find(|port| port.name == name)
+                    .unwrap()
+            };
+            let select_mix = mix_port("select_mix");
+            let output_mix = mix_port("output_mix");
+            let select = mix_port("sel");
+            let (_, root) = composed.drives[0];
+            let Node::Gate {
+                op: GateOp::Xor,
+                deps,
+                ..
+            } = &composed.nodes[root as usize]
+            else {
+                panic!("expected logic on FSM output");
+            };
+            assert!(deps.contains_fsm_virtual(fsm.id));
+            assert!(deps.contains_port(output_mix.id));
+            assert_eq!(deps.contains_port(select.id), mealy);
+            assert_eq!(deps.contains_port(select_mix.id), mealy);
+            assert_eq!(select_mix.width, fsm.sel_width);
+            assert_eq!(output_mix.width, fsm.out_width);
+            assert_eq!(crate::metrics::compute(&composed).num_gates, 2);
+        }
     }
 
     #[test]

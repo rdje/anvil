@@ -33,6 +33,19 @@ fn cli_and_mcp_batch_artifacts_have_identical_sv() {
             "file",
         ),
         (
+            "composed-fsm",
+            &[
+                "--fsm-prob",
+                "1",
+                "--fsm-mealy-prob",
+                "1",
+                "--stateful-cone-prob",
+                "1",
+            ],
+            "modules",
+            "file",
+        ),
+        (
             "grouped",
             &[
                 "--hierarchy-depth",
@@ -94,6 +107,9 @@ fn cli_and_mcp_batch_artifacts_have_identical_sv() {
             let expected = fs::read(out.join(file[file_key].as_str().unwrap())).unwrap();
             if mode == "composed-memory" {
                 assert!(sv.contains("address_mix") && sv.contains("read_mix"));
+            }
+            if mode == "composed-fsm" {
+                assert!(sv.contains("select_mix") && sv.contains("output_mix"));
             }
             assert!(
                 sv.as_bytes() == expected,
