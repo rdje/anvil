@@ -2502,6 +2502,9 @@ supplies titles, annotations and result schemas. [MCP response examples](book/sr
 Stdio and HTTP support `2026-07-28` discovery and the legacy `2024-11-05`
 initialization path. [Version and discovery examples](book/src/api-reference.md#lifecycle-methods)
 
+Current clients receive a protocol error for an unknown tool.
+`resources/templates/list` returns an empty list. [Resource discovery](book/src/api-resources-prompts.md#resources)
+
 ### `anvil hunt` (turnkey CLI bug-hunt)
 
 `anvil hunt` is ANVIL's first subcommand (`BUG-HUNT-ORCHESTRATION`): the whole

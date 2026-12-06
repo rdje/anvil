@@ -3101,6 +3101,9 @@ In `ir::validate::validate_design`:
 
 ## Testing surface
 
+- The MCP result comparison includes the empty resource-template list.
+  The unknown-tool case checks the current protocol error and the legacy
+  tool error and verifies that it adds no audit records.
 - HTTP tests cover current discovery and response status, standard
   routing headers, encoded names and dispatch prevention on mismatches.
   Existing loopback tests also cover the legacy response shape.

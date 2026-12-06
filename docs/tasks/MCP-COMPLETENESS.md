@@ -128,9 +128,24 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.6.2.2 — serve stateless MCP over HTTP`
 
 - ID: `MCP-COMPLETENESS.6.3`
-  Status: `active`
+  Status: `pending`
   Goal: `Verify the supported protocol revisions with ordinary clients.`
   Acceptance: `Run the applicable official conformance checks and at least one supported host client against the shipped entry points. Recheck the older client path and record the coverage and limits in the mdBook.`
+  Children: `MCP-COMPLETENESS.6.3.1`, `MCP-COMPLETENESS.6.3.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.6.3.1`
+  Status: `done`
+  Goal: `Repair the protocol responses found by the release conformance run.`
+  Acceptance: `Return an empty resource-template listing with current cache fields and report unknown tools as protocol errors on the current revision. Preserve the existing legacy unknown-tool response. Verify both repairs before the final conformance run.`
+  Verification: `2026-12-06. Release 37e2dd3a returned -32601 to resources/templates/list, failing the official caching scenario. The stateless scenario captured a completed tool error for its unregistered sampling fixture. The repaired release returns resourceTemplates=[] with current cache fields, returns HTTP 400 / JSON-RPC -32602 for an unknown tool on the current revision, and keeps the legacy HTTP 200 / isError response. Three stateless Rust tests pass, including the empty listing and the unknown-tool check with no audit records. Inspector still lists ten tools on both HTTP revisions; the stdio comparison matches seven prior legacy replies and six replies conform to the modern wire schema.`
+  Commit: `MCP-COMPLETENESS.6.3.1 — correct MCP discovery responses`
+
+- ID: `MCP-COMPLETENESS.6.3.2`
+  Status: `active`
+  Goal: `Record the protocol and Inspector results after the response fixes.`
+  Acceptance: `Rerun the same official scenarios against the resulting release. Verify generation and resource reads in Inspector across both versions. Distinguish diagnostic-fixture cases from application checks and record their actual verdicts in the book.`
   Verification: `pending`
   Commit: `pending`
 
@@ -160,7 +175,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 5.1 | `MCP-COMPLETENESS.6.1` | `done` | Decision `0142` records the measured tradeoff and supported revisions. |
 | 5.2.1 | `MCP-COMPLETENESS.6.2.1` | `done` | The release binary serves both stdio revisions through one application dispatcher. |
 | 5.2.2 | `MCP-COMPLETENESS.6.2.2` | `done` | The current and legacy HTTP paths pass the release checks. |
-| 5.3 | `MCP-COMPLETENESS.6.3` | `active` | Exercise the completed support through official checks and a client host. |
+| 5.3.1 | `MCP-COMPLETENESS.6.3.1` | `done` | The release wire checks verify empty listings and current-version errors. |
+| 5.3.2 | `MCP-COMPLETENESS.6.3.2` | `active` | Repeat the official checks and client session on the repaired release. |
 | 6 | `MCP-COMPLETENESS.7` | `pending` | Gates and sweeps over MCP need it. |
 | 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
 | — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
@@ -183,6 +199,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.6.3.1` | Three focused stateless tests, the release loopback checks, Inspector, stdio schema and byte comparison, and pinned mdBook. | Template listing returns the empty array and cache hints. Unknown tools return the appropriate error shape on either revision. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.2.2` | 29 focused HTTP tests, loopback release requests, Inspector in both eras, stdio schema and compatibility checks, pinned lint and mdBook. | Both HTTP eras list the same ten tools. Current header and status rules pass, legacy notifications retain 204, and legacy stdio replies match byte for byte. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.2.1` | Stdio Rust tests, release wire comparison, official 2026-07-28 schema validation, modern and legacy Inspector calls, HTTP baseline and mdBook. | Six modern responses validate and seven legacy replies match byte for byte. Both Inspector modes list the same ten tools. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.1` | Published revision changelogs, release stdio and HTTP baseline, matched Cargo release probes, official runner and Inspector. | Keep the current dispatcher. The SDK probe added 68 package versions and 4,401,408 stripped bytes. The official scenario establishes the legacy baseline and fixture-dependent checks. |
@@ -197,6 +214,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.6.3.1` | `MCP-COMPLETENESS.6.3.1 — correct MCP discovery responses` | Fixes two wire discrepancies found by conformance. |
 | `MCP-COMPLETENESS.6.2.2` | `MCP-COMPLETENESS.6.2.2 — serve stateless MCP over HTTP` | Adds HTTP routing checks, response statuses and current endpoint support. |
 | `MCP-COMPLETENESS.6.2.1` | `MCP-COMPLETENESS.6.2.1 — add stateless MCP over stdio` | Shares tool, prompt and resource dispatch between legacy and modern stdio. |
 | `MCP-COMPLETENESS.6.1` | `MCP-COMPLETENESS.6.1 — define MCP protocol compatibility` | Registers the measured compatibility plan and its two implementation slices. |

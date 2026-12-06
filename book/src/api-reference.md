@@ -136,6 +136,7 @@ A request with no `id` (a *notification*) is accepted but produces no response.
 | `tools/list` | — | `{ "tools": [ { name, title, description, inputSchema, outputSchema, annotations } … ] }` |
 | `tools/call` | `{ name, arguments }` | a **tool result** (see [the error model](#the-error-model)) |
 | `resources/list` | — | `{ "resources": [ { uri, name, mimeType } … ] }` |
+| `resources/templates/list` | — | `{ "resourceTemplates": [] }` with current cache fields on the current revision |
 | `resources/read` | `{ uri }` | `{ "contents": [ { uri, mimeType, text } ] }` |
 | `prompts/list` | — | `{ "prompts": [ { name, description, arguments } … ] }` |
 | `prompts/get` | `{ name, arguments }` | `{ description, messages }` |
@@ -190,7 +191,7 @@ The request itself was malformed or unroutable. These appear in the response's
 | --- | --- | --- |
 | `-32700` | parse error | the request body was not valid JSON |
 | `-32601` | method not found | an unknown `method` |
-| `-32602` | invalid params | a missing/ill-typed argument; an unknown `resources/read` URI; an unknown prompt or a missing required prompt argument; an unknown `analyze` `query` or `target` |
+| `-32602` | invalid params | a missing or ill-typed argument, an unknown tool on `2026-07-28`, an unknown resource URI or prompt, or an unknown `analyze` query or target |
 
 ```json
 { "jsonrpc": "2.0", "id": 7, "error": { "code": -32602,
@@ -210,8 +211,8 @@ failure in-band so the agent can read the message and react.
     "isError": true } }
 ```
 
-A tool-level error fires for, e.g., a tool name off the fixed allow-list, an
-unknown tool, or a generation/serialization failure. A successful tool
+A tool-level error fires for a downstream adapter off the allowed list,
+a generation failure or an unknown tool on the legacy revision. A successful tool
 result sets `isError: false` and returns a JSON object in
 `structuredContent`. The same object is serialized in `content[0].text`.
 Use the advertised `outputSchema` to validate the structured object.

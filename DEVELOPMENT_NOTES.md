@@ -28765,3 +28765,11 @@ Current HTTP requests mirror the protocol version, method and selected
 name or URI from the JSON body. Mismatches fail before dispatch. The
 Base64 decoder handles the specification's encoded name form. The older
 JSON POST transport keeps its existing body and response framing.
+
+## 2026-12-06 — MCP-COMPLETENESS.6.3.1 discovery and tool lookup
+
+Template listing responds with an empty array while concrete resources
+remain discoverable through their existing catalog and artifact URIs.
+Current-version tool lookup failures use JSON-RPC `-32602`. The legacy
+path retains its text tool error. This gives a current client a distinct
+signal before it interprets a tool result.

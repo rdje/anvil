@@ -154,7 +154,7 @@ impl McpServer {
             description["supportedVersions"] = json!(protocol::SUPPORTED_VERSIONS);
             ok(id.clone(), description)
         } else {
-            self.dispatch_request(method, id.clone(), &req["params"])
+            self.dispatch_request(method, id.clone(), &req["params"], true)
         };
         protocol::decorate_result(method, &mut response, Self::server_identity());
         Some(response)
@@ -177,15 +177,22 @@ impl McpServer {
         Some(match method {
             "initialize" => Self::on_initialize(id),
             "ping" => ok(id, json!({})),
-            _ => self.dispatch_request(method, id, &req["params"]),
+            _ => self.dispatch_request(method, id, &req["params"], false),
         })
     }
 
-    fn dispatch_request(&mut self, method: &str, id: Value, params: &Value) -> Value {
+    fn dispatch_request(
+        &mut self,
+        method: &str,
+        id: Value,
+        params: &Value,
+        stateless: bool,
+    ) -> Value {
         match method {
             "tools/list" => ok(id, self.tools_list()),
-            "tools/call" => self.tools_call(id, params),
+            "tools/call" => self.tools_call(id, params, stateless),
             "resources/list" => ok(id, self.resources_list()),
+            "resources/templates/list" => ok(id, json!({ "resourceTemplates": [] })),
             "resources/read" => self.resources_read(id, params),
             "prompts/list" => ok(id, prompts_list()),
             "prompts/get" => prompts_get(id, params),
@@ -756,7 +763,7 @@ impl McpServer {
         })
     }
 
-    fn tools_call(&mut self, id: Value, params: &Value) -> Value {
+    fn tools_call(&mut self, id: Value, params: &Value, stateless: bool) -> Value {
         let name = params.get("name").and_then(Value::as_str).unwrap_or("");
         let args = params.get("arguments").cloned().unwrap_or(json!({}));
 
@@ -857,6 +864,7 @@ impl McpServer {
                 Ok(text) => ok(id, tool_json(&text)),
                 Err(e) => ok(id, tool_error(&e)),
             },
+            other if stateless => err(id, INVALID_PARAMS, &format!("unknown tool: {other}")),
             other => ok(id, tool_error(&format!("unknown tool: {other}"))),
         }
     }
@@ -2515,6 +2523,7 @@ mod tests {
                 false,
             ),
             ("resources/list", json!({}), true),
+            ("resources/templates/list", json!({}), true),
             (
                 "resources/read",
                 json!({ "uri": "anvil://catalog/knobs" }),
@@ -2559,6 +2568,24 @@ mod tests {
         let legacy = server.handle(&req(4, "initialize", json!({}))).unwrap();
         assert_eq!(legacy["result"]["protocolVersion"], "2024-11-05");
         assert!(legacy["result"].get("resultType").is_none());
+    }
+
+    #[test]
+    fn stateless_unknown_tool_is_a_protocol_error() {
+        let mut server = McpServer::new();
+        let params = json!({ "name": "unregistered_tool" });
+        let current = server
+            .handle(&req(1, "tools/call", stateless_params(params.clone())))
+            .unwrap();
+        assert_eq!(current["error"]["code"], INVALID_PARAMS);
+        assert_eq!(
+            current["error"]["message"],
+            "unknown tool: unregistered_tool"
+        );
+        let legacy = server.handle(&req(2, "tools/call", params)).unwrap();
+        assert_eq!(legacy["result"]["isError"], true);
+        assert_eq!(tool_text_of(&legacy), "unknown tool: unregistered_tool");
+        assert!(server.audit.is_empty());
     }
 
     #[test]

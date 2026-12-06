@@ -25,6 +25,9 @@ The response wraps the content:
 `resources/read` requires a `uri`; a missing `uri` or an unknown/unresolvable URI
 is a protocol error (`-32602`).
 
+`resources/templates/list` returns an empty `resourceTemplates` array.
+Read resources using the concrete URIs listed below.
+
 ### Static resources (always present)
 
 | URI | mimeType | Content |
