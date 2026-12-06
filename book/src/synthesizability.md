@@ -544,6 +544,16 @@ The report records `if_qualifiers_gate: true` and any failures in
 `coverage_gaps`. Optional differential simulation uses the plain control.
 [Qualifier rules](structured-emission.md#qualifiers-on-procedural-if-chains)
 
+## Verification of the expanded DUT forms
+
+On 2026-12-06, the full pinned Rust 1.98.0 test suite passed 1,405 tests
+across 25 targets, including the 81 runnable book examples. The mdBook
+build and tests passed under mdBook 0.4.40. The 15 downstream family
+gates accepted 93 DUTs through 366 tool operations without warnings or
+coverage gaps. The six Icarus skips were the qualified procedural `if`
+cases described above. The tools were Verilator 5.054, Yosys 0.68+post,
+and Icarus Verilog 13.0.
+
 ## Bitwise gate primitives
 
 Use `--gate-primitives` or set `"gate_primitives": true` to render
