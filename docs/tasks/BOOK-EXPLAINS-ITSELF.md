@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `BOOK-EXPLAINS-ITSELF`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: `Quality / documentation and continuity`
 - Created: `2026-09-01`
 - Last updated: `2026-12-06`
@@ -64,7 +64,7 @@ index into a tracking system the book reader has no map for.
 ## Task Tree
 
 - ID: `BOOK-EXPLAINS-ITSELF`
-  Status: `active`
+  Status: `done`
   Goal: `A finding published in the book is understandable by a reader who has read none of the trees and none of the decision records.`
   Children: `BOOK-EXPLAINS-ITSELF.0`, `BOOK-EXPLAINS-ITSELF.1`, `BOOK-EXPLAINS-ITSELF.2`, `BOOK-EXPLAINS-ITSELF.3`
 
@@ -90,7 +90,7 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.2 — pin the book citation count`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3`
-  Status: `active`
+  Status: `done`
   Goal: `Drain the backlog, worst chapter first, ratcheting the pin down as it goes.`
   Acceptance: `Work in measured order. Explain the behavior in the chapter before moving each repository reference to a final provenance block. Verify affected behavior from the current source, help or focused check. Rebuild and test the book and lower the citation limit in the same commit. The count reaches zero after all children finish.`
   Children: `BOOK-EXPLAINS-ITSELF.3a`, `BOOK-EXPLAINS-ITSELF.3b`, `BOOK-EXPLAINS-ITSELF.3c`, `BOOK-EXPLAINS-ITSELF.3d`, `BOOK-EXPLAINS-ITSELF.3e`, `BOOK-EXPLAINS-ITSELF.3f`, `BOOK-EXPLAINS-ITSELF.3g`, `BOOK-EXPLAINS-ITSELF.3h`, `BOOK-EXPLAINS-ITSELF.3i`, `BOOK-EXPLAINS-ITSELF.3j`, `BOOK-EXPLAINS-ITSELF.3k`, `BOOK-EXPLAINS-ITSELF.3l`, `BOOK-EXPLAINS-ITSELF.3m`, `BOOK-EXPLAINS-ITSELF.3n`, `BOOK-EXPLAINS-ITSELF.3o`, `BOOK-EXPLAINS-ITSELF.3p`, `BOOK-EXPLAINS-ITSELF.3q`
@@ -255,14 +255,17 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3p — explain preset and knob catalogs`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3q`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain the two cited tool claims in the API reference and confirm the remaining count is zero.`
+  Acceptance: `Verify preset precedence and a single accepted DUT through the local stdio server. Document how ANVIL handles its own validation errors before invoking downstream tools. Move the final two references to provenance, pin zero, and run the pinned book gate, rendered link scan and runnable examples.`
+  Verification: `2026-12-06. Stdio dump_config applied deep-hierarchy over a complete base whose hierarchy and child bounds were 1..=1. Maximum depth changed from 1 to 3, explicit seed from 12 to 7, and an unknown preset returned a tool error. Stdio validate returned Icarus success for mod_7_0000. The typed validation-error unit test passed. Pinned mdBook built and tested, the rendered scan found no dead destinations among 3,222 local links, and all five runnable-book tests passed. The citation count is zero across 30 tracked chapters. MCP cache handling for invalid designs is recorded below for the next product repair.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3q — finish the standalone API reference`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3q` | `done` | API tool explanations, zero remaining citations, and complete book verification. |
 | — | `BOOK-EXPLAINS-ITSELF.3p` | `done` | The resource chapter explains how to discover presets and knob metadata. |
 | — | `BOOK-EXPLAINS-ITSELF.3o` | `done` | The protocol overview explains live discovery and the source of its reported facts. |
 | — | `BOOK-EXPLAINS-ITSELF.3n` | `done` | The structural rules chapter explains the picker and bounded output activity check. |
@@ -305,6 +308,16 @@ index into a tracking system the book reader has no map for.
 
 ## Open Questions
 
+- **MCP can discard a generator validation finding.** On the error branch in
+  `src/hunt/mod.rs`, the sweep records `generator_invalid_artifact` and proceeds.
+  Before returning the report, MCP's `cache_hunt_failures` regenerates every
+  finding, and `design_document` emits SystemVerilog to compute its size. That
+  reaches the emitter precondition the original validation prevented. Even if
+  introspection completes, the cache's builder can reject the design again and
+  return its error in place of the report. Schedule `MCP-COMPLETENESS.10` after this
+  book slice. Exercise the cache step with a constructed report that includes
+  an ANVIL validation failure and an ordinary finding. The expected result is
+  both findings in the report, with resources available for the ordinary one.
 - **Is a bare identifier worse than no provenance at all?** The rule assumes a reader is better
   served by a self-contained sentence plus an unobtrusive citation than by a sentence that leans on
   the citation. That is a judgement, not a measurement, and it is stated here so it can be argued
@@ -321,6 +334,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3q` | Live local preset and validation calls, typed-error test, pinned mdBook, rendered links, runnable examples and citation check. | Depth 1 to 3, seed 12 to 7, unknown preset rejected, Icarus exit 0. No dead local links. Five book tests passed. Zero citations across 30 chapters. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3p` | Live read-only stdio resource and prompt discovery, pinned mdBook and citation scan. | 120 matching defaults, 4 presets, 5 templates and 5 prompts. Whole-book count 2. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3o` | Read-only stdio protocol controls, pinned mdBook and citation scan. | 13 default tools, 3 preview tools, correct method error on both. Whole-book count 4. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3n` | Current repair source, three pool picker tests, pinned mdBook, rendered recipe anchor and citation scan. | 3 focused tests passed. Whole-book count 6. |
@@ -353,6 +367,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3q` | `BOOK-EXPLAINS-ITSELF.3q — finish the standalone API reference` | Clarifies preset layers and validation outcomes. All references now live in provenance. |
 | `BOOK-EXPLAINS-ITSELF.3p` | `BOOK-EXPLAINS-ITSELF.3p — explain preset and knob catalogs` | Uses public resource fields and retains the original decisions in provenance. |
 | `BOOK-EXPLAINS-ITSELF.3o` | `BOOK-EXPLAINS-ITSELF.3o — explain protocol discovery` | Replaces a stale fixed tool count with live discovery. |
 | `BOOK-EXPLAINS-ITSELF.3n` | `BOOK-EXPLAINS-ITSELF.3n — explain output-root repair` | Describes current structural and sampled checks and retains the stale-pool evidence. |

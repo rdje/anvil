@@ -53,11 +53,11 @@ Common argument types used throughout:
 - **`seed`** — `integer ≥ 0`, the deterministic RNG seed.
 - **`config`** — `object`, a full effective `Config` exactly as
   [`dump_config`](#dump_config) emits it. Omit for defaults. (DUT lane only.)
-- **`profile`** — `string`, a curated knob preset applied on top of
-  `config`/defaults (`KNOB-ERGONOMICS-AND-PRESETS.2b.2a`; the names are in
-  [`anvil://catalog/presets`](./api-resources-prompts.md)). Resolution is
-  `config → profile → seed`, so the preset layers over the `config` base; an
-  unknown name is a tool error. (DUT lane only.)
+- **`profile`** — `string`, a curated preset that replaces the fields it names
+  in `config` or in ANVIL's defaults. An explicit `seed` is applied last.
+  See [`anvil://catalog/presets`](./api-resources-prompts.md#static-resources-always-present)
+  for preset names and the fields each one changes. An unknown name returns a
+  tool error. (DUT lane only.)
 - **`tools`** — `array` of `"verilator" | "yosys" | "iverilog" | "sv2v" |
   "slang"`. A **fixed allow-list** — no arbitrary commands or binary paths.
   Default `["verilator", "yosys"]`. (`sv2v` is an `sv2v`
@@ -360,11 +360,11 @@ Schemas](api-introspection.md).
 
 ### `dump_config`
 
-Return the **effective `Config`** for `(seed, config)` after validation (defaults
-filled in, overrides applied). The canonical way to obtain a `config` object to
-pass to the other tools.
+Return the **effective `Config`** after applying any preset and validating the
+result. Call this tool without `config` to obtain a complete configuration you
+can edit and pass to another tool.
 
-**Parameters:** `seed`, `config` (both optional).
+**Optional parameters** are `seed`, `config` and `profile`.
 
 ```json
 { "name": "dump_config", "arguments": { "seed": 42 } }
@@ -372,6 +372,11 @@ pass to the other tools.
 ```json
 { "seed": 42, "min_width": 1, "max_width": 64, "flop_prob": 0.3, "…": "…" }
 ```
+
+For example, `deep-hierarchy` sets the maximum hierarchy depth to `3`, even
+when the supplied `config` sets it to `1`. An explicit `seed: 7` changes the
+configuration's seed to `7`. Inspect the result of `dump_config` to see which
+settings the tools will use.
 
 ### `analyze`
 
@@ -485,17 +490,18 @@ pass/fail counts.
 
 ## Controlled tools
 
-All four run real downstream tools through the **fixed allow-list**
-(<!--enum:adapter-ids-->`verilator` / `yosys` / `iverilog` / `sv2v` / `slang`<!--/enum:adapter-ids-->), generate into a **sandboxed** per-run temp
-dir (the agent never supplies a path), let the **RAM guard** decline to start
-more work under memory pressure, expose **no arbitrary shell**, and **audit-log**
-every call to `anvil://audit/log`. On ANVIL's valid-by-construction RTL the
-steady state is *acceptance*; a rejection is normally a candidate
-**downstream-tool bug** — and these tools never mutate or repair RTL. **The one
-finding that IS an ANVIL bug** is `generator_invalid_artifact`, raised when the
-generator builds an artifact that fails ANVIL's own IR validation; before
-`SIGNOFF-AUTOMATION-EXPANSION.4a` that panicked the harness instead of being
-reported.
+Controlled tools select downstream programs from a **fixed allow-list**
+(<!--enum:adapter-ids-->`verilator` / `yosys` / `iverilog` / `sv2v` / `slang`<!--/enum:adapter-ids-->).
+ANVIL chooses the per-run sandbox directory, the RAM guard can decline work
+under memory pressure, and completed reports are logged to `anvil://audit/log`.
+
+ANVIL checks its generated circuit before emitting the SystemVerilog or
+starting a downstream program. If that check fails, `validate` returns a tool
+error describing the generator's validation failure. The CLI's `anvil hunt`
+records it as `generator_invalid_artifact` and goes on to the next seed.
+For warnings or rejections from a downstream program, check its language mode
+and supported syntax before attributing the result. See
+[Acceptance divergence across tools](synthesizability.md#acceptance-divergence-across-tools).
 
 ### `validate`
 
@@ -725,3 +731,10 @@ to no disagreement group. Here the no-ABC Yosys run reached its deadline.
 See also: [Resources & Prompts](api-resources-prompts.md) for the `anvil://…`
 data each tool caches, and [Introspection & Analysis Schemas](api-introspection.md)
 for the `introspect` / `analyze` document shapes.
+
+## Provenance
+
+<!--provenance-->
+- Named presets and override order: `KNOB-ERGONOMICS-AND-PRESETS.2b.2a`.
+- Validation before emission: `SIGNOFF-AUTOMATION-EXPANSION.4a`.
+<!--/provenance-->
