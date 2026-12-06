@@ -148,9 +148,21 @@ lanes; it is opened `proposed` and promoted to `active` after
   Commit: `SIGNOFF-AUTOMATION-EXPANSION.4k — handle wide arithmetic wrap`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4g`
+  Status: `active`
+  Goal: `Measure and attribute retained constant gates, then align cleanup and the book with the measured limits.`
+  Children: `SIGNOFF-AUTOMATION-EXPANSION.4g.1`, `SIGNOFF-AUTOMATION-EXPANSION.4g.2`
+
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.4g.1`
   Status: `pending`
-  Goal: `Measure the gates that are constant in every state and that ANVIL's proof pass does not fold.`
-  Acceptance: `Found while reviewing .4e's moved modules. With every flop's Q left free, Yosys's sat proves 4, 2 and 3 shifts zero in the post-fold designs of default seeds 159, 95 and 131, for example shl_7 = 2'h3 << mul_16. ANVIL folds none of them and Yosys prints no warning, so yosys_warning_census.py cannot see them and the zero it reports says nothing about this class. Measure over a stated corpus and every gate kind, not only shifts: how many gates are constant in every state, and how many of those the proof pass could have reached. Attribute each class. Then rule on it against what book/src/non-triviality.md promises: fold it, accept it with the reason stated, or correct the promise. A cone that is secretly constant is the failure this project exists to avoid, so "Yosys is quiet" does not settle it.`
+  Goal: `Measure each retained gate kind and the primary outputs in the three default artifacts named by .4e.`
+  Acceptance: `Use default seeds 95, 131 and 159. Match the gate inventory to ANVIL's reported metrics and the elaborated signals. Classify each gate and primary output as a proved constant, varying with two witnesses, or unresolved. Flop outputs and primary inputs are free defined words for each proof. Re-run the census from tracked source with a zero, a nonzero constant and a rare variation as controls. Record the results, bounds and regeneration procedure in the task and book.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.4g.2`
+  Status: `pending`
+  Goal: `Explain the proved constants and decide what to fold or document.`
+  Acceptance: `The .4e review found respectively 4, 2 and 3 more zero shifts on seeds 159, 95 and 131, including shl_7 = 2'h3 << mul_16, although Yosys produced no warning for them. Attribute the new census by gate kind, proof eligibility and pass order. Check any constant primary output against the root repair contract. Fix confirmed defects through separate focused leaves where needed, give a reason for retained gates, and align book/src/non-triviality.md with the verified scope of cleanup and the warning census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -195,7 +207,8 @@ lanes; it is opened `proposed` and promoted to `active` after
 | --- | --- | --- | --- |
 | 1 | `SIGNOFF-AUTOMATION-EXPANSION.4k` | `done` | The cleanup pass preserves both wide shifts and their known nonzero outputs. |
 | 2 | `SIGNOFF-AUTOMATION-EXPANSION.4f` | `done` | The cover folds two proven-zero shifts in the historical corpus and preserves the 200 default outputs. |
-| 3 | `SIGNOFF-AUTOMATION-EXPANSION.4g` | `pending` | Constant gates that neither the proof pass nor Yosys's warnings can see, found by SAT on `.4e`'s review. |
+| 3 | `SIGNOFF-AUTOMATION-EXPANSION.4g.1` | `pending` | Measure every gate kind and primary output in the three default artifacts from the shift review. |
+| 3a | `SIGNOFF-AUTOMATION-EXPANSION.4g.2` | `pending` | Attribute each class against cleanup and root repair, using the census from `.4g.1`. |
 | 4 | `SIGNOFF-AUTOMATION-EXPANSION.4h` | `pending` | `.4d`'s reason for two bound policies weakened when `.4e` moved output anyway. |
 | 5 | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `pending` | An exemption resting on a string, never on an observed line. |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4j` | `done` | **The census now runs its whole plan.** 402 of 440 runs finish, 0 warnings, 0 classes; the other 38 are `union soft`, which Yosys cannot parse. |
@@ -283,6 +296,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `SIGNOFF-AUTOMATION-EXPANSION.4g` | `SIGNOFF-AUTOMATION-EXPANSION.4g — scope the constant gate census` | Census and cleanup attribution tracked as separate leaves. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4f` | `SIGNOFF-AUTOMATION-EXPANSION.4f — bound XOR in cleanup proofs` | Includes live operand bounds and the constant left after parity reduction. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4k` | `SIGNOFF-AUTOMATION-EXPANSION.4k — handle wide arithmetic wrap` | Preserves unsigned interval soundness at the 128-bit boundary. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4j` | `SIGNOFF-AUTOMATION-EXPANSION.4j — the census now runs its whole plan and reads 0 warnings over the 402 runs that finish` | First half at `9216cd1f`, which stated the correction. |
@@ -297,6 +311,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 ## Changelog
 
+- `2026-12-06` (`.4g`): Split the residual constant-gate census from the cleanup limits and repair decisions.
 - `2026-12-06` (`.4f`): Extended the cleanup bound to XOR and proved the two folds observed in the comparison corpus.
 - `2026-12-06` (`.4k`): Fixed wide addition and multiplication bounds before continuing the XOR review.
 - `2026-11-06` (`.4j`): **Closed.** The corrected census reads 402 of 440 runs finished, 0 warnings, 0 classes. `.4b`'s ruling survives.
