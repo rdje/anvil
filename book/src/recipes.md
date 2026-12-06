@@ -80,6 +80,9 @@ cargo run --bin tool_matrix -- --list-scenarios --phase4-hierarchy-gate
 # Spend more runtime for more actual motif/knob coverage.
 cargo run --bin tool_matrix -- --out ./tool-matrix --modules-per-scenario 4
 
+# Run the ordinary Verilator acceptance column on the default matrix.
+cargo run --bin tool_matrix -- --out ./tool-matrix-verilator --skip-yosys
+
 # Treat missed matrix coverage as a failing result too.
 cargo run --bin tool_matrix -- --out ./tool-matrix --fail-on-coverage-gap
 

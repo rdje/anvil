@@ -138,6 +138,35 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Status: `active`
   Goal: `Make the eligible matrix execution and report actions invocable.`
   Acceptance: `Reuse the existing ordinary validation checks with request budgets and admitted workloads. Return the resulting report through MCP. Record product reasons for runner-local checkpoint paths and any execution controls kept local.`
+  Children: `MCP-COMPLETENESS.3.4.0`, `MCP-COMPLETENESS.3.4.1`, `MCP-COMPLETENESS.3.4.2`, `MCP-COMPLETENESS.3.4.3`
+  Verification: `2026-12-06. Release packaging includes anvil and anvil-mcp, so the existing matrix runner will be shared in-process. The ordinary Verilator-only baseline completed all 17 default units and wrote a 549,531-byte report. Keep path and checkpoint policy local to the CLI and bound the ordinary MCP workload.`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.3.4.0`
+  Status: `done`
+  Goal: `Measure an ordinary matrix run and assign execution slices.`
+  Acceptance: `Verify the released package boundary, capture a direct CLI baseline with a registered validator, and assign code relocation, execution boundaries and exposure separately.`
+  Verification: `2026-12-06. The release workflow packages anvil and anvil-mcp. The normal tool_matrix --base-seed 42 --skip-yosys run accepted 17 units across 17 scenarios with Verilator and wrote tool_matrix_report.json. All report and RTL files are in ignored scratch. Shared in-process execution keeps the release package layout and the existing runner.`
+  Commit: `MCP-COMPLETENESS.3.4.0 — assign matrix execution slices`
+
+- ID: `MCP-COMPLETENESS.3.4.1`
+  Status: `active`
+  Goal: `Move the existing matrix runner into the library for in-process reuse.`
+  Acceptance: `Keep the CLI behavior and report intact. Move runner tests with their implementation and verify the ordinary CLI baseline and scenario listings through the binary entry point.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.3.4.2`
+  Status: `pending`
+  Goal: `Separate ordinary bounded execution and report construction from the CLI shell.`
+  Acceptance: `Allow the shared runner to return its ordinary report to in-process callers. Keep CLI progress, local storage and exit rules at the CLI boundary. Check the request budget between units and keep the existing downstream deadline and cleanup behavior.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.3.4.3`
+  Status: `pending`
+  Goal: `Publish ordinary bounded matrix validation and its report over MCP.`
+  Acceptance: `Use the shared planner and ordinary runner with admitted workloads, a finite unit count and repository-derived transient storage. Return the report and verify it through normal MCP. Record local reasons for the runner's output, resume and optional instrumented columns and account for the execution rows in the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -322,7 +351,10 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 2.3.1 | `MCP-COMPLETENESS.3.3.1` | `done` | Library recipes produce the same 35 ordered CLI lists. |
 | 2.3.2 | `MCP-COMPLETENESS.3.3.2` | `done` | Shared gate planning preserves ordinary plans and rejects numeric overflow. |
 | 2.3.3 | `MCP-COMPLETENESS.3.3.3` | `done` | MCP exposes the shared plan and verifies the catalog against the CLI. |
-| 2.4 | `MCP-COMPLETENESS.3.4` | `active` | Expose eligible bounded matrix execution and reporting. |
+| 2.4.0 | `MCP-COMPLETENESS.3.4.0` | `done` | Release packaging and an ordinary CLI run establish the reuse plan. |
+| 2.4.1 | `MCP-COMPLETENESS.3.4.1` | `active` | Move the runner and verify CLI parity. |
+| 2.4.2 | `MCP-COMPLETENESS.3.4.2` | `pending` | Return ordinary reports through a bounded in-process runner. |
+| 2.4.3 | `MCP-COMPLETENESS.3.4.3` | `pending` | Expose bounded ordinary validation and reports over MCP. |
 | 2.5 | `MCP-COMPLETENESS.3.5` | `pending` | Verify each action gap and its documentation. |
 | 3 | `MCP-COMPLETENESS.4` | `done` | The generator returns a bounded trace on demand. |
 | 4 | `MCP-COMPLETENESS.5` | `done` | All ten tools advertise metadata and a verified result schema. |
@@ -359,6 +391,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.3.4.0` | Release package workflow and default CLI matrix with Verilator. | Both shipped binaries are identified. The CLI accepted all 17 ordinary units and wrote the matrix report. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.3.3` | Live plan/CLI parity, both stdio revisions, transport and plan tests, and census `--self-test`. | 35 plans, 461 scenarios and 34 floors match. The census has 198 MCP paths and eight assigned execution gaps. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.3.2` | Full recipe config comparison at three seeds, debug and release CLI boundaries, listing and help parity, and pinned lint and book. | Ordinary plans match. Numeric overflow exits with an error in both profiles. All 34 gates remain registered. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.3.1` | Normalized source comparison, fresh release CLI list comparison and focused gate tests. | All 35 lists matched across 461 positions. Three gate tests passed. |
@@ -389,6 +422,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.3.4.0` | `MCP-COMPLETENESS.3.4.0 — assign matrix execution slices` | Records the ordinary runner baseline and the in-process reuse plan. |
 | `MCP-COMPLETENESS.3.3.3` | `MCP-COMPLETENESS.3.3.3 — expose matrix planning over MCP` | Publishes the gate catalog and ordered, bounded plan metadata. |
 | `MCP-COMPLETENESS.3.3.2` | `MCP-COMPLETENESS.3.3.2 — share checked matrix planning` | Shares the gate registry and checks seed and unit counts before running a plan. |
 | `MCP-COMPLETENESS.3.3.1` | `MCP-COMPLETENESS.3.3.1 — share matrix scenario recipes` | Moves recipes into the library and preserves the CLI catalog. |
