@@ -171,6 +171,49 @@ On macOS, Claude Code 2.1.335 installed the trial from a path with spaces
 and invoked `generate` over the real stdio connection. The call was driven
 by scripted Messages responses on loopback. [Claude Code marketplace setup](https://code.claude.com/docs/en/plugins/create-marketplace)
 
+### Set up Kimi Code
+
+Put `anvil-mcp` on the PATH that Kimi Code inherits. Add the `anvil` entry
+from `integrations/kimi/mcp.json` under `mcpServers` in your user
+`~/.kimi-code/mcp.json` or workspace `.kimi-code/mcp.json`. Merge the
+entry if the file already exists. Kimi Code asks you to trust a workspace
+before enabling its local stdio servers. Start a new session after editing
+the configuration and use `/mcp` to see the registered servers and tools.
+[Kimi Code MCP setup](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/mcp)
+
+To try it with fresh settings, run these commands from the ANVIL checkout
+in a Bash-compatible shell. The profile lives inside the checkout.
+
+<!-- book-test: skip — launches the external Kimi Code CLI with a fresh local profile -->
+```bash
+cargo build --release --locked --bin anvil-mcp
+mkdir -p .cache/scratch/agent-app-integration/kimi
+anvil_kimi_profile=$(mktemp -d "$PWD/.cache/scratch/agent-app-integration/kimi/profile.XXXXXX")
+cp integrations/kimi/mcp.json "$anvil_kimi_profile/mcp.json"
+KIMI_CODE_HOME="$anvil_kimi_profile" PATH="$PWD/target/release:$PATH" kimi
+```
+
+Set up a model provider in that profile with `/login` or `/provider`.
+Ask Kimi to generate a DUT with seed `42` and return its run ID and
+SystemVerilog resource URI. Approve the `mcp__anvil__generate` call
+if prompted. With default DUT knobs the run ID is `494072a81212846d`
+and the URI is `anvil://artifact/494072a81212846d/sv`.
+[Kimi Code provider setup](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/providers.html)
+
+To lint the DUT, ask Kimi to validate seed `42` with Verilator. If the
+tool is missing, install Verilator and restart Kimi with `verilator`
+on the server's PATH, then retry. The validation reply names skipped
+validators in `tools_not_run`; with none available it also gives a
+`declined` reason.
+
+On macOS, Kimi Code CLI 2.8.1 discovered all 13 ANVIL tools and called
+the real stdio server with a clean profile and scripted Messages
+responses on loopback. It returned the expected seed-42 descriptor
+and reported a successful Verilator check. With Verilator removed
+from the server process's PATH, the client returned the declined
+validation. Kimi Code Desktop uses the same config format according
+to its guide. [Kimi Code Desktop settings](https://www.kimi.com/code/docs/en/kimi-code-desktop/settings-and-extensions.html)
+
 ### MCP host requirements
 
 Primary sources checked on **2026-12-06**. The project starts with local

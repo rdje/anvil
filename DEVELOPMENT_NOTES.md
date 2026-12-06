@@ -28841,3 +28841,12 @@ version from the copied native binary, so metadata describes the bundle
 even when its executable came from a different build directory. Each
 invocation owns a new ignored workspace. A local Claude installation can
 continue to read its original staged package after a later build.
+
+## 2026-12-06 — AGENT-APP-INTEGRATION.1.2 Kimi Code launcher PATH
+
+On the macOS trial, Kimi Code 2.8.1 added Homebrew paths to the MCP
+server environment even with a reduced PATH for the client process.
+The installed Verilator passed the seed-42 lint check. To exercise
+the declined response, the trial narrowed PATH immediately before
+starting the server and confirmed that the same call named the
+unavailable validator.

@@ -67,14 +67,14 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `AGENT-APP-INTEGRATION.1.1 — package the Claude Code marketplace`
 
 - ID: `AGENT-APP-INTEGRATION.1.2`
-  Status: `active`
+  Status: `done`
   Goal: `Supply and verify local Kimi Code configuration.`
   Acceptance: `Publish the current stdio configuration using the installed anvil-mcp executable and prove startup and discovery in a clean local Kimi Code session. Record any account requirement that prevents an interactive tool call and include the actionable missing-validator behavior in the guide.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Kimi Code CLI 2.8.1 with a clean repository-derived KIMI_CODE_HOME loaded integrations/kimi/mcp.json. Scripted loopback Messages replies exercised discovery of all 13 tools, generation of seed 42 with run ID 494072a81212846d and ordinary Verilator validation. The installed tool accepted the DUT. With PATH restricted in the server process, the same request returned a declined reason and one tools_not_run entry for Verilator, with no sandbox residue. The trial used no managed account or external inference. The mdBook includes the provider setup, local registration recipe and missing-validator remedy.`
+  Commit: `AGENT-APP-INTEGRATION.1.2 — verify local Kimi Code registration`
 
 - ID: `AGENT-APP-INTEGRATION.1.3`
-  Status: `pending`
+  Status: `active`
   Goal: `Prove the direct OpenAI local registration route available from this machine.`
   Acceptance: `Use the installed Codex CLI's project or invocation-scoped configuration to prove local discovery. Document how the same server is registered in ChatGPT Desktop and distinguish any untested application behavior from the observed CLI result.`
   Verification: `pending`
@@ -129,8 +129,8 @@ details. The local installation trials use that matrix to select their setup.
 | 1 | `AGENT-APP-INTEGRATION.0` | `done` | The dated mdBook matrix has current primary sources and explicit gaps. |
 | 2.0 | `AGENT-APP-INTEGRATION.1.0` | `done` | The current clients and missing-validator behavior establish the local baseline. |
 | 2.1 | `AGENT-APP-INTEGRATION.1.1` | `done` | Claude Code installed the private package, launched the bundled binary and called generate. |
-| 2.2 | `AGENT-APP-INTEGRATION.1.2` | `active` | Verify direct Kimi Code registration and discovery. |
-| 2.3 | `AGENT-APP-INTEGRATION.1.3` | `pending` | Verify the direct OpenAI local route. |
+| 2.2 | `AGENT-APP-INTEGRATION.1.2` | `done` | Kimi Code reached the local stdio server and successfully called generate and validate. |
+| 2.3 | `AGENT-APP-INTEGRATION.1.3` | `active` | Verify the direct OpenAI local route. |
 | 3 | `AGENT-APP-INTEGRATION.2` | `pending` | A plugin is only as good as its install. |
 | 4 | `AGENT-APP-INTEGRATION.3` | `pending` | A design question to settle before any code. |
 | 5 | `AGENT-APP-INTEGRATION.4` | `pending` | Needs `.3` and the MCP-side leaves. |
@@ -156,6 +156,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `AGENT-APP-INTEGRATION.1.2` | Fresh Kimi Code CLI config, loopback model trial with installed and absent Verilator, and pinned mdBook. | Kimi saw all 13 tools and received the expected seed-42 descriptor. Validation reported a successful lint check and, in the isolated PATH trial, named the missing validator. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.1.1` | Marketplace staging, input failures, live Claude Code install, relocation and scripted loopback tool trial. | Version matches the bundled native binary. The relocated installation connected and returned the expected seed-42 artifact. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.1.0` | Installed client help, release packaging and live STDIO adapter catalog and ordinary validation under an empty PATH. | The known local clients can be tried separately. All five absent adapters and the declined Verilator check are explicit. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.0` | Vendor setup and publication sources, installed client versions and pinned mdBook. | The host matrix distinguishes direct registration, personal plugins and public review. Kimi web MCP plugins and ChatGPT Desktop local setup are documented. |
@@ -164,6 +165,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `AGENT-APP-INTEGRATION.1.2` | `AGENT-APP-INTEGRATION.1.2 — verify local Kimi Code registration` | Adds the authored config and the verified local install instructions. |
 | `AGENT-APP-INTEGRATION.1.1` | `AGENT-APP-INTEGRATION.1.1 — package the Claude Code marketplace` | Adds authored marketplace manifests, a staging recipe and the installed-host proof. |
 | `AGENT-APP-INTEGRATION.1.0` | `AGENT-APP-INTEGRATION.1.0 — assign local host trials` | Establishes the binary and absence contract and owns each local trial. |
 | `AGENT-APP-INTEGRATION.0` | `AGENT-APP-INTEGRATION.0 — verify MCP host requirements` | Owns the sourced integration matrix in the mdBook. |
