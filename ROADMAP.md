@@ -1467,8 +1467,8 @@ cross-cutting homes for this deepening.
 action surface. MCP can generate seeded batches, preview matrix plans and run
 bounded matrix validation. The live census maps every CLI entry to an MCP
 route or a recorded reason for local operation. Artifact discovery advertises
-the URI templates for cached artifacts. The final milestone checks are the
-remaining work in that tree.
+the URI templates for cached artifacts. `MCP-COMPLETENESS.9` closed the tree
+after the pinned Rust and mdBook gates and the final live release checks passed.
 
 The seven lanes (north-star-ordered). Lanes 1, 2, and 6 are
 **delivered** (trees closed: lanes 1+2 `2026-06-17`, lane 6

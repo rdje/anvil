@@ -30,6 +30,8 @@ From a source checkout, build the release binaries and run
 the current tool and configuration fields. Each entry has a checked MCP
 path or a reason for local operation. Use `--self-test` to check rejection
 of an unclassified option, a missing MCP route and a missing matrix gate.
+The pinned repository checks run through `scripts/hygiene.sh --with-tests`
+and `scripts/book_gate.sh` from the source checkout.
 
 ## The reference pages
 

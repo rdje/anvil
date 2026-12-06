@@ -3,10 +3,10 @@
 ## Metadata
 
 - Tree ID: `MCP-COMPLETENESS`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: `Agent surface / API completeness`
 - Created: `2026-11-06`
-- Last updated: `2026-11-06`
+- Last updated: `2026-12-06`
 - Owner: repo-local workflow (owner question 2026-11-06: is every aspect of ANVIL controllable via MCP)
 
 ## Goal
@@ -29,9 +29,11 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 ## Task Tree
 
 - ID: `MCP-COMPLETENESS`
-  Status: `active`
+  Status: `done`
   Goal: `make decision 0017 true: everything in ANVIL controllable, invocable and queryable over MCP, and safe to expose`
   Children: `MCP-COMPLETENESS.0`, `MCP-COMPLETENESS.1`, `MCP-COMPLETENESS.2`, `MCP-COMPLETENESS.3`, `MCP-COMPLETENESS.4`, `MCP-COMPLETENESS.5`, `MCP-COMPLETENESS.6`, `MCP-COMPLETENESS.7`, `MCP-COMPLETENESS.8`, `MCP-COMPLETENESS.9`
+  Verification: `Closed 2026-12-06. The final live census has 13 tools, 199 mapped CLI entries and 28 local controls across 227 entries. Resource discovery advertises five templates. The pinned Rust and mdBook milestone checks passed in .9.`
+  Commit: `Closed by MCP-COMPLETENESS.9 — verify the completed MCP surface`
 
 - ID: `MCP-COMPLETENESS.0`
   Status: `done`
@@ -339,11 +341,11 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.8 — advertise artifact resource templates`
 
 - ID: `MCP-COMPLETENESS.9`
-  Status: `active`
+  Status: `done`
   Goal: `Run the full milestone checks after the MCP feature set is complete.`
   Acceptance: `After .8, run the pinned Rust and mdBook verification gates, check the release's batch, matrix and resource entry points, and record the results and any unavailable checks before closing MCP-COMPLETENESS.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. scripts/hygiene.sh --with-tests passed on Rust 1.98.0 across 29 test targets with 1,434 passed, zero failed and 34 ignored by the default selection. The pipeline passed all 144 tests and all five book-example harness tests passed. scripts/book_gate.sh built and tested mdBook 0.4.40 under rustdoc 1.98.0. Release checks repeated six CLI/MCP batch comparisons, 35 matrix listings with 461 scenarios, a matching 17-unit report on both stdio revisions and HTTP, all five templates and 14 concrete reads on each stdio revision, and all 227 census classifications. The official tools-list, resources-list and caching scenarios passed 14 checks. The optional ordinary matrix boundary test ran separately and passed with Verilator 5.054.`
+  Commit: `MCP-COMPLETENESS.9 — verify the completed MCP surface`
 
 ## Current Frontier
 
@@ -378,7 +380,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 6.3.3.1 | `MCP-COMPLETENESS.7.3.3.1` | `done` | The release protocol and Inspector checks are recorded. |
 | 6.3.3.2 | `MCP-COMPLETENESS.7.3.3.2` | `done` | The complete pinned Rust and mdBook gate passed. |
 | 7 | `MCP-COMPLETENESS.8` | `done` | Both protocol revisions advertise five templates that expand to readable resources. |
-| 8 | `MCP-COMPLETENESS.9` | `active` | Run full verification after the feature set is complete. |
+| 8 | `MCP-COMPLETENESS.9` | `done` | The pinned full gates and final release entry-point checks passed. |
 | — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
 | — | `MCP-COMPLETENESS.0` | `done` | **Knobs complete, actions not, and nothing enforces it.** |
 
@@ -399,6 +401,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.9` | Full pinned Rust and mdBook, final release entry points and official discovery and caching scenarios. | 1,434 tests passed, 34 ignored, 14 official discovery and caching checks passed, and the live census accounted for all 227 entries. |
 | `2026-12-06` | `MCP-COMPLETENESS.8` | Release URI expansion and comparison, MCP Inspector, published schema, focused Rust and pinned mdBook. | Five templates resolve. Four transport/revision combinations discover equal patterns, and the analysis contract describes the observed latest result. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.5` | Baseline versus final census, release batch and matrix calls, CLI parity, and pinned mdBook. | All 47 assignments accounted for, with 40 exercised paths and seven local controls. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.4.3` | Release stdio and HTTP/SSE, CLI report parity, audit, inline gaps, cancellation and live census. | All 17 units match the CLI. Invalid and cancelled calls leave no workspace. The census has no unassigned entries. |
@@ -435,6 +438,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.9` | `MCP-COMPLETENESS.9 — verify the completed MCP surface` | Records the full milestone checks and closes MCP-COMPLETENESS. |
 | `MCP-COMPLETENESS.8` | `MCP-COMPLETENESS.8 — advertise artifact resource templates` | Discovers cached artifact URI patterns over both supported protocols. |
 | `MCP-COMPLETENESS.3.5` | `MCP-COMPLETENESS.3.5 — verify the completed action census` | Verifies all 47 original action assignments and schedules the final milestone checks. |
 | `MCP-COMPLETENESS.3.4.3` | `MCP-COMPLETENESS.3.4.3 — expose ordinary matrix validation` | Publishes bounded matrix execution and returns its report over MCP. |
