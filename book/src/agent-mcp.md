@@ -134,6 +134,12 @@ claude mcp add anvil -- /path/to/anvil/target/release/anvil-mcp
 Once connected, the agent sees three kinds of capability: **tools** (actions),
 **resources** (read-only data), and **prompts** (packaged workflows).
 
+Read `anvil://catalog/adapters` to see which optional downstream programs
+the server can start. An absent program has `present: false`. If every
+validator requested by `validate` is unavailable, the result has `ok: false`,
+a textual `declined` reason, and the affected entries in `tools_not_run`.
+[Adapter discovery](api-resources-prompts.md#static-resources-always-present)
+
 ### MCP host requirements
 
 Primary sources checked on **2026-12-06**. The project starts with local
