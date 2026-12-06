@@ -605,6 +605,9 @@ struct Cli {
     /// Per-qualifying-case/casez-statement probability of the IEEE 1800-2017 §12.5.3 `priority` qualifier (asserts full); rolled only when `unique` did not fire.
     #[arg(long)]
     priority_case_prob: Option<f64>,
+    /// Qualifier for eligible procedural case-mux if chains.
+    #[arg(long, value_enum)]
+    if_chain_qualifier: Option<anvil::config::IfChainQualifier>,
     /// Per-low-bits-slice probability of the IEEE 1800-2023 `union soft` up-opt (needs `--sv-version 2023`).
     #[arg(long)]
     soft_union_slice_prob: Option<f64>,
@@ -1353,6 +1356,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         nested_generate_loop_emit_prob: cli.nested_generate_loop_emit_prob,
         unique_case_prob: cli.unique_case_prob,
         priority_case_prob: cli.priority_case_prob,
+        if_chain_qualifier: cli.if_chain_qualifier,
         soft_union_slice_prob: cli.soft_union_slice_prob,
         width_parameterization_prob: cli.width_parameterization_prob,
         width_parameter_type: cli.width_parameter_type,

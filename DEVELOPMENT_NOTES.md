@@ -28649,3 +28649,9 @@ The parameter and package gate compares source counts with the existing
 emission metrics. Its package check pairs qualified references with
 integer declarations whose values match the table widths. Changing the
 integer literal breaks the count even when the package still compiles.
+
+Procedural case-mux qualifiers leave the selected chains and final
+else assignments intact. The proof checks that each plain label fits
+the selector or that each pair of masked conditions conflicts on a bit
+both conditions check. Overlapping masked chains keep first-match
+semantics with the plain syntax. The setting consumes no RNG draws.

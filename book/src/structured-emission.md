@@ -1080,13 +1080,14 @@ default` statement; the ninth surface re-expresses that same block's *body* as a
 **masked** priority chain — each arm a *masked* equality `(sel & care_mask) == value_masked`,
 falling through to the same `default`.
 
-The wildcard is what forces the mask: a `casez` arm `2'b0?` matches every selector whose high
-bit is `0`, regardless of the low (`?`) bit. A plain equality cannot express that, so each arm
-compares only its **care** bits: `care_mask = ~wildcard_mask` (the non-`?` bits) and
-`value_masked = pattern & care_mask`. Because anvil builds `casez` patterns with exactly one
-wildcard bit per arm and non-overlapping care patterns, at most one masked equality is ever true,
-so the masked chain selects the same arm as the parallel `casez` and the trailing `else` covers
-exactly the `default` — it is **behaviour-preserving by construction**.
+For binary selectors, a `casez` arm `2'b0?` matches either value of the low
+bit when the high bit is `0`. The chain compares only the care bits.
+`care_mask = ~wildcard_mask` identifies the bits to check, and
+`value_masked = pattern & care_mask` gives the expected value. Generated
+patterns use one wildcard bit and distinct care-bit values. The native
+statement and masked chain select the same arm for binary selectors.
+A Z in a cared-about selector bit acts as a wildcard in `casez`, while
+the masked comparison can evaluate to X and skip the condition.
 
 Like the eighth surface it is **simpler than the seventh**: a `CasezMux` is *already* an
 `always_comb`-written `logic` var, so it needs **no** `<wire>__cv` output var + passthrough. Only
@@ -1707,13 +1708,41 @@ synthesizer no new freedom. Second, `sorry:` does not contain the substring `war
 the shared warning classifier would have passed this corpus *by lexical accident*. The gate
 splits the tool plan instead of teaching a shared classifier about one construct.
 
-Full rationale — including why `unique0` is deferred and why the `default:` arm is never
+Full rationale — including why `unique0 case` is deferred and why the `default:` arm is never
 dropped — is in decision `0044`
 (`docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md`).
 
+## Qualifiers on procedural if chains
+
+`--if-chain-qualifier` or `"if_chain_qualifier"` selects `none`,
+`unique`, `priority`, or `unique0`. It applies to procedural `CaseMux`
+and `CasezMux` chains selected by `--case-mux-if-emit-prob` or
+`--casez-mux-if-emit-prob`. The default `none` leaves both chains plain.
+
+Every chain ends with an `else` assignment, so the result is defined
+when no explicit condition is true. For `CaseMux`, each arm has a
+distinct label that fits the selector width. For `CasezMux`, every
+pair of explicit conditions must disagree on at least one bit that
+both conditions check. Overlapping conditions keep their original
+first-match behavior in a plain chain.
+
+<!-- book-test: skip — runs the local HDL generator -->
+```bash
+target/release/anvil --seed 42 --min-inputs 2 --max-inputs 2 \
+  --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 \
+  --max-depth 3 --flop-prob 0 --case-mux-prob 0.8 \
+  --case-mux-if-emit-prob 1 --if-chain-qualifier unique
+```
+
+Only the first `if` carries `unique`. The `else if` tests and final
+`else` keep their original order and values. Verilator and Yosys
+accept the three qualified forms. Icarus Verilog 13.0 rejects the
+qualified syntax and accepts the same chains with `none`.
+[Qualifier counts](api-introspection.md#procedural-if-qualifiers-schema-173)
+
 ## Measuring the surfaces: per-gate fire rates
 
-Every knob above rolls **once per candidate gate**, and since
+Each projection probability above rolls **once per candidate gate**, and since
 `COVERAGE-STEERED-GENERATION.4b.2` each of those rolls is recorded. That makes
 the ten surfaces the highest-resolution part of ANVIL's
 [coverage readout](knobs.md#per-knob-roll-rate-validation): a single module

@@ -102,6 +102,33 @@ impl WidthParameterType {
     }
 }
 
+/// Qualifier for a procedural case-mux chain with disjoint explicit arms.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
+#[serde(rename_all = "kebab-case")]
+#[clap(rename_all = "kebab-case")]
+pub enum IfChainQualifier {
+    /// Emit the ordinary if/else-if chain.
+    #[default]
+    None,
+    /// Qualify the chain with `unique`.
+    Unique,
+    /// Qualify the chain with `priority`.
+    Priority,
+    /// Qualify the chain with `unique0`.
+    Unique0,
+}
+
+impl IfChainQualifier {
+    pub(crate) fn if_keyword(self) -> &'static str {
+        match self {
+            Self::None => "if",
+            Self::Unique => "unique if",
+            Self::Priority => "priority if",
+            Self::Unique0 => "unique0 if",
+        }
+    }
+}
+
 /// Native-width declaration to use for matching ordinary DUT outputs.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
 #[serde(rename_all = "kebab-case")]
@@ -1442,6 +1469,10 @@ pub struct Config {
     #[serde(default = "default_priority_case_prob")]
     pub priority_case_prob: f64,
 
+    /// Qualifier for retained procedural case-mux chains with disjoint conditions.
+    #[serde(default)]
+    pub if_chain_qualifier: IfChainQualifier,
+
     /// Phase 6 (advanced motifs). Probability that the free-standing
     /// single-module lane builds a rules-first inferrable-memory leaf
     /// (`crate::gen::module::build_memory_leaf`) instead of an
@@ -1734,6 +1765,7 @@ impl Default for Config {
             nested_generate_loop_emit_prob: default_nested_generate_loop_emit_prob(),
             unique_case_prob: default_unique_case_prob(),
             priority_case_prob: default_priority_case_prob(),
+            if_chain_qualifier: IfChainQualifier::default(),
             memory_prob: default_memory_prob(),
             memory_form: MemoryForm::default(),
             output_generate_form: OutputGenerateForm::default(),
@@ -2451,6 +2483,9 @@ impl Config {
         if let Some(v) = o.priority_case_prob {
             self.priority_case_prob = v;
         }
+        if let Some(v) = o.if_chain_qualifier {
+            self.if_chain_qualifier = v;
+        }
         if let Some(v) = o.soft_union_slice_prob {
             self.soft_union_slice_prob = v;
         }
@@ -2662,6 +2697,7 @@ pub struct Overrides {
     pub nested_generate_loop_emit_prob: Option<f64>,
     pub unique_case_prob: Option<f64>,
     pub priority_case_prob: Option<f64>,
+    pub if_chain_qualifier: Option<IfChainQualifier>,
     pub soft_union_slice_prob: Option<f64>,
     pub width_parameterization_prob: Option<f64>,
     pub width_parameter_type: Option<WidthParameterType>,
@@ -3013,7 +3049,9 @@ fn knob_group(name: &str) -> &'static str {
         // note) for a construct that adds nothing to the surface *diversity*
         // the preset exists to maximise (decision `0032`). A qualifier
         // decorates a rendering; it does not replace one.
-        "unique_case_prob" | "priority_case_prob" => return "case_qualifier",
+        "unique_case_prob" | "priority_case_prob" | "if_chain_qualifier" => {
+            return "case_qualifier"
+        }
         "coefficient_prob" | "min_coefficient" | "max_coefficient" => return "coefficient_motif",
         "const_shift_amount_prob" | "min_shift_amount" | "max_shift_amount" => {
             return "shift_motif"
@@ -3344,6 +3382,7 @@ mod tests {
             nested_generate_loop_emit_prob: Some(0.937),
             unique_case_prob: Some(0.937),
             priority_case_prob: Some(0.937),
+            if_chain_qualifier: Some(IfChainQualifier::Unique0),
             soft_union_slice_prob: Some(0.937),
             width_parameterization_prob: Some(0.937),
             width_parameter_type: Some(WidthParameterType::Logic),
@@ -3459,6 +3498,7 @@ mod tests {
         fields.remove("width_parameter_type");
         fields.remove("unbased_output_select");
         fields.remove("package_power_widths");
+        fields.remove("if_chain_qualifier");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
@@ -3482,6 +3522,7 @@ mod tests {
         assert_eq!(cfg.width_parameter_type, WidthParameterType::Int);
         assert!(!cfg.unbased_output_select);
         assert!(!cfg.package_power_widths);
+        assert_eq!(cfg.if_chain_qualifier, IfChainQualifier::None);
     }
 
     #[test]

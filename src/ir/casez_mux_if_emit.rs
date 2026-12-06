@@ -17,7 +17,7 @@
 //! end
 //! ```
 //!
-//! is re-expressed as a behaviour-preserving **masked** `if`/`else if` priority
+//! is re-expressed as a **masked** `if`/`else if` priority
 //! chain
 //!
 //! ```systemverilog
@@ -31,14 +31,11 @@
 //! Each arm tests `(sel & care_mask) == value_masked`, where `care_mask =
 //! ~wildcard_mask & sel_mask` and `value_masked = pattern_value & care_mask` —
 //! exactly the `casez_pattern_matches` predicate the emitter / metrics / compact
-//! paths already use (`((sel ^ pattern) & care_mask) == 0`). Because a priority
-//! `if`/`else if` chain is first-match-wins, exactly like `casez`, the chain
-//! selects the same arm as the parallel `casez` for **every** selector value,
-//! and the trailing `else` covers exactly the `default` — the projection is
-//! **behaviour-preserving by construction**. (ANVIL's `casez` arms are
-//! non-overlapping by construction — `build_casez_patterns` uses
-//! `wildcard_bits = 1`, so each arm carries a distinct care-bit value and no
-//! arm degenerates to an all-wildcard constant-true condition.)
+//! paths use for binary selectors (`((sel ^ pattern) & care_mask) == 0`).
+//! For binary selectors, both forms choose the same first matching arm and
+//! the trailing `else` covers the default. A Z in a cared-about selector bit
+//! is a wildcard in `casez`, while masked equality can evaluate to X and
+//! skip the condition. Generated arms have distinct care-bit values.
 //!
 //! It is the **masked** sibling of the eighth surface (`case_mux_if`): that one
 //! projects a plain `CaseMux` into a chain of **bare** equalities `sel ==
@@ -384,7 +381,7 @@ mod tests {
     }
 
     /// The end-to-end emit proof: a marked dynamic `CasezMux` renders a
-    /// behaviour-preserving `always_comb` masked `if`/`else if` priority chain,
+    /// binary-equivalent `always_comb` masked `if`/`else if` priority chain,
     /// and the default (unmarked) emission is the parallel `casez` — proving the
     /// projection is opt-in and byte-identical by default.
     #[test]
@@ -441,5 +438,52 @@ mod tests {
             out.contains("assign y ="),
             "the output drive is unchanged:\n{out}"
         );
+    }
+
+    #[test]
+    fn if_chain_qualifiers_require_disjoint_conditions() {
+        use crate::config::IfChainQualifier;
+
+        let mut module = module_casez_mux_gate();
+        module.casez_mux_if_gates.insert(6);
+        let unqualified = crate::emit::to_sv(&module);
+        for (qualifier, keyword) in [
+            (IfChainQualifier::Unique, "unique"),
+            (IfChainQualifier::Priority, "priority"),
+            (IfChainQualifier::Unique0, "unique0"),
+        ] {
+            module.if_chain_qualifier = qualifier;
+            let source = crate::emit::to_sv(&module);
+            assert_ne!(source, unqualified);
+            assert_eq!(
+                source.replacen(&format!("{keyword} if ("), "if (", 1),
+                unqualified
+            );
+            assert_eq!(
+                crate::metrics::compute(&module)
+                    .if_chain_qualifiers_by_kind
+                    .get(keyword),
+                Some(&1)
+            );
+        }
+
+        // The second pattern now intersects the first on the cared-about bit.
+        // Preserve the original first-match chain without asserting uniqueness.
+        module.nodes[5] = Node::Constant { value: 1, width: 2 };
+        let overlap = crate::emit::to_sv(&module);
+        assert!(overlap.contains("else if ((sel & 2'h2) == 2'h0)"));
+        assert!(crate::metrics::compute(&module)
+            .if_chain_qualifiers_by_kind
+            .is_empty());
+        module.if_chain_qualifier = IfChainQualifier::None;
+        assert_eq!(crate::emit::to_sv(&module), overlap);
+
+        let mut static_module = module_static_casez_mux_gate();
+        static_module.casez_mux_if_gates.insert(6);
+        static_module.if_chain_qualifier = IfChainQualifier::Unique;
+        assert!(!crate::emit::to_sv(&static_module).contains("unique if"));
+        assert!(crate::metrics::compute(&static_module)
+            .if_chain_qualifiers_by_kind
+            .is_empty());
     }
 }

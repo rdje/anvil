@@ -2964,6 +2964,9 @@ In code (constructors / generator):
 - `tool_matrix --parameter-package-gate` compares the actual parameter
   declarations, selector literals and declared package widths
   with recorded metrics, then requires all four acceptance columns.
+- The DUT emitter qualifies selected procedural case-mux chains when their
+  explicit conditions are disjoint. The final else supplies a result for
+  every selector. The metric follows the same selection and static folding.
 - The single-level and nested replication emitters can declare genvars
   in the loop headers. Both spellings use the same bounds and indexing.
 - The DUT emitter uses one region wrapper for replication loops and

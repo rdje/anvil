@@ -688,6 +688,8 @@ pub struct Module {
     /// the flat IR body, validators, CSE keys and `canonical_module_signature`
     /// are all unaffected. Empty (the `Default`) ⇒ byte-identical emission.
     pub case_qualifiers: BTreeMap<NodeId, CaseQualifier>,
+    /// Qualifier for eligible procedural case-mux chains.
+    pub(crate) if_chain_qualifier: crate::config::IfChainQualifier,
 }
 
 impl Module {

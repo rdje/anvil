@@ -1468,6 +1468,11 @@ Yosys lists `mod_42_0000/or_0` for this example.
 
 ### Case-qualifier knobs
 
+Use `--if-chain-qualifier` or `"if_chain_qualifier"` to qualify eligible
+procedural case-mux chains. Its default is `none`, and selection uses
+the retained conditions without consuming an RNG draw.
+[Qualifiers on procedural if chains](structured-emission.md#qualifiers-on-procedural-if-chains)
+
 Not emit-projections. These two **decorate** a rendering instead of replacing one: they
 prefix an IEEE 1800-2017 §12.5.3 keyword onto the `case` / `casez` statement a
 dynamic-selector `CaseMux` / `CasezMux` already emits, leaving every other byte unchanged

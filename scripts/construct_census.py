@@ -1480,7 +1480,7 @@ for lab, det, gate, src in [
     ("`if` / `else`", "kw.if", "flop reset test; mem we; mux_if; case_mux_if", "sv.rs"),
     ("`if`/`else` from a 2:1 mux", "if.mux_if_cv", "mux_if_emit_prob", "sv.rs mux_if block"),
     ("`else if` chain", "if.else_if_chain", "case_mux_if_emit_prob, casez_mux_if_emit_prob", "sv.rs"),
-    ("`unique if` / `priority if` / `unique0 if`", "if.qualified_if", "", "decision 0044: recorded as a future leaf"),
+    ("`unique if` / `priority if` / `unique0 if`", "if.qualified_if", "if_chain_qualifier with a selected disjoint case-mux chain", "sv.rs qualified_if_chain; decision 0139"),
     ("`case`", "kw.case", "case_mux_prob, fsm_prob", "sv.rs"),
     ("`casez` with `?` patterns", "kw.casez", "casez_mux_prob", "sv.rs"),
     ("`casex`", "kw.casex", "", "no literal"),

@@ -1202,9 +1202,24 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7j.4 — gate parameter and package forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7k`
-  Status: `pending`
+  Status: `active`
   Goal: `if qualifiers.`
   Acceptance: `unique if, priority if and unique0 if, with the per-tool plan unique case has, since Icarus refuses them, and a proof that arms are full and parallel.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7k.1`, `CAPABILITY-BREADTH-EXPANSION.7k.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7k.1`
+  Status: `done`
+  Goal: `Emit qualified procedural CaseMux and CasezMux if chains.`
+  Acceptance: `Prove branch coverage from the final else and exclude overlapping explicit conditions. Verify the three keywords, the unqualified baseline, emitted counts, downstream support and the public generation interfaces.`
+  Verification: `2026-12-06. Eight CLI/config/MCP cases match exact RTL and metrics, including ordered split versus grouped output and an unprojected control. Removing only each first qualifier recovers the original bytes. Independent source checks count five unique, five priority and 26 unique0 chains. For all 36 chains the final else assigns the same target, and 1,968 four-state selector checks find at most one true explicit condition. Verilator 5.054 with assertions enabled matches 3,072 output comparisons over all 256 binary vectors for both chain shapes and all three qualifiers. Verilator and both Yosys 0.68+post plans pass 27 artifact operations. Icarus 13.0 rejects all eight raw qualified artifact operations and compiles the three unqualified controls. The focused Rust test preserves first-match output for overlapping masked arms and counts zero for static folds. The exact book command, census self-test and six canonical export comparisons pass. Decision 0139 records the tool plan and .10 owns the verified pre-existing Z difference between native casez and masked chains.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7k.1 — emit procedural if qualifiers`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7k.2`
+  Status: `pending`
+  Goal: `Gate the retained procedural if qualifiers with their measured tool plans.`
+  Acceptance: `Require Verilator and both Yosys plans for qualified artifacts. Record the Icarus no-op for raw qualified syntax and require Icarus for an unqualified control. Check retained forms, a negative control and a book replay.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1227,6 +1242,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Goal: `Preserve companion header dependencies in diagnostic artifact exports.`
   Acceptance: `Use a valid include-enabled DUT and a synthetic report to verify a portable export that carries the source, header and relative paths. Schedule after the agreed DUT feature verification and before publishing the new option.`
   Verification: `2026-12-06. Source review of src/hunt/mod.rs write_bundle found that this secondary export writes only the main HDL. Its existing regeneration command also uses stdout, which declines an include-enabled configuration because the header needs a directory. An exported include-dependent HDL file needs its companion to be independently usable. The ordinary CLI output, MCP and controlled validation paths are covered in .7i.4.`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.10`
+  Status: `deferred`
+  Goal: `Resolve the four-state mismatch between native CasezMux blocks and the masked procedural projection.`
+  Acceptance: `Schedule after the agreed feature set and its .8 verification, before publication. Preserve first-match selection and synthesizability and re-prove qualification if the projected predicates change. Require a public-entry-point Icarus comparison across defined, X and Z selectors.`
+  Verification: `2026-12-06. Generate seed 0 with --min-inputs 2 --max-inputs 2 --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 --max-depth 4 --flop-prob 0 --case-mux-prob 0 --casez-mux-prob 1 and compare --casez-mux-if-emit-prob 0 and 1 in Icarus. The 65,536 four-state vectors produce no binary or X-without-Z differences and 18,164 differences when a primary input contains Z. At i_0=0001 and i_1=00z0, native casez gives o_0=1111 and the masked chain gives o_0=1110. The native casez treats the Z in slice_0 as a wildcard and chooses its first matching arm. Masked equality treats the corresponding cared-about bit as unknown and takes the default. The current qualifier pass preserves the plain chain bytes apart from the first keyword, so it leaves this earlier difference in place.`
   Commit: `pending`
 
 ## Current Frontier
@@ -1331,10 +1353,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 10.2 | `CAPABILITY-BREADTH-EXPANSION.7j.2` | `done` | Scalar fill literals preserve the selected output arm. |
 | 10.3 | `CAPABILITY-BREADTH-EXPANSION.7j.3` | `done` | Qualified constants size concrete power tables in flat, split and grouped output. |
 | 10.4 | `CAPABILITY-BREADTH-EXPANSION.7j.4` | `done` | The counted parameter and package forms pass all four tool columns. |
-| 11 | `CAPABILITY-BREADTH-EXPANSION.7k` | `pending` | Needs the per-tool plan. |
+| 11.1 | `CAPABILITY-BREADTH-EXPANSION.7k.1` | `done` | All three qualifiers preserve complete and disjoint procedural chains. |
+| 11.2 | `CAPABILITY-BREADTH-EXPANSION.7k.2` | `pending` | Gate each qualifier and the Icarus control. |
 | 12 | `CAPABILITY-BREADTH-EXPANSION.7l` | `pending` | Lowest value. |
 | 12.1 | `CAPABILITY-BREADTH-EXPANSION.8` | `deferred` | Verify the agreed feature set after implementation. |
 | 12.2 | `CAPABILITY-BREADTH-EXPANSION.9` | `deferred` | Carry include dependencies in secondary diagnostic exports before publication. |
+| 12.3 | `CAPABILITY-BREADTH-EXPANSION.10` | `deferred` | Restore four-state parity for cared-about Z bits after .8 and before publication. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6d` | `done` | **Every construct ruled.** 12 groups accepted in order, 9 declined with what would reopen them. The first pick is flop forms. |
 | — | `CAPABILITY-BREADTH-EXPANSION.1` | `superseded` | By `.6d`: its version-distinctive premise does not hold. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6b` | `done` | **Every missing construct probed through every tool.** 110 of 175 rows pass all three, none is version-distinctive, and three real tool bugs turned up. |
@@ -1525,6 +1549,8 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7k.1` | CLI/config/MCP parity, first-keyword comparison, overlap and static controls, four-state condition census, and Verilator assertions. | 36 qualifiers, 1,968 selector checks, 3,072 matched outputs and 30 clean tool operations on supported inputs. Icarus rejects all eight raw qualified inputs. |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.10` | Paired Icarus run of native and projected seed-zero CasezMux blocks. | 18,164 output differences with Z-bearing inputs, no differences without Z. Scoped repair scheduled after feature verification. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7j.4` | Exact mdBook replay, independent source census, altered package width, shifted seed and required-tool controls. | 16 clean tool operations on the documented seed. A changed width removes a matched reference. Base seed 1 fails with two retention gaps despite clean tool acceptance. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7j.3` | CLI/config/MCP parity, token census, split/grouped package placement, time-scale composition, package-width mutation and four-state simulation. | Four packages, eight qualified references, 20 clean tool operations and 131,072 matched vectors. The changed width alters a simulated output. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7j.2` | Exact CLI/config/MCP parity, token census, split/grouped comparison, four-state simulation and inverted selector control. | Seven selectors, 28 clean tool operations and 137,216 paired vectors. Flipping the selector changes a simulated output. |
@@ -1649,6 +1675,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7k.1` | `CAPABILITY-BREADTH-EXPANSION.7k.1 — emit procedural if qualifiers` | Qualifies retained disjoint equality and masked equality chains. |
 | `CAPABILITY-BREADTH-EXPANSION.7j.4` | `CAPABILITY-BREADTH-EXPANSION.7j.4 — gate parameter and package forms` | Checks parameter types, selector literals and concrete package width bindings. |
 | `CAPABILITY-BREADTH-EXPANSION.7j.3` | `CAPABILITY-BREADTH-EXPANSION.7j.3 — package guarded power widths` | Uses per-module integer width constants in guarded power table entry counts. |
 | `CAPABILITY-BREADTH-EXPANSION.7j.2` | `CAPABILITY-BREADTH-EXPANSION.7j.2 — emit unbased output selectors` | Both fill literals preserve the scalar selector in generated if and case output regions. |

@@ -444,6 +444,7 @@ separate flag namespace; its flags are tabled under
 | `--soft-union-slice-prob` | 0.0    | Per-low-bits-slice probability of the IEEE 1800-2023 `union soft` up-opt (needs `--sv-version 2023`) |
 | `--unique-case-prob`    | 0.0      | Per-qualifying-gate probability of prefixing the emitted `case`/`casez` statement with the IEEE 1800-2017 §12.5.3 `unique` qualifier — asserts FULL **and** PARALLEL. A decoration, not a projection: strip the keyword and the output is byte-identical (decision `0044`) |
 | `--priority-case-prob`  | 0.0      | Per-qualifying-gate probability of the `priority` qualifier — asserts FULL only, first-match semantics. Rolled **after** `--unique-case-prob`, and skipped for a gate `unique` already claimed (decision `0044`) |
+| `--if-chain-qualifier` | `none` | Select `none`, `unique`, `priority`, or `unique0` for eligible procedural case-mux chains |
 | `--width-parameterization-prob` | 0.0 | Per-module probability of width parameterization (Phase 5) |
 | `--width-parameter-type` | `int` | Select `int`, `untyped`, or signed 32-bit `logic` for generated width parameters |
 | `--positional-param-overrides` | off | Emit a child's width override as `#(value)` |
@@ -2757,6 +2758,7 @@ Schema `1.69` adds companion include resources and emitted assignment include co
 Schema `1.70` adds counts for emitted width parameter declaration types.
 Schema `1.71` adds unbased output generate selector literal counts.
 Schema `1.72` counts emitted power-width packages and their qualified references.
+Schema `1.73` counts the qualifiers on emitted procedural `if` chains.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

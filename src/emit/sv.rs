@@ -6,7 +6,8 @@
 //! A memory's block has the clock and no reset.
 
 use crate::config::{
-    InstanceConnectionStyle, IntegerOutputType, OutputGenerateForm, SvVersion, WidthParameterType,
+    IfChainQualifier, InstanceConnectionStyle, IntegerOutputType, OutputGenerateForm, SvVersion,
+    WidthParameterType,
 };
 use crate::ir::{
     AggregateGroup, AggregateKind, AggregateLayout, BitQueryOp, Design, Direction, Flop,
@@ -995,9 +996,10 @@ fn to_sv_with_modules(
                     // `SW'd{i}` are distinct constants, so the chain produces the
                     // same result as the parallel match; the trailing `else`
                     // carries the former `default` value. Behaviour-preserving.
+                    let initial = qualified_if_chain(m, idx as NodeId, *op, operands).if_keyword();
                     for (arm_idx, data_id) in operands[1..].iter().enumerate() {
                         let data = result(*data_id);
-                        let kw = if arm_idx == 0 { "if" } else { "else if" };
+                        let kw = if arm_idx == 0 { initial } else { "else if" };
                         writeln!(
                             out,
                             "        {} ({} == {}'d{}) {} = {};",
@@ -1029,19 +1031,16 @@ fn to_sv_with_modules(
                     // wildcard arm becomes `(sel & care_mask) == value_masked`
                     // where `care_mask = ~wildcard_mask & sel_mask` and
                     // `value_masked = pattern_value & care_mask` — exactly the
-                    // `casez_pattern_matches` predicate. The chain is first-match
-                    // (like `casez`), the trailing `else` carries the former
-                    // `default`. Behaviour-preserving by construction.
+                    // `casez_pattern_matches` predicate on binary selectors.
+                    // The chain is first-match and the trailing `else` carries
+                    // the default. A cared-about Z can skip a masked condition.
                     let sel_mask = bitmask(sel_width);
+                    let initial = qualified_if_chain(m, idx as NodeId, *op, operands).if_keyword();
                     for (arm_idx, arm) in operands[1..].as_chunks::<3>().0.iter().enumerate() {
-                        let pattern_value =
-                            constant_value(m, arm[0]).expect("casez pattern is a constant");
-                        let wildcard_mask =
-                            constant_value(m, arm[1]).expect("casez wildcard mask is a constant");
-                        let care_mask = !wildcard_mask & sel_mask;
-                        let value_masked = pattern_value & care_mask;
+                        let (care_mask, value_masked) = masked_if_arm(m, arm, sel_mask)
+                            .expect("casez pattern and wildcard mask are constants");
                         let data = node_ref(arm[2], m, &names);
-                        let kw = if arm_idx == 0 { "if" } else { "else if" };
+                        let kw = if arm_idx == 0 { initial } else { "else if" };
                         writeln!(
                             out,
                             "        {kw} (({sel} & {sel_width}'h{care_mask:x}) == {sel_width}'h{value_masked:x}) {name} = {data};"
@@ -1469,6 +1468,7 @@ pub(crate) struct GenerateSyntaxCounts {
     pub(crate) module_directive_blocks: usize,
     pub(crate) keep_attributes: usize,
     pub(crate) width_parameter_declarations_by_type: BTreeMap<String, usize>,
+    pub(crate) if_chain_qualifiers_by_kind: BTreeMap<String, usize>,
     pub(crate) inline_genvars: usize,
     pub(crate) bare_constructs: usize,
 }
@@ -1504,6 +1504,29 @@ pub(crate) fn generate_syntax_counts<'a>(
                 .width_parameter_declarations_by_type
                 .entry(m.width_parameter_type.label().to_string())
                 .or_default() += 1;
+        }
+        if m.if_chain_qualifier != IfChainQualifier::None {
+            for &id in m.case_mux_if_gates.union(&m.casez_mux_if_gates) {
+                let Some(Node::Gate {
+                    op,
+                    operands,
+                    width,
+                    ..
+                }) = m.nodes.get(id as usize)
+                else {
+                    continue;
+                };
+                if resolve_static_structured_gate(*op, operands, *width, m).is_some() {
+                    continue;
+                }
+                let keyword = qualified_if_chain(m, id, *op, operands).if_keyword();
+                if let Some(qualifier) = keyword.strip_suffix(" if") {
+                    *counts
+                        .if_chain_qualifiers_by_kind
+                        .entry(qualifier.to_string())
+                        .or_default() += 1;
+                }
+            }
         }
         counts.module_directive_blocks += usize::from(m.module_compilation_directives);
         counts.keep_attributes += usize::from(kept_gate_signal(m).is_some());
@@ -3451,6 +3474,48 @@ pub(crate) fn emits_enum_case_result(m: &Module, node: &Node) -> bool {
 
 fn enum_case_member(name: &str, value: u128) -> String {
     format!("{name}__v_{value:x}")
+}
+
+/// Both projected chains always end with an else arm. Qualify only when
+/// their explicit conditions are pairwise disjoint as well.
+fn qualified_if_chain(m: &Module, id: NodeId, op: GateOp, operands: &[NodeId]) -> IfChainQualifier {
+    if m.if_chain_qualifier == IfChainQualifier::None {
+        return IfChainQualifier::None;
+    }
+    let selector_mask = bitmask(m.nodes[operands[0] as usize].width());
+    let disjoint = match op {
+        GateOp::CaseMux if m.case_mux_if_gates.contains(&id) => operands
+            .len()
+            .checked_sub(2)
+            .is_some_and(|last_label| last_label as u128 <= selector_mask),
+        GateOp::CasezMux if m.casez_mux_if_gates.contains(&id) => {
+            let arms: Option<Vec<_>> = operands[1..]
+                .as_chunks::<3>()
+                .0
+                .iter()
+                .map(|arm| masked_if_arm(m, arm, selector_mask))
+                .collect();
+            arms.is_some_and(|arms| {
+                arms.iter().enumerate().all(|(index, &(care, value))| {
+                    arms[index + 1..].iter().all(|&(other_care, other_value)| {
+                        (value ^ other_value) & care & other_care != 0
+                    })
+                })
+            })
+        }
+        _ => false,
+    };
+    if disjoint {
+        m.if_chain_qualifier
+    } else {
+        IfChainQualifier::None
+    }
+}
+
+fn masked_if_arm(m: &Module, arm: &[NodeId; 3], selector_mask: u128) -> Option<(u128, u128)> {
+    let care = !constant_value(m, arm[1])? & selector_mask;
+    let value = constant_value(m, arm[0])? & care;
+    Some((care, value))
 }
 
 fn constant_value(m: &Module, id: NodeId) -> Option<u128> {

@@ -834,6 +834,7 @@ impl Generator {
         }
         for module in &mut design.modules {
             module.width_parameter_type = self.cfg.width_parameter_type;
+            module.if_chain_qualifier = self.cfg.if_chain_qualifier;
             module.output_generate_form = self.cfg.output_generate_form;
             module.unbased_output_select = self.cfg.unbased_output_select;
             module.packed_union_output_drives = self.cfg.packed_union_output_drives;
