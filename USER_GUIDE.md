@@ -801,8 +801,10 @@ with a matching `--kebab-case` CLI flag since
   emitter re-expresses its continuous-assign ternary
   `assign <wire> = (sel) ? (a) : (b);` as a procedural `always_comb` `if`/`else`
   block writing a per-gate `<wire>__cv` output var
-  (`always_comb begin if (sel) <wire>__cv = a; else <wire>__cv = b; end`), the net
-  driven from it by a passthrough `assign`. It is the single-gate `task` surface's
+  (`always_comb begin if (sel) <wire>__cv = a; else <wire>__cv = (sel) ? (a) : (b); end`).
+  The `else` branch selects `b` for `0` and preserves the ternary's bit merge for
+  `X` or `Z`. A passthrough `assign` drives the mux wire from the variable.
+  It is the single-gate `task` surface's
   output-var + passthrough mechanism, but a bare `always_comb` `if`/`else` rather than
   a `task` call — a genuinely new procedural shape. An **emit-time projection**
   (behaviour-preserving, no new IR truth) with its **own** knob, so the shipped

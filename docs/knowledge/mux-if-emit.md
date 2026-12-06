@@ -21,7 +21,7 @@ date: 2026-06-22
 status: current
 tags: [structured-emission, if-else, procedural, mux, always-comb, emission, knob, downstream, valid-by-construction, rules-first, matrix-gate, introspection]
 evidence: src/ir/mux_if_emit.rs (annotate_mux_if_gates — the GateOp::Mux candidate predicate excluding all six sibling marks, run after the six projections before it; gate_qualifies; collect-then-roll one gen_bool per candidate); src/config.rs (mux_if_emit_prob + the --mux-if-emit-prob CLI flag); src/main.rs (the flag overlay); src/gen/mod.rs (generate_module + generate_design rolls, run after cone_function); src/ir/types.rs (Module.mux_if_gates: BTreeSet<NodeId>); src/emit/sv.rs (the procedural-block section — logic [w-1:0] <wire>__cv; + always_comb if/else over node_ref operand refs + the gate-assign-loop <wire>__cv passthrough); src/metrics.rs (num_emitted_mux_if_blocks = m.mux_if_gates.len()); src/introspect/mod.rs (SCHEMA_VERSION 1.15); src/bin/tool_matrix.rs (--mux-if-gate, ScenarioSet::MuxIfSweep, mux_if_focus_config, ModuleReport.emitted_mux_if, saw_mux_if_emit); book/src/structured-emission.md; docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md; anvil-mux-if-gate-r1/tool_matrix_report.json (12/12 modules emit a __cv block / 215 blocks)
-reverify: 'mkdir -p .cache/anvil-sandbox && cargo run --quiet -- --seed 1 --dump-config > .cache/anvil-sandbox/c.json && python3 -c "import json;c=json.load(open(\".cache/anvil-sandbox/c.json\"));c.update({\"mux_if_emit_prob\":1.0,\"flop_prob\":0.0,\"constant_prob\":0.0,\"comb_mux_prob\":1.0,\"comb_mux_encoding_prob\":1.0,\"min_inputs\":3,\"max_inputs\":3,\"min_outputs\":1,\"max_outputs\":1,\"min_width\":4,\"max_width\":4,\"max_depth\":1,\"min_mux_arms\":2,\"max_mux_arms\":2});json.dump(c,open(\".cache/anvil-sandbox/mi.json\",\"w\"))" && cargo run --quiet -- --seed 1 --config .cache/anvil-sandbox/mi.json | tee .cache/anvil-sandbox/mi.sv | grep -c "__cv" && iverilog -g2012 -o .cache/anvil-sandbox/mi.vvp .cache/anvil-sandbox/mi.sv && echo CLEAN'
+reverify: "cargo test --locked --test diff_sim mux_if_projection_matches_all_four_state_values -- --ignored   # AMENDED 2026-12-06 by CAPABILITY-BREADTH-EXPANSION.12. The two CLI renderings must agree with the known value for each of the four selector states in Icarus."
 ---
 
 # `STRUCTURED-EMISSION-EXPANSION.15b` — the procedural `if`/`else` emit-projection
@@ -66,16 +66,17 @@ but emits a bare `always_comb` `if`/`else` rather than a `task` call.
   are skipped.
 - **Rendering (`src/emit/sv.rs`):** for each marked `Mux` `g = Mux[sel, a, b]` of width
   `W`, a procedural-block section emits `logic [W-1:0] <g>__cv;` + `always_comb begin if
-  (<sel>) <g>__cv = <a>; else <g>__cv = <b>; end` (operand refs via the same `node_ref`
+  (<sel>) <g>__cv = <a>; else <g>__cv = (<sel>) ? (<a>) : (<b>); end` (operand refs via the same `node_ref`
   resolver the inline ternary uses; a 1-bit gate drops the `[W-1:0]`), and the
   gate-assign loop emits the passthrough `assign <g> = <g>__cv;` instead of the inline
   ternary. The `<g>` net **stays a net** — only its drive changes (minimal blast radius;
   every downstream consumer of `<g>` is unchanged).
-- **Behaviour-preserving / combinational only:** the `if`/`else` writes the gate's exact
-  value (`sel == 1 ⇒ a` operand 1, `sel == 0 ⇒ b` operand 2 — the ternary's operand
-  mapping), so the module's behaviour is unchanged. The `Mux` is combinational; its
-  operand refs are leaves of the block, which reads only those refs and writes only
-  `<g>__cv` — exactly the inline ternary's read/write set, so there is no cycle risk.
+- **Four-state selection, amended 2026-12-06 (`CAPABILITY-BREADTH-EXPANSION.12`):**
+  the initial projection chose `b` for `X` and `Z` as well as `0`. The current
+  `else` branch uses the inline `Mux` renderer, which selects `b` for `0` and
+  merges bits for `X` or `Z`. The block reads the three operands and writes
+  `<g>__cv`. The CLI regression compares both renderings in Icarus on all four
+  selector values.
 - **Introspection:** `Metrics::num_emitted_mux_if_blocks` (`= m.mux_if_gates.len()`)
   surfaces in the `--introspect` `module_metrics` (schema `1.15`); default-off reads `0`.
 - **Downstream gate:** `tool_matrix --mux-if-gate` (`ScenarioSet::MuxIfSweep`) forces
@@ -91,8 +92,8 @@ but emits a bare `always_comb` `if`/`else` rather than a `task` call.
   + Icarus). Banked clean `anvil-mux-if-gate-r1` (3 scenarios / 12 modules / 12
   emitting a block / 215 blocks / `coverage_gaps = []` / `12/0` Verilator + both Yosys +
   Icarus compile). Across the bank the projection adds **zero** new Verilator `-Wall`
-  warnings versus the knob-off build, and an `iverilog` simulation proves it
-  bit-identical to the inline ternaries it replaces.
+  warnings versus the knob-off build. The original Icarus comparison exercised
+  20,000 binary vectors.
 
 See [[structured-emission-seventh-surface-procedural-if-else]] for the decision (why a
 procedural `if`/`else` seventh — the first procedural-conditional shape, chosen over

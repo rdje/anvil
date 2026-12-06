@@ -278,6 +278,16 @@ by-construction source.
   / multi-level `generate`, `interface` / `modport`, each a new vetted surface with
   its own decision when picked.
 
+## 2026-12-06 amendment — four-state selection
+
+The original binary comparison did not exercise `X` and `Z` selectors. In
+seed 1, the inline ternary produced `xxxx` for both unknown values, while
+the original `else` forwarded the false arm and produced `0000`.
+`CAPABILITY-BREADTH-EXPANSION.12` uses the ordinary inline mux expression
+in the `else` branch. The true branch forwards `a`, and the ternary
+handles `0`, `X`, and `Z`. The focused Icarus regression is recorded in
+[[mux-if-emit]].
+
 ## Links
 
 - Owner doctrine: `feedback_pick_and_roll_at_no_frontier` (autonomous surface

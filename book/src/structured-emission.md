@@ -782,10 +782,10 @@ procedural `always_comb` block with an **`if`/`else` statement** — a distinct
 frontend/elaboration path. The seventh surface re-expresses a marked `Mux` as exactly
 that: a per-gate `<wire>__cv` output var written by an `if`/`else`, the existing net
 driven from it by a passthrough `assign` (the [third surface](#the-third-surface-a-combinational-task-automatic)'s
-output-var + passthrough mechanism, but a bare `always_comb` `if`/`else` rather than
-a `task` call). Because the `if`/`else` writes the gate's exact value (`sel == 1 ⇒ a`,
-`sel == 0 ⇒ b` — the ternary's operand mapping), it is **behaviour-preserving by
-construction**.
+output-var + passthrough mechanism implemented with an `always_comb` `if`/`else`).
+The true branch forwards `a`. The `else` branch uses the inline ternary to
+handle both `0` and unknown selectors. For `X` or `Z`, that expression keeps
+bits common to both arms and gives differing bits the value `X`.
 
 It uses its **own** knob,
 [`mux_if_emit_prob`](knobs.md#structured-emission) (default `0.0`), separate from the
@@ -818,22 +818,20 @@ With `mux_if_emit_prob = 1.0`, the *same* muxes are re-expressed as procedural
     logic [3:0] mux_0__cv;
     always_comb begin
         if (slice_0) mux_0__cv = 4'hf;
-        else mux_0__cv = 4'h0;
+        else mux_0__cv = (slice_0) ? (4'hf) : (4'h0);
     end
     logic [3:0] mux_1__cv;
     always_comb begin
         if (eq_0) mux_1__cv = 4'he;
-        else mux_1__cv = mux_0;
+        else mux_1__cv = (eq_0) ? (4'he) : (mux_0);
     end
 
     assign mux_0 = mux_0__cv;
     assign mux_1 = mux_1__cv;
 ```
 
-Each block writes exactly the ternary's value (`sel ⇒ a`, else `b`). Only the muxes'
-own drives change — the `<wire>__cv` var carries the value and the net `mux_0` /
-`mux_1` is driven from it by a passthrough, so every downstream consumer of `mux_0` /
-`mux_1` is unchanged.
+Each block produces the ternary's value for all four selector states. The
+`<wire>__cv` variable drives the mux net through a passthrough assignment.
 
 ### What gets wrapped (and what doesn't)
 
@@ -875,13 +873,22 @@ The same two-mechanism proof as the prior surfaces:
   Banked clean (3 scenarios / 12 modules / 12 emitting a block / 215 blocks /
   `coverage_gaps = []` / `12/0` Verilator + both Yosys + Icarus). Across that bank the
   `if`/`else` projection adds **zero** new Verilator `-Wall` warnings versus the
-  knob-off build, and an `iverilog` simulation proves it bit-identical to the inline
-  ternaries it replaces.
+  knob-off build. The original Icarus comparison matched both forms on
+  20,000 binary stimulus vectors.
+  The current seed-zero matrix exposes one Icarus warning for a projected mux
+  whose selector and both arms are literals. That block reads no signals.
 - Library tests pin the marking: a plain `Mux` qualifies, a non-`Mux` and a
   `Slice`-or-structured gate do not, a gate already marked by any of the six sibling
   projections is excluded, the prob-`0.0` path marks nothing (byte-identical), and a
   marked `Mux` emits the `<wire>__cv` `always_comb` `if`/`else` + passthrough while
   the unmarked default stays the inline ternary.
+- The CLI regression emits both forms of the same seed and compares the
+  settled result after driving `0`, `1`, `X`, and `Z` in Icarus.
+
+<!-- book-test: skip — this contributor command runs an integration test in the repository checkout -->
+```bash
+cargo test --test diff_sim mux_if_projection_matches_all_four_state_values -- --ignored
+```
 
 The procedural form makes tools handle a conditional assignment inside an
 `always_comb` block. The next section extends that approach to selectors

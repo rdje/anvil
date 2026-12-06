@@ -958,6 +958,8 @@ family gates through `.7k`. `.10` preserves four-state CasezMux selection
 with a first-match decoder followed by the procedural data selection chain.
 `.11` restricts direct `unique casez` to provably disjoint matching over
 the selector's four-state domain.
+`.12` preserves the inline two-input mux's value for all four selector states
+when it is rendered as a procedural conditional.
 `.6e` verifies the construct inventory's emitted column against selected
 DUT sources and preserves the historical census replay.
 

@@ -10,16 +10,15 @@
 //! logic [W-1:0] <gate>__cv;
 //! always_comb begin
 //!     if (<sel>) <gate>__cv = <a>;
-//!     else <gate>__cv = <b>;
+//!     else <gate>__cv = (<sel>) ? (<a>) : (<b>);
 //! end
 //! assign <gate> = <gate>__cv;   // the gate's net, unchanged downstream
 //! ```
 //!
 //! instead of the inline ternary `assign <gate> = (<sel>) ? (<a>) : (<b>);`.
-//! The `if`/`else` writes exactly the mux's value (`sel == 1 ⇒ a` — operand 1,
-//! `sel == 0 ⇒ b` — operand 2; the same operand mapping the ternary uses), and
-//! the existing `<gate>` net is driven from the `<gate>__cv` output var — so
-//! the projection is **behaviour-preserving by construction**. This is the
+//! The true branch forwards `a`. The else branch evaluates the inline mux
+//! expression, which selects `b` for `0` and merges corresponding bits for
+//! `X` or `Z`. The `<gate>__cv` variable drives the existing mux net. This is the
 //! decision `0014` single-gate-`task` **output-var + passthrough** mechanism,
 //! but a bare `always_comb` `if`/`else` rather than a `task` call. It is the
 //! first procedural-conditional construct in the lane — none of the six prior
@@ -378,8 +377,8 @@ mod tests {
             "the sel==1 arm writes operand 1 (a):\n{out}"
         );
         assert!(
-            out.contains("else mux_0__cv = b;"),
-            "the sel==0 arm writes operand 2 (b):\n{out}"
+            out.contains("else mux_0__cv = (sel) ? (a) : (b);"),
+            "the else branch uses the original four-state mux expression:\n{out}"
         );
         assert!(
             out.contains("assign mux_0 = mux_0__cv;"),

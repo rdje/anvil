@@ -749,12 +749,10 @@ fn to_sv_with_modules(
     // `STRUCTURED-EMISSION-EXPANSION.15b` — procedural `always_comb` `if`/`else`
     // blocks for the 2:1 `Mux` gates marked by the `crate::ir::mux_if_emit` pass
     // (the procedural-conditional projection, decision `0027`). Each marked mux's
-    // value is computed by `if (<sel>) <wire>__cv = <a>; else <wire>__cv = <b>;`
-    // in an `always_comb` writing a `<wire>__cv` output var; the gate's continuous
-    // assign below becomes a passthrough `assign <wire> = <wire>__cv;`. Default-off:
-    // `mux_if_gates` empty ⇒ nothing emitted ⇒ byte-identical. Behaviour-preserving
-    // by construction — the `if`/`else` writes exactly the ternary's value
-    // (`sel == 1 ⇒ a` operand 1, `sel == 0 ⇒ b` operand 2). The `<wire>__cv` decl
+    // value is computed by an `always_comb` block writing a `<wire>__cv` output var.
+    // The true branch selects operand 1. The else branch uses the inline mux
+    // expression so a 0 selects operand 2 and X/Z selectors merge both arms.
+    // The gate's assign becomes `assign <wire> = <wire>__cv;`. The `<wire>__cv` decl
     // is emitted here (before the assign loop) like the task `<wire>__tv` var.
     // Emitted in NodeId order (`BTreeSet`) for determinism.
     let mut emitted_mux_if = false;
@@ -770,11 +768,11 @@ fn to_sv_with_modules(
         let cv = format!("{name}__cv");
         let sel = node_ref(operands[0], m, &names);
         let a = node_ref(operands[1], m, &names);
-        let b = node_ref(operands[2], m, &names);
+        let mux = render_gate(GateOp::Mux, operands, *width, m, &names);
         writeln!(out, "    logic {} {};", param_width_decl_w(m, *width), cv).unwrap();
         writeln!(out, "    always_comb begin").unwrap();
         writeln!(out, "        if ({sel}) {cv} = {a};").unwrap();
-        writeln!(out, "        else {cv} = {b};").unwrap();
+        writeln!(out, "        else {cv} = {mux};").unwrap();
         writeln!(out, "    end").unwrap();
         emitted_mux_if = true;
     }

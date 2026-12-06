@@ -299,6 +299,67 @@ fn casez_if_projection_matches_all_four_state_vectors() {
     assert!(trace.contains("65536 four-state vectors match"), "{trace}");
 }
 
+#[test]
+#[ignore = "requires Icarus Verilog and vvp"]
+fn mux_if_projection_matches_all_four_state_values() {
+    let args = [
+        "--seed",
+        "1",
+        "--flop-prob",
+        "0",
+        "--constant-prob",
+        "0",
+        "--comb-mux-prob",
+        "1",
+        "--comb-mux-encoding-prob",
+        "1",
+        "--min-inputs",
+        "3",
+        "--max-inputs",
+        "3",
+        "--min-outputs",
+        "1",
+        "--max-outputs",
+        "1",
+        "--min-width",
+        "4",
+        "--max-width",
+        "4",
+        "--max-depth",
+        "1",
+        "--min-mux-arms",
+        "2",
+        "--max-mux-arms",
+        "2",
+    ];
+    let mut rtl = String::new();
+    for (name, probability) in [("plain_mux", "0"), ("procedural_mux", "1")] {
+        let output = std::process::Command::new(env!("CARGO_BIN_EXE_anvil"))
+            .args(args)
+            .args(["--mux-if-emit-prob", probability])
+            .output()
+            .expect("run ANVIL");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let source = String::from_utf8(output.stdout).expect("UTF-8 SystemVerilog");
+        assert!(source.contains("module mod_1_0000 ("));
+        assert_eq!(source.contains("mux_0__cv"), probability == "1", "{source}");
+        rtl.push_str(&source.replacen("module mod_1_0000 (", &format!("module {name} ("), 1));
+    }
+    let dir = scratch("mux-if-four-state");
+    std::fs::write(dir.join("dut.sv"), rtl).expect("write both generated DUTs");
+    std::fs::write(
+        dir.join("tb.sv"),
+        include_str!("fixtures/mux_if_four_state.sv"),
+    )
+    .expect("write the four-state testbench");
+    let trace = run_iverilog(&dir).expect("Icarus must compile and run the paired DUTs");
+    assert!(trace.contains("four selector values match"), "{trace}");
+}
+
 /// The first two rows of a real Icarus run: all inputs 0, then all inputs 1.
 fn first_two_rows(tag: &str, sv: &str) -> Option<(String, String)> {
     if std::process::Command::new("iverilog")

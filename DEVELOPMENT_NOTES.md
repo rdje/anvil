@@ -29102,3 +29102,10 @@ unchanged. A malformed document on disk exercises tracked-only selection.
 The workflow control reuses the tracked-file fixture in both its ordinary
 run and its run without Ruby. Both execute the production checker. An
 invalid file stays on disk while the inventory controls whether it is read.
+
+## 2026-12-06 — CAPABILITY-BREADTH-EXPANSION.12 procedural mux selector states
+
+The procedural mux's original `else` selected the false arm when the selector
+was `X` or `Z`. The else branch now uses the ordinary inline renderer, which
+selects the false arm for `0` and merges corresponding bits for unknown
+selectors. The same seed exercises both renderings through the CLI in Icarus.

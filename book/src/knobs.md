@@ -1285,20 +1285,14 @@ with the corresponding field in a JSON config file.
   ```systemverilog
   logic [3:0] mux_0__cv;
   always_comb begin
-      if (slice_0) mux_0__cv = 4'hf;   // sel == 1 ⇒ a
-      else mux_0__cv = 4'h0;            // sel == 0 ⇒ b
+      if (slice_0) mux_0__cv = 4'hf;
+      else mux_0__cv = (slice_0) ? (4'hf) : (4'h0);
   end
-  assign mux_0 = mux_0__cv;            // was: assign mux_0 = (slice_0) ? (4'hf) : (4'h0);
+  assign mux_0 = mux_0__cv;
   ```
 
-  It is the third surface's output-var + passthrough mechanism, but a bare
-  `always_comb` `if`/`else` rather than a `task` call — a genuinely new procedural
-  shape (no surface emits one; the `Mux` is a continuous-assign ternary,
-  `CaseMux`/`CasezMux` are `case`/`casez`). It has its **own** knob so the shipped
-  surfaces stay byte-identical (reusing `task_emit_prob`/`function_emit_prob` was
-  rejected). The `if`/`else` writes the gate's exact value, so the projection is
-  behaviour-preserving; the net stays a net (only its drive changes — minimal blast
-  radius). The emit-projections are
+  The `else` branch uses the inline mux expression. It selects the false arm for
+  `0` and merges corresponding bits for `X` or `Z`. The emit-projections are
   mutually exclusive on a gate — this pass runs **after** `cone_function`, so
   it only excludes gates a projection before it marked; the three projections
   after it exclude its own. No new IR node / no new computed truth. Combinational only.

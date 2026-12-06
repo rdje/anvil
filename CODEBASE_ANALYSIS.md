@@ -1045,14 +1045,15 @@ src/
 │                     The emitter (`emit/sv.rs`) renders each marked mux as a
 │                     procedural `always_comb` block writing a `<wire>__cv`
 │                     output var — `logic [W-1:0] <wire>__cv; always_comb begin
-│                     if (<sel>) <wire>__cv = <a>; else <wire>__cv = <b>; end` —
+│                     if (<sel>) <wire>__cv = <a>; else <wire>__cv =
+│                     (<sel>) ? (<a>) : (<b>); end` —
 │                     and rewrites the gate's assign to the passthrough `assign
 │                     <wire> = <wire>__cv;` (keeping `<wire>` a net; operand refs
 │                     via the existing `node_ref`). The first
 │                     procedural-conditional construct in the lane: the
-│                     `if`/`else` writes exactly the inline ternary's value
-│                     (`sel == 1 ⇒ a`, `sel == 0 ⇒ b`), so it is
-│                     behaviour-preserving by construction (the decision 0014
+│                     `if` branch forwards `a` for `1`. The `else` branch
+│                     evaluates the same ternary as the inline rendering,
+│                     preserving the mux result for `0`, `X` and `Z` (decision 0014
 │                     single-gate-task output-var + passthrough mechanism, but a
 │                     bare `always_comb if/else`). Its OWN `mux_if_emit_prob`
 │                     knob + `--mux-if-emit-prob` flag so the shipped surfaces

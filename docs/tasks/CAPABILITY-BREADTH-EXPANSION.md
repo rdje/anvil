@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Capability / breadth — high value-per-effort RTL surface additions (north star)`
 - Created: `2026-06-17`
-- Last updated: `2026-08-14`
+- Last updated: `2026-12-06`
 - Owner: repo-local workflow
 
 ## Goal
@@ -66,7 +66,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 - ID: `CAPABILITY-BREADTH-EXPANSION`
   Status: `active`
   Goal: `Three breadth strands — more SV-2017/2023 up-opts (continuing the union soft / SV-VERSION-TARGETING pattern), Mealy FSM outputs (extending the Phase-6 Moore-only Fsm), and 2012-legal synthesizable breadth constructs the emitter does not produce at all (added 2026-08-01, decision 0044) — each default-off, proven, API-selectable + introspectable.`
-  Children: `CAPABILITY-BREADTH-EXPANSION.1`, `CAPABILITY-BREADTH-EXPANSION.2`, `CAPABILITY-BREADTH-EXPANSION.3`, `CAPABILITY-BREADTH-EXPANSION.4` (itself `.4a` design-detail + `.4b` impl), `CAPABILITY-BREADTH-EXPANSION.6`
+  Children: `CAPABILITY-BREADTH-EXPANSION.1`, `CAPABILITY-BREADTH-EXPANSION.2`, `CAPABILITY-BREADTH-EXPANSION.3`, `CAPABILITY-BREADTH-EXPANSION.4` (itself `.4a` design-detail + `.4b` impl), `CAPABILITY-BREADTH-EXPANSION.6`, `CAPABILITY-BREADTH-EXPANSION.12`, `CAPABILITY-BREADTH-EXPANSION.13`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.1`
   Status: `superseded`
@@ -1288,6 +1288,18 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Verification: `2026-12-06. Before the repair, the seed-zero DUT from .10 with --unique-case-prob 1 and projection disabled emitted four unique casez statements. The actual slice_0 labels 3'b00? and 3'b01? both match 3'b0z0. Decision 0141 requires a selector that cannot produce Z and pairwise disjoint labels before rolling unique for a multi-arm CasezMux. One unique statement remains in the seed-zero DUT, on and_0. With both knobs forced, the other three statements receive priority. Three CLI/config/MCP modes agree on the source, metrics and fires. Icarus compares 65,536 four-state vectors with identical outputs and observes no Z on and_0. Icarus ignores the unique qualifier itself. The 16 library and 11 tool_matrix tests pass. Both tool gates pass 206 operations for 59 DUTs, with no gaps or warnings and 30 expected Icarus skips. All six default exports are byte-identical.`
   Commit: `CAPABILITY-BREADTH-EXPANSION.11 — prove direct case uniqueness`
 
+- ID: `CAPABILITY-BREADTH-EXPANSION.12`
+  Status: `done`
+  Goal: `Preserve four-state selection in the procedural projection of an ordinary two-input mux.`
+  Acceptance: `A standalone seed-1 DUT with three requested four-bit inputs, one four-bit output, depth 1, two mux arms, flop and constant probabilities 0 and comb-mux and its encoding probabilities 1 retains a one-bit input and two muxes. Toggling mux_if_emit_prob from 0 to 1 changes output xxxx to 0000 for both X and Z in Icarus. Binary outputs agree. Use the same typed ternary expression in the projected assignment for an unknown selector. Verify both renderings through the CLI for 0, 1, X and Z, preserve synthesized acceptance, and compare the six canonical exports.`
+  Verification: `2026-12-06. The public-CLI Icarus regression first failed on X: inline xxxx, projected 0000. A standalone four-value comparison saw the same change for Z. The repaired emitter reuses the ordinary Mux renderer in the else branch. The regression and 29 focused library tests pass. All six canonical files match the 4498b101 exports byte-for-byte. The three-strategy 12-DUT matrix has zero coverage gaps and both revisions have 36 clean Verilator/Yosys operations, 11 clean Icarus compiles and the same Icarus sensitivity warning on one literal-only block. The independent single-module compile reproduces that warning with either rendering. .13 owns its repair. Cargo check, pinned hygiene and pinned mdBook passed.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.12 — preserve procedural mux values`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.13`
+  Status: `pending`
+  Goal: `Keep muxes with three literal operands out of procedural blocks that read no signals.`
+  Acceptance: `Run tool_matrix --mux-if-gate --yosys-mode both --iverilog-compile --fail-on-coverage-gap at base seed zero. The shuffled scenario mod_1_0001 emits an always_comb block for mux_13 with selector 1'h0 and literal arms 22'h26b24 and 22'h0. Icarus warns that the block has no sensitivities. The same warning appears with the original plain else arm. Keep the final mux output, actual projection counts and seeded behavior coherent. Require the selected gate to accept all 12 artifacts in all four columns with zero warnings and verify dynamic four-state selection still matches.`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -1398,6 +1410,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 12.2 | `CAPABILITY-BREADTH-EXPANSION.9` | `done` | The flat and grouped exports package their header and regenerate after moving. |
 | 12.3 | `CAPABILITY-BREADTH-EXPANSION.10` | `done` | The decoded if projection preserves CasezMux first-match selection. |
 | 12.4 | `CAPABILITY-BREADTH-EXPANSION.11` | `done` | Check direct casez uniqueness on the four-state selector domain. |
+| 12.5 | `CAPABILITY-BREADTH-EXPANSION.12` | `done` | The paired CLI renderings match on all four selector states. |
+| 12.6 | `CAPABILITY-BREADTH-EXPANSION.13` | `pending` | Prevent literal-only mux blocks from triggering the Icarus sensitivity warning. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6d` | `done` | **Every construct ruled.** 12 groups accepted in order, 9 declined with what would reopen them. The first pick is flop forms. |
 | — | `CAPABILITY-BREADTH-EXPANSION.1` | `superseded` | By `.6d`: its version-distinctive premise does not hold. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6b` | `done` | **Every missing construct probed through every tool.** 110 of 175 rows pass all three, none is version-distinctive, and three real tool bugs turned up. |
@@ -1589,6 +1603,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.12` | Paired CLI simulation, 29 library tests, six exported RTL comparisons, paired 12-DUT acceptance gate and pinned mdBook. | All four selector values match. Canonical RTL is identical. Both matrices have one existing Icarus warning, owned by `.13`. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.6e.2` | Current CLI sources, completed feature-gate DUT sources, emitted-column mutation and missing-row controls. | 277 rows agree on both source sets. The mutated flag and unmapped detectors fail independently. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.6e.1` | Historical report before and after the label correction, saved input hashes, detector controls and separate operand-position examples. | The corrected row retains all three recorded acceptances. The input hashes, 271 row total and status tallies match. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.9` | Two unit tests, synthetic public-CLI exports, bundle relocation, missing-header controls and normal regeneration. | Both source files and their companions regenerate byte-for-byte, and all six relocated tool checks pass. |
@@ -1724,6 +1739,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.12` | `CAPABILITY-BREADTH-EXPANSION.12 — preserve procedural mux values` | Use the inline mux expression in the procedural fallback and verify all selector states. |
 | `CAPABILITY-BREADTH-EXPANSION.6e.2` | `CAPABILITY-BREADTH-EXPANSION.6e.2 — verify emitted inventory rows` | Checks the emitted column with current sources and keeps a missing-row control. |
 | `CAPABILITY-BREADTH-EXPANSION.6e.1` | `CAPABILITY-BREADTH-EXPANSION.6e.1 — correct the XNOR inventory row` | Normalizes the historical label at read time and links the completed census from the coverage non-goal. |
 | `CAPABILITY-BREADTH-EXPANSION.9` | `CAPABILITY-BREADTH-EXPANSION.9 — bundle assignment headers` | Publishes bundle-relative header paths and a generation-only recipe for include configurations. |
