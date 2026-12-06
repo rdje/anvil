@@ -92,7 +92,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `AGENT-APP-INTEGRATION` | **None active** — both local milestones passed. Hosted and directory work is deferred. |
 | `TRUST-HARDENING` | **None active** — the scheduled stdout and Rule 9 repairs are complete. |
 | `NOTHING-LEFT-HANGING` | **`.1` next** — a census with definitions, to turn about 1,700 loose hits into a real number. |
-| `CAPABILITY-PROPOSALS` | **`.29` next** — stateful motif composition is adopted under capability breadth. |
+| `CAPABILITY-PROPOSALS` | **`.29` next** — structural config drafts are adopted under knob ergonomics. |
 | `SIGNOFF-AUTOMATION-EXPANSION` | **None active** — both live synthesis plans verified the exact hint exemption and its rewrite boundary. |
 | `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |
 | `STRUCTURED-EMISSION-EXPANSION-2` | **`.4f` next** — a pre-commit doctrine costed on its cheap cases only; `.4d` observed a **97.56 s** rebuild against a **21.48 s** driver. `.4e1a` closed: on an owner challenge, two `.4e` findings hold and the third's **reason** was false — the sweep is blind by its own **ordering**, not structurally, which makes it fixable. |
@@ -100,7 +100,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `LOCAL-REFERENCE-CACHE` | **None active** — `.1` landed the SV LRM cache; further reference caches would open as new `.N` leaves, and none is queued. |
 | `USABILITY-LANE-OWNERSHIP` | **None active** — `.1` registered the seven owner-directed lanes; those lanes are themselves the live frontiers, picked per PNT. |
 | `DOWNSTREAM-ADAPTER-EXPANSION` | **None active** — `.2` is complete (registry + catalog, `sv2v`, `slang`); `surelog`/UHDM and a generic commercial wrapper are open-ended `.2d+` picks. |
-| `KNOB-ERGONOMICS-AND-PRESETS` | **`.5` next** — can anything watch a published claim nothing re-reads? **Two** classes since the owner's `2026-08-30` ruling: one the binary falsified (`.4`), and a **causal** claim whose experiment does not discriminate (`0122` §(D)) — whose tell reads the **producer**, not the prose. |
+| `KNOB-ERGONOMICS-AND-PRESETS` | **`.7` next** — restore the 13 settings omitted from live knob discovery. |
 | `CI-PACKAGING-DISTRIBUTION` | **None active** — `.2` is complete (release workflow + composite Action + docs); more targets, a Marketplace listing and an MCP-driven variant are optional `.N` picks. |
 | `PHASE-4-HIERARCHY` | **None active** — `.4` closed `2026-08-15`: multi-clock promotion appended ports to children the planner had already bound. **1 of 96 → 0 of 96**. |
 | `CAPABILITY-BREADTH-EXPANSION` | **None active** — stateful motif composition passed the required verification. Further spelling variants await paired evidence. |

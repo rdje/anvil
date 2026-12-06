@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Usability — knob ergonomics + presets + full API steerability (north star, idea 4)`
 - Created: `2026-06-17`
-- Last updated: `2026-08-30`
+- Last updated: `2026-12-07`
 - Owner: repo-local workflow
 
 ## Goal
@@ -50,7 +50,7 @@ defaults, validation ranges, and presets first-class queryable facts).
 - ID: `KNOB-ERGONOMICS-AND-PRESETS`
   Status: `active`
   Goal: `CLI flags for high-value knobs + a curated --profile preset registry + full MCP/config knob steerability + an API-queryable knob catalog & preset registry.`
-  Children: `KNOB-ERGONOMICS-AND-PRESETS.1`, `KNOB-ERGONOMICS-AND-PRESETS.3`, `KNOB-ERGONOMICS-AND-PRESETS.4`, `KNOB-ERGONOMICS-AND-PRESETS.5`, `KNOB-ERGONOMICS-AND-PRESETS.6`
+  Children: `KNOB-ERGONOMICS-AND-PRESETS.1`, `KNOB-ERGONOMICS-AND-PRESETS.3`, `KNOB-ERGONOMICS-AND-PRESETS.4`, `KNOB-ERGONOMICS-AND-PRESETS.5`, `KNOB-ERGONOMICS-AND-PRESETS.6`, `KNOB-ERGONOMICS-AND-PRESETS.7`, `KNOB-ERGONOMICS-AND-PRESETS.8`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.1`
   Status: `done`
@@ -147,10 +147,26 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
   Verification: `pending`
   Commit: `pending`
 
+- ID: `KNOB-ERGONOMICS-AND-PRESETS.7`
+  Status: `pending`
+  Goal: `Expose every declared setting and its actual default through the MCP knob catalog.`
+  Acceptance: `Priority before target planning. At a220d612 read anvil://catalog/knob-schema from the stdio server and compare its names with the declared Config fields. The resource lists 122 of 135. It omits bare_generate, defparam_overrides, gate_primitives, group_design_modules, inline_genvar, instance_arrays, instance_connection_style, memory_form, no_port_module, non_ansi_ports, output_generate_form, positional_param_overrides and steering. Each has a skip_serializing_if default in Config. The completeness test reads the same filtered projection as the producer, so it passes with all 13 absent. Expose the omitted defaults and their actual CLI access, including --steer. Make the completeness test independent of the catalog's default-value projection. Preserve saved configuration behavior and existing content addresses. Verify with a live resource read and an omission control.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `KNOB-ERGONOMICS-AND-PRESETS.8`
+  Status: `pending`
+  Goal: `Recommend a reproducible DUT configuration from supported structural targets and measure its preview.`
+  Acceptance: `Use CAPABILITY-PROPOSALS.10 as the measured scope. Reuse typed config resolution, named presets and existing metrics. Choose a deterministic construction-time configuration for selected motifs and structural bounds, generate one preview, and report which requested properties it reaches with the effective seed and config. Give a clear validation error for incompatible flat memory and FSM requests. Keep rules-first generation and default output behavior. Deliver the shared resolver first, expose it through CLI and MCP, then verify both routes with exact replay and a measured unmet goal.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 6.1 | `KNOB-ERGONOMICS-AND-PRESETS.7` | `pending` | Expose the 13 settings missing from live discovery. |
+| 6.2 | `KNOB-ERGONOMICS-AND-PRESETS.8` | `pending` | Make supported structural goals directly selectable with one measured preview. |
 | 7 | `KNOB-ERGONOMICS-AND-PRESETS.5` | `pending` | Whether anything can **watch** a published claim nothing re-reads, over **two** measured classes — **(A)** one the binary has since falsified (`.4`), **(B)** a **causal** claim whose experiment does not discriminate (`0122` §(D)). **Widened `2026-08-30` on an owner ruling.** Class B's tractability is that its tell reads the **producer**, not the prose. Default is still **no** (`DOCTRINE_ENFORCEMENT.md` §9; `0075`); beat it with a measurement or record the refusal with one. |
 | 8 | `KNOB-ERGONOMICS-AND-PRESETS.6` | `pending` | A default ruling two decisions pointed at and nobody held. |
 | — | `KNOB-ERGONOMICS-AND-PRESETS.4` | `done` | **`.3` ticked the box on the surface it was looking at.** Its acceptance said the floor's *comment should say so*; its verification said *its header says so* — truthfully, of the header. **5 sites in 4 files** still asserted the pre-repair behaviour 15 days later, two of them inside that same file and one in a Tier-1 mandatory-in-full read. Every floor kept; only the justification rewritten. |

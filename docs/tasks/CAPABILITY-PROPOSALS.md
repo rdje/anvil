@@ -6,14 +6,18 @@
 - Status: `active`
 - Roadmap lane: `Capability / proposals`
 - Created: `2026-11-06`
-- Last updated: `2026-12-06`
+- Last updated: `2026-12-07`
 - Owner: repo-local workflow (owner request 2026-11-06)
 
 ## Goal
 
 The owner asked for proposals that make ANVIL more powerful, efficient and flexible, kept alive in a tree until addressed.
 
-Every leaf here is `proposed`, which means captured and **not accepted**. Each states the idea, why it might be worth it, what evidence exists, and the cheapest experiment that would decide it. A search of the records on `2026-11-06` found no earlier tree for the ideas marked *absent*, but a keyword search can miss a differently worded record, so each leaf's first step is to confirm that.
+Open ideas use `proposed`. Each states the idea, the evidence available, and
+the smallest experiment that can decide it. Completed experiments record
+their outcome and the implementation owner for adopted work. A search of
+the records on `2026-11-06` found no earlier tree for the ideas marked
+*absent*. Their first step is to confirm that search result.
 
 **Six of these press on stated non-goals** (`.11`, `.12`, `.13`, `.24`, `.25`, `.26`). They are captured anyway, flagged for the owner's ruling, and not built without it. Construct breadth (*which SystemVerilog is missing*) is `CAPABILITY-BREADTH-EXPANSION.6`'s question, and robustness defects are `TRUST-HARDENING`'s; this tree holds what is left.
 
@@ -98,11 +102,11 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
   Commit: `pending`
 
 - ID: `CAPABILITY-PROPOSALS.10`
-  Status: `proposed`
+  Status: `done`
   Goal: `Ask for properties, get a config.`
   Acceptance: `EFFICIENCY AND FLEXIBILITY. Today a user or agent sets some of 96 knobs and reads back metrics. Accept a target such as depth, fan-out, gate mix or motif counts, and search for a config that reaches it, reporting what it achieved. It builds on the coverage steering that exists, so read COVERAGE-STEERED-GENERATION first. It suits agents especially.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. Measured CLI introspection at a shared soft node budget of 128, seeds 0 through 23 in two groups of 12. The default and four named presets yielded no matches for the requested compact combinational leaf, async memory with three XORs, Mealy FSM with two XORs, or compact leaf with a shared XOR. The deep-hierarchy preset reached the requested depth range of two through three in 24/24. Single deterministic config drafts reached both requested stateful shapes in 24/24. The compact and shared-XOR drafts reached their full measured criteria in 10/24 and 2/24 respectively. On seeds 24 through 47, exact two four-bit outputs with zero flops held in 24/24 for depth bounds two and three, while the compact gate and depth range held in 11/24 and 8/24. Asking for both stateful motifs in one leaf retained only memory, following the builder's precedence, in 24/24. Replayed one effective config per draft per cohort and compared request IDs and introspection. Adopt deterministic config drafting with a measured preview and explicit unmet structural goals under KNOB-ERGONOMICS-AND-PRESETS.8. The outer preview reports the artifact and its measurements for every draft. KNOB-ERGONOMICS-AND-PRESETS.7 owns a prerequisite catalog completeness repair.`
+  Commit: `CAPABILITY-PROPOSALS.10 — measure structural target drafts`
 
 - ID: `CAPABILITY-PROPOSALS.11`
   Status: `proposed`
@@ -273,7 +277,7 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
 | 16 | `CAPABILITY-PROPOSALS.28` | `proposed` | Equivalence already times out at default size. |
 | 17 | `CAPABILITY-PROPOSALS.6` | `proposed` | Partly exists, so the gap needs naming. |
 | 18 | `CAPABILITY-PROPOSALS.15` | `proposed` | More findings per hour, if it pays. |
-| 19 | `CAPABILITY-PROPOSALS.10` | `proposed` | The natural interface for an agent. |
+| 19 | `CAPABILITY-PROPOSALS.10` | `done` | Verified drafts and one measured preview per request advance under knob ergonomics. |
 | 20 | `CAPABILITY-PROPOSALS.7` | `proposed` | Widens who ANVIL can stress. |
 | 21 | `CAPABILITY-PROPOSALS.9` | `proposed` | Reach beyond agents and the CLI. |
 | 22 | `CAPABILITY-PROPOSALS.8` | `proposed` | Large, and captured so it is not lost. |
@@ -312,6 +316,7 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
 | --- | --- | --- | --- |
 | `2026-12-06` | `CAPABILITY-PROPOSALS.1` | Width-preserving conversion, Yosys SAT, exhaustive Icarus stimulus and planted output inversion. | 100 changed pairs, 345 literals, 25,600 matching Icarus comparisons and both controls detected the inversion. |
 | `2026-12-06` | `CAPABILITY-PROPOSALS.16` | CLI motif census, IR validation and compaction, paired Icarus simulation, Verilator lint and both Yosys synthesis paths. | 96 ordinary-gate-free stateful controls, 24 composed modules, 3,840 sample points and six output-mask mutation controls. |
+| `2026-12-07` | `CAPABILITY-PROPOSALS.10` | Two preset and draft cohorts, extra compactness seeds, config replay and live catalog census. | Both stateful drafts and the hierarchy preset met their goals at 24/24. Compactness and fanout varied. The schema catalog omitted 13 declared settings. |
 
 ## Commit Log
 
@@ -319,6 +324,7 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
 | --- | --- | --- |
 | `CAPABILITY-PROPOSALS.1` | `CAPABILITY-PROPOSALS.1 — prove the sized literal spelling pair` | Accepts the first width-preserving literal pair and assigns native implementation. |
 | `CAPABILITY-PROPOSALS.16` | `CAPABILITY-PROPOSALS.16 — prove stateful motif composition` | Accepts default-off logic around memory and FSM blocks. |
+| `CAPABILITY-PROPOSALS.10` | `CAPABILITY-PROPOSALS.10 — measure structural target drafts` | Accepts a measured structural preview and registers catalog repair and implementation. |
 
 ## Changelog
 

@@ -29176,3 +29176,12 @@ output. Explicit port dimensions and terminal settings keep dynamic
 selectors in the seed sample. The tests keep their IR validation and
 procedural syntax assertions. The steering test checks the actual named
 bindings for every registered motif, including stateful composition.
+
+## 2026-12-07 — CAPABILITY-PROPOSALS.10 structural preview
+
+The stateful motif requests map directly to existing construction controls.
+The same fixed leaf dimensions yield different retained depth and fanout
+across seeds. A config recommendation can report the actual preview's
+measured structure, including each unmet goal. The catalog census found
+that default-value elision hides settings from both the resource and the
+test that compared it with the same serialized defaults.
