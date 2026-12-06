@@ -288,6 +288,30 @@ The Yosys warning census measures tool diagnostics. The SAT census
 measures which signal words can change under its stated input and
 state assumptions.
 
+Replaying the built-in cleanup on those finished graphs folds 21 of the
+550 proved constants. Each literal agrees with the SAT value. Two
+were exposed when seed 95 folded a mux whose branches were already
+equal literals. For 19 on seed 131, narrowing `i_3` from 29 bits to
+4 let the cones fit the proof budget. Both stages ran after the last
+scheduled exact cleanup in the measured revision.
+
+The other 529 hit the bounded proof's limits. In order of the first
+limit hit, 11 returned more than eight bits, 454 had more than three
+input or flop endpoints, and 64 depended on endpoints totaling more
+than twelve bits. General exhaustive cleanup remains bounded because
+its cost grows with the number of assignments and the size of the
+cone. The goal for this check is to fold constants that the bounded
+proof can already reach.
+
+To match the built-in replay to the measured artifacts, pass the
+`report.json` path printed by the census. The replay verifies the
+generated SystemVerilog bytes before comparing individual signals.
+
+<!-- book-test: skip — requires the measured census report and release build toolchain -->
+```bash
+cargo run --release --example review_constant_cleanup -- .cache/scratch/constant-gate-census/run-EXAMPLE/report.json
+```
+
 ### Comparisons at a shared bound
 
 An unsigned two-bit input `x` ranges from `0` to `3`. In

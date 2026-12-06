@@ -150,7 +150,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4g`
   Status: `active`
   Goal: `Measure and attribute retained constant gates, then align cleanup and the book with the measured limits.`
-  Children: `SIGNOFF-AUTOMATION-EXPANSION.4g.1`, `SIGNOFF-AUTOMATION-EXPANSION.4g.2`
+  Children: `SIGNOFF-AUTOMATION-EXPANSION.4g.1`, `SIGNOFF-AUTOMATION-EXPANSION.4g.2`, `SIGNOFF-AUTOMATION-EXPANSION.4g.3`, `SIGNOFF-AUTOMATION-EXPANSION.4g.4`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4g.1`
   Status: `done`
@@ -160,9 +160,23 @@ lanes; it is opened `proposed` and promoted to `active` after
   Commit: `SIGNOFF-AUTOMATION-EXPANSION.4g.1 — measure retained constants`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4g.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain the proved constants and decide what to fold or document.`
   Acceptance: `The .4e review found respectively 4, 2 and 3 more zero shifts on seeds 159, 95 and 131, including shl_7 = 2'h3 << mul_16, although Yosys produced no warning for them. Attribute the new census by gate kind, proof eligibility and pass order. Check any constant primary output against the root repair contract. Fix confirmed defects through separate focused leaves where needed, give a reason for retained gates, and align book/src/non-triviality.md with the verified scope of cleanup and the warning census.`
+  Verification: `2026-12-06. Ran cargo run --release --example review_constant_cleanup against the .4g.1 report. Generated RTL matched all three measured files exactly. Each of the 21 new literals from replay matched its SAT value. A deliberately wrong value for seed 131 shl_2 failed the replay. The first exhausted small-cone limit was result width for 11, endpoint count for 454, and support width for 64. The remaining 529 constants are outside the current proof budget. Among them, 354 read an immediate operand that is another proved constant gate. All nine primary outputs have varying witnesses in the free-state model. In an isolated build with instrumentation only, RTL matched the originals and rerunning cleanup on cloned graphs immediately before and after each step isolated two causes. Seed 95 gains 3 literal opportunities at equal-literal mux folding, and compaction retains 2: concat_43 and and_70. Seed 131 has 0 simplifications immediately after compaction and 20 after input narrowing: 19 literals and one additional mux bypass. Its i_3 narrows from 29 to 4 bits. Seed 159 has 0 simplifications after compaction and narrowing. The literal cases have repairs in .4g.3 and .4g.4. The book states the deliberate limits for wider cones and the free-state scope of the primary-output result.`
+  Commit: `SIGNOFF-AUTOMATION-EXPANSION.4g.2 — explain retained constants`
+
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.4g.3`
+  Status: `pending`
+  Goal: `Fold constant consumers exposed by equal-literal mux cleanup.`
+  Acceptance: `Seed 95's concat_43 replicates a proved-zero mux result and and_70 reads the duplicated zero. Preserve their bit values through normal generation and prevent both gates from surviving solely because the mux pass runs later. Verify a directed regression fails before the repair, preserve root and operand rules, and check canonical output and this affected default module under the snapshot protocol.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.4g.4`
+  Status: `pending`
+  Goal: `Let exact cleanup use the narrower support revealed by final input sizing.`
+  Acceptance: `For default seed 131, prove the 19 literals that become reachable after i_3 narrows and handle the associated mux simplification where the existing rules permit it. Preserve validity, output activity, compactness and planned profile interface widths. Exercise a directed wide-to-narrow case and show that a nearby cone with genuine live upper bits retains its behavior. Review the affected default module and canonical exports. Keep proof budgets bounded.`
   Verification: `pending`
   Commit: `pending`
 
@@ -208,7 +222,9 @@ lanes; it is opened `proposed` and promoted to `active` after
 | 1 | `SIGNOFF-AUTOMATION-EXPANSION.4k` | `done` | The cleanup pass preserves both wide shifts and their known nonzero outputs. |
 | 2 | `SIGNOFF-AUTOMATION-EXPANSION.4f` | `done` | The cover folds two proven-zero shifts in the historical corpus and preserves the 200 default outputs. |
 | 3 | `SIGNOFF-AUTOMATION-EXPANSION.4g.1` | `done` | Proved 550 retained gates constant and found two different values on each of the nine primary outputs. |
-| 3a | `SIGNOFF-AUTOMATION-EXPANSION.4g.2` | `pending` | Attribute each class against cleanup and root repair, using the census from `.4g.1`. |
+| 3a | `SIGNOFF-AUTOMATION-EXPANSION.4g.2` | `done` | Replayed 21 additional literals and separated the two late-stage causes from the 529 constants outside the proof budget. |
+| 3b | `SIGNOFF-AUTOMATION-EXPANSION.4g.3` | `pending` | Propagate literals produced by the equal-arm mux fold. |
+| 3c | `SIGNOFF-AUTOMATION-EXPANSION.4g.4` | `pending` | Give the exact cleanup access to the support widths after final input narrowing. |
 | 4 | `SIGNOFF-AUTOMATION-EXPANSION.4h` | `pending` | `.4d`'s reason for two bound policies weakened when `.4e` moved output anyway. |
 | 5 | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `pending` | An exemption resting on a string, never on an observed line. |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4j` | `done` | **The census now runs its whole plan.** 402 of 440 runs finish, 0 warnings, 0 classes; the other 38 are `union soft`, which Yosys cannot parse. |
@@ -280,6 +296,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4g.2` | Cleanup replay, planted wrong SAT value, and stage-by-stage replay in an isolated build. | 21 literal folds match SAT, 529 exceed a proof budget, and stage probes isolate mux folding and input narrowing. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4g.1` | Real Yosys controls, stuck-low negative control, exact gate inventory and three-seed census, pinned mdBook. | 3,444 gates classified, 550 proved constant, all 9 primary outputs varying, 0 unresolved. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4f` | Directed low and high XOR cases, prior release control, canonical exports, 200 default and 220 profile pairs, Yosys proofs of both affected shifts, and pinned mdBook. | Default and canonical RTL match. Each of two deep-hierarchy designs loses one shift proved zero. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4k` | Validated 128-bit add and multiply fixtures, before/after cleanup and Icarus runs, 11 focused tests, six canonical RTL comparisons and pinned mdBook. | The repaired circuits preserve the expected output 5 on both witnesses. All six canonical files match `261a1b41`. |
@@ -297,6 +314,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `SIGNOFF-AUTOMATION-EXPANSION.4g.2` | `SIGNOFF-AUTOMATION-EXPANSION.4g.2 — explain retained constants` | Adds a reproducible cleanup replay, records two repair causes, and documents the current bounds. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4g.1` | `SIGNOFF-AUTOMATION-EXPANSION.4g.1 — measure retained constants` | Regenerable word-level census of every retained gate and primary output in the three default modules. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4g` | `SIGNOFF-AUTOMATION-EXPANSION.4g — scope the constant gate census` | Census and cleanup attribution tracked as separate leaves. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4f` | `SIGNOFF-AUTOMATION-EXPANSION.4f — bound XOR in cleanup proofs` | Includes live operand bounds and the constant left after parity reduction. |

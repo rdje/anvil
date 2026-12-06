@@ -79,5 +79,11 @@ Exit `0` means the controls and all requested classifications completed.
 Exit `1` means at least one signal is unresolved, including a timeout or
 an unknown result. Exit `2` means a control, setup, or tool invocation failed.
 
+Run `cargo run --release --example review_constant_cleanup -- REPORT.json`
+with the report path printed by the census. The replay matches the
+original RTL bytes, checks that each newly folded literal agrees with
+SAT, and prints each proved constant's result width, support size,
+cone size and whether the pass turned it into a literal.
+
 [Non-Triviality and Dependency Tracking](../../book/src/non-triviality.md)
 describes the measured corpus.

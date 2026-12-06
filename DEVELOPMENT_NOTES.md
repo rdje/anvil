@@ -28970,3 +28970,13 @@ with all input and flop words free. SAT found a second value on 180
 gates that stayed steady across the 24 sampled assignments. The control
 uses a rare pair of values on an input and a flop output. Tying the flop
 output low makes the control fail.
+
+## 2026-12-06 — SIGNOFF-AUTOMATION-EXPANSION.4g.2: finalization exposes small-cone proofs
+
+The stage probe ran cleanup on a clone at each boundary, leaving the
+emitted circuits byte-identical. An equal-literal mux exposes a zero
+replication and then a zero AND on seed 95. Live-width pruning on
+seed 131 removes high input bits that no surviving cone reads. The
+exact prover counts the whole endpoint width, so it reaches 19 more
+literal gates after this change. Both cases fit the existing proof
+budget and have independent repair leaves.

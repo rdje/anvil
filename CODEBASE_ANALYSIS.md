@@ -233,7 +233,9 @@ into four explicit gaps:
    gate words and primary outputs on three flat default DUTs. It matches
    the introspection inventory to Yosys net names, frees flop outputs,
    uses two defined values to witness variation, and asks SAT to check
-   the remaining candidate constants.
+   the remaining candidate constants. The `review_constant_cleanup`
+   example reruns the built-in cleanup on the exact measured graphs
+   and checks every new literal against its SAT value.
    The per-version acceptance gate landed the same way as
    `SV-VERSION-TARGETING.2b.2b`: `tool_matrix` gains a new
    `ScenarioSet::SvVersionSweep` + the opt-in `--sv-version-gate` flag +
