@@ -151,7 +151,7 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3d.4 — finish the architecture chapter`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3e`
-  Status: `active`
+  Status: `done`
   Goal: `Explain structured emission's 29 cited subjects at the point where readers use them.`
   Acceptance: `Explain candidate rules, preserved values and measurable tool behavior. Preserve runnable examples and verify the corresponding public behavior for each group.`
   Children: `BOOK-EXPLAINS-ITSELF.3e.1`, `BOOK-EXPLAINS-ITSELF.3e.2`, `BOOK-EXPLAINS-ITSELF.3e.3`
@@ -171,8 +171,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3e.2 — make the later recipes runnable`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3e.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain combined emission, qualification and measured fire rates. Move seven references and confirm the chapter has no citations outside provenance.`
+  Acceptance: `Correct the displayed pass order, which omits nested generate loops. Rerun the seed-seven fire-rate recipe and preserve the historical scope of the combined-versus-saturated measurements. Verify the current CLI readout and runnable book examples.`
+  Verification: `2026-12-06. Verified the ten emission passes and qualifier order in both the module and design generators. Corrected the displayed sequence. The seed-7 preset emitted all nine non-version forms. Setting the nine probabilities to 1.0 retained only function, CaseMux chain and CasezMux chain forms. The preset's latest readout gives 3,371 fires in 13,510 emission attempts, including 3 nested-loop fires in 23 attempts. Multi-output task had 523 successful leader rolls and emitted 163 groups because the pass rolls before finding compatible partners. The pinned mdBook build and tests and all five book example harness tests passed. Structured emission has zero repository citations outside provenance and the whole-book count fell from 67 to 60.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3e.3 — finish the emission chapter`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3f`
   Status: `pending`
@@ -226,7 +229,6 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 5.2 | `BOOK-EXPLAINS-ITSELF.3e.3` | `pending` | Combining, qualifying and measuring emission forms. |
 | 6 | `BOOK-EXPLAINS-ITSELF.3f` | `pending` | Synthesizability. |
 | 7 | `BOOK-EXPLAINS-ITSELF.3g` | `pending` | Circuit IR. |
 | 8 | `BOOK-EXPLAINS-ITSELF.3h` | `pending` | Hierarchy. |
@@ -239,6 +241,7 @@ index into a tracking system the book reader has no map for.
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3e.3` | `done` | The chapter explains combined emission and readouts with zero repository citations outside provenance. |
 | — | `BOOK-EXPLAINS-ITSELF.3e.2` | `done` | The later recipes are directly runnable and verified. |
 | — | `BOOK-EXPLAINS-ITSELF.3e.1` | `done` | The first five emission recipes are directly runnable and verified. |
 | — | `BOOK-EXPLAINS-ITSELF.3d.4` | `done` | The architecture chapter now has zero repository citations outside provenance. |
@@ -285,6 +288,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3e.3` | Current seed-7 introspection and saturated control, source pass order, pinned mdBook, `cargo test --release --test book_examples` and citation scan. | 9 preset forms and 3 saturated forms. 523 multi-task leader rolls yielded 163 groups. All five example-harness tests passed. Whole-book count 60. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3e.2` | Extracted book commands, probability-zero controls, Icarus -g2012, pinned mdBook and citation scan. | All five names appeared, all five disabled controls omitted them, and Icarus accepted the examples. Whole-book count 67. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3e.1` | Extracted book commands, probability-zero controls, Icarus -g2012, pinned mdBook and citation scan. | All five commands emitted the named constructs, all five controls omitted them, and Icarus accepted the examples. Whole-book count 74. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3e` | `scripts/check_book_citations.py --report`, grouped at section boundaries. | The structured emission chapter has 15, 7 and 7 references in the three groups. |
@@ -305,6 +309,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3e.3` | `BOOK-EXPLAINS-ITSELF.3e.3 — finish the emission chapter` | Separates selected candidates from emitted groups and records the current readout. |
 | `BOOK-EXPLAINS-ITSELF.3e.2` | `BOOK-EXPLAINS-ITSELF.3e.2 — make the later recipes runnable` | Explains procedural forms and nested-loop eligibility and gives direct generation commands. |
 | `BOOK-EXPLAINS-ITSELF.3e.1` | `BOOK-EXPLAINS-ITSELF.3e.1 — make five emission recipes runnable` | Explains procedural forms and gives commands that emit each one. |
 | `BOOK-EXPLAINS-ITSELF.3e` | `BOOK-EXPLAINS-ITSELF.3e — scope structured emission prose` | Assigns all structured emission references before editing the chapter. |

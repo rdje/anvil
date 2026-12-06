@@ -1291,23 +1291,19 @@ with a genuinely surprising answer.
 
 ### The surfaces are mutually exclusive, and that has a consequence
 
-A gate is projected by **at most one** surface. The nine annotation passes run in
+A gate is projected by **at most one** surface. The ten annotation passes run in
 a fixed order
 
 ```text
 soft_union → function_emit → generate_loop → task_emit → multi_output_task
-           → cone_function → mux_if → case_mux_if → casez_mux_if
+           → cone_function → mux_if → case_mux_if → casez_mux_if → nested_generate_loop
 ```
 
-and each pass skips any gate an earlier pass already claimed. That exclusion is
-what makes stacking nine overlapping projections sound: without it, two passes
-could both claim a gate and the emitter would render it twice.
+Each pass skips gates an earlier pass already claimed. This gives each
+gate a single emitted form even when several passes can use it.
 
-The consequence catches everyone the first time:
-
-> **Under mutual exclusion with a fixed pass order, a probability is a
-> *priority*, not an intensity.** Turning every knob up does not turn every
-> surface up — it hands the whole gate graph to whichever pass runs first.
+An earlier pass with a high probability leaves fewer candidates for later
+passes. Which forms appear depends on both eligibility and pass order.
 
 Set all nine non-version-gated knobs to `1.0` and `function_emit`, second in the
 chain, claims **every** admissible gate. That set is a superset of
@@ -1316,16 +1312,13 @@ chain, claims **every** admissible gate. That set is a superset of
 `mux_if`'s 2:1 muxes. Each later pass then correctly finds nothing left, and the
 emitted module carries **three** shapes, not nine — only `case_mux_if` and
 `casez_mux_if` survive alongside, because `CaseMux` and `CasezMux` are outside
-`function_emit`'s admissible set in the first place. Re-measured over nine
-surfaces at `STRUCTURED-EMISSION-EXPANSION-2.1b.4`: still **3 of 9** on all five
-canonical seeds, so the tenth surface joins the six that are silenced rather than
-the three that survive — its candidates are `generate_loop`'s, which
-`function_emit` already claimed.
+`function_emit`'s admissible set in the first place. The nine-form retest
+found three on each of its five canonical seeds. The nested loop pass
+shares the replication candidates already claimed by `function_emit`.
 
-This is not a bug in any surface. It is what mutual exclusion *means*. But it does
-mean **maximum coverage and maximum diversity are opposite goals**, and diversity
-— many distinct legal shapes in one module for a tool to trip over — is the one
-worth having.
+This changes which setting to use. Set one probability high to exercise
+that form in isolation. Use intermediate probabilities when you want
+several forms to appear together in the same design.
 
 ### The fix: an intermediate probability
 
@@ -1413,10 +1406,9 @@ their 4 modules each and the 2023 scenario reaches **10**; saturation is still
 tenth joins the six that are silenced there, for the reason the section above
 gives: its candidates are `generate_loop`'s, which `function_emit` claims first.
 
-The full reasoning, the pass-by-pass exclusion audit, the probability calibration,
-and the downstream results are in decision `0032`
-(`docs/decisions/0032-emit-surface-interaction-gate.md`, relative to the
-repository root).
+To check that multiple forms still appear together, run
+`tool_matrix --emit-surface-interaction-gate`. It reports retained forms
+for each scenario, including the saturated control.
 
 ### The one version-gated surface stays separate
 
@@ -1504,9 +1496,9 @@ pass's: a gate claimed by the
 `casez` for ordinal decoding. The case qualifier pass runs after both
 projections and skips their gates.
 
-That is why the repo-owned gate (below) carries a dedicated **co-occurrence** scenario. A
-predicate that is written, unit-tested, and never fired end-to-end is the hole decision
-`0032` was opened to close; leaving this one unexercised would reproduce it.
+The case qualifier matrix includes a co-occurrence scenario. It sees direct
+qualified statements and projected chains together in the emitted design,
+so the check exercises both paths through the normal generator.
 
 ### Turning them on
 
@@ -1591,9 +1583,9 @@ synthesizer no new freedom. Second, `sorry:` does not contain the substring `war
 the shared warning classifier would have passed this corpus *by lexical accident*. The gate
 splits the tool plan instead of teaching a shared classifier about one construct.
 
-Full rationale — including why `unique0 case` is deferred and why the `default:` arm is never
-dropped — is in decision `0044`
-(`docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md`).
+Direct `case` qualifiers retain the `default:` arm so the generated
+assignment covers every selector value. The separate procedural-chain
+setting below also offers `unique0`.
 
 ## Qualifiers on procedural if chains
 
@@ -1625,38 +1617,41 @@ qualified syntax and accepts the same chains with `none`.
 
 ## Measuring the surfaces: per-gate fire rates
 
-Each projection probability above rolls **once per candidate gate**, and since
-`COVERAGE-STEERED-GENERATION.4b.2` each of those rolls is recorded. That makes
-the ten surfaces the highest-resolution part of ANVIL's
-[coverage readout](knobs.md#per-knob-roll-rate-validation): a single module
-contributes thousands of attempts, so the achieved rate is a real measurement
-rather than a small-sample estimate.
+The [coverage readout](knobs.md#per-knob-roll-rate-validation) records
+eligibility rolls and successful rolls for each emission knob. Each pass
+reports the candidates it reaches after earlier passes have selected gates.
+The sample size varies by form and seed.
 
 <!-- book-test: skip — reads the readout with jq/python, which the harness does not shim -->
 ```bash
 cargo run --release -- --seed 7 --profile structured-emission-max --introspect
 ```
 
-Read `introspection.coverage_readout.knob_fire_rates`. On seed 7 it reports:
+Read `introspection.coverage_readout.knob_fire_rates` and
+`category_fire_rates`. The seed-7 run on December 6, 2026 reported:
 
 | surface | fires/attempts | achieved rate |
 | --- | --- | --- |
-| `function_emit_prob` | 1353/5320 | `0.254` |
-| `task_emit_prob` | 991/3841 | `0.258` |
-| `multi_output_task_emit_prob` | 602/2559 | `0.235` |
-| `case_mux_if_emit_prob` | 336/1284 | `0.262` |
-| `casez_mux_if_emit_prob` | 202/871 | `0.232` |
-| `cone_function_emit_prob` | 123/461 | `0.267` |
-| `generate_loop_emit_prob` | 126/459 | `0.275` |
-| `mux_if_emit_prob` | 137/492 | `0.278` |
-| `nested_generate_loop_emit_prob` | 17/58 | `0.293` |
-| **category `emission`** | **3887/15345** | **`0.253`** |
+| `function_emit_prob` | 1140/4572 | `0.249` |
+| `task_emit_prob` | 846/3334 | `0.254` |
+| `multi_output_task_emit_prob` | 523/2227 | `0.235` |
+| `case_mux_if_emit_prob` | 343/1321 | `0.260` |
+| `casez_mux_if_emit_prob` | 212/836 | `0.254` |
+| `cone_function_emit_prob` | 96/395 | `0.243` |
+| `generate_loop_emit_prob` | 98/357 | `0.275` |
+| `mux_if_emit_prob` | 110/445 | `0.247` |
+| `nested_generate_loop_emit_prob` | 3/23 | `0.130` |
+| **category `emission`** | **3371/13510** | **`0.250`** |
 
-Every rate lands near `0.25`, and the furthest off has only 58 attempts. That is the preset's value, and the one the
-[Combining the surfaces](#combining-the-surfaces) section derived by sweeping
-per-surface counts externally. It is now visible **from the artifact itself**,
-which is what lets an agent close the loop: measure the achieved rates, notice a
-surface is under-represented, and steer toward it.
+The preset sets these probabilities to `0.25`. The observed category
+rate was `0.250`, while nested loops had only 23 attempts and fired three
+times. Read the attempt count alongside the rate when deciding how to
+steer a particular form.
+
+A successful roll can still require a later eligibility check. The
+multi-output task pass rolls for a possible leader before finding
+compatible partners. This run recorded 523 successful rolls and emitted
+163 groups. For the actual task count, read `num_emitted_multi_output_tasks`.
 
 Steering the whole family is one key, because all ten share the `emission`
 category:
@@ -1687,4 +1682,6 @@ Two cautions worth internalising before you steer:
 - CLI access for the emission knobs: `KNOB-ERGONOMICS-AND-PRESETS.2b.1`.
 - Single-gate functions, replication loops, tasks, wider-lane loops and cone functions: decisions `0012`, `0013`, `0014`, `0015` and `0016`.
 - Multi-output tasks, procedural muxes and nested generate loops: decisions `0025`, `0027`, `0028` and `0105`.
+- Combined forms and the saturation retest: decision `0032` and `STRUCTURED-EMISSION-EXPANSION-2.1b.4`.
+- Direct case qualifiers and roll telemetry: decision `0044` and `COVERAGE-STEERED-GENERATION.4b.2`.
 <!--/provenance-->
