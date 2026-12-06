@@ -37,10 +37,9 @@ it was *about to print inline* and instead print it as a function
 declaration plus a call — without changing what the circuit computes.
 
 It is governed by one knob,
-[`function_emit_prob`](knobs.md#structured-emission) (the
-`--function-emit-prob` CLI flag since `KNOB-ERGONOMICS-AND-PRESETS.2b.1`, or
-`--config` JSON; default `0.0`), so with the knob off the output is
-byte-identical and nothing in the default lane changes.
+[`function_emit_prob`](knobs.md#structured-emission), set with
+`--function-emit-prob` or a JSON config. Its default of `0.0` preserves
+the default emitted bytes.
 
 ### Before and after
 
@@ -121,16 +120,12 @@ cone already uses.
 
 ## Reproducing it
 
-The knob has a `--function-emit-prob` CLI flag (since
-`KNOB-ERGONOMICS-AND-PRESETS.2b.1`) or you can set it through a `--config`
-JSON. The example above comes from this recipe:
+Generate a combinational example with four-bit signals and automatic
+functions on eligible gates.
 
-<!-- book-test: skip — config-file edit + a forced-knob sweep; not the default generator one-liner -->
 ```bash
-anvil --seed 42 --dump-config > base.json
-# edit base.json: set "function_emit_prob": 1.0 (a comb-only shape makes it easy to read:
-# "flop_prob": 0.0, "min_width": 4, "max_width": 4, "gate_struct_weight": 0)
-anvil --seed 42 --config base.json
+cargo run --release -- --seed 42 --function-emit-prob 1.0 --flop-prob 0.0 \
+  --min-width 4 --max-width 4 --gate-struct-weight 0
 ```
 
 Flip `function_emit_prob` back to `0.0` and the output is byte-identical
@@ -139,9 +134,9 @@ to the default lane — the contract the
 
 ## Why this surface first
 
-Three properties make a combinational function the right first cut, and
-they are recorded in full in decision `0012`
-(`docs/decisions/0012-structured-emission-first-surface-combinational-function.md`):
+Combinational functions gave ANVIL a new emitted form with a small change
+to the emitter. The generator could keep its existing gate representation
+and exercise function parsing, elaboration and lowering in the tool matrix.
 
 - **Universally downstream-clean.** Automatic combinational functions
   are inlined cleanly by Verilator, *both* repo Yosys modes, and Icarus.
@@ -200,10 +195,9 @@ routinely emits (it is the idiom for fanning a 1-bit select out across a
 mask in one-hot muxes). Bit `g` of `{N{x}}` is *exactly* `x`, so the
 replication re-renders as a loop with no change in meaning. It is
 governed by one knob,
-[`generate_loop_emit_prob`](knobs.md#structured-emission) (the
-`--generate-loop-emit-prob` CLI flag since `KNOB-ERGONOMICS-AND-PRESETS.2b.1`,
-or `--config` JSON; default `0.0`), so with the knob off the output is
-byte-identical.
+[`generate_loop_emit_prob`](knobs.md#structured-emission), set with
+`--generate-loop-emit-prob` or a JSON config. Its default of `0.0` preserves
+the default emitted bytes.
 
 ### Before and after
 
@@ -258,9 +252,8 @@ operands that are all the **same** signal — of **any lane width `LW ≥ 1`**
 - a **1-bit lane** drives one bit per iteration —
   `assign <wire>[gi] = x;` (bit `g` of the result is exactly `x`);
 - a **wider lane** (`LW > 1`) drives one `LW`-wide group per iteration via an
-  indexed **part-select** — `assign <wire>[gi*LW +: LW] = x;` (this is the
-  [fourth surface](#the-fourth-surface-wider-lanes-via-a-part-select), decision
-  `0015`; before it shipped, a wider lane stayed inline).
+  indexed part-select, `assign <wire>[gi*LW +: LW] = x;`.
+  [Wider-lane example](#the-fourth-surface-wider-lanes-via-a-part-select)
 
 Both unroll byte-faithfully to `{N{x}}` because every group is the same lane.
 The `generate for` and `function automatic` projections are mutually exclusive
@@ -286,21 +279,15 @@ The same two-mechanism proof as the function surface:
   enabled), gated on a `saw_generate_loop_emit` coverage fact. It is
   banked clean (3 scenarios / 12 modules / `coverage_gaps = []`).
 
-The picked-second rationale (a `generate for` over `task` /
-`interface` / a constant-predicate `generate if`) is recorded in decision
-`0013`
-(`docs/decisions/0013-structured-emission-second-surface-generate-loop.md`).
+The replication already provides a signal and a constant repeat count.
+ANVIL uses them as the loop body value and upper bound.
 
 ### Reproducing it
 
-<!-- book-test: skip — config-file edit + a forced-knob comb-only shape; not the default generator one-liner -->
 ```bash
-anvil --seed 12 --dump-config > base.json
-# edit base.json: set "generate_loop_emit_prob": 1.0 (a small comb-only shape makes the
-# one loop easy to read: "flop_prob": 0.0, "constant_prob": 0.0, "min_width": 4,
-# "max_width": 8, "min_inputs": 3, "max_inputs": 5, "min_outputs": 1, "max_outputs": 2,
-# "max_depth": 3)
-anvil --seed 12 --config base.json
+cargo run --release -- --seed 12 --generate-loop-emit-prob 1.0 \
+  --flop-prob 0.0 --constant-prob 0.0 --min-width 4 --max-width 8 \
+  --min-inputs 3 --max-inputs 5 --min-outputs 1 --max-outputs 2 --max-depth 3
 ```
 
 Flip `generate_loop_emit_prob` back to `0.0` and the output is
@@ -320,9 +307,9 @@ continuous-assign value. Giving a tool both forms is two distinct
 "named, reusable computation" shapes to lower, not one shape twice.
 
 It is governed by one knob,
-[`task_emit_prob`](knobs.md#structured-emission) (the `--task-emit-prob`
-CLI flag since `KNOB-ERGONOMICS-AND-PRESETS.2b.1`, or `--config` JSON;
-default `0.0`), so with the knob off the output is byte-identical.
+[`task_emit_prob`](knobs.md#structured-emission), set with
+`--task-emit-prob` or a JSON config. Its default of `0.0` preserves the
+default emitted bytes.
 
 ### Before and after
 
@@ -408,20 +395,15 @@ The same two-mechanism proof as the prior surfaces:
   banked clean (3 scenarios / 12 modules / 12 emitting a task /
   `coverage_gaps = []`).
 
-The picked-third rationale (a combinational `task` over nested
-`generate` / `interface` / `modport`) is recorded in decision `0014`
-(`docs/decisions/0014-structured-emission-third-surface-combinational-task.md`).
+The task form exercises a procedural call and an output argument. Its
+calculation remains combinational and uses the gate's existing operands.
 
 ### Reproducing it
 
-<!-- book-test: skip — config-file edit + a forced-knob comb-only shape; not the default generator one-liner -->
 ```bash
-anvil --seed 1 --dump-config > base.json
-# edit base.json: set "task_emit_prob": 1.0 (a small comb-only shape makes the one
-# task easy to read: "flop_prob": 0.0, "constant_prob": 0.0, "gate_struct_weight": 0,
-# "min_width": 4, "max_width": 4, "min_inputs": 2, "max_inputs": 3, "min_outputs": 1,
-# "max_outputs": 1, "max_depth": 2)
-anvil --seed 1 --config base.json
+cargo run --release -- --seed 1 --task-emit-prob 1.0 --flop-prob 0.0 \
+  --constant-prob 0.0 --gate-struct-weight 0 --min-width 4 --max-width 4 \
+  --min-inputs 2 --max-inputs 3 --min-outputs 1 --max-outputs 1 --max-depth 2
 ```
 
 Flip `task_emit_prob` back to `0.0` and the output is byte-identical to
@@ -497,22 +479,16 @@ its proofs) are untouched.
   baseline), both Yosys modes, and Icarus — and the part-select is
   simulation-proven equal to `{N{x}}`.
 
-The picked-fourth rationale (a wider-lane part-select over `interface` /
-`modport` — empirically rejected — and nested `generate`) is recorded in
-decision `0015`
-(`docs/decisions/0015-structured-emission-fourth-surface-wide-lane-generate-loop.md`).
+The indexed part-select lets each iteration write a wider lane. The lane
+width determines both the starting offset and the number of bits written.
 
 ### Reproducing it
 
-<!-- book-test: skip — config-file edit + a forced-knob comb-only shape; not the default generator one-liner -->
 ```bash
-anvil --seed 74 --dump-config > base.json
-# edit base.json: set "generate_loop_emit_prob": 1.0 (a small comb-only shape
-# with a multi-bit replicated lane: "flop_prob": 0.0, "constant_prob": 0.0,
-# "terminal_reuse_prob": 0.9, "gate_struct_weight": 8, "min_width": 2,
-# "max_width": 4, "min_inputs": 2, "max_inputs": 3, "min_outputs": 1,
-# "max_outputs": 1, "max_depth": 2)
-anvil --seed 74 --config base.json
+cargo run --release -- --seed 74 --generate-loop-emit-prob 1.0 \
+  --flop-prob 0.0 --constant-prob 0.0 --terminal-reuse-prob 0.9 \
+  --gate-struct-weight 8 --min-width 2 --max-width 4 --min-inputs 2 \
+  --max-inputs 3 --min-outputs 1 --max-outputs 1 --max-depth 2
 ```
 
 Flip `generate_loop_emit_prob` back to `0.0` and the output is byte-identical to
@@ -614,22 +590,17 @@ drive changes; the output drive `assign o_0 = sub_0;` is byte-identical.
   marked, a sibling-marked gate is excluded, and a marked cone emits the
   multi-statement function while the unmarked default stays the inline chain.
 
-The picked-fifth rationale (a multi-gate cone over the deferred multi-output
-`task` and the source-less nested `generate`, with `interface` / `modport` still
-disqualified) is recorded in decision `0016`
-(`docs/decisions/0016-structured-emission-fifth-surface-cone-function.md`).
+A cone function exercises several dependent statements within one call.
+The emitter can move single-use intermediate signals into local variables
+and keep shared results at the module boundary.
 
 ### Reproducing it
 
-<!-- book-test: skip — config-file edit + a forced-knob comb-only shape; not the default generator one-liner -->
 ```bash
-anvil --seed 4 --dump-config > base.json
-# edit base.json: set "cone_function_emit_prob": 1.0 (a small comb-only shape
-# makes the one cone easy to read: "flop_prob": 0.0, "constant_prob": 0.0,
-# "gate_struct_weight": 0, "terminal_reuse_prob": 0.1, "min_width": 4,
-# "max_width": 4, "min_inputs": 3, "max_inputs": 4, "min_outputs": 1,
-# "max_outputs": 1, "max_depth": 2)
-anvil --seed 4 --config base.json
+cargo run --release -- --seed 4 --cone-function-emit-prob 1.0 \
+  --flop-prob 0.0 --constant-prob 0.0 --gate-struct-weight 0 \
+  --terminal-reuse-prob 0.1 --min-width 4 --max-width 4 --min-inputs 3 \
+  --max-inputs 4 --min-outputs 1 --max-outputs 1 --max-depth 2
 ```
 
 Flip `cone_function_emit_prob` back to `0.0` and the output is byte-identical to
@@ -1733,3 +1704,10 @@ Two cautions worth internalising before you steer:
   emits under `--sv-version 2023`, so an `emission` steer will move its roll
   rate even in a run where the emitter down-gates every marked slice back to a
   plain bit-select.
+
+## Provenance
+
+<!--provenance-->
+- CLI access for the emission knobs: `KNOB-ERGONOMICS-AND-PRESETS.2b.1`.
+- Single-gate functions, replication loops, tasks, wider-lane loops and cone functions: decisions `0012`, `0013`, `0014`, `0015` and `0016`.
+<!--/provenance-->

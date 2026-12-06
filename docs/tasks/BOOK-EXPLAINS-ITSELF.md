@@ -157,8 +157,11 @@ index into a tracking system the book reader has no map for.
   Children: `BOOK-EXPLAINS-ITSELF.3e.1`, `BOOK-EXPLAINS-ITSELF.3e.2`, `BOOK-EXPLAINS-ITSELF.3e.3`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3e.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain the single-gate functions, replication loops, single-gate tasks, wide-lane loops and cone functions. Move fifteen references before the sixth surface.`
+  Acceptance: `Make the five existing recipes runnable as CLI commands with the same settings. Verify each command emits its intended construct and run the pinned book checks.`
+  Verification: `2026-12-06. Replaced five manual config-edit recipes with commands using the same seeds and knob values. Executing the commands extracted from the book yielded 6 single-gate functions, 1 generate loop, 1 task, 1 wide-lane indexed assignment and 1 cone function respectively. Icarus -g2012 accepted all five outputs. Setting the corresponding probability to zero removed the named construct in every control. Pinned mdBook build and tests passed. Fifteen citations moved to provenance, reducing the whole-book count from 89 to 74.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3e.1 — make five emission recipes runnable`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3e.2`
   Status: `pending`
@@ -220,7 +223,6 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 5 | `BOOK-EXPLAINS-ITSELF.3e.1` | `pending` | Functions, tasks and generate loops. |
 | 5.1 | `BOOK-EXPLAINS-ITSELF.3e.2` | `pending` | Multi-output tasks, if chains and nested loops. |
 | 5.2 | `BOOK-EXPLAINS-ITSELF.3e.3` | `pending` | Combining, qualifying and measuring emission forms. |
 | 6 | `BOOK-EXPLAINS-ITSELF.3f` | `pending` | Synthesizability. |
@@ -235,6 +237,7 @@ index into a tracking system the book reader has no map for.
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3e.1` | `done` | The first five emission recipes are directly runnable and verified. |
 | — | `BOOK-EXPLAINS-ITSELF.3d.4` | `done` | The architecture chapter now has zero repository citations outside provenance. |
 | — | `BOOK-EXPLAINS-ITSELF.3d.3` | `done` | The remaining repository checks explain their own scope. |
 | — | `BOOK-EXPLAINS-ITSELF.3d.2` | `done` | The table summary matches the short-row rule and the opening checks explain their own scope. |
@@ -279,6 +282,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3e.1` | Extracted book commands, probability-zero controls, Icarus -g2012, pinned mdBook and citation scan. | All five commands emitted the named constructs, all five controls omitted them, and Icarus accepted the examples. Whole-book count 74. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3e` | `scripts/check_book_citations.py --report`, grouped at section boundaries. | The structured emission chapter has 15, 7 and 7 references in the three groups. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.4` | Focused source-selection test, interval census self-test, pipeline test listing, pinned mdBook and citation scan. | 1 unit test and 24 interval controls passed. The listing found 144 tests. Architecture prose has zero citations and whole-book count is 89. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.3` | Archive retrieval, workflow parsing, archive operations declaration, pinned mdBook and citation scan. | Two descriptor retrievals and five workflow files passed. The citation count fell to 94. |
@@ -297,6 +301,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3e.1` | `BOOK-EXPLAINS-ITSELF.3e.1 — make five emission recipes runnable` | Explains procedural forms and gives commands that emit each one. |
 | `BOOK-EXPLAINS-ITSELF.3e` | `BOOK-EXPLAINS-ITSELF.3e — scope structured emission prose` | Assigns all structured emission references before editing the chapter. |
 | `BOOK-EXPLAINS-ITSELF.3d.4` | `BOOK-EXPLAINS-ITSELF.3d.4 — finish the architecture chapter` | Explains claim evidence and derives current test counts from executable commands. |
 | `BOOK-EXPLAINS-ITSELF.3d.3` | `BOOK-EXPLAINS-ITSELF.3d.3 — explain archive and workflow checks` | Describes repository checks in the chapter and retains historical references in provenance. |
