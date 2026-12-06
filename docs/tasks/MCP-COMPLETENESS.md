@@ -157,14 +157,14 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.3.4.1 — share the matrix runner`
 
 - ID: `MCP-COMPLETENESS.3.4.2`
-  Status: `active`
+  Status: `done`
   Goal: `Separate ordinary bounded execution and report construction from the CLI shell.`
   Acceptance: `Allow the shared runner to return its ordinary report to in-process callers. Keep CLI progress, local storage and exit rules at the CLI boundary. Check the request budget between units and keep the existing downstream deadline and cleanup behavior.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. The in-process runner returns a report and caps each ordinary plan at 32 units before creating the workspace. The installed Verilator test returned 17 accepted units and confirmed cancellation before the second scenario. The rebuilt CLI matched all 35 listings, 461 ordered scenarios, the ordinary normalized report and all 17 RTL files. Pinned all-target, format, Clippy and mdBook checks passed.`
+  Commit: `MCP-COMPLETENESS.3.4.2 — return bounded matrix reports`
 
 - ID: `MCP-COMPLETENESS.3.4.3`
-  Status: `pending`
+  Status: `active`
   Goal: `Publish ordinary bounded matrix validation and its report over MCP.`
   Acceptance: `Use the shared planner and ordinary runner with admitted workloads, a finite unit count and repository-derived transient storage. Return the report and verify it through normal MCP. Record local reasons for the runner's output, resume and optional instrumented columns and account for the execution rows in the census.`
   Verification: `pending`
@@ -353,8 +353,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 2.3.3 | `MCP-COMPLETENESS.3.3.3` | `done` | MCP exposes the shared plan and verifies the catalog against the CLI. |
 | 2.4.0 | `MCP-COMPLETENESS.3.4.0` | `done` | Release packaging and an ordinary CLI run establish the reuse plan. |
 | 2.4.1 | `MCP-COMPLETENESS.3.4.1` | `done` | The library runner matches the ordinary CLI report, RTL and listings. |
-| 2.4.2 | `MCP-COMPLETENESS.3.4.2` | `active` | Return ordinary reports through a bounded in-process runner. |
-| 2.4.3 | `MCP-COMPLETENESS.3.4.3` | `pending` | Expose bounded ordinary validation and reports over MCP. |
+| 2.4.2 | `MCP-COMPLETENESS.3.4.2` | `done` | The in-process runner returns the ordinary report and honors work limits. |
+| 2.4.3 | `MCP-COMPLETENESS.3.4.3` | `active` | Expose bounded ordinary validation and reports over MCP. |
 | 2.5 | `MCP-COMPLETENESS.3.5` | `pending` | Verify each action gap and its documentation. |
 | 3 | `MCP-COMPLETENESS.4` | `done` | The generator returns a bounded trace on demand. |
 | 4 | `MCP-COMPLETENESS.5` | `done` | All ten tools advertise metadata and a verified result schema. |
@@ -391,6 +391,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.3.4.2` | Oversized-plan and live Verilator cancellation tests, CLI report and RTL parity, pinned checks. | The ordinary report has 17 accepted units. Cancellation stops before scenario two, and oversized plans create no workspace. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.4.1` | Mechanical source comparison, fresh release listings and ordinary Verilator report and RTL comparison. | 168 tests moved. All 35 lists, the normalized report and 17 RTL files matched. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.4.0` | Release package workflow and default CLI matrix with Verilator. | Both shipped binaries are identified. The CLI accepted all 17 ordinary units and wrote the matrix report. |
 | `2026-12-06` | `MCP-COMPLETENESS.3.3.3` | Live plan/CLI parity, both stdio revisions, transport and plan tests, and census `--self-test`. | 35 plans, 461 scenarios and 34 floors match. The census has 198 MCP paths and eight assigned execution gaps. |
@@ -423,6 +424,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.3.4.2` | `MCP-COMPLETENESS.3.4.2 — return bounded matrix reports` | Separates ordinary in-process reports from CLI saving and checks the request budget between units. |
 | `MCP-COMPLETENESS.3.4.1` | `MCP-COMPLETENESS.3.4.1 — share the matrix runner` | Moves the existing runner and tests into the library. |
 | `MCP-COMPLETENESS.3.4.0` | `MCP-COMPLETENESS.3.4.0 — assign matrix execution slices` | Records the ordinary runner baseline and the in-process reuse plan. |
 | `MCP-COMPLETENESS.3.3.3` | `MCP-COMPLETENESS.3.3.3 — expose matrix planning over MCP` | Publishes the gate catalog and ordered, bounded plan metadata. |

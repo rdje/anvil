@@ -56,10 +56,7 @@ pub(super) fn preview(args: &Value) -> Result<String, String> {
         .gate
         .as_deref()
         .map(|flag| {
-            GATES
-                .iter()
-                .find(|gate| gate.flag == flag)
-                .ok_or_else(|| format!("unknown matrix gate `{flag}`"))
+            matrix_plan::gate_for_flag(flag).ok_or_else(|| format!("unknown matrix gate `{flag}`"))
         })
         .transpose()?;
     let base_seed = args.base_seed.unwrap_or(DEFAULT_BASE_SEED);

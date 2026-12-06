@@ -8,7 +8,7 @@ use crate::config::{
 use crate::config::{
     FactorizationLevel, STRUCTURED_EMISSION_MAX_PROB, STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
 };
-use crate::matrix_plan::{build_plan, select_gate, Cli, MatrixPlan, RunPlan};
+use crate::matrix_plan::{build_plan, gate_for_flag, select_gate, Cli, MatrixPlan, RunPlan};
 #[cfg(test)]
 use crate::matrix_scenarios::{
     case_qualifier_co_occurrence_config, case_qualifier_focus_config, make_scenario,
@@ -906,7 +906,7 @@ struct InferredMemoryShape {
 /// constructed by the run path, which always fills every field explicitly (and
 /// is E0063-enforced in doing so).
 #[derive(Debug, Clone, Default, Serialize)]
-struct MatrixReport {
+pub struct MatrixReport {
     base_seed: u64,
     modules_per_scenario: usize,
     scenario_count: usize,
@@ -1123,25 +1123,194 @@ struct PreparedDesign {
     files: Vec<PreparedDesignFile>,
 }
 
+impl MatrixReport {
+    fn failure_reason(&self, fail_on_coverage_gap: bool) -> Option<&'static str> {
+        if self.tool_summary.any_failed() {
+            Some("downstream-tool failures")
+        } else if fail_on_coverage_gap && !self.coverage_gaps.is_empty() {
+            Some("coverage gaps")
+        } else {
+            None
+        }
+    }
+}
+
+/// Maximum total artifact count for one ordinary in-process matrix run.
+pub const MAX_ORDINARY_MATRIX_UNITS: usize = 32;
+
+/// Inputs for ordinary validation using the registered matrix and adapters.
+pub struct OrdinaryMatrixOptions<'a> {
+    pub gate: Option<&'a str>,
+    pub base_seed: u64,
+    pub modules_per_scenario: usize,
+    pub fail_on_coverage_gap: bool,
+    pub tools: &'a [AcceptanceTool],
+    pub yosys_mode: YosysMode,
+}
+
+/// Ordinary matrix verdict and its structured report.
+#[derive(Debug)]
+pub struct OrdinaryMatrixOutcome {
+    pub ok: bool,
+    pub report: MatrixReport,
+}
+
+/// Run a bounded matrix through the standard validation adapters.
+/// The caller owns the workspace and the returned report.
+pub fn run_ordinary_matrix(
+    options: &OrdinaryMatrixOptions<'_>,
+    out_dir: &Path,
+) -> Result<OrdinaryMatrixOutcome> {
+    crate::request_budget::check()?;
+    let gate = options
+        .gate
+        .map(|flag| gate_for_flag(flag).with_context(|| format!("unknown matrix gate `{flag}`")))
+        .transpose()?;
+    let matrix = build_plan(
+        options.base_seed,
+        options.modules_per_scenario,
+        options.fail_on_coverage_gap,
+        gate,
+    )?;
+    ensure!(
+        matrix.run.total_modules <= MAX_ORDINARY_MATRIX_UNITS,
+        "matrix plan has {} units. The ordinary run limit is {MAX_ORDINARY_MATRIX_UNITS}",
+        matrix.run.total_modules,
+    );
+    ensure!(
+        !options.tools.is_empty(),
+        "select at least one matrix validation tool"
+    );
+
+    let mut cli = Cli::try_parse_from(std::iter::once("tool_matrix").chain(gate.map(|g| g.flag)))?;
+    cli.base_seed = options.base_seed;
+    cli.skip_verilator = !options.tools.contains(&AcceptanceTool::Verilator);
+    cli.skip_yosys = !options.tools.contains(&AcceptanceTool::Yosys);
+    cli.iverilog_compile = options.tools.contains(&AcceptanceTool::Iverilog);
+    cli.sv2v = options.tools.contains(&AcceptanceTool::Sv2v);
+    cli.slang = options.tools.contains(&AcceptanceTool::Slang);
+    cli.yosys_mode = options.yosys_mode;
+    configure_gate_tools(&mut cli, matrix.scenario_set)?;
+
+    let fail_on_coverage_gap = matrix.run.fail_on_coverage_gap;
+    let report = execute_matrix(&cli, matrix, out_dir, None, |_| {})?;
+    let ok = report.failure_reason(fail_on_coverage_gap).is_none();
+    Ok(OrdinaryMatrixOutcome { ok, report })
+}
+
 /// Run the repository matrix command.
 pub fn run_cli() -> Result<()> {
     let mut cli = Cli::parse();
-    let MatrixPlan {
-        scenario_set,
-        scenarios,
-        run: plan,
-    } = build_plan(
-        cli.base_seed,
-        cli.modules_per_scenario,
-        cli.fail_on_coverage_gap,
-        select_gate(&cli)?,
-    )?;
+    let matrix = plan_for_cli(&cli)?;
     if cli.list_scenarios {
-        for scenario in &scenarios {
+        for scenario in &matrix.scenarios {
             println!("{}: {}", scenario.name, scenario.description);
         }
         return Ok(());
     }
+    configure_gate_tools(&mut cli, matrix.scenario_set)?;
+    let runtime_fingerprint = current_runtime_fingerprint().ok();
+    let out_dir = cli
+        .out
+        .as_ref()
+        .context("--out is required unless --list-scenarios is used")?;
+    let fail_on_coverage_gap = matrix.run.fail_on_coverage_gap;
+    let report = execute_matrix(
+        &cli,
+        matrix,
+        out_dir,
+        runtime_fingerprint.as_deref(),
+        |line| println!("{line}"),
+    )?;
+    let report_path = out_dir.join("tool_matrix_report.json");
+    std::fs::write(&report_path, serde_json::to_string_pretty(&report)?)
+        .with_context(|| format!("write {}", report_path.display()))?;
+
+    println!(
+        "tool_matrix: {} scenarios, {} {}/scenario, report {}",
+        report.scenario_count,
+        report.modules_per_scenario,
+        report.artifact_kind,
+        report_path.display()
+    );
+    println!("tool_matrix: total modules = {}", report.total_modules);
+    println!(
+        "tool_matrix: Verilator pass/fail = {}/{}, Yosys without-abc pass/fail = {}/{}, Yosys with-abc pass/fail = {}/{}, Icarus compile pass/fail = {}/{}, sv2v pass/fail = {}/{}, slang pass/fail = {}/{}",
+        report.tool_summary.verilator_passed,
+        report.tool_summary.verilator_failed,
+        report.tool_summary.yosys_without_abc_passed,
+        report.tool_summary.yosys_without_abc_failed,
+        report.tool_summary.yosys_with_abc_passed,
+        report.tool_summary.yosys_with_abc_failed,
+        report.tool_summary.iverilog_compile_passed,
+        report.tool_summary.iverilog_compile_failed,
+        report.tool_summary.sv2v_passed,
+        report.tool_summary.sv2v_failed,
+        report.tool_summary.slang_passed,
+        report.tool_summary.slang_failed
+    );
+    for (tool, counts) in &report.tool_summary.acceptance {
+        println!(
+            "tool_matrix: {tool} acceptance: {} completed ({} accepted, {} warned, {} rejected), {} incomplete, {} not run",
+            counts.completed,
+            counts.accepted,
+            counts.warned,
+            counts.rejected,
+            counts.incomplete,
+            counts.not_run,
+        );
+    }
+    if let Some(share_sweep) = &report.share_sweep {
+        for (share_prob, bucket) in &share_sweep.buckets {
+            println!(
+                "tool_matrix: share_prob={} -> scenarios={}, modules={}, total_nodes={}, total_shared_nodes={}, avg_nodes/module={:.2}, shared_node_fraction={:.4}",
+                share_prob,
+                bucket.scenarios,
+                bucket.modules,
+                bucket.total_nodes,
+                bucket.total_shared_nodes,
+                bucket.avg_nodes_per_module,
+                bucket.shared_node_fraction
+            );
+        }
+    }
+    if !report.coverage_gaps.is_empty() {
+        println!(
+            "tool_matrix: coverage gaps detected ({}): {}",
+            report.coverage_gaps.len(),
+            report.coverage_gaps.join("; ")
+        );
+    }
+
+    if let (Some(run), Some(summary)) = (&report.netlist_equiv, &report.tool_summary.netlist_equiv)
+    {
+        println!(
+            "tool_matrix: netlist-equiv {}",
+            summary.line(run.cycles, run.limit_s)
+        );
+        if let Some(failure) = summary.failure() {
+            println!("tool_matrix: netlist-equiv cannot read as clean: {failure}");
+        }
+    }
+    if let Some(reason) = report.failure_reason(fail_on_coverage_gap) {
+        bail!(
+            "tool_matrix detected {reason}; see {}",
+            report_path.display()
+        );
+    }
+    Ok(())
+}
+
+fn plan_for_cli(cli: &Cli) -> Result<MatrixPlan> {
+    build_plan(
+        cli.base_seed,
+        cli.modules_per_scenario,
+        cli.fail_on_coverage_gap,
+        select_gate(cli)?,
+    )
+}
+
+fn configure_gate_tools(cli: &mut Cli, scenario_set: ScenarioSet) -> Result<()> {
     ensure!(
         !cli.memory_forms_gate || !cli.skip_yosys,
         "--memory-forms-gate requires Yosys memory inference"
@@ -1187,12 +1356,22 @@ pub fn run_cli() -> Result<()> {
         "--hierarchy-syntax-gate requires Verilator and Yosys"
     );
 
-    let runtime_fingerprint = current_runtime_fingerprint().ok();
-    let out_dir = cli
-        .out
-        .as_ref()
-        .context("--out is required unless --list-scenarios is used")?;
+    Ok(())
+}
 
+fn execute_matrix(
+    cli: &Cli,
+    matrix: MatrixPlan,
+    out_dir: &Path,
+    runtime_fingerprint: Option<&str>,
+    mut status: impl FnMut(&str),
+) -> Result<MatrixReport> {
+    let MatrixPlan {
+        scenario_set,
+        scenarios,
+        run: plan,
+    } = matrix;
+    crate::request_budget::check()?;
     std::fs::create_dir_all(out_dir)
         .with_context(|| format!("create output directory {}", out_dir.display()))?;
 
@@ -1240,7 +1419,7 @@ pub fn run_cli() -> Result<()> {
 
     // `TRUST-HARDENING.8c` — the small designs hold this column's floor, once per run,
     // before any unit is asked. A wrong answer stops the run here.
-    let netlist_equiv_run = match netlist_equiv_runner(&cli) {
+    let netlist_equiv_run = match netlist_equiv_runner(cli) {
         Some(runner) => {
             let work = out_dir.join(".netlist-equiv-instruments");
             let instruments = runner
@@ -1248,7 +1427,9 @@ pub fn run_cli() -> Result<()> {
                 .context("--netlist-equiv cannot hold its floor")?;
             let _ = std::fs::remove_dir_all(&work);
             for bug in &instruments.known_tool_bugs {
-                println!("tool_matrix: this host's tools carry a known bug: {bug}");
+                status(&format!(
+                    "tool_matrix: this host's tools carry a known bug: {bug}"
+                ));
             }
             Some(NetlistEquivRun {
                 cycles: runner.cycles,
@@ -1258,10 +1439,10 @@ pub fn run_cli() -> Result<()> {
         }
         None => {
             if cli.netlist_equiv {
-                println!(
+                status(&format!(
                     "tool_matrix: --netlist-equiv asked for and no column recorded: {}",
-                    netlist_equiv_absent(&cli).unwrap_or_default()
-                );
+                    netlist_equiv_absent(cli).unwrap_or_default()
+                ));
             }
             None
         }
@@ -1272,14 +1453,17 @@ pub fn run_cli() -> Result<()> {
     let mut global_coverage = CoverageSummary::default();
 
     for scenario in scenarios {
+        crate::request_budget::check()?;
         let report = run_scenario(
             &scenario,
-            &cli,
+            cli,
             &plan,
             out_dir,
-            runtime_fingerprint.as_deref(),
+            runtime_fingerprint,
             version_targeted,
         )?;
+        crate::request_budget::check()?;
+        crate::request_budget::progress("Completed a matrix scenario.");
         merge_tool_summary(&mut global_tool_summary, &report.tool_summary);
         merge_coverage(&mut global_coverage, &report.coverage);
         scenario_reports.push(report);
@@ -1365,7 +1549,8 @@ pub fn run_cli() -> Result<()> {
             expected_icarus,
         ));
     }
-    let report = MatrixReport {
+    crate::request_budget::check()?;
+    Ok(MatrixReport {
         base_seed: cli.base_seed,
         modules_per_scenario: plan.modules_per_scenario,
         scenario_count: scenario_reports.len(),
@@ -1420,92 +1605,7 @@ pub fn run_cli() -> Result<()> {
         diff_sim_subset,
         divergence_enabled: cli.divergence,
         divergence_subset,
-    };
-
-    let report_path = out_dir.join("tool_matrix_report.json");
-    std::fs::write(&report_path, serde_json::to_string_pretty(&report)?)
-        .with_context(|| format!("write {}", report_path.display()))?;
-
-    println!(
-        "tool_matrix: {} scenarios, {} {}/scenario, report {}",
-        report.scenario_count,
-        report.modules_per_scenario,
-        report.artifact_kind,
-        report_path.display()
-    );
-    println!("tool_matrix: total modules = {}", report.total_modules);
-    println!(
-        "tool_matrix: Verilator pass/fail = {}/{}, Yosys without-abc pass/fail = {}/{}, Yosys with-abc pass/fail = {}/{}, Icarus compile pass/fail = {}/{}, sv2v pass/fail = {}/{}, slang pass/fail = {}/{}",
-        report.tool_summary.verilator_passed,
-        report.tool_summary.verilator_failed,
-        report.tool_summary.yosys_without_abc_passed,
-        report.tool_summary.yosys_without_abc_failed,
-        report.tool_summary.yosys_with_abc_passed,
-        report.tool_summary.yosys_with_abc_failed,
-        report.tool_summary.iverilog_compile_passed,
-        report.tool_summary.iverilog_compile_failed,
-        report.tool_summary.sv2v_passed,
-        report.tool_summary.sv2v_failed,
-        report.tool_summary.slang_passed,
-        report.tool_summary.slang_failed
-    );
-    for (tool, counts) in &report.tool_summary.acceptance {
-        println!(
-            "tool_matrix: {tool} acceptance: {} completed ({} accepted, {} warned, {} rejected), {} incomplete, {} not run",
-            counts.completed,
-            counts.accepted,
-            counts.warned,
-            counts.rejected,
-            counts.incomplete,
-            counts.not_run,
-        );
-    }
-    if let Some(share_sweep) = &report.share_sweep {
-        for (share_prob, bucket) in &share_sweep.buckets {
-            println!(
-                "tool_matrix: share_prob={} -> scenarios={}, modules={}, total_nodes={}, total_shared_nodes={}, avg_nodes/module={:.2}, shared_node_fraction={:.4}",
-                share_prob,
-                bucket.scenarios,
-                bucket.modules,
-                bucket.total_nodes,
-                bucket.total_shared_nodes,
-                bucket.avg_nodes_per_module,
-                bucket.shared_node_fraction
-            );
-        }
-    }
-    if !report.coverage_gaps.is_empty() {
-        println!(
-            "tool_matrix: coverage gaps detected ({}): {}",
-            report.coverage_gaps.len(),
-            report.coverage_gaps.join("; ")
-        );
-    }
-
-    if let (Some(run), Some(summary)) = (&report.netlist_equiv, &report.tool_summary.netlist_equiv)
-    {
-        println!(
-            "tool_matrix: netlist-equiv {}",
-            summary.line(run.cycles, run.limit_s)
-        );
-        if let Some(failure) = summary.failure() {
-            println!("tool_matrix: netlist-equiv cannot read as clean: {failure}");
-        }
-    }
-    if report.tool_summary.any_failed() {
-        bail!(
-            "tool_matrix detected downstream-tool failures; see {}",
-            report_path.display()
-        );
-    }
-    if plan.fail_on_coverage_gap && !report.coverage_gaps.is_empty() {
-        bail!(
-            "tool_matrix detected coverage gaps; see {}",
-            report_path.display()
-        );
-    }
-
-    Ok(())
+    })
 }
 
 fn fnv1a64(bytes: &[u8]) -> u64 {
@@ -1876,6 +1976,7 @@ fn run_module_scenario(
     let mut modules = Vec::with_capacity(plan.modules_per_scenario);
 
     for module_index in 0..plan.modules_per_scenario {
+        crate::request_budget::check()?;
         if let Some(report) = resume_existing_module(
             &mut generator,
             scenario,
@@ -1960,6 +2061,7 @@ fn run_design_scenario(
     let mut designs = Vec::with_capacity(plan.modules_per_scenario);
 
     for design_index in 0..plan.modules_per_scenario {
+        crate::request_budget::check()?;
         if let Some(report) = resume_existing_design(
             &mut generator,
             cli,
@@ -7891,6 +7993,60 @@ mod tests {
     use std::time::{SystemTime, UNIX_EPOCH};
 
     const TEST_RUNTIME_FINGERPRINT: &str = "test-runtime";
+
+    fn ordinary_test_options() -> OrdinaryMatrixOptions<'static> {
+        OrdinaryMatrixOptions {
+            gate: None,
+            base_seed: 42,
+            modules_per_scenario: 1,
+            fail_on_coverage_gap: false,
+            tools: &[AcceptanceTool::Verilator],
+            yosys_mode: YosysMode::WithoutAbc,
+        }
+    }
+
+    #[test]
+    fn ordinary_matrix_rejects_an_oversized_plan_before_creating_a_workspace() {
+        let out = crate::paths::process_scratch("ordinary-matrix-bound");
+        let options = OrdinaryMatrixOptions {
+            gate: Some("--phase1-gate"),
+            ..ordinary_test_options()
+        };
+        let error = run_ordinary_matrix(&options, &out).unwrap_err();
+        assert!(error.to_string().contains("ordinary run limit"), "{error}");
+        assert!(!out.exists());
+    }
+
+    #[test]
+    #[ignore = "uses the installed Verilator"]
+    fn ordinary_matrix_returns_reports_and_stops_at_a_cancelled_scenario_boundary() {
+        use crate::request_budget::{self, RequestControl};
+        use std::sync::Arc;
+
+        let out = crate::paths::process_scratch("ordinary-matrix-validation");
+        let options = ordinary_test_options();
+        let result = run_ordinary_matrix(&options, &out).unwrap();
+        assert!(result.ok);
+        assert_eq!(result.report.total_modules, 17);
+        assert_eq!(result.report.tool_summary.verilator_passed, 17);
+        assert!(!out.join("tool_matrix_report.json").exists());
+
+        let cancelled = out.join("cancelled");
+        let control = Arc::new(RequestControl::default());
+        let error = request_budget::with_control(
+            Arc::clone(&control),
+            Some(Box::new(move |_, _| {
+                control.cancel();
+                Ok(())
+            })),
+            || run_ordinary_matrix(&options, &cancelled),
+        )
+        .unwrap()
+        .unwrap_err();
+        assert!(error.to_string().contains("request cancelled"), "{error}");
+        assert_eq!(fs::read_dir(&cancelled).unwrap().count(), 1);
+        fs::remove_dir_all(&out).unwrap();
+    }
 
     fn derive_run_plan(cli: &Cli, scenario_count: usize) -> RunPlan {
         plan_units(

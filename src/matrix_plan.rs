@@ -695,6 +695,11 @@ pub static GATES: &[GateSpec] = &[
     },
 ];
 
+/// Look up a gate by the spelling advertised on the CLI.
+pub fn gate_for_flag(flag: &str) -> Option<&'static GateSpec> {
+    GATES.iter().find(|gate| gate.flag == flag)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RunPlan {
     pub modules_per_scenario: usize,

@@ -2226,7 +2226,9 @@ src/
 ├── matrix_plan.rs    Matrix CLI option declarations, gate registry and
 │                     checked seed and unit-count planning.
 ├── matrix_runner.rs  Matrix execution, checkpoints, report assembly,
-│                     and the runner's regression tests.
+│                     and the runner's regression tests. The ordinary run
+│                     checks the request budget between units and returns
+│                     its report in memory. The CLI writes its own report.
 ├── bin/
 │   ├── anvil_mcp.rs Thin transport shell over `mcp::McpServer` (the `anvil-mcp`
 │   │                target, `AGENT-INTROSPECTION-MCP.4`). Default: the stdio
