@@ -17,10 +17,12 @@ by **one character**; the per-file bound rebound in process so the split is forc
 key held **total under case**, which is the one hazard the folded keys create; a `##` inside
 a code fence proved **not** a member; every emitted link resolved **from its own carrier**,
 with the pre-repair spelling shown to leave a link that resolves nowhere — an assertion that
-cannot fail is not an assertion; and pair 10 fired in **both** directions plus the
-STALE-shard direction, each restored and proved by SHA-256
+cannot fail is not an assertion. The control checks extra and missing rows with
+the shipped parity gate and a stale shard with the generator's `--check` mode.
+Those cases use a private copy under `.cache/scratch/` with their own generated
+views. The Git index supplies the tracked input list without being written.
 
 ## Output
 
-one row per predicate with its expected verdict, the failed ids, and the working tree proved
-byte-identical either side
+One row per predicate with its expected verdict, the failed IDs and a
+comparison of tracked worktree status before and after the control.

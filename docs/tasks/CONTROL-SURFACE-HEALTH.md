@@ -108,9 +108,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.6a — isolate the book link control`
 
 - ID: `CONTROL-SURFACE-HEALTH.6b`
-  Status: `pending`
+  Status: `done`
   Goal: `Confine development-notes index controls to generated fixtures.`
   Acceptance: `The generated index and shards are ignored. J3 still attempts to stage a generated shard as its stale witness. Exercise added, removed and stale rows through the current parity and generator contracts without staging any generated data. Keep the checkout's generated views intact.`
+  Verification: `2026-12-06. The control builds both index views from copied tracked inputs and runs the unmodified parity predicate against that fixture. Extra and missing rows each produced their expected diagnostic. A surplus local shard was reported stale by the generator with no staging. All 30 rows passed directly and via the selected sweep. A before/after comparison found identical bytes and mtimes on the Git index and all 30 live development-notes views. Generation and --check agreed on the local view, and pinned mdBook built and tested with no dead local links. The generator's stale-view diagnostic now gives the local regeneration command.`
+  Commit: `CONTROL-SURFACE-HEALTH.6b — isolate development index checks`
 
 - ID: `CONTROL-SURFACE-HEALTH.6c`
   Status: `pending`
@@ -124,7 +126,7 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.3` | `done` | **Done `2026-08-28` — and its own acceptance was wrong.** The floor was firing correctly on a *selector* defect, not a missing declaration: `USER_GUIDE.md` is a **singleton** whose `unit` is its own `##` sections, and a section cannot leave a collection. **16 records selected, 10 of them singletons.** Narrowing to `kind == collection` then exposed the two genuine collections the noise was hiding — `docs/doctrines/` and `docs/toolbox/`. Red for **nine days**. |
 | — | `CONTROL-SURFACE-HEALTH.4` | `done` | Separates failed controls from Python crashes and preserves both output streams on timeout. |
 | — | `CONTROL-SURFACE-HEALTH.6a` | `done` | All ten book-link controls run on copies in a fresh checkout. |
-| 2.2 | `CONTROL-SURFACE-HEALTH.6b` | `pending` | The development-notes check uses a live generated view and still attempts to stage a stale generated shard. |
+| — | `CONTROL-SURFACE-HEALTH.6b` | `done` | All 30 controls pass and leave the live generated view and Git index intact. |
 | 2.3 | `CONTROL-SURFACE-HEALTH.6c` | `pending` | The task-index control rewrites a generated view read by other checks. |
 | 3 | `CONTROL-SURFACE-HEALTH.2` | `pending` | A single, well-localized row with a one-directional link and an unchanged member count. Ordered before `.1` because it is one row with one expected value, where `.1` is two rows failing for two different reasons. |
 | 4 | `CONTROL-SURFACE-HEALTH.1` | `pending` | Last of the four repairs: row G's carrier returned `exit 9`, so the *experiment did not run* and the diagnosis has to start by re-establishing a premise that has moved. |
@@ -172,6 +174,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.6b` | Direct and selected-sweep control, Git index and view comparison, generator check and pinned mdBook. | 30/30. Extra, missing and stale files fire in the fixture. The Git index and 30 live views held their bytes and mtimes. |
 | `2026-12-06` | `.6a` | Fresh fixture A/B, live selected sweep, diagnostic negative control, Bash syntax and pinned mdBook. | 4/10 to 10/10. The FAQ and Git index bytes and mtimes held. An unrelated checker failure returned BROKEN and removed its fixture. |
 | `2026-12-06` | `.4` | Live selected probe, old/new corpus command, scope mutation, 24 sweep self-test rows and pinned mdBook. | Live probe GREEN with two passing controls. The scope test detects a cross-module false positive, the ordinary failure stays RED, the exception is BROKEN, and the timeout keeps both streams. |
 | `2026-08-28` | `.3` | `THE ACCEPTANCE'S PREMISE WAS FALSE AND RE-DERIVING FOUND IT BEFORE EXECUTION. It said the repair belonged in the registry, not the probe; it is the other way round. USER_GUIDE.md is kind: singleton with unit "top-level sections", and this probe's three legs are all about a MEMBER LEAVING — a retirement marker, a removal history, archive_terminal's precondition. A section is a PART, bounded by --partitions. MEASURED: 16 records carry an unbounded file_count, 6 collections and 10 SINGLETONS, so the probe was asking a collection's question of ten files; the floor trips on the first unlisted path, so a singleton entering the registry was indistinguishable from an undescribed collection. REPAIR (a): the selector now requires kind == collection. REPAIR (b), visible only after (a): docs/doctrines/ and docs/toolbox/ were still unlisted, hidden behind the singleton noise — both recorded unrepresentable on a reason STRONGER than docs/evidence/'s, since ENUMERATION-PARITY holds each at exact parity in BOTH directions with its catalogue row set (pair 12, pair 11), so a record exists iff its row exists and "retired but still present" is a state the gate forbids. Verified rather than assumed: neither collection carries front matter, status: or supersedes:. CONTROL EXTENDED SO THE NARROWING CANNOT BE UNDONE SILENTLY: S8 gained a FOURTH constructed record, a singleton that must be excluded — without it, dropping kind from the selector would leave every row passing. S8's message also stopped naming a literal 3 the fixture had just moved (WORK-UNIT-ID-DOMAIN-GAP.4's pinned-literal class). RESULT: probe exit 0 over 6 collections; --self-test 16 rows, 0 failed. DURATION MEASURED, NOT ASSERTED: USER_GUIDE.md's file_count became inapplicable at LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3c2 on 2026-08-19, so this stood red NINE DAYS under a green driver, because it is not a registered check and nothing re-runs it. That figure is .5's input. bash scripts/check_doctrines.sh 12/12 PASS; check_markdown_tables.sh clean.` | `.3 done — the floor was right and the acceptance was not` (one instrument; no `src/` ⇒ DUT byte-identical) |
@@ -181,6 +184,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.6b` | `CONTROL-SURFACE-HEALTH.6b — isolate development index checks` | Exercises ordinary parity and stale-view diagnostics without adding generated files to Git. |
 | `.6a` | `CONTROL-SURFACE-HEALTH.6a — isolate the book link control` | Runs the unchanged link checker on copied chapters and validates the expected failure diagnostics. |
 | `.6` | `CONTROL-SURFACE-HEALTH.6 — assign three isolated restore repairs` | Owns one book-link repair and two generated-view fixture repairs under separate leaves. |
 | `.4` | `CONTROL-SURFACE-HEALTH.4 — distinguish failed checks from crashes` | Repairs argumentless invocation and separates runner failures from control verdicts. |

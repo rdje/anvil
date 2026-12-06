@@ -29063,3 +29063,10 @@ The link checker gets its chapter inventory from Git and reads the files
 under its own checkout root. The control reuses that read-only inventory
 and supplies a private copy of the book. Each failing link must produce a
 diagnostic naming that link in the copied FAQ.
+
+## 2026-12-06 — CONTROL-SURFACE-HEALTH.6b generated index controls
+
+The parity gate compares local generated shards with their source ledger.
+The development-notes control copies the tracked inputs and generates fresh
+index views inside its fixture. Its stale-file check reads an extra local
+shard directly, with no change to the Git index or the checkout's views.

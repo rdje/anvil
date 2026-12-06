@@ -880,6 +880,11 @@ It copies the tracked chapters into a temporary directory under `.cache/scratch/
 applies the test links to the copy and checks the clean copy before and after
 the cases. The control creates the scratch directory when needed.
 
+Run `python3 scripts/control_dev_notes_index.py` after refreshing the local
+indexes to check the development-notes index. The added-row, missing-row and
+stale-shard cases use privately generated index files under `.cache/scratch/`.
+The stale-shard check reads the fixture from disk and requires no Git staging.
+
 The pass-order control checks the reported reason alongside the exit status.
 A disagreement between the generator lanes and a missing definition both
 return status 2. The control checks the diagnostic for each case. Its

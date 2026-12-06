@@ -12,11 +12,8 @@ the carrier is an in-process rebinding or a fabricated argument, so `negative_co
 `exit 9` — *the substitution never matched, and a check that never ran reads exactly like a
 check that correctly did not fire* — cannot occur.
 
-THE PARITY AND STALE ROWS ARE RUNG R2 AND SAY SO, because that gate is a shell script reading
-fixed tracked paths: there is no parameter to sweep and nothing to rebind. So they edit the
-real files, and they carry the three obligations that class needs — **assert the mutation
-landed**, **restore in a `finally`**, and **prove the restore** by SHA-256 against the bytes
-read before the first edit.
+The parity and stale rows run the shipped gate on a private copy of the inputs.
+The fixture uses the same Git inventory and materializes its own generated views.
 
 IT DISCRIMINATES THE EXIT CODE: `1` = fired, `0` = silent, anything else = the instrument is
 broken. A crash read as a verdict is what cost `control_markdown_tables.sh` four unearned
@@ -32,18 +29,20 @@ Deterministic: no clock, no randomness, no network. Scratch under `.cache/scratc
 from __future__ import annotations
 
 import contextlib
-import hashlib
 import io
 import os
+from pathlib import Path
 import re
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import gen_dev_notes_index as gen  # noqa: E402
 import live_doc_inventory as inv  # noqa: E402
+from parity_control_fixture import prepare_parity_fixture  # noqa: E402
 import shard_planner  # noqa: E402
 
 SCRATCH = os.path.join(ROOT, ".cache/scratch/dev-notes-index-control")
@@ -92,13 +91,10 @@ def assert_eq(rid: str, want, got, desc: str) -> None:
     print(f"  [{'PASS' if ok else 'FAIL'}] {rid:<3} expect {want!r:<26} observe {got!r:<26} {desc}")
 
 
-def sh(*args: str) -> tuple[int, str]:
-    p = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
-    return p.returncode, p.stdout + p.stderr
-
-
 def porcelain() -> str:
-    return sh("git", "status", "--porcelain")[1]
+    return subprocess.check_output(
+        ["git", "--no-optional-locks", "status", "--porcelain"], cwd=ROOT, text=True
+    )
 
 
 def with_members(names: list[str], argv=("--check",)) -> tuple[int, str, str]:
@@ -111,13 +107,58 @@ def with_members(names: list[str], argv=("--check",)) -> tuple[int, str, str]:
         gen.members = saved
 
 
+def check_parity_fixture(fixture: Path, env: dict[str, str], shard: str) -> None:
+    def run(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(args, cwd=fixture, env=env, capture_output=True, text=True)
+
+    parity = ("bash", "scripts/check_enumeration_parity.sh")
+    generator = (sys.executable, "scripts/gen_dev_notes_index.py", "--check")
+    baseline = run(*parity)
+    if baseline.returncode != 0:
+        raise RuntimeError(f"parity fixture failed before its first test\n{baseline.stderr}")
+
+    shard_path = fixture / shard
+    original = shard_path.read_bytes()
+    closing = f"<!--/enum:{gen.SECTION_SET}-->".encode()
+    extra = original.replace(closing, b"- Section: A ghost section\n" + closing)
+    if extra == original:
+        raise RuntimeError("could not add the ghost section to the fixture")
+    shard_path.write_bytes(extra)
+    result = run(*parity)
+    row("J1", "fires", "a row the ledger does not declare fails pair 10",
+        result.returncode, result.stderr, "A ghost section")
+
+    lines = original.split(b"\n")
+    prefix = gen.ROW_PREFIX.encode()
+    victim = next(i for i, line in enumerate(lines) if line.startswith(prefix))
+    missing = lines.pop(victim)[len(prefix):].decode()
+    shard_path.write_bytes(b"\n".join(lines))
+    result = run(*parity)
+    row("J2", "fires", "a missing index row fails pair 10 in the other direction",
+        result.returncode, result.stderr,
+        f"MISSING from DEVELOPMENT_NOTES_INDEX.md + shards (fenced: {gen.SECTION_SET}): {missing}")
+
+    shard_path.write_bytes(original)
+    stale = Path(gen.shard_dir()) / "zzz-control-stale.md"
+    (fixture / stale).write_text("# Stale fixture\n", encoding="utf-8")
+    result = run(*generator)
+    row("J3", "fires", "a surplus local shard is stale without staging",
+        result.returncode, result.stderr, f"STALE (local, no longer emitted): {stale}")
+    (fixture / stale).unlink()
+
+    assert_eq("J4", True, original == shard_path.read_bytes(), "the copied shard matches its baseline")
+    result = run(*parity)
+    row("J5", "silent", "the cleaned fixture passes parity again", result.returncode, result.stderr)
+    result = run(*generator)
+    row("J6", "silent", "the generator also confirms the fixture reproduces",
+        result.returncode, result.stderr)
+
+
 def main() -> int:
     print(__doc__.split("\n")[0])
     print()
     os.makedirs(SCRATCH, exist_ok=True)
     before_tree = porcelain()
-    index_path = os.path.join(ROOT, gen.INDEX)
-    shard_dir = os.path.join(ROOT, gen.shard_dir())
 
     # --- A. the saturated-instrument guard, BEFORE any carrier ------------------------
     rc, _, err = run_gen(["--check"])
@@ -127,7 +168,7 @@ def main() -> int:
               "(TOOLBOX.md §7).", file=sys.stderr)
         print(err, file=sys.stderr)
         return 2
-    row("A", "silent", "--check on the committed set", rc)
+    row("A", "silent", "--check on the local generated set", rc)
 
     # --- B. determinism, over the WHOLE emitted set ------------------------------------
     # A splitter whose grouping depended on dict order would agree on the root and differ in
@@ -250,54 +291,17 @@ def main() -> int:
     assert_eq("I3", True, bool(broken({gen.INDEX: bad_root, **bad_files})),
               "the pre-repair spelling leaves a link that resolves nowhere")
 
-    # --- J. the gate: a mutated shard, a deleted row, and a STALE shard (rung R2) -------
+    # --- J. the gate: an added row, a deleted row, and a stale shard ------------------
     shard = sorted(p for p in files if p.endswith(".md")
                    and "- Section: " in files[p])[0]
-    shard_path = os.path.join(ROOT, shard)
-    original = open(shard_path, "rb").read()
-    before = hashlib.sha256(original).hexdigest()
-    stray_rel = f"{gen.shard_dir()}/zzz-control-stale.md"
-    stray = os.path.join(ROOT, stray_rel)
     try:
-        extra = original.replace(b"<!--/enum:dev-notes-sections-->",
-                                 b"- Section: A ghost section\n<!--/enum:dev-notes-sections-->")
-        assert extra != original, "the sabotage never landed"
-        open(shard_path, "wb").write(extra)
-        rc, out = sh("bash", "scripts/check_enumeration_parity.sh")
-        row("J1", "fires", "a row the ledger does not declare fails pair 10", rc, out,
-            "A ghost section")
-
-        lines = original.split(b"\n")
-        victim = next(i for i, ln in enumerate(lines) if ln.startswith(b"- Section: "))
-        gone = b"\n".join(lines[:victim] + lines[victim + 1:])
-        assert gone != original, "the sabotage never landed"
-        open(shard_path, "wb").write(gone)
-        rc, out = sh("bash", "scripts/check_enumeration_parity.sh")
-        row("J2", "fires", "a member the index stops naming fails pair 10 (the reverse "
-            "direction)", rc, out, "MISSING from")
-
-        open(shard_path, "wb").write(original)
-        # A STALE shard: tracked, so `git ls-files` sees it, and the generator no longer
-        # emits it. An untracked stray is NOT part of the committed set (`0074`).
-        with open(stray, "w", encoding="utf-8") as fh:
-            fh.write("# stale\n\n<!--enum:dev-notes-sections-->\n"
-                     "- Section: A ghost section\n<!--/enum:dev-notes-sections-->\n")
-        sh("git", "add", "--intent-to-add", "--", stray_rel)
-        sh("git", "add", "--", stray_rel)
-        rc, _, err = run_gen(["--check"])
-        row("J3", "fires", "a tracked shard the generator no longer emits reads STALE", rc,
-            err, "STALE (committed, no longer emitted)")
-    finally:
-        open(shard_path, "wb").write(original)
-        if os.path.exists(stray):
-            sh("git", "rm", "-q", "--cached", "--force", "--", stray_rel)
-            os.remove(stray)
-    after = hashlib.sha256(open(shard_path, "rb").read()).hexdigest()
-    assert_eq("J4", before, after, "the mutated shard is restored byte-for-byte")
-    rc, out = sh("bash", "scripts/check_enumeration_parity.sh")
-    row("J5", "silent", "…and the restored tree passes pair 10 again", rc)
-    rc, _, err = run_gen(["--check"])
-    row("J6", "silent", "…and --check agrees the set reproduces", rc, err)
+        with TemporaryDirectory(dir=SCRATCH) as path:
+            fixture = Path(path)
+            env = prepare_parity_fixture(Path(ROOT), fixture)
+            check_parity_fixture(fixture, env, shard)
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
+        print(f"[ABORT] {exc}", file=sys.stderr)
+        return 2
 
     # --- K. THE DATE KEY READS BOTH EDGES, AND THE SEAM IS A FLOOR --------------------
     # `DEV-NOTES-INDEX-DATE-SEAM.2`. The key used to read a leading ISO date only, and the
@@ -404,8 +408,7 @@ def main() -> int:
               "the either-edge key re-routes members and adds or drops none")
 
     # --- T. every carrier above is restored ---------------------------------------------
-    assert_eq("T1", before_tree, porcelain(),
-              "the working tree is byte-identical either side of this control")
+    assert_eq("T1", before_tree, porcelain(), "tracked worktree status is unchanged")
 
     print()
     print(f"{len(ROWS)} row(s); {len(FAILED)} failed"

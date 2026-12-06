@@ -1185,11 +1185,9 @@ extract_dev_notes_sections() {
 }
 
 # Shadow: the same set, from the UNION of every fenced region the generator
-# emits — the root plus every tracked shard. Reading it as ONE set is a
-# requirement rather than a convenience: sharding by anything these pairs cannot
-# still read as one set degrades the completeness proof to a per-shard claim
-# nobody joins. `git ls-files` rather than a glob, because an untracked stray is
-# not part of the committed set (0074's universe rule). Index entries inside a
+# emits — the root plus its materialized shards. Combining them checks the
+# entire set of sections regardless of shard boundaries. The index is generated
+# locally and is ignored by Git. Index entries inside a
 # fence carry no `- Section: ` prefix, so an internal trie node contributes
 # nothing here — which is correct: it names no member.
 extract_dev_notes_index_sections() {

@@ -386,7 +386,7 @@ def build() -> tuple[str, dict[str, str], list[str]]:
     # presence of a date.
     #
     # ITS LIMIT, STATED WHERE IT LIVES: this fires when the GENERATOR runs, which
-    # `.githooks/pre-commit` does with derive-and-stage on every commit — so it is E3-gated
+    # `.githooks/pre-commit` does when refreshing local indexes — so it is E3-gated
     # and not E4-gated. Weaker than a registered doctrine; stronger than the nothing that
     # watched while the bucket took 68 entries in one month.
     seam = sorted(n for n in names if date_of(n) is None and SEAM_DATED.search(n))
@@ -459,8 +459,8 @@ def main() -> int:
                   f"{len(names)} section(s) of {SURFACE}")
             return 0
         print(f"dev-notes-index: FAIL: the generated set is STALE — it does not reproduce "
-              f"from {SURFACE}. Run `python3 scripts/gen_dev_notes_index.py` and commit the "
-              "result in the same change.", file=sys.stderr)
+              f"from {SURFACE}. Run `python3 scripts/gen_dev_notes_index.py` to regenerate "
+              "the local view.", file=sys.stderr)
         for p in missing:
             print(f"dev-notes-index:   MISSING (emitted, absent locally): {p}", file=sys.stderr)
         for p in stale:
@@ -490,9 +490,8 @@ def main() -> int:
     for p, body in sorted(files.items()):
         with open(os.path.join(ROOT, p), "w", encoding="utf-8") as fh:
             fh.write(body)
-    # A BOUNDARY CHANGE DELETES FILES AS WELL AS ADDING THEM, so a stray from a previous shape
-    # is removed here rather than left for the derive-and-diff to report forever. The hook
-    # stages this directory with `-A` for the same reason.
+    # A boundary change can leave stray shards. Remove those old local outputs
+    # so the next check sees exactly the generated set.
     for name in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         rel = f"{shard_dir()}/{name}"
         if name.endswith(".md") and rel not in files:
