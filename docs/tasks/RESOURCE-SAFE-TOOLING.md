@@ -3,10 +3,10 @@
 ## Metadata
 
 - Tree ID: `RESOURCE-SAFE-TOOLING`
-- Status: `done`
+- Status: `deferred`
 - Roadmap lane: `Quality / workflow — resource-safe validation`
 - Created: `2026-06-14`
-- Last updated: `2026-06-14`
+- Last updated: `2026-12-06`
 - Owner: repo-local workflow
 
 ## Goal
@@ -37,9 +37,9 @@ reboot level. Operationalizes the resource policy in
 ## Task Tree
 
 - ID: `RESOURCE-SAFE-TOOLING`
-  Status: `done`
+  Status: `deferred`
   Goal: `Provide a host-crash-safe job runner and document it.`
-  Children: `RESOURCE-SAFE-TOOLING.1`, `RESOURCE-SAFE-TOOLING.2`
+  Children: `RESOURCE-SAFE-TOOLING.1`, `RESOURCE-SAFE-TOOLING.2`, `RESOURCE-SAFE-TOOLING.3`
 
 - ID: `RESOURCE-SAFE-TOOLING.1`
   Status: `done`
@@ -55,10 +55,18 @@ reboot level. Operationalizes the resource policy in
   Verification: `USER_GUIDE.md "Resource-safe runs on RAM-limited hosts" section documents scripts/ram_guard.sh (--threshold, -- CMD, exit 99) + complementary tactics (parallelism caps, focused targets, chunked --resume sweeps) consistent with the script and docs/decisions/0003; mdbook unaffected (USER_GUIDE is not in the book). git diff --check clean.`
   Commit: `RESOURCE-SAFE-TOOLING.2 - document ram_guard in USER_GUIDE`
 
+- ID: `RESOURCE-SAFE-TOOLING.3`
+  Status: `deferred`
+  Goal: `Use native macOS used-memory counters for the watchdog threshold.`
+  Acceptance: `Measure whole-host used bytes using macOS native counters and verify pass, abort and propagation with small controlled cases. Keep Linux threshold checks working. Planned after the current MCP batch, matrix and resource-template work. Use native readings during guarded ANVIL runs in the interim.`
+  Verification: `2026-12-06. scripts/ram_guard.sh --threshold 65 --interval 1 -- sleep 2 returned 0 while the native used-memory samples were 72.8% before and 72.6% afterward. The native calculation subtracts free, cached_files and anonymous_purgeable from hw.memsize using meminfo --csv /dev/stdout --quiet. memory_pressure reported 48% free in both samples, yielding 52% for the existing watchdog. A high native used-memory reading can therefore pass the current watchdog threshold.`
+  Commit: `pending`
+
 ## Current Frontier
 
-Empty — the tree is `done`. `.1` (ram_guard.sh) and `.2` (USER_GUIDE
-docs) are both complete.
+| Order | Leaf | Status | Why next |
+| --- | --- | --- | --- |
+| 1 | `RESOURCE-SAFE-TOOLING.3` | `deferred` | Fix the measured macOS threshold discrepancy after MCP action and template work. |
 
 ## Decisions
 
@@ -97,3 +105,4 @@ docs) are both complete.
 
 - `2026-06-14`: Created tree; landed `.1` (ram_guard.sh); `.2` docs pending.
 - `2026-06-14`: Landed `.2` (USER_GUIDE ram_guard docs); tree CLOSED.
+- `2026-12-06`: Scheduled `.3` after reproducing the macOS threshold discrepancy during the pinned MCP gate.

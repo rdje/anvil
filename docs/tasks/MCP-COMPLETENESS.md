@@ -70,10 +70,10 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.2.2 — verify CLI entries against MCP`
 
 - ID: `MCP-COMPLETENESS.3`
-  Status: `deferred`
+  Status: `active`
   Goal: `Close the action gaps the census names.`
   Acceptance: `Address the 47 gaps assigned by .2.2. They cover batch generation and matrix execution, including 34 focused gate switches. Each gets an MCP path with the existing bounded execution discipline or a recorded product reason for local operation. Activate after .7 establishes long-call behavior.`
-  Verification: `2026-12-06. The live census confirms that hunt --budget already maps to hunt.max_oracle_calls. CLI artifact destinations are classified as local because MCP publishes artifact resources for clients to save. The matrix-specific orchestrator and multi-artifact generator stream are the remaining action gaps in this leaf.`
+  Verification: `2026-12-06. The live census confirms that hunt --budget already maps to hunt.max_oracle_calls. CLI artifact destinations are classified as local because MCP publishes artifact resources for clients to save. The matrix-specific orchestrator and multi-artifact generator stream are the remaining action gaps in this leaf. CLI --count reuses one seeded Generator across stream positions. Preserve that sequence and give each batch artifact an identity that distinguishes its position.`
   Commit: `pending`
 
 - ID: `MCP-COMPLETENESS.4`
@@ -150,18 +150,18 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.6.3.2 — verify both MCP protocol revisions`
 
 - ID: `MCP-COMPLETENESS.7`
-  Status: `pending`
+  Status: `done`
   Goal: `Long-running tools: progress, cancellation, and a server that is not wedged.`
-  Acceptance: `HTTP serving is single-threaded with one shared server, and hunt, minimize and validate run downstream tools. Measure what a client sees during a long hunt, including whether a second client is blocked. Add progress and cancellation, and evaluate the tasks extension. State a deadline for every tool. [ADDED 2026-11-06: TRUST-HARDENING.21 gave each downstream program a deadline. A whole hunt call still has none, and seeds no upper bound, which is what remains here.]`
+  Acceptance: `Measure the original single-connection HTTP baseline during validation. Add progress and cancellation, and evaluate the Tasks extension. Define a deadline for every tool and a bounded MCP sweep.`
   Children: `MCP-COMPLETENESS.7.1`, `MCP-COMPLETENESS.7.2`, `MCP-COMPLETENESS.7.3`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `HTTP serves ordinary reads beside one active workload. Both transports enforce request budgets, publish scoped progress and clean up cancelled work. The release clients and full pinned gate passed as recorded in .7.3.3.`
+  Commit: `Closed by MCP-COMPLETENESS.7.3.3.2 — verify pinned MCP lifecycle gate`
 
 - ID: `MCP-COMPLETENESS.7.1`
   Status: `done`
   Goal: `Measure responsiveness and define request-wide limits.`
   Acceptance: `Exercise the release server with a deliberately held validation step on valid generated RTL and a second client listing tools. Record the observed reply order and current limits. Define bounded request handling and the expected deadline, cancellation and progress behavior for both transports.`
-  Verification: `2026-12-06. A one-seed release request reached a local validation fixture, then held it at a file gate. A second connection submitted tools/list. Neither connection had readable response bytes in the 250 ms observation window. Releasing the fixture returned one clean artifact and let the listing return ten tools. Current HTTP accepts one connection at a time, the child deadline defaults to 600 seconds, and parse_hunt_seeds permits positive u32 values. Decision 0143 records bounded concurrency, request-wide limits, cancellation and scoped progress without a durable Tasks queue.`
+  Verification: `2026-12-06. A one-seed release request reached a local validation fixture, then held it at a file gate. A second connection submitted tools/list. Neither connection had readable response bytes in the 250 ms observation window. Releasing the fixture returned one clean artifact and let the listing return ten tools. At that baseline HTTP accepted one connection at a time, the child deadline defaulted to 600 seconds, and parse_hunt_seeds accepted positive u32 values. Decision 0143 records bounded concurrency, request-wide limits, cancellation and scoped progress without a durable Tasks queue.`
   Commit: `MCP-COMPLETENESS.7.1 — define MCP request limits`
 
 - ID: `MCP-COMPLETENESS.7.2`
@@ -187,12 +187,12 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.7.2.2 — bound MCP request execution`
 
 - ID: `MCP-COMPLETENESS.7.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Ship cancellation and progress on the supported transports.`
   Acceptance: `Exercise progress and cancellation through normal current and legacy MCP entry points as applicable. Evaluate the tasks extension against the working behavior and document the supported contract.`
   Children: `MCP-COMPLETENESS.7.3.1`, `MCP-COMPLETENESS.7.3.2`, `MCP-COMPLETENESS.7.3.3`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Release tests verified token-scoped progress and cancellation on stdio and current HTTP. The Inspector and pinned verification results are recorded in .7.3.3.`
+  Commit: `Closed by MCP-COMPLETENESS.7.3.3.2 — verify pinned MCP lifecycle gate`
 
 - ID: `MCP-COMPLETENESS.7.3.1`
   Status: `done`
@@ -209,12 +209,12 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.7.3.2 — add MCP HTTP event streams`
 
 - ID: `MCP-COMPLETENESS.7.3.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Verify the completed MCP request lifecycle.`
   Acceptance: `Check the release lifecycle through both normal transports and a supported client. Run deferred feature verification, record its scope and confirm the Tasks extension remains deferred under decision 0143.`
   Children: `MCP-COMPLETENESS.7.3.3.1`, `MCP-COMPLETENESS.7.3.3.2`
-  Verification: `Release wire and client checks verified in .7.3.3.1. The full pinned gate is owned by .7.3.3.2.`
-  Commit: `pending`
+  Verification: `Release wire and client checks passed in .7.3.3.1. The full Rust and mdBook gate passed in .7.3.3.2.`
+  Commit: `Closed by MCP-COMPLETENESS.7.3.3.2 — verify pinned MCP lifecycle gate`
 
 - ID: `MCP-COMPLETENESS.7.3.3.1`
   Status: `done`
@@ -224,11 +224,11 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `MCP-COMPLETENESS.7.3.3.1 — verify MCP lifecycle clients`
 
 - ID: `MCP-COMPLETENESS.7.3.3.2`
-  Status: `active`
+  Status: `done`
   Goal: `Run the full pinned gate on the completed MCP lifecycle.`
   Acceptance: `Run the full Rust and mdBook verification using the CI pins. Record measured results independently of the focused and client checks. Close .7 when the application lifecycle checks and this gate pass.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. The pinned Rust 1.98.0 gate on source ccad050a passed format, Clippy and 1,425 tests, with 33 ignored across 28 verdicts. The pipeline passed all 144 tests and all five book-example tests passed. mdBook 0.4.40 built and tested the book. Native whole-host RAM was monitored during the suite. RESOURCE-SAFE-TOOLING.3 owns the observed macOS watchdog threshold discrepancy.`
+  Commit: `MCP-COMPLETENESS.7.3.3.2 — verify pinned MCP lifecycle gate`
 
 - ID: `MCP-COMPLETENESS.8`
   Status: `pending`
@@ -243,7 +243,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | --- | --- | --- | --- |
 | 1.1 | `MCP-COMPLETENESS.2.1` | `done` | The shipped help and live MCP catalog agree with the recorded denominators. |
 | 1.2 | `MCP-COMPLETENESS.2.2` | `done` | All entries are classified and the independent controls fail as expected. |
-| 2 | `MCP-COMPLETENESS.3` | `deferred` | The 47 batch and matrix entries need `.7` long-call handling. |
+| 2 | `MCP-COMPLETENESS.3` | `active` | Close the 47 batch and matrix gaps using the verified request lifecycle. |
 | 3 | `MCP-COMPLETENESS.4` | `done` | The generator returns a bounded trace on demand. |
 | 4 | `MCP-COMPLETENESS.5` | `done` | All ten tools advertise metadata and a verified result schema. |
 | 5.1 | `MCP-COMPLETENESS.6.1` | `done` | Decision `0142` records the measured tradeoff and supported revisions. |
@@ -257,7 +257,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 6.3.1 | `MCP-COMPLETENESS.7.3.1` | `done` | Both stdio revisions passed progress, cancellation and ordered queue checks. |
 | 6.3.2 | `MCP-COMPLETENESS.7.3.2` | `done` | The release stream delivers progress and cancels validation on closure. |
 | 6.3.3.1 | `MCP-COMPLETENESS.7.3.3.1` | `done` | The release protocol and Inspector checks are recorded. |
-| 6.3.3.2 | `MCP-COMPLETENESS.7.3.3.2` | `active` | Run the full pinned lifecycle gate. |
+| 6.3.3.2 | `MCP-COMPLETENESS.7.3.3.2` | `done` | The complete pinned Rust and mdBook gate passed. |
 | 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
 | — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
 | — | `MCP-COMPLETENESS.0` | `done` | **Knobs complete, actions not, and nothing enforces it.** |
@@ -279,6 +279,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.7.3.3.2` | `scripts/hygiene.sh --with-tests`, `scripts/book_gate.sh` and native host RAM readings. | Rust 1.98.0 passed 1,425 tests, with 33 ignored. Pipeline passed 144 and book examples passed five. mdBook 0.4.40 built and tested. |
 | `2026-12-06` | `MCP-COMPLETENESS.7.3.3.1` | Six official scenarios, Inspector on HTTP and stdio, raw event stream and Tasks-capable discovery. | 51 protocol checks pass and five skip. Four diagnostic cases require additional tools. The release completes opted-in calls on both transports and preserves the seed-42 artifact. |
 | `2026-12-06` | `MCP-COMPLETENESS.7.3.2` | Release HTTP and stdio lifecycle tests, ordinary JSON compatibility probe, 31 HTTP tests and pinned mdBook. | Progress precedes the final streamed result. Closing an active validation stream cleans up the process and sandbox. Catalog reads remain available and JSON behavior passes. |
 | `2026-12-06` | `MCP-COMPLETENESS.7.3.1` | Release stdio lifecycle on both revisions, existing release stdio checks and focused progress test. | Matching cancellation reaches the active validator during a full queue, removes its sandbox and allows all eight admitted messages to finish in order. Progress counts increase and stop on cancellation. |
@@ -301,6 +302,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.7.3.3.2` | `MCP-COMPLETENESS.7.3.3.2 — verify pinned MCP lifecycle gate` | Closes request lifecycle verification and activates the remaining action gaps. |
 | `MCP-COMPLETENESS.7.3.3.1` | `MCP-COMPLETENESS.7.3.3.1 — verify MCP lifecycle clients` | Records the release wire and client checks ahead of the pinned suite. |
 | `MCP-COMPLETENESS.7.3.2` | `MCP-COMPLETENESS.7.3.2 — add MCP HTTP event streams` | Streams opt-in HTTP progress and cancels active work when the client closes its stream. |
 | `MCP-COMPLETENESS.7.3.1` | `MCP-COMPLETENESS.7.3.1 — add MCP stdio request controls` | Keeps stdio input available during validation and scopes progress and cancellation to one request. |

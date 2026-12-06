@@ -90,7 +90,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `TASK-LEAF-COMMIT-SHADOW` | **`.1` next** — prove the `git log --grep` derivation is total and state its residue, before `.2` edits 82 files. |
 | `OVERFLOW-DESTINATION-INSTRUMENTATION` | **`.4` next** — carry the corrected rule into the portable policy. `.9` **superseded** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2`, which executed it. |
 | `UNGATED-PRACTICE-AUDIT` | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. |
-| `MCP-COMPLETENESS` | **`.7.3.3.2` active** — run the full pinned lifecycle gate after the release client checks. |
+| `MCP-COMPLETENESS` | **`.3` active** — close the batch generation and matrix action gaps after the lifecycle gate. |
 | `AGENT-APP-INTEGRATION` | **`.0` next** — a dated requirement matrix per host from primary sources. Local before remote, and no listing without the owner's say. |
 | `TRUST-HARDENING` | **None active** — the scheduled stdout and Rule 9 repairs are complete. |
 | `NOTHING-LEFT-HANGING` | **`.1` next** — a census with definitions, to turn about 1,700 loose hits into a real number. |
@@ -109,6 +109,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `YOSYS-ABC-COMPAT` | **`.4` deferred** — whether to report the ABC stall upstream is the owner's call. `.3` closed `2026-11-06`: temporary files stay with the run, and a killed Yosys takes `yosys-abc` with it. |
 | `POLICY-SOURCE-SYNC` | **None active** — both bodies hash equal to their sources as of `2026-11-06`. `.3`, `.4` and `.5` own what the containment update newly obliges, deferred behind the product-first order. |
 | `ARTIFACT-CLEANUP` | **None active** — `.5` closed the repository and retention boundary defects. Daily cleanup remains recurring. |
+| `RESOURCE-SAFE-TOOLING` | **`.3` deferred** — align the macOS watchdog threshold with native used memory after the current MCP product work. |
 
 ## Directory Layout
 
