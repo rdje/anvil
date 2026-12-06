@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `CONTROL-SURFACE-HEALTH`
-- next_action: `CONTROL-SURFACE-HEALTH.5j` — restore the exact-token check after width parameter types were added.
+- next_action: `CONTROL-SURFACE-HEALTH.5k` — keep real post-seal writes visible and isolate the U9 control.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.

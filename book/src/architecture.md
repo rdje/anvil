@@ -922,6 +922,12 @@ members have a resolving link, a name in the index, or neither. The probe
 follows generated pages belonging to each index and stops at links to other
 documents. An unavailable index names the missing input and exits with code 2.
 
+The exact-token residue check illustrates how whole identifiers affect an
+inventory. It finds `width_parameterization_prob`, counts the substring
+`width_parameterization`, and checks that the shorter spelling never occurs as
+a whole token. It lists related identifiers so readers can see when the corpus
+has grown.
+
 The Markdown table and workflow controls provide file inventories to copies
 of the live checkers. Each requires an error for an empty inventory and
 verifies that malformed files outside that inventory are ignored. The

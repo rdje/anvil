@@ -39,7 +39,6 @@ Usage:
 from __future__ import annotations
 
 import os
-import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -84,8 +83,8 @@ def main() -> int:
     print(f"  leg 2  occurrences of the SUBSTRING '{SHORT}' in the file: {substring_hits}")
 
     ok = True
-    if matching != [LONG]:
-        print(f"  FAIL leg 1: expected exactly ['{LONG}']", file=sys.stderr)
+    if LONG not in toks:
+        print(f"  FAIL leg 1: expected the whole token '{LONG}'", file=sys.stderr)
         ok = False
     if SHORT in toks:
         print(f"  FAIL leg 1: '{SHORT}' IS a token — the residue would see it", file=sys.stderr)

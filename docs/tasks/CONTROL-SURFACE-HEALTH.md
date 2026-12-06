@@ -156,9 +156,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.5i — bound the generated index walk`
 
 - ID: `CONTROL-SURFACE-HEALTH.5j`
-  Status: `pending`
+  Status: `done`
   Goal: `Keep the exact-token proof valid after adding width_parameter_type.`
   Acceptance: `The live token census has both width_parameterization_prob and width_parameter_type since c12bc27a. The deleted short spelling is still absent. Establish which historical claim is pinned and what the live predicate must assert, preserving the anti-vacuity substring control.`
+  Verification: `2026-12-06. Replayed snapshots 3191ca76 and 3b43dcf8 and both sides of c12bc27a. Only the last revision introduces the second related token. The live proof listed both tokens and one substring occurrence. All five self-test rows and the selected sweep passed. In private corpora an additional related token passed. A standalone short token, a missing long token, and a missing literal substring each returned exit 1 with its own diagnostic. A short corpus returned exit 2. Updated the published command with a dated amendment and verified the pinned mdBook.`
+  Commit: `CONTROL-SURFACE-HEALTH.5j — verify the two exact spellings`
 
 - ID: `CONTROL-SURFACE-HEALTH.5k`
   Status: `pending`
@@ -271,7 +273,7 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.5g` | `done` | The 13 format controls exercise private staged inputs and backups. |
 | — | `CONTROL-SURFACE-HEALTH.5h` | `done` | The navigation probe reaches all 340 generated shards and detects missing pages. |
 | — | `CONTROL-SURFACE-HEALTH.5i` | `done` | The mandatory-index check measures the generated pages of each declared front door. |
-| 5 | `CONTROL-SURFACE-HEALTH.5j` | `pending` | Restore the exact-token check after width parameter types were added. |
+| — | `CONTROL-SURFACE-HEALTH.5j` | `done` | The exact-token proof holds with two related identifiers. |
 | 6 | `CONTROL-SURFACE-HEALTH.5k` | `pending` | Keep real post-seal writes visible and isolate the U9 control. |
 | 7 | `CONTROL-SURFACE-HEALTH.5l` | `pending` | Read the pass-order control summary. |
 | 8 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
@@ -319,6 +321,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.5j` | Historical snapshots, saved corpus variants, direct probe, self-test, selected sweep and pinned mdBook. | 5/5 self-test rows and all six fixture cases, including the historical control. |
 | `2026-12-06` | `.5i` | Self-test, live partitions, private missing-root and authored cross-reference cases, snapshot comparison and pinned mdBook. | 18/18. The map resolves 97 fact cards across 341 pages. The task index resolves 118 members across 70 pages. |
 | `2026-12-06` | `.5h` | Selected self-test, live JSON, missing-root, unreadable-leaf, missing-leaf and untracked-fact fixtures, snapshot comparison and pinned mdBook. | 14/14. All 340 generated shards resolve, and authored membership stays at 97. |
 | `2026-12-06` | `.5g` | Legacy refusal reproduction, selected pinned-format control, inherited-state run, live file comparisons and pinned mdBook. | 13/13. Both diagnostics and the backup/lock distinction hold. The checkout and live lock were untouched. |
@@ -346,6 +349,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.5j` | `CONTROL-SURFACE-HEALTH.5j — verify the two exact spellings` | Preserve the historical observation and enforce the live whole-token and substring predicates. |
 | `.5i` | `CONTROL-SURFACE-HEALTH.5i — bound the generated index walk` | Discover materialized front doors and follow only each index's generated pages. |
 | `.5h` | `CONTROL-SURFACE-HEALTH.5h — follow the generated map shards` | Reuse the materialized map inventory and report missing or unreadable inputs. |
 | `.5g` | `CONTROL-SURFACE-HEALTH.5g — isolate formatting control fixtures` | Use the real gate with private source, Git staged paths and backup storage. |

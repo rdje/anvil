@@ -13,7 +13,7 @@ date: 2026-08-11
 status: current
 tags: [measurement, gate-quality, vacuity, gotcha, live-docs, doctrine-enforcement, honest-limits]
 evidence: scripts/task_tree_index_recoverability_probe.py (the probe, and its `anatomy()` bucketing); scripts/changes_recoverability_probe.py (the sibling that shares the `words()` normalizer, so the property is shared too); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md `.10a` (the instance — `width_parameterization` reported as present nowhere while `width_parameterization_prob` sits in six live documents); LIVE_DOCUMENT_SIZE_CONTAINMENT.md ("choose the storage topology from the information role", rule 5 — the clause whose operation depends on this measurement)
-reverify: "python3 scripts/reverify_exact_token_residue.py; echo leg-exit=$?; python3 scripts/reverify_exact_token_residue.py --self-test; echo selftest-exit=$?   # EVERY LEG IS BEFORE THIS COMMENT, because a reverify: is ONE LINE and a shell comment runs to end of line -- the git grep leg was unreachable until REVERIFY-EXECUTABILITY.6c2. TWO DEFECTS, STACKED, AND THE OUTER ONE MEANT THE CLAIM HAD NEVER BEEN RE-DERIVABLE FROM THIS FIELD AT ALL: the program was held inline as python3 -c plus escaped double quotes, which are only correct if something applies YAML unescaping before the text reaches a shell, and nothing here does (.1 finding). Pasted as a reader gets it, bash reported a syntax error and exited 2. The proof is now a script on .6b rule -- a proof that does not fit legibly on a YAML line becomes scripts/reverify_<id> -- because the program needs nested quoting a one-line double-quoted scalar cannot carry. WHAT THE LEGS PRINT: leg 1 lists the tokens of CODEBASE_ANALYSIS.md containing width_param and must give exactly [width_parameterization_prob], with the bare width_parameterization NOT a token; leg 2 of the same run counts the SUBSTRING and must find it present, because leg 1 alone is equally satisfied by a corpus that never mentions the string. THE STABLE CLAIM IS THAT PAIRING, never the token total, which moves with every edit to CODEBASE_ANALYSIS.md. The --self-test pins the MECHANISM on constructed input per 0072, since the live tokens are a property of a document every commit rewrites: S2 shows a proper prefix is not a token while its substring is present, and S3 shows the prefix IS one when it stands alone, so S2 is about tokenisation rather than about vocabulary. S0 reads the live corpus first and S4 proves the floor can fire. AMENDED 2026-08-28 by REVERIFY-EXECUTABILITY.6c2 on the 0030 precedent and non-silently per 0056: this card prose is UNTOUCHED."
+reverify: "python3 scripts/reverify_exact_token_residue.py && python3 scripts/reverify_exact_token_residue.py --self-test   # AMENDED 2026-12-06 by CONTROL-SURFACE-HEALTH.5j. The live command requires the whole token width_parameterization_prob, the absence of the whole token width_parameterization, and at least one substring occurrence. The related-token list is informational. See the dated note for the original reading. Both commands must pass."
 ---
 
 Both of this repository's duplicate-proof instruments reduce prose to a **set of whole
@@ -68,3 +68,14 @@ It is also not the same defect as
 found in this tree. There, the set of **subjects** was too narrow. Here the subjects and
 the corpus are both complete and the **matching relation** is narrower than the question
 being asked. Neither a count floor nor a residual sees either one.
+
+## 2026-12-06 verification amendment
+
+The original card at `3191ca76` and the executable repair at `3b43dcf8`
+each found only `width_parameterization_prob` among tokens containing
+`width_param`. The latter also made the command copyable from this field.
+Commit `c12bc27a` added `width_parameter_type` to the live corpus. The shorter
+spelling `width_parameterization` still occurs inside the original long name,
+with no standalone token. The live proof checks those three facts and reports
+other related tokens as observations. Its constructed controls still exercise
+the prefix, standalone-token, and empty-corpus cases.
