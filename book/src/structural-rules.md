@@ -390,6 +390,13 @@ leaves 7 of 404 top outputs provably constant across the profiles, and 1 of 512 
 default seeds. See
 [How much of a design moves](non-triviality.md#how-much-of-a-design-moves).
 
+When ANVIL selects a replacement for a known-constant output, it can
+sample a reset-defined, single-clock cone through eight captures.
+The sample uses all-zero, all-one and deterministically varying data
+inputs. A confirmed change keeps the selected candidate. A supported
+sample that stays at one value selects a primary data input adapted
+to the output width.
+
 **Where enforced:** `src/gen/cone.rs` — `build_cone_with_retry`
 checks `node_deps(root).is_empty()` and rewinds the module state if
 so. `ir::validate::validate` rejects the IR entirely if an output

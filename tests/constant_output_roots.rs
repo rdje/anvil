@@ -6,6 +6,7 @@
 //! never select. Seeds 2, 96 and 171 at default knobs were the three that did this.
 
 use anvil::emit;
+use anvil::ir::{GateOp, Node};
 use anvil::{Config, Generator};
 use std::collections::HashMap;
 
@@ -75,4 +76,69 @@ fn no_default_output_is_a_literal_behind_a_name() {
         let found = outputs_that_are_literals(&module_text(seed));
         assert!(found.is_empty(), "seed {seed}: {found:?}");
     }
+}
+
+#[test]
+fn repaired_outputs_keep_the_delayed_candidate_and_replace_the_inactive_one() {
+    let mut generator = Generator::new(Config {
+        seed: 42,
+        comb_mux_prob: 1.0,
+        comb_mux_encoding_prob: 1.0,
+        min_mux_arms: 2,
+        max_mux_arms: 2,
+        gate_struct_weight: 8,
+        gate_bitwise_weight: 0,
+        gate_arith_weight: 0,
+        gate_compare_weight: 0,
+        gate_reduce_weight: 0,
+        gate_shift_weight: 0,
+        min_inputs: 1,
+        max_inputs: 2,
+        min_width: 1,
+        max_width: 2,
+        constant_prob: 0.0,
+        terminal_reuse_prob: 1.0,
+        ..Config::default()
+    });
+    let module = generator.generate_module();
+    let root = |name| {
+        let output = module
+            .outputs
+            .iter()
+            .find(|port| port.name == name)
+            .unwrap();
+        let (_, node) = module
+            .drives
+            .iter()
+            .find(|(id, _)| *id == output.id)
+            .unwrap();
+        &module.nodes[*node as usize]
+    };
+    let Node::Gate {
+        op: GateOp::Slice { hi: 0, lo: 0 },
+        operands,
+        ..
+    } = root("o_2")
+    else {
+        panic!("the inactive repair candidate should be replaced by an input slice");
+    };
+    let Node::PrimaryInput { port, .. } = module.nodes[operands[0] as usize] else {
+        panic!("the replacement slice should read a primary input");
+    };
+    assert_eq!(
+        module
+            .inputs
+            .iter()
+            .find(|input| input.id == port)
+            .unwrap()
+            .name,
+        "i_0"
+    );
+    assert!(matches!(
+        root("o_3"),
+        Node::Gate {
+            op: GateOp::Mux,
+            ..
+        }
+    ));
 }

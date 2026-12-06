@@ -1029,11 +1029,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.78`
-  Status: `active`
+  Status: `done`
   Goal: `Avoid a sequentially constant replacement for an output repaired by Rule 9.`
   Acceptance: `Schedule after the agreed capability implementation. Reuse the forced seed 42 recipe from .76.3 and check o_2 after reset with varied inputs and independent sequential reasoning. The per-bit repair accepts a correlated cone with no reachable alternate value. Measure a bounded activity check for repair candidates in the scope of CAPABILITY-PROPOSALS.31, including long-delay dynamic candidates such as o_3, before choosing a rule. Verify the replacement can vary and check the six canonical exports.`
-  Verification: `Opened 2026-12-05 during .76.3. On 260 defined samples, o_2 is zero at 62a6da30 and one after the mux cleanup. In both runs the trace selects a replacement for a folded literal root. Yosys reset-defined induction confirms both constants, with successful induction at depths 2 and 3. Applying the maintained known-bit analysis to the byte-matched candidate gives zero known bits on o_2. The default-rate mux fix exposes the same existing inability to rule out a sequentially constant repair candidate. This reduces useful output activity while structural validation and per-bit repair both accept the artifact.`
-  Commit: `pending`
+  Verification: `2026-12-06. Reproduced byte-identical forced seed-42 RTL from .76.3. Across eight 16-capture reset-start traces, o_2 stays one and o_3 first moves at capture five. Yosys proves the original o_2 constant over 12 steps from reset. The repair samples supported cones from reset with eight captures per input pattern, then uses a width-adapted data input when the selected candidate shows no change. Paired Icarus checks 128 defined samples: o_2 follows i_0[0], the other outputs agree, and o_3 retains its fifth-capture transition. Verilator lint and the 12-step Yosys output proof pass. Five canonical exports and the default seed-42 DUT are unchanged. The bounded recursive library changes one output in mod_11_0000 from and_136 to i_1[4:0]. SAT proves the old child output zero from reset through 12 steps and proves the new input-slice relationship. The separate induction attempt did not close at length 10. The maintained forced-seed integration regression passes.`
+  Commit: `TRUST-HARDENING.78 — check output repair candidates for activity`
 
 - ID: `TRUST-HARDENING.79`
   Status: `done`
@@ -1052,7 +1052,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 24.9 | `TRUST-HARDENING.76.1` | `done` | Combinational rewrites preserve distinct mux branch IDs at the default rate. |
 | 24.91 | `TRUST-HARDENING.76.2` | `done` | State sharing preserves separate mux branches at the default rate. |
 | 24.92 | `TRUST-HARDENING.76.3` | `done` | Default-rate literal branches fold before output repair and liveness. |
-| 24.93 | `TRUST-HARDENING.78` | `active` | Measure a repair check for sequentially constant candidates. |
+| 24.93 | `TRUST-HARDENING.78` | `done` | The repair removes the inactive candidate and retains the delayed one. |
 | 24.94 | `TRUST-HARDENING.79` | `done` | An early stdout close exits cleanly across the output routes. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
@@ -1202,6 +1202,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `TRUST-HARDENING.78` | Eight reset-start traces, Yosys proof over 12 steps, paired Icarus, Verilator lint, forced-seed regression and six exports. | The repaired output follows its input and the delayed candidate still moves at capture five. Five exports agree and one child output changes to an input slice. |
 | `2026-12-06` | `TRUST-HARDENING.79` | Six public output routes, preclosed pipes, open-output byte comparison and file-size limit control. | All six exit zero for a closed pipe and exit one on the file-size error. Open output is identical and both integration tests pass. |
 | `2026-12-05` | `TRUST-HARDENING.76.3` | Focused value and liveness test, four-state Icarus, forced seed and six canonical exports, paired replay, Verilator, Yosys and pinned hygiene. | Zero equal-literal muxes at zero. Three canonical changes give 8840 matching defined outputs with controls. Two repairs move in the forced seed. .78 owns the constant replacement. |
 | `2026-12-05` | `TRUST-HARDENING.76.2` | Three red-to-green state merge tests, public Rust and Icarus replay, six canonical RTL exports, pinned hygiene and pinned mdBook. | One of two duplicates merges at zero, both merge at positive rates, and all 228 defined output comparisons agree. Canonical RTL matches. |
@@ -1317,6 +1318,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.78` | `TRUST-HARDENING.78 — check output repair candidates for activity` | Samples reset-defined cones and falls back to a live data input. |
 | `TRUST-HARDENING.79` | `TRUST-HARDENING.79 — handle closed CLI stdout pipes` | Routes artifact and report writes through a checked stdout writer. |
 | `TRUST-HARDENING.76.3` | `TRUST-HARDENING.76.3 — fold equal mux literal branches` | Folds equal literals in the settled default graph and owns the output-repair finding. |
 | `TRUST-HARDENING.76.2` | `TRUST-HARDENING.76.2 — keep distinct mux branch state` | Checks branch state identities before applying any flop or FSM merge. |

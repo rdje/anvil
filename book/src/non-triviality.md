@@ -372,6 +372,13 @@ profiles, [below](#what-held-all-live-still), then took the two figures to 7 of 
 child's output whose effect cancels only through a correlation between nets, such as
 `x == 0 ? 1 : (x == 1 ? 1 : 0)` on one bit. Tracking each bit on its own cannot see that.
 
+The output repair also samples supported replacement cones from reset.
+In a seed-42 mux-focused DUT, eight input patterns left one replacement
+at a steady one through 16 captures. A second replacement first moved
+on capture five. The repair revisits the first selection and uses an
+input slice while retaining the delayed candidate. See the
+[output dependency rule](structural-rules.md) for the sampling limit.
+
 ### What held `all-live` still
 
 `all-live` turns on the most, and 84.4 % of it used to stand still, against

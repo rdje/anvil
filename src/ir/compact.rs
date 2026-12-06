@@ -714,6 +714,101 @@ fn evaluate_node_under_assignment(
     value
 }
 
+/// Sample binary activity from reset, including the cone's flop updates.
+/// `Some(false)` means the sampled values agree. `None` means the cone is
+/// outside the evaluator's supported scope or node budget.
+pub(crate) fn sampled_output_changes(m: &Module, root: NodeId) -> Option<bool> {
+    use rand::{Rng, SeedableRng};
+
+    const NODE_BUDGET: usize = 4_096;
+    const CAPTURES: usize = 8;
+    if m.param_env.is_some() || m.clock_domains.len() > 1 {
+        return None;
+    }
+
+    let flops: HashMap<_, _> = m.flops.iter().map(|flop| (flop.id, flop)).collect();
+    let mut pending = vec![root];
+    let mut visited = HashSet::new();
+    let mut inputs = Vec::new();
+    let mut state_reads = Vec::new();
+    let mut active_flops = BTreeSet::new();
+    while let Some(id) = pending.pop() {
+        if !visited.insert(id) {
+            continue;
+        }
+        let node = m.nodes.get(id as usize)?;
+        if visited.len() > NODE_BUDGET || node.width() > u128::BITS {
+            return None;
+        }
+        match node {
+            Node::Gate { operands, .. } => pending.extend(operands.iter().copied()),
+            Node::PrimaryInput { port, width } => inputs.push((id, *port, *width)),
+            Node::FlopQ { flop, .. } => {
+                let entry = flops.get(flop)?;
+                if entry.reset_kind == super::types::ResetKind::None || m.flop_domain(*flop) != 0 {
+                    return None;
+                }
+                state_reads.push((id, *flop));
+                if active_flops.insert(*flop) {
+                    pending.push(entry.d?);
+                    pending.extend(entry.enable);
+                }
+            }
+            Node::Constant { .. } => {}
+            Node::InstanceOutput { .. } | Node::MemRead { .. } | Node::FsmOut { .. } => {
+                return None
+            }
+        }
+    }
+
+    let reset_values: HashMap<_, _> = active_flops
+        .iter()
+        .map(|&id| {
+            let flop = flops[&id];
+            (id, flop.reset_val & bitmask(flop.width))
+        })
+        .collect();
+    let mut rng = rand_chacha::ChaCha8Rng::seed_from_u64(0);
+    let offsets = HashMap::new();
+    let mut first = None;
+    for filled in [Some(0), Some(u128::MAX), None] {
+        let mut state = reset_values.clone();
+        let mut memo = HashMap::with_capacity(visited.len());
+        for _ in 0..=CAPTURES {
+            memo.clear();
+            for &(id, port, width) in &inputs {
+                let value = if m.is_declared_clock_port(port) {
+                    u128::from(!m.clock_uses_falling_edge(port))
+                } else if m.declared_reset_ports().any(|reset| reset == port) {
+                    u128::from(!m.reset_is_active_high(port))
+                } else {
+                    filled.unwrap_or_else(|| rng.gen::<u128>()) & bitmask(width)
+                };
+                memo.insert(id, value);
+            }
+            memo.extend(state_reads.iter().map(|&(id, flop)| (id, state[&flop])));
+            let value = evaluate_node_under_assignment(m, root, 0, &offsets, &mut memo, None);
+            if value != *first.get_or_insert(value) {
+                return Some(true);
+            }
+
+            for &id in &active_flops {
+                let flop = flops[&id];
+                if flop.enable.is_none_or(|enable| {
+                    evaluate_node_under_assignment(m, enable, 0, &offsets, &mut memo, None) != 0
+                }) {
+                    state.insert(
+                        id,
+                        evaluate_node_under_assignment(m, flop.d?, 0, &offsets, &mut memo, None)
+                            & bitmask(flop.width),
+                    );
+                }
+            }
+        }
+    }
+    Some(false)
+}
+
 /// Test-only convenience wrapper: the MERGE-limit semantic proof over the
 /// concrete (non-quotient) endpoint identity. Production `cone_proof`
 /// inlines `semantic_cone_proof_with_limits` so it can thread the

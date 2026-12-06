@@ -28708,3 +28708,11 @@ The CLI now writes through a shared stdout helper that handles a closed
 pipe at the write or flush. The integration test closes the reader
 before starting ANVIL. A separate child file-size limit exercises a
 non-pipe write error that the standard stdout writer exposes.
+
+## 2026-12-06 — TRUST-HARDENING.78 sampled output repair candidates
+
+A replacement can have live dependencies and a constant reachable
+value. The selected candidate is sampled from reset using the existing
+binary evaluator before a supported steady result is replaced with a
+width-adapted primary input. The forced seed-42 comparison establishes
+why the sampling window reaches beyond the first few captures.

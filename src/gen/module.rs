@@ -899,6 +899,27 @@ fn repair_constant_output_roots(g: &mut Generator, m: &mut Module, pool: &mut Si
                 replacement = found;
             }
         }
+        if crate::ir::compact::sampled_output_changes(m, replacement) == Some(false) {
+            // A direct data input can take both binary values. Keep the RNG
+            // stream from the original pick and use its low bits or replicate
+            // it through the ordinary width adapter.
+            if let Some(input) = pool
+                .iter()
+                .filter(|entry| {
+                    matches!(
+                        m.nodes[entry.node as usize],
+                        Node::PrimaryInput { port, .. }
+                            if !m.is_declared_clock_port(port)
+                                && !m.declared_reset_ports().any(|reset| reset == port)
+                    )
+                })
+                .max_by_key(|entry| (entry.width == *width, entry.width))
+                .cloned()
+            {
+                replacement =
+                    cone::make_width_adapter(m, pool, input.node, input.width, input.deps, *width);
+            }
+        }
         assert!(
             !matches!(m.nodes[replacement as usize], Node::Constant { .. }),
             "repair_constant_output_roots: the dep-bearing picker returned a \
