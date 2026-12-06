@@ -140,11 +140,11 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
   Commit: `pending`
 
 - ID: `CAPABILITY-PROPOSALS.16`
-  Status: `proposed`
+  Status: `done`
   Goal: `Compose motifs inside one module, so a tool sees a memory or FSM next to real logic.`
   Acceptance: `POWER. src/gen/module.rs returns early into separate lanes for parameterized, memory and FSM modules, and the source says they are mutually exclusive. An inventory scan of 680 modules finds memory with flops 0, memory with case 0, memory with FSM 0, parameter with flops 0, parameter with case 0, and a memory module of 470 bytes that holds nothing else. So no tool has seen these constructs interact, and interaction is where optimizers tend to break. It is a large change that must stay valid by construction. EXPERIMENT: let a memory read and FSM output feed a cone as a terminal and a cone drive their inputs, on a branch, and measure downstream verdicts and bytes moved. Default stays byte-identical behind a knob.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Accepted focused memory and FSM composition under CAPABILITY-BREADTH-EXPANSION.14. On 7ae8905b, use --introspect on standalone seeds 0 through 15 for each of legacy, async-read, byte-write, true-dual-port, Moore, Mealy and default. All 96 forced stateful DUTs contained their chosen motif, with zero ordinary gates, flops or additional case muxes. All 16 default DUTs contained ordinary gates. A repository-local Rust experiment at seeds 0, 1, 7 and 15 for each stateful profile used Generator::generate_module, Module::intern_gate, validate and compact_node_ids. Mix an independent same-width input into each memory write data path or FSM selector and into each motif result with XOR. Also mix the async read address. No gate was removed by compaction. Compare against the uncomposed module connected through the equivalent XOR expressions at its boundary, with 80 Icarus cycles and observations before and after each edge. All 24 DUTs matched at 3,840 sample points. Omitting the output mask caused a mismatch in one control per profile. All 24 passed Verilator lint and Yosys synth with and without ABC, followed by check -assert. Two through four retained gates added 192 through 404 bytes per file. The native knob, dependency contracts and CLI/MCP parity remain implementation work.`
+  Commit: `CAPABILITY-PROPOSALS.16 — prove stateful motif composition`
 
 - ID: `CAPABILITY-PROPOSALS.17`
   Status: `proposed`
@@ -269,7 +269,7 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
 | 12 | `CAPABILITY-PROPOSALS.5` | `proposed` | Regression across tool versions, which nothing does today. |
 | 13 | `CAPABILITY-PROPOSALS.2` | `proposed` | Would make knob-off bisection valid, which the records say it is not today. |
 | 14 | `CAPABILITY-PROPOSALS.3` | `proposed` | Turns *worth adding* into a measurement. |
-| 15 | `CAPABILITY-PROPOSALS.16` | `proposed` | No tool has seen a memory next to real logic from ANVIL. |
+| 15 | `CAPABILITY-PROPOSALS.16` | `done` | The stateful composition experiment passed. Implementation is owned by CAPABILITY-BREADTH-EXPANSION.14. |
 | 16 | `CAPABILITY-PROPOSALS.28` | `proposed` | Equivalence already times out at default size. |
 | 17 | `CAPABILITY-PROPOSALS.6` | `proposed` | Partly exists, so the gap needs naming. |
 | 18 | `CAPABILITY-PROPOSALS.15` | `proposed` | More findings per hour, if it pays. |
@@ -311,12 +311,14 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
 | `2026-12-06` | `CAPABILITY-PROPOSALS.1` | Width-preserving conversion, Yosys SAT, exhaustive Icarus stimulus and planted output inversion. | 100 changed pairs, 345 literals, 25,600 matching Icarus comparisons and both controls detected the inversion. |
+| `2026-12-06` | `CAPABILITY-PROPOSALS.16` | CLI motif census, IR validation and compaction, paired Icarus simulation, Verilator lint and both Yosys synthesis paths. | 96 ordinary-gate-free stateful controls, 24 composed modules, 3,840 sample points and six output-mask mutation controls. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
 | `CAPABILITY-PROPOSALS.1` | `CAPABILITY-PROPOSALS.1 — prove the sized literal spelling pair` | Accepts the first width-preserving literal pair and assigns native implementation. |
+| `CAPABILITY-PROPOSALS.16` | `CAPABILITY-PROPOSALS.16 — prove stateful motif composition` | Accepts default-off logic around memory and FSM blocks. |
 
 ## Changelog
 

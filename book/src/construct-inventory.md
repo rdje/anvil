@@ -224,6 +224,9 @@ same expression forms.
 
 The legacy templates use a full-word assignment and a registered read.
 `--memory-form` selects three additional spellings when a memory is generated.
+The standalone templates connect the memory directly to the module interface.
+For example, the asynchronous form takes its address from the `raddr` port
+and exposes the selected word through `rdata`.
 
 | Form | Emitted spelling |
 | --- | --- |

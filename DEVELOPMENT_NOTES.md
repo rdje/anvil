@@ -29124,3 +29124,13 @@ shared sized-literal renderer after masking to the existing width. This keeps
 binary and hexadecimal values equivalent, including folded slices and neutral
 fold literals. The choice is applied after generation decisions and is part of
 the effective configuration used for artifact request addresses.
+
+## 2026-12-06 — CAPABILITY-PROPOSALS.16 stateful motif composition
+
+The standalone motif builders return before the general combinational builder.
+The prototype adds independently controllable XOR operands around the existing
+memory or FSM within its own builder. This keeps address, data and selector
+widths explicit and keeps the inputs to each composed expression independent
+of its stateful output. A continuous memory read carries both its stored-state
+dependency and the support of the composed address. A Mealy result likewise
+needs the selector support in its composed output path.

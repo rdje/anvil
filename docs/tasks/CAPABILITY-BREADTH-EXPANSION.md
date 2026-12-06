@@ -66,7 +66,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 - ID: `CAPABILITY-BREADTH-EXPANSION`
   Status: `active`
   Goal: `Three breadth strands — more SV-2017/2023 up-opts (continuing the union soft / SV-VERSION-TARGETING pattern), Mealy FSM outputs (extending the Phase-6 Moore-only Fsm), and 2012-legal synthesizable breadth constructs the emitter does not produce at all (added 2026-08-01, decision 0044) — each default-off, proven, API-selectable + introspectable.`
-  Children: `CAPABILITY-BREADTH-EXPANSION.1`, `CAPABILITY-BREADTH-EXPANSION.2`, `CAPABILITY-BREADTH-EXPANSION.3`, `CAPABILITY-BREADTH-EXPANSION.4` (itself `.4a` design-detail + `.4b` impl), `CAPABILITY-BREADTH-EXPANSION.6`, `CAPABILITY-BREADTH-EXPANSION.12`, `CAPABILITY-BREADTH-EXPANSION.13`
+  Children: `CAPABILITY-BREADTH-EXPANSION.1`, `CAPABILITY-BREADTH-EXPANSION.2`, `CAPABILITY-BREADTH-EXPANSION.3`, `CAPABILITY-BREADTH-EXPANSION.4` (itself `.4a` design-detail + `.4b` impl), `CAPABILITY-BREADTH-EXPANSION.6`, `CAPABILITY-BREADTH-EXPANSION.12`, `CAPABILITY-BREADTH-EXPANSION.13`, `CAPABILITY-BREADTH-EXPANSION.14`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.1`
   Status: `superseded`
@@ -1315,6 +1315,34 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Verification: `2026-12-06. Against 6e27c0ab only the affected RTL file changed in the 12-DUT matrix. Its mux_13 uses the same literal ternary in one continuous assignment. The module's projected-block count falls from 18 to 17 and every module's count matches the emitted declarations. All four columns accepted 12/12 with zero warnings or coverage gaps. Thirty focused library tests include the literal-only and mixed-operand authored IR cases. The public-CLI four-state test passed and the six canonical exports matched byte-for-byte. The emitter and metric share the settled operand check. Candidate marks and their probability rolls follow the original order. Cargo check, pinned hygiene and pinned mdBook passed.`
   Commit: `CAPABILITY-BREADTH-EXPANSION.13 — keep literal muxes inline`
 
+- ID: `CAPABILITY-BREADTH-EXPANSION.14`
+  Status: `active`
+  Goal: `Generate typed combinational logic on both sides of standalone memory and FSM blocks.`
+  Acceptance: `Use one default-off stateful_cone_prob control conditional on the selected motif. Preserve existing RTL bytes and random draws when disabled. Keep stateful port and timing contracts, valid widths, live gates and accurate dependency metadata.`
+  Children: `.14a` (memory), `.14b` (FSM), `.14c` (combined verification)
+  Verification: `CAPABILITY-PROPOSALS.16 accepted the initial XOR composition after 24 paired simulations and ordinary synthesis checks.`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.14a`
+  Status: `pending`
+  Goal: `Allow all standalone memory forms to consume and produce combinational expressions.`
+  Acceptance: `Expose the probability through Rust, CLI, persisted config and MCP. Compose each write-data input and each read result with independent data of equal width. The asynchronous read address also receives a width-preserving expression. Preserve registered read-first timing, byte masks and dual-port collision priority. Check the actual edges in the generated IR, coverage counters and source text, paired cycle behavior and the six default exports.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.14b`
+  Status: `pending`
+  Goal: `Apply the shared stateful composition control to standalone Moore and Mealy FSMs.`
+  Acceptance: `Compose the next-state selector and the exported FSM output through width-preserving, independently controlled logic. Retain the reset, encoding and table behavior. Preserve Mealy select dependencies through the composed output and keep Moore's state boundary. Verify both forms through the real generator.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.14c`
+  Status: `deferred`
+  Goal: `Verify the complete stateful composition option after both implementation slices land.`
+  Acceptance: `Run the paired behavior and ordinary synthesis checks across memory forms and both FSM forms. Check seed and config replay, metadata parity and interactions with the relevant generator settings.`
+  Verification: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -1429,6 +1457,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 12.4 | `CAPABILITY-BREADTH-EXPANSION.11` | `done` | Check direct casez uniqueness on the four-state selector domain. |
 | 12.5 | `CAPABILITY-BREADTH-EXPANSION.12` | `done` | The paired CLI renderings match on all four selector states. |
 | 12.6 | `CAPABILITY-BREADTH-EXPANSION.13` | `done` | All 48 tool operations accepted. One literal mux moves to a continuous assignment. |
+| — | `CAPABILITY-BREADTH-EXPANSION.14` | `active` | The stateful composition experiment passed. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6d` | `done` | **Every construct ruled.** 12 groups accepted in order, 9 declined with what would reopen them. The first pick is flop forms. |
 | — | `CAPABILITY-BREADTH-EXPANSION.1` | `superseded` | By `.6d`: its version-distinctive premise does not hold. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6b` | `done` | **Every missing construct probed through every tool.** 110 of 175 rows pass all three, none is version-distinctive, and three real tool bugs turned up. |
@@ -1437,6 +1466,9 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | — | `CAPABILITY-BREADTH-EXPANSION.5c` | `done` | **Pass A ran: 960 artifacts, 957 clean, 3 divergences — and `all-live` crashed ANVIL's own emitter.** Findings homed at [`SIGNOFF-AUTOMATION-EXPANSION.4`](SIGNOFF-AUTOMATION-EXPANSION.md); **F6 and F8a are BLOCKED on `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.27`** — no live lane owns them and no row is free to reopen one. |
 | 13.1 | `CAPABILITY-BREADTH-EXPANSION.6e.1` | `done` | Binary XNOR has a distinct label and the historical report replays. |
 | 13.2 | `CAPABILITY-BREADTH-EXPANSION.6e.2` | `done` | The current inventory agrees with the generated source samples. |
+| 14.1 | `CAPABILITY-BREADTH-EXPANSION.14a` | `pending` | Implement and check the memory path first. |
+| 14.2 | `CAPABILITY-BREADTH-EXPANSION.14b` | `pending` | Extend the same control to FSMs after memory lands. |
+| 14.3 | `CAPABILITY-BREADTH-EXPANSION.14c` | `deferred` | Verify both surfaces after implementation. |
 
 ## Decisions
 
