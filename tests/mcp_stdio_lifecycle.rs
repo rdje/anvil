@@ -111,7 +111,7 @@ fn stdio_progress_and_cancellation_follow_the_issued_request() {
         let fixture = root.join("verilator");
         std::fs::write(
             &fixture,
-            "#!/bin/sh\nprintf '%s\\n' \"$$\" > \"$0.started\"\nexec /bin/sleep 5\n",
+            "#!/bin/sh\n/bin/sleep 5 &\nchild=$!\nprintf '%s %s\\n' \"$$\" \"$child\" > \"$0.started\"\nwait \"$child\"\n",
         )
         .unwrap();
         std::fs::set_permissions(&fixture, std::fs::Permissions::from_mode(0o700)).unwrap();
@@ -158,10 +158,10 @@ fn stdio_progress_and_cancellation_follow_the_issued_request() {
 
         let started = root.join("verilator.started");
         let start_limit = Instant::now() + Duration::from_secs(4);
-        let pid = loop {
-            if let Ok(pid) = std::fs::read_to_string(&started) {
-                if !pid.trim().is_empty() {
-                    break pid;
+        let pids = loop {
+            if let Ok(pids) = std::fs::read_to_string(&started) {
+                if pids.split_whitespace().count() == 2 {
+                    break pids;
                 }
             }
             assert!(
@@ -189,12 +189,22 @@ fn stdio_progress_and_cancellation_follow_the_issued_request() {
             assert_eq!(listing["id"], id);
             assert_eq!(listing["result"]["tools"].as_array().unwrap().len(), 13);
         }
-        let live = Command::new("kill")
-            .args(["-0", pid.trim()])
-            .stderr(Stdio::null())
-            .status()
-            .unwrap();
-        assert!(!live.success(), "validation process still running");
+        let exit_limit = Instant::now() + Duration::from_secs(2);
+        for pid in pids.split_whitespace() {
+            while Command::new("kill")
+                .args(["-0", pid])
+                .stderr(Stdio::null())
+                .status()
+                .unwrap()
+                .success()
+            {
+                assert!(
+                    Instant::now() < exit_limit,
+                    "validation PID {pid} still running"
+                );
+                thread::sleep(Duration::from_millis(20));
+            }
+        }
         assert!(std::fs::read_dir(&sandbox).unwrap().next().is_none());
 
         writeln!(stdin, "{}", cancellation(&id)).unwrap();

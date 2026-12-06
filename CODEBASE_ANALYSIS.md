@@ -1446,6 +1446,8 @@ src/
 │   ├── bounded.rs    Runs child tools within the application and tool deadlines.
 │   │                 Both output pipes are drained concurrently. The caller keeps
 │   │                 captured bytes if an inherited writer holds a pipe open.
+│   │                 macOS uses the native parent-PID query for descendant cleanup.
+│   │                 The subprocess stays in the caller's process group.
 │   └── mod.rs        (`AGENT-INTROSPECTION-MCP.5.1`). The single source of
 │                     truth for the acceptance-tool command lines:
 │                     `run_verilator(_design)` (`--lint-only`, plus an

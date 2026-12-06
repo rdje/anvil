@@ -518,6 +518,9 @@ an explanation, the reply keeps it. If the tool writes a diagnostic,
 The preview is capped at 4,096 UTF-8 bytes and marks truncation.
 If an inherited output pipe stays open, ANVIL keeps diagnostics already
 read when its bounded wait for the pipe expires.
+In macOS local sessions, timeouts and cancellations use the validator's
+process ID to find and stop its current descendants. This works when the
+host restricts the system process-listing service.
 
 For example, the entry for a validator that exits with an unsupported
 option can include these fields.

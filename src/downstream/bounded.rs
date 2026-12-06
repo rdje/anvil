@@ -3,13 +3,15 @@
 //!
 //! A plain `Command::output` waits forever, so one hung tool stalled a whole campaign
 //! with no verdict at all. This waits to a deadline, and past it kills the tool and
-//! everything it started.
+//! the descendants it can still find.
 //!
 //! **It walks the process tree rather than giving the tool its own process group.** A
 //! group would be the simpler kill, but `scripts/ram_guard.sh` aborts a job by signalling
 //! the job's group, and Ctrl-C signals the foreground one, so a tool moved into a group
 //! of its own would survive both while holding its memory. The walk has a small window
 //! where a process started just after the walk is missed, which the group would not.
+//! On macOS, child discovery uses the native parent-PID query so it does not depend on
+//! the process-listing service needed by `pgrep`.
 
 use crate::request_budget;
 use std::io::{self, Read};
@@ -102,35 +104,67 @@ fn drain<R: Read + Send + 'static>(pipe: Option<R>) -> PipeCapture {
     PipeCapture { bytes, complete }
 }
 
-/// The ids of `root` and everything descended from it. Best-effort: with no `pgrep`,
-/// only `root` is found.
+#[cfg(target_os = "macos")]
+fn macos_child_process_ids(parent: u32) -> Option<Vec<u32>> {
+    let parent = libc::pid_t::try_from(parent).ok()?;
+    let mut ids = vec![0 as libc::pid_t; 16];
+    loop {
+        let bytes = libc::c_int::try_from(std::mem::size_of_val(ids.as_slice())).ok()?;
+        // SAFETY: ids is a writable pid_t array and bytes is its full size in bytes.
+        let count = unsafe { libc::proc_listchildpids(parent, ids.as_mut_ptr().cast(), bytes) };
+        let count = usize::try_from(count).ok()?;
+        if count < ids.len() {
+            ids.truncate(count);
+            return Some(
+                ids.into_iter()
+                    .filter(|&id| id > 0)
+                    .map(|id| id as u32)
+                    .collect(),
+            );
+        }
+        ids.resize(ids.len() * 2, 0);
+    }
+}
+
+#[cfg(unix)]
+fn child_process_ids(parent: u32) -> Vec<u32> {
+    #[cfg(target_os = "macos")]
+    if let Some(ids) = macos_child_process_ids(parent) {
+        return ids;
+    }
+    let Ok(listed) = Command::new("pgrep")
+        .args(["-P", &parent.to_string()])
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output()
+    else {
+        return Vec::new();
+    };
+    String::from_utf8_lossy(&listed.stdout)
+        .lines()
+        .filter_map(|line| line.trim().parse::<u32>().ok())
+        .filter(|&id| id > 0)
+        .collect()
+}
+
+/// A point-in-time scan rooted at this run's child.
 #[cfg(unix)]
 fn process_tree(root: u32) -> Vec<u32> {
     let mut found = vec![root];
     let mut next = 0;
     while next < found.len() {
-        let parent = found[next].to_string();
+        let children = child_process_ids(found[next]);
         next += 1;
-        let Ok(listed) = Command::new("pgrep")
-            .args(["-P", &parent])
-            .stdin(Stdio::null())
-            .stderr(Stdio::null())
-            .output()
-        else {
-            continue;
-        };
-        for line in String::from_utf8_lossy(&listed.stdout).lines() {
-            if let Ok(id) = line.trim().parse::<u32>() {
-                if !found.contains(&id) {
-                    found.push(id);
-                }
+        for id in children {
+            if !found.contains(&id) {
+                found.push(id);
             }
         }
     }
     found
 }
 
-/// Kill a tool and what it started. The tree is read first, since a killed parent's
+/// Kill a tool and the descendants we found. The tree is read first, since a killed parent's
 /// children get a new parent and could no longer be found.
 #[cfg(unix)]
 fn kill_tree(child: &mut Child) {

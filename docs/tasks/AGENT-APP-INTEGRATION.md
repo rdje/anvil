@@ -153,7 +153,7 @@ details. The local installation trials use that matrix to select their setup.
   Status: `active`
   Goal: `Preserve validator diagnostics and clean up its child processes when process listing is unavailable.`
   Acceptance: `The ordinary validator deadline and cancellation paths keep available tool output and stop the process tree. Verify compatibility with local host and supervisor interruption.`
-  Children: `AGENT-APP-INTEGRATION.10.1`, `AGENT-APP-INTEGRATION.10.2`
+  Children: `AGENT-APP-INTEGRATION.10.1`, `AGENT-APP-INTEGRATION.10.2`, `AGENT-APP-INTEGRATION.10.3`
 
 - ID: `AGENT-APP-INTEGRATION.10.1`
   Status: `done`
@@ -163,10 +163,17 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `AGENT-APP-INTEGRATION.10.1 — keep captured validator diagnostics`
 
 - ID: `AGENT-APP-INTEGRATION.10.2`
+  Status: `done`
+  Goal: `Stop validator descendants on macOS when the system process-listing service is unavailable.`
+  Acceptance: `Run the ordinary timeout and cancellation paths where pgrep cannot obtain the host process list. Confirm the direct tool and its harmless child exit, and preserve cleanup when the caller receives terminal or RAM supervisor interruption. Keep process ownership scoped to the current run.`
+  Verification: `2026-12-06. In the restricted macOS run, pgrep exited 3 and the prior runner left one of two fixture processes alive on timeout. The native parent-PID query found the owned child; the repaired runner left zero of two alive. With 18 direct children the 16-entry buffer filled and the 32-entry retry returned all 18. The six bounded-runner checks and both stdio lifecycle tests passed in the restricted runner. Stdio cancellation on both protocol revisions stopped the shell and its child, cleared the sandbox, and allowed the same connection to generate again. Separate SIGINT and SIGTERM probes stopped the runner, tool and descendant in their original group. Other Unix systems retain pgrep. The native scan retains the existing point-in-time boundary noted in TRUST-HARDENING.21.`
+  Commit: `AGENT-APP-INTEGRATION.10.2 — stop local validator descendants`
+
+- ID: `AGENT-APP-INTEGRATION.10.3`
   Status: `pending`
-  Goal: `Stop validator descendants without relying on process listing.`
-  Acceptance: `Run the ordinary timeout and cancellation paths with process listing unavailable. Confirm the direct tool and its harmless child exit, and preserve cleanup when the caller receives terminal or RAM supervisor interruption. Keep process ownership scoped to the current run.`
-  Verification: `Opened 2026-12-06. The restricted .9 gate could not list processes with pgrep on macOS. a_hung_tool_is_killed_with_everything_it_started returned while its known child was still running. run_bounded killed the direct process and its best-effort process listing yielded no descendants. The gate's four remaining fixture processes were stopped in their verified job group. The tests passed with native process listing available. This revisits the launch and supervisor constraints documented in TRUST-HARDENING.21.`
+  Goal: `Run the post-repair local integration milestone checks.`
+  Acceptance: `After both launcher repairs are committed, run the pinned full Rust and mdBook verification and replay the installed-client checks on the rebuilt release server. Record the native test result and the smaller confined-runtime checks separately.`
+  Verification: `pending`
   Commit: `pending`
 
 ## Current Frontier
@@ -188,7 +195,8 @@ details. The local installation trials use that matrix to select their setup.
 | 8 | `AGENT-APP-INTEGRATION.7` | `done` | The three local client trials have a repeatable script. |
 | 9 | `AGENT-APP-INTEGRATION.9` | `done` | The pinned gates and release host trials passed. |
 | 10.1 | `AGENT-APP-INTEGRATION.10.1` | `done` | Captured diagnostics survive a held pipe and the wait stays bounded. |
-| 10.2 | `AGENT-APP-INTEGRATION.10.2` | `pending` | Restore descendant cleanup when process listing is unavailable. |
+| 10.2 | `AGENT-APP-INTEGRATION.10.2` | `done` | macOS timeout and cancellation reap both fixture processes when pgrep is unavailable. |
+| 10.3 | `AGENT-APP-INTEGRATION.10.3` | `pending` | Verify the completed launcher repairs with the full pinned gates and live clients. |
 
 ## Decisions
 
@@ -212,6 +220,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `AGENT-APP-INTEGRATION.10.2` | Restricted macOS timeout comparison, native child-list buffer probe, six bounded-runner tests, two stdio session tests, and SIGINT/SIGTERM group probes. | The original runner left a child behind. The repaired runner stopped both processes on timeout and cancellation, and both supervisor signals still stopped the whole fixture. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.10.1` | Six bounded-runner tests and the held-pipe fixture against the prior and current runners. | The prior runner lost output. The current runner returned both lines within the bound and passed the focused release checks. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.9` | Pinned Rust and mdBook, installed-client regression, both preview transports and both revisions, pre-preview release comparison, MCP census. | Rust passed 1437 tests. mdBook and all local release checks passed. Confined process handling has its own follow-up. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.7` | Repeatable Claude Code, Kimi and Codex host runs, missing-client control, and pinned mdBook. | All three verified the expected seed-42 artifact. Kimi reported missing Verilator and Codex returned the exact SystemVerilog. |
@@ -230,6 +239,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `AGENT-APP-INTEGRATION.10.2` | `AGENT-APP-INTEGRATION.10.2 — stop local validator descendants` | Queries the native macOS parent PID relation for descendant cleanup. |
 | `AGENT-APP-INTEGRATION.10.1` | `AGENT-APP-INTEGRATION.10.1 — keep captured validator diagnostics` | Keeps bytes received from inherited output pipes at the end of the bounded wait. |
 | `AGENT-APP-INTEGRATION.9` | `AGENT-APP-INTEGRATION.9 — verify the local integration milestone` | Records pinned verification and owns the confined-validator follow-up. |
 | `AGENT-APP-INTEGRATION.7` | `AGENT-APP-INTEGRATION.7 — automate the local host checks` | Adds a reusable local regression for the three clients. |

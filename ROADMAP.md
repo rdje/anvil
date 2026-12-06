@@ -1489,8 +1489,9 @@ replays the installed local clients independently of any hosted account.
 The December 6 local milestone passed the full pinned Rust and mdBook
 gates and the three installed-client trials. Desktop UI and hosted
 connections remain open. Validator diagnostics are retained when a child
-keeps an output pipe open. Descendant cleanup in environments that
-restrict process listing is the remaining launcher follow-up.
+keeps an output pipe open. macOS timeout and cancellation clean up
+descendants when the system process-listing service is unavailable.
+Both launcher repairs passed focused checks and await the milestone gate.
 
 The seven lanes (north-star-ordered). Lanes 1, 2, and 6 are
 **delivered** (trees closed: lanes 1+2 `2026-06-17`, lane 6

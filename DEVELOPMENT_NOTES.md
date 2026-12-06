@@ -28918,3 +28918,11 @@ The child runner now makes each pipe's captured bytes available during
 the read. Both worker threads still drain concurrently, and the caller
 uses the existing wait bound and remaining request time. If an inherited
 writer prevents EOF, the caller can collect bytes already in the buffer.
+
+## 2026-12-06 — AGENT-APP-INTEGRATION.10.2 macOS child cleanup
+
+The macOS runner asks the operating system for the children of each known
+validator PID. It can do so when the process-listing service used by
+`pgrep` is unavailable. The native interface is provided by the existing
+locked `libc` version. Tools stay in their launcher's process group so
+terminal and RAM-watchdog signals still reach them.
