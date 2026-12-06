@@ -1097,13 +1097,13 @@ Yosys lists `mod_42_0000/or_0` for this example.
 
 ### Structured emission
 
-- `function_emit_prob` (the `--function-emit-prob` CLI flag since
-  `KNOB-ERGONOMICS-AND-PRESETS.2b.1`, or `--config` JSON; default `0.0` ⇒
-  byte-identical; validated `0.0..=1.0`) — the **first richer-structured
-  emission surface** (decision `0012`). Probability, per *qualifying*
-  combinational `Gate`, that anvil re-renders it as a
-  `function automatic` of its direct operands instead of an inline
-  `assign`:
+The probabilities below accept `0.0` through `1.0` and default to `0.0`.
+Each applies to eligible gates. Set a probability with the listed flag or
+with the corresponding field in a JSON config file.
+
+- `function_emit_prob` (`--function-emit-prob`) selects a
+  `function automatic` for a single eligible combinational gate. The
+  function takes the gate's direct operands.
 
   ```systemverilog
   function automatic logic [3:0] add_0__f(input logic [3:0] a0, input logic [3:0] a1);
@@ -1124,19 +1124,14 @@ Yosys lists `mod_42_0000/or_0` for this example.
   full-width `Slice` param trips `-Wall UNUSEDSIGNAL`; nothing is
   retired). Combinational only — a flop `Q` is a leaf parameter, never
   recursed through. `default = 0.0` ⇒ byte-identical. Surfaced via the
-  `num_emitted_combinational_functions` metric in `--introspect` (schema
-  `1.8`). Proven downstream-clean by the repo-owned
+  `num_emitted_combinational_functions` metric in `--introspect`. Checked by
   `tool_matrix --function-emit-gate` (Verilator + both Yosys modes +
   Icarus; `saw_combinational_function_emit`). See
   [Structured Emission Surfaces](structured-emission.md) for the full
   walk-through.
-- `generate_loop_emit_prob` (the `--generate-loop-emit-prob` CLI flag since
-  `KNOB-ERGONOMICS-AND-PRESETS.2b.1`, or `--config` JSON; default `0.0` ⇒
-  byte-identical; validated `0.0..=1.0`) — the **second richer-structured
-  emission surface**
-  (decision `0013`). Probability, per *qualifying* `{N{x}}` replication,
-  that anvil re-renders it as a single-level `generate for` loop instead
-  of an inline `assign`:
+- `generate_loop_emit_prob` (`--generate-loop-emit-prob`) selects a
+  single-level `generate for` loop for an eligible `{N{x}}` replication.
+  Each iteration assigns one copy of the signal.
 
   ```systemverilog
   genvar concat_0__gi;
@@ -1154,11 +1149,10 @@ Yosys lists `mod_42_0000/or_0` for this example.
   `Concat` of `N ≥ 2` operands that are all the **same** signal, of any
   lane width `LW ≥ 1` (⇒ result width `N·LW`). A **1-bit lane** renders
   `<wire>[gi] = x`; a **wider lane** renders the indexed part-select
-  `<wire>[gi*LW +: LW] = x` (the **fourth** surface, decision `0015`) —
-  both unroll byte-faithfully to `{N{x}}`; nothing retired. Mutually
-  exclusive with `function_emit_prob` on a gate.
+  `<wire>[gi*LW +: LW] = x`. Both cover the same bits as `{N{x}}`.
+  A gate uses at most one of the loop and function forms.
   Combinational only. `default = 0.0` ⇒ byte-identical. Surfaced via the
-  `num_emitted_generate_loops` metric in `--introspect` (schema `1.9`).
+  `num_emitted_generate_loops` metric in `--introspect`.
   Proven downstream-clean by the repo-owned
   `tool_matrix --generate-loop-gate` (Verilator + both Yosys modes +
   Icarus; `saw_generate_loop_emit`). See
@@ -1173,13 +1167,9 @@ Yosys lists `mod_42_0000/or_0` for this example.
   delimiters around selected DUT replication loops and output generate
   forms. See [Optional region delimiters](structured-emission.md#optional-region-delimiters).
 
-- `task_emit_prob` (the `--task-emit-prob` CLI flag since
-  `KNOB-ERGONOMICS-AND-PRESETS.2b.1`, or `--config` JSON; default `0.0` ⇒
-  byte-identical; validated `0.0..=1.0`) — the **third richer-structured
-  emission surface** (decision `0014`). Probability, per *qualifying*
-  combinational gate (the **same candidate set as `function_emit_prob`**),
-  that anvil re-renders it as a combinational `task automatic` called from
-  `always_comb` instead of an inline `assign`:
+- `task_emit_prob` (`--task-emit-prob`) selects a `task automatic` called
+  from `always_comb`. It uses the same kinds of single gates as
+  `function_emit_prob` and writes the result through an output argument.
 
   ```systemverilog
   task automatic shr_0__t(output logic [3:0] o, input logic [3:0] a0, input logic [1:0] a1);
@@ -1202,22 +1192,16 @@ Yosys lists `mod_42_0000/or_0` for this example.
   gate — the task pass runs after `function_emit` and `generate_loop` and
   skips already-marked gates, and the projections after it skip its own.
   Combinational only. `default = 0.0` ⇒ byte-identical. Surfaced via the
-  `num_emitted_combinational_tasks` metric in `--introspect` (schema
-  `1.10`). Proven downstream-clean by the repo-owned
+  `num_emitted_combinational_tasks` metric in `--introspect`. Checked by
   `tool_matrix --task-emit-gate` (Verilator + both Yosys modes + Icarus;
   `saw_combinational_task_emit`). See
   [Structured Emission Surfaces](structured-emission.md) for the full
   walk-through.
 
-- `cone_function_emit_prob` (the `--cone-function-emit-prob` CLI flag since
-  `KNOB-ERGONOMICS-AND-PRESETS.2b.1`, or `--config` JSON, like
-  `function_emit_prob` / `generate_loop_emit_prob` / `task_emit_prob`; default
-  `0.0` ⇒ byte-identical; validated `0.0..=1.0`) — the **fifth richer-structured
-  emission surface** (decision `0016`). Probability, per *qualifying*
-  combinational **cone** (a root gate plus the chain of interior gates feeding
-  it), that anvil re-renders the whole cone as one multi-statement `function
-  automatic` over the cone's boundary leaves instead of an inline per-gate
-  `assign` chain:
+- `cone_function_emit_prob` (`--cone-function-emit-prob`) selects a
+  multi-statement `function automatic` for an eligible combinational cone.
+  The function computes a root gate and the intermediate gates that feed
+  it. Its arguments are the signals entering the cone.
 
   ```systemverilog
   function automatic logic [3:0] sub_0__cf(input logic [3:0] a0, input logic [3:0] a1, input logic [3:0] a2);
@@ -1241,22 +1225,18 @@ Yosys lists `mod_42_0000/or_0` for this example.
   pass runs after all four and never roots or absorbs an already-marked gate,
   and the projections after it skip its own marks.
   Combinational only. `default = 0.0` ⇒ byte-identical. Surfaced via the
-  `num_emitted_cone_functions` metric in `--introspect` (schema `1.11`). Proven
+  `num_emitted_cone_functions` metric in `--introspect`. Proven
   downstream-clean by the repo-owned `tool_matrix --cone-function-gate`
   (Verilator + both Yosys modes + Icarus; `saw_cone_function_emit`). See
   [Structured Emission Surfaces](structured-emission.md) for the full
   walk-through.
 
-- `multi_output_task_emit_prob` (the `--multi-output-task-emit-prob` CLI flag, or
-  `--config` JSON, like `task_emit_prob` / `cone_function_emit_prob`; default
-  `0.0` ⇒ byte-identical; validated `0.0..=1.0`) — the **sixth richer-structured
-  emission surface** (decision `0025`). Probability, per ungrouped *qualifying*
-  combinational gate (the same candidate set as `task_emit_prob`), that anvil makes
-  it the leader of a **co-supported group** (`k >= 2`, up to 8 members) — greedily
-  admitting each further qualifying gate that **shares a non-constant operand** with
-  some current member and is **fan-in-independent** of every member — and co-emits
-  the whole group as **one** multi-output `task automatic` with a **deduplicated**
-  input list instead of the inline `assign`s:
+- `multi_output_task_emit_prob` (`--multi-output-task-emit-prob`) gives an
+  eligible, ungrouped combinational gate a chance to lead a group of two
+  to eight gates. It uses the candidate gate kinds from `task_emit_prob`.
+  Each added gate shares a non-constant operand with a member and has no
+  fan-in dependency on any member, in either direction. One multi-output
+  `task automatic` computes the group, with shared arguments passed once.
 
   ```systemverilog
   task automatic xor_0__mt(output logic [3:0] o0, output logic [3:0] o1, input logic [3:0] a0, input logic [3:0] a1);
@@ -1291,21 +1271,16 @@ Yosys lists `mod_42_0000/or_0` for this example.
   `default = 0.0` ⇒ byte-identical.
 
   Surfaced via the
-  `num_emitted_multi_output_tasks` metric in `--introspect` (schema `1.14`). Proven
+  `num_emitted_multi_output_tasks` metric in `--introspect`. Proven
   downstream-clean by the repo-owned `tool_matrix --multi-output-task-gate`
   (Verilator + both Yosys modes + Icarus; `saw_multi_output_task_emit`). See
   [Structured Emission Surfaces](structured-emission.md) for the full
   walk-through.
 
-- `mux_if_emit_prob` (the `--mux-if-emit-prob` CLI flag, or `--config` JSON, like
-  `task_emit_prob` / `cone_function_emit_prob`; default `0.0` ⇒ byte-identical;
-  validated `0.0..=1.0`) — the **seventh richer-structured emission surface**
-  (decision `0027`), and the lane's **first procedural-conditional** shape.
-  Probability, per qualifying 2:1 `Mux` gate (a `GateOp::Mux` with a one-bit
-  selector, not already marked by one of the six sibling projections), that anvil
-  re-expresses its continuous-assign ternary `assign <wire> = (sel) ? (a) : (b);` as a
-  procedural `always_comb` `if`/`else` block writing a `<wire>__cv` output var, the
-  net driven from it by a passthrough `assign`:
+- `mux_if_emit_prob` (`--mux-if-emit-prob`) selects an `always_comb`
+  `if`/`else` for an eligible two-input mux with a one-bit selector. A
+  continuous assignment carries the selected value from the procedural
+  variable to the gate's net.
 
   ```systemverilog
   logic [3:0] mux_0__cv;
@@ -1328,18 +1303,13 @@ Yosys lists `mod_42_0000/or_0` for this example.
   it only excludes gates a projection before it marked; the three projections
   after it exclude its own. No new IR node / no new computed truth. Combinational only.
   `default = 0.0` ⇒ byte-identical. Surfaced via the `num_emitted_mux_if_blocks`
-  metric in `--introspect` (schema `1.15`). Proven downstream-clean by the repo-owned
+  metric in `--introspect`. Proven downstream-clean by the repo-owned
   `tool_matrix --mux-if-gate` (Verilator + both Yosys modes + Icarus;
   `saw_mux_if_emit`). See
   [Structured Emission Surfaces](structured-emission.md) for the full walk-through.
-- `case_mux_if_emit_prob` (the `--case-mux-if-emit-prob` CLI flag, or `--config` JSON,
-  like `mux_if_emit_prob`; default `0.0` ⇒ byte-identical; validated `0.0..=1.0`) — the
-  **eighth richer-structured emission surface** (decision `0028`), and the lane's
-  **first N-way procedural priority chain**. Probability, per qualifying
-  dynamic-selector `CaseMux` gate (a `GateOp::CaseMux` whose selector operand is *not* a
-  constant, with at least one arm, not already marked by one of the seven sibling
-  projections), that anvil re-expresses its parallel `always_comb case` body as an
-  `if`/`else if` priority chain over the same operand refs:
+- `case_mux_if_emit_prob` (`--case-mux-if-emit-prob`) selects an
+  `if`/`else if` chain for an eligible `CaseMux` with a runtime selector.
+  Each condition tests one case label and assigns the corresponding value.
 
   ```systemverilog
   always_comb begin
@@ -1349,13 +1319,9 @@ Yosys lists `mod_42_0000/or_0` for this example.
   end                                                //      endcase
   ```
 
-  It is **simpler than the seventh surface**: a `CaseMux` is *already* an
-  `always_comb`-written `logic` var, so it needs **no** `<wire>__cv` output var +
-  passthrough — only the block *body* swaps `case … endcase` → `if … else if`. Because
-  the `case` labels are distinct constants by construction (arm `i` ⇒ label `SW'd{i}`),
-  at most one equality is true, so the priority chain selects the same arm as the
-  parallel `case` and the trailing `else` covers exactly the `default` —
-  behaviour-preserving by construction.
+  The chain assigns the same `logic` variable as the original `case`.
+  Case labels are distinct constants, so at most one equality is true.
+  The final `else` supplies the original default value.
 
   A **constant-selector** `CaseMux` (statically
   collapsed to a continuous `assign`) and a `CasezMux` (masked `casez` wildcards — the
@@ -1367,8 +1333,7 @@ Yosys lists `mod_42_0000/or_0` for this example.
 
   Combinational
   only. `default = 0.0` ⇒ byte-identical. Surfaced via the
-  `num_emitted_case_mux_if_chains` metric in `--introspect` (schema `1.16`; exact because
-  constant-selector `CaseMux` is excluded). Proven downstream-clean by the repo-owned
+  `num_emitted_case_mux_if_chains` metric in `--introspect`. Proven downstream-clean by the repo-owned
   `tool_matrix --case-mux-if-gate` (Verilator + both Yosys modes + Icarus, **metric-keyed**
   `saw_case_mux_if_emit` — this surface emits no new identifier token). See
   [Structured Emission Surfaces](structured-emission.md) for the full walk-through.
@@ -1381,12 +1346,9 @@ Yosys lists `mod_42_0000/or_0` for this example.
   `num_emitted_casez_mux_if_chains` counts retained projections.
   [CasezMux if chains](structured-emission.md#the-ninth-surface-casezmux-if-chains)
 
-- `nested_generate_loop_emit_prob` (the `--nested-generate-loop-emit-prob` CLI flag, or
-  `--config` JSON; default `0.0` ⇒ byte-identical; validated `0.0..=1.0`) — the **tenth
-  richer-structured emission surface** (decision `0105`). Probability, per *qualifying* `{K{x}}`
-  replication, that anvil re-renders it as a **two-level (nested) `generate for`** — a `for`
-  inside a `for`, with two `genvar`s and hierarchical block names — instead of an inline
-  `assign`:
+- `nested_generate_loop_emit_prob` (`--nested-generate-loop-emit-prob`)
+  selects two nested `generate for` loops for an eligible `{K{x}}`
+  replication. The two iterator values together index each copy.
 
   ```systemverilog
   genvar concat_0__ngi;
@@ -1416,7 +1378,7 @@ Yosys lists `mod_42_0000/or_0` for this example.
 
   Combinational only; Phase-5 `param_env` modules are out of scope. `default = 0.0` ⇒
   byte-identical. Surfaced via the `num_emitted_nested_generate_loops` metric in `--introspect`
-  (schema `1.30`), deliberately a **separate** key from `num_emitted_generate_loops` — the two
+  as a **separate** key from `num_emitted_generate_loops`. The two
   passes mark disjoint gates and one count could not say which surface fired. Proven
   downstream-clean by the repo-owned `tool_matrix --nested-generate-loop-gate` (Verilator + both
   Yosys modes + Icarus, **metric-keyed** `saw_nested_generate_loop_emit` — a nested block contains
@@ -1431,19 +1393,16 @@ procedural case-mux chains. Its default is `none`, and selection uses
 the retained conditions without consuming an RNG draw.
 [Qualifiers on procedural if chains](structured-emission.md#qualifiers-on-procedural-if-chains)
 
-Not emit-projections. These two **decorate** a rendering instead of replacing one: they
-prefix an IEEE 1800-2017 §12.5.3 keyword onto the `case` / `casez` statement a
-dynamic-selector `CaseMux` / `CasezMux` already emits, leaving every other byte unchanged
-(decision `0044`). They live in their own `qualifiers`
-[steering category](#from-measuring-rolls-to-steering-them) rather than `emission`, because a qualifier
-claims only the gates the ten projections *declined* — the two families are
-anti-correlated, so pooling them would make one `--steer` key average a self-cancelling
-mixture.
+Use the direct case qualifier knobs to add `unique` or `priority` to
+eligible `case` and `casez` statements with runtime selectors. ANVIL rolls
+these after selecting emission forms, on gates that still use a direct
+statement. Their [steering category](#from-measuring-rolls-to-steering-them)
+is `qualifiers`.
 
-- `unique_case_prob` — prefix `unique`, which asserts **FULL and PARALLEL** (some
-  `case_item` matches, and no two match).
-- `priority_case_prob` — prefix `priority`, which asserts **FULL** only, with first-match
-  semantics.
+- `unique_case_prob` (`--unique-case-prob`) adds `unique`. The case must
+  cover the selector value, and at most one explicit arm may match.
+- `priority_case_prob` (`--priority-case-prob`) adds `priority`. The case
+  must cover the selector value and still selects the first matching arm.
 
 Both knobs default to `0.0`. One pass considers direct statements after
 the projections and static-selector handling.
@@ -1457,7 +1416,7 @@ the projections and static-selector handling.
 - The CasezMux decoder of a projected if chain uses ordinary `casez`.
   `if_chain_qualifier` controls the separate data selection chain.
 - Surfaced via the `num_emitted_unique_cases` / `num_emitted_priority_cases` metrics in
-  `--introspect` (schema `1.28`). Proven downstream-clean by the repo-owned `tool_matrix
+  `--introspect`. Proven downstream-clean by the repo-owned `tool_matrix
   --case-qualifier-gate`, whose tool plan is **per qualifier**: `priority` runs Verilator +
   both Yosys modes + Icarus; `unique` runs Verilator + both Yosys, with Icarus a recorded
   accepting no-op (it exits `0` but prints `vvp.tgt sorry: Case unique/unique0 qualities are
@@ -2342,4 +2301,7 @@ satisfied by any one member moving.
 - The hierarchy deduplication CLI flag: `KNOB-ERGONOMICS-AND-PRESETS.2b.1`.
 - Dynamic selectors and the cleanup repair: decisions `0120` and `0124`.
 - The SystemVerilog 2023 overlay and its gate: decision `0010` and `SV-VERSION-TARGETING.3b.2b`.
+- Single-gate functions, replication loops, single-gate tasks, wide-lane loops and cone functions: decisions `0012`, `0013`, `0014`, `0015` and `0016`.
+- Multi-output tasks, two-input if blocks, case-mux if chains and nested loops: decisions `0025`, `0027`, `0028` and `0105`.
+- Direct case qualifiers: decision `0044`.
 <!--/provenance-->

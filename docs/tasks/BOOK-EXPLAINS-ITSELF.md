@@ -103,8 +103,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3a — explain the version controls`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3b`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain the opt-in structured emission and case qualifier knobs. Move the fourteen references before Hierarchy knobs to provenance.`
+  Acceptance: `Explain the effect and eligible population for the touched controls. Keep the emitted-code examples and qualification checks. Confirm the direct-versus-if-chain distinction and measure the intended citation reduction.`
+  Verification: `2026-12-06. The structured emission and qualifier sections give each probability's action and eligible gates, preserve the SystemVerilog examples and explain the separate direct and procedural qualifiers. Confirmed eleven probability flags in anvil --help and all eleven default values of 0.0 in --dump-config. All sixteen direct-qualifier unit tests passed, including the if-chain exclusion and four-state label checks. Pinned mdBook build and tests passed. Fourteen citations moved to provenance, taking the whole-book count from 150 to 136.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3b — explain the emission controls`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3c`
   Status: `pending`
@@ -170,7 +173,6 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK-EXPLAINS-ITSELF.3b` | `pending` | Structured emission and case qualifiers. |
 | 3 | `BOOK-EXPLAINS-ITSELF.3c` | `pending` | Finish the knobs chapter. |
 | 4 | `BOOK-EXPLAINS-ITSELF.3d` | `pending` | Architecture. |
 | 5 | `BOOK-EXPLAINS-ITSELF.3e` | `pending` | Structured emission. |
@@ -186,6 +188,7 @@ index into a tracking system the book reader has no map for.
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3b` | `done` | The emission and direct qualifier controls explain their scope and effect. |
 | — | `BOOK-EXPLAINS-ITSELF.3a` | `done` | The opening knobs sections and CLI help explain the 2023 option and show its effect. |
 | — | `BOOK-EXPLAINS-ITSELF.2` | `done` | The fixed scan counts 158 citations and requires each decrease to lower the limit. |
 | — | `BOOK-EXPLAINS-ITSELF.1` | `done` | **`0128` ruled and `by-construction.md` repaired**, 10 citations to 0 outside the region. Two context-free readers found a contradiction and two logical holes the gates could not see. |
@@ -224,6 +227,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3b` | CLI help and default config, `cargo test --release --lib ir::case_qualifier`, pinned mdBook, citation check. | Eleven flags and defaults confirmed, 16 unit tests passed, and the citation count fell to 136. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3a` | Live CLI output and help, version repeatability and downstream tests, book build and test, `cargo test --release --test book_examples`, citation scan. | 11 overlay declarations at 2023 and 0 at 2017. Five focused version tests and five book example tests passed. Eight sites moved to provenance. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3` | Replayed the citation report on 20722967 and the raised-limit control in an isolated index. | The enumerated slices cover all 158 occurrences. Raising the count and limit together fails against the committed baseline. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.2` | `scripts/check_book_citations.py --report` and `--self-test`, an isolated Git index, pinned mdBook build and test. | 158 occurrences across 15 chapters. Ten controls passed. The staged-only addition failed and a matching reduction in text and limit passed. |
@@ -234,6 +238,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3b` | `BOOK-EXPLAINS-ITSELF.3b — explain the emission controls` | The emission and qualifier documentation stands without reading the task records. |
 | `BOOK-EXPLAINS-ITSELF.3a` | `BOOK-EXPLAINS-ITSELF.3a — explain the version controls` | Aligns the help, guide and book with the available options and moves the opening references to provenance. |
 | `BOOK-EXPLAINS-ITSELF.3` | `BOOK-EXPLAINS-ITSELF.3 — scope repairs by chapter` | Assigns all affected book sections before editing them. |
 | `BOOK-EXPLAINS-ITSELF.2` | `BOOK-EXPLAINS-ITSELF.2 — pin the book citation count` | Prevents the count from growing and locates the remaining citations. |
