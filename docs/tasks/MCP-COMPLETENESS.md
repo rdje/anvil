@@ -158,16 +158,31 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `pending`
 
 - ID: `MCP-COMPLETENESS.7.1`
-  Status: `active`
+  Status: `done`
   Goal: `Measure responsiveness and define request-wide limits.`
   Acceptance: `Exercise the release server with a deliberately held validation step on valid generated RTL and a second client listing tools. Record the observed reply order and current limits. Define bounded request handling and the expected deadline, cancellation and progress behavior for both transports.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. A one-seed release request reached a local validation fixture, then held it at a file gate. A second connection submitted tools/list. Neither connection had readable response bytes in the 250 ms observation window. Releasing the fixture returned one clean artifact and let the listing return ten tools. Current HTTP accepts one connection at a time, the child deadline defaults to 600 seconds, and parse_hunt_seeds permits positive u32 values. Decision 0143 records bounded concurrency, request-wide limits, cancellation and scoped progress without a durable Tasks queue.`
+  Commit: `MCP-COMPLETENESS.7.1 — define MCP request limits`
 
 - ID: `MCP-COMPLETENESS.7.2`
   Status: `pending`
   Goal: `Bound work and let ordinary clients make progress beside a running check.`
   Acceptance: `Implement the selected request-wide limits with bounded concurrency. Keep access rules and content-addressed artifacts consistent when requests overlap. Verify that a second client can read the tool catalog during a check.`
+  Children: `MCP-COMPLETENESS.7.2.1`, `MCP-COMPLETENESS.7.2.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.7.2.1`
+  Status: `active`
+  Goal: `Keep catalog reads responsive during one admitted workload.`
+  Acceptance: `Bound concurrent HTTP connections and workload admission. Keep shared cache and audit access short. Repeat the held-validation baseline and prove the second client can read the complete catalog before the first workload is released. Preserve HTTP and stdio compatibility and access policy.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.7.2.2`
+  Status: `pending`
+  Goal: `Enforce whole-request deadlines and a sweep limit.`
+  Acceptance: `Apply the budgets in decision 0143 and cap MCP sweep seeds. Bound downstream child time by the remaining request time and return an explicit deadline response. Verify cleanup and that a later ordinary request still succeeds.`
   Verification: `pending`
   Commit: `pending`
 
@@ -199,8 +214,9 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 5.2.2 | `MCP-COMPLETENESS.6.2.2` | `done` | The current and legacy HTTP paths pass the release checks. |
 | 5.3.1 | `MCP-COMPLETENESS.6.3.1` | `done` | The release wire checks verify empty listings and current-version errors. |
 | 5.3.2 | `MCP-COMPLETENESS.6.3.2` | `done` | The official checks, Inspector session and pinned gate are recorded. |
-| 6.1 | `MCP-COMPLETENESS.7.1` | `active` | Establish the measured responsiveness baseline and request limits. |
-| 6.2 | `MCP-COMPLETENESS.7.2` | `pending` | Apply bounded work and service ordinary concurrent requests. |
+| 6.1 | `MCP-COMPLETENESS.7.1` | `done` | The held-validation baseline and limits are recorded in decision `0143`. |
+| 6.2.1 | `MCP-COMPLETENESS.7.2.1` | `active` | Keep catalog reads responsive during a held validation step. |
+| 6.2.2 | `MCP-COMPLETENESS.7.2.2` | `pending` | Apply whole-request deadlines and a sweep limit. |
 | 6.3 | `MCP-COMPLETENESS.7.3` | `pending` | Verify cancellation, progress and the supported client contract. |
 | 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
 | — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
@@ -223,6 +239,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.7.1` | Held-validation release probe, current child-timeout source and published progress, cancellation and Tasks contracts. | The second client's listing waited for the held validation to finish. Decision `0143` defines bounds for the implementation slices. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.3.2` | Six official scenarios, Inspector HTTP generation and resource reads, CLI byte comparison, pinned Rust and mdBook gates. | 51 conformance checks pass, five skip, four require diagnostic fixtures. Both HTTP revisions read the same 80,383 bytes. Rust passes 1,418 tests and mdBook builds and tests. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.3.1` | Three focused stateless tests, the release loopback checks, Inspector, stdio schema and byte comparison, and pinned mdBook. | Template listing returns the empty array and cache hints. Unknown tools return the appropriate error shape on either revision. |
 | `2026-12-06` | `MCP-COMPLETENESS.6.2.2` | 29 focused HTTP tests, loopback release requests, Inspector in both eras, stdio schema and compatibility checks, pinned lint and mdBook. | Both HTTP eras list the same ten tools. Current header and status rules pass, legacy notifications retain 204, and legacy stdio replies match byte for byte. |
@@ -239,6 +256,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.7.1` | `MCP-COMPLETENESS.7.1 — define MCP request limits` | Records the release baseline and selects bounded request lifecycle handling. |
 | `MCP-COMPLETENESS.6.3.2` | `MCP-COMPLETENESS.6.3.2 — verify both MCP protocol revisions` | Records the release results and opens request lifecycle work. |
 | `MCP-COMPLETENESS.6.3.1` | `MCP-COMPLETENESS.6.3.1 — correct MCP discovery responses` | Fixes two wire discrepancies found by conformance. |
 | `MCP-COMPLETENESS.6.2.2` | `MCP-COMPLETENESS.6.2.2 — serve stateless MCP over HTTP` | Adds HTTP routing checks, response statuses and current endpoint support. |

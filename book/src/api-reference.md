@@ -101,6 +101,11 @@ curl -s -X POST http://127.0.0.1:8765/mcp \
 > holds every other client. See [Who the HTTP transport will talk
 > to](agent-mcp.md#who-the-http-transport-will-talk-to).
 
+A release check held a validation fixture while a second HTTP client
+requested `tools/list`. The listing arrived after the fixture was
+released. The upcoming lifecycle work adds bounded concurrent reads,
+whole-request limits, and progress and cancellation for an active call.
+
 ## The JSON-RPC envelope
 
 Every request and response is a JSON-RPC 2.0 object.

@@ -1,0 +1,77 @@
+---
+id: bound-mcp-work-per-request
+title: Bound MCP work per request
+answers:
+  - "can a second MCP client read the catalog during a validation call"
+  - "how will ANVIL enforce MCP request deadlines"
+  - "how will MCP clients cancel a running request"
+  - "will ANVIL use the MCP Tasks extension for long calls"
+date: 2026-12-06
+status: accepted
+tags: [mcp, concurrency, deadlines, cancellation, progress]
+evidence: docs/tasks/MCP-COMPLETENESS.md (.7.1), src/mcp/http.rs, src/downstream/bounded.rs, src/mcp/mod.rs
+reverify: 'cargo test --lib mcp::http::tests'
+---
+
+# 0143 — Bound MCP work per request
+
+## Baseline
+
+Release `46b0df8b` serves HTTP connections in sequence. A local fixture
+confirmed that a one-seed call had entered validation on generated RTL,
+then held the validator on a file gate. A second connection sent
+`tools/list` during the hold. Neither socket was readable in the 250 ms
+observation window. Releasing the validator let the first call report
+one clean artifact and let the second client read ten tools. The
+fixture controlled the ordering independently of host throughput.
+
+The current transport bounds an inbound request to 30 seconds. The
+individual downstream program limit defaults to 600 seconds and is
+configurable through `ANVIL_TOOL_DEADLINE_SECS`. A combined MCP tool call
+has no overall time limit. `hunt.seeds` accepts any positive `u32`.
+
+## Request contract
+
+Keep catalog, prompt and resource readers available while one admitted
+application workload runs. Bound accepted connections and request
+buffers. Cache and audit operations use short shared-state accesses.
+A competing workload receives a busy response, so a client can retry
+after the active workload completes. This keeps generator and downstream
+work within one admitted workload per server.
+
+| Tool class | Whole-request budget |
+| --- | ---: |
+| Tool, resource and prompt listing and reads, plus `dump_config` | 30 seconds |
+| `generate`, `introspect`, `analyze`, `coverage`, `coverage_gaps` | 120 seconds |
+| `validate`, `minimize`, `hunt`, `divergence` | 600 seconds |
+
+Apply the budget from admission, independent of progress messages.
+Limit each child to the smaller of its existing deadline and the
+request's remaining time. Limit MCP `hunt` to 256 seeds. The normal
+default stays 16. Expiry returns a request deadline error. Stop active
+owned subprocesses through the existing process-group handling and
+check cancellation at safe boundaries in in-process work. Keep the
+workload slot until the active operation has released its resources.
+
+## Progress and cancellation
+
+Send progress for opted-in requests using their supplied token and an
+increasing count of completed work. Use newline notifications over
+stdio and request-scoped SSE over current HTTP. Route stdio cancellation
+by the active request ID. A client closing its HTTP event stream cancels
+that work. Preserve complete JSON responses on requests that use the
+existing non-streaming path.
+[MCP progress](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/progress) and [MCP cancellation](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation)
+
+Use the request lifecycle for this work. The Tasks extension provides
+durable handles, polling and resumption across client reconnections.
+Those outcomes require a persistence and authorization contract of
+their own. Revisit the extension when resumable jobs become an accepted
+product requirement.
+[MCP Tasks extension](https://modelcontextprotocol.io/extensions/tasks/overview)
+
+The record's repeatable check exercises the current HTTP framing and
+access policy. Recreate the ordering probe with a local validator
+fixture that acknowledges entry and waits for release. Start a
+one-seed request and wait for that acknowledgement before submitting
+the second client's `tools/list` request.
