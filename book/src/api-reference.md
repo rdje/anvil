@@ -417,18 +417,22 @@ Two independent version numbers govern compatibility:
     `docs/AGENT_INTROSPECTION_SCHEMA.md`) for the full changelog;
   - a **MAJOR** bump would be a breaking change to an existing field.
 
-Underpinning both is the **`SCHEMA-DERIVED` invariant**: every value the API
-returns is a *projection* of something ANVIL already computed by construction —
-`Config`, `Metrics` / `DesignMetrics`, the IR graph, the recorded coverage. The
-API adds **no new computed truth** and runs **no behavioural oracle / shadow
-simulator** (decision `0004` / `0011`). If a fact is not already established by
-construction, the API does not invent it.
+Introspection returns the resolved configuration, metrics and recorded
+coverage. Analysis queries derive structural relationships from the IR.
+For example, `output_support` follows the gates that contribute to an
+output. Downstream tests have their own results and verdicts.
 
 ## Where to go next
 
-- [Tools](api-tools.md) — the 10 callable actions, with full input schemas.
+- Discover the active server's callable tools with `tools/list`.
+  [Tool schemas and examples](api-tools.md)
 - [Resources & Prompts](api-resources-prompts.md) — the `anvil://…` data and the
   packaged workflows.
 - [Introspection & Analysis Schemas](api-introspection.md) — the document
   envelope and the `analyze` result shapes.
-- The field-by-field wire contract: [`docs/AGENT_INTROSPECTION_SCHEMA.md`](https://github.com/rdje/anvil/blob/main/docs/AGENT_INTROSPECTION_SCHEMA.md).
+
+## Provenance
+
+<!--provenance-->
+- The agent interface and original structural analysis queries: decisions `0004` and `0011`.
+<!--/provenance-->
