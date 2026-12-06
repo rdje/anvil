@@ -7296,6 +7296,31 @@ fn priority_encoder_block_across_all_strategies_is_valid() {
     }
 }
 
+fn case_emission_fixture(seed: u64, construction_strategy: ConstructionStrategy) -> Config {
+    Config {
+        seed,
+        construction_strategy,
+        min_inputs: 3,
+        max_inputs: 3,
+        min_outputs: 2,
+        max_outputs: 2,
+        min_width: 4,
+        max_width: 8,
+        max_depth: 3,
+        min_mux_arms: 2,
+        max_mux_arms: 4,
+        constant_prob: 0.0,
+        coefficient_prob: 0.0,
+        const_shift_amount_prob: 0.0,
+        const_comparand_prob: 0.0,
+        for_fold_prob: 0.0,
+        comb_mux_prob: 0.0,
+        priority_encoder_prob: 0.0,
+        flop_prob: 0.0,
+        ..Config::default()
+    }
+}
+
 #[test]
 fn case_mux_block_across_all_strategies_emits_always_comb_case() {
     for strategy in [
@@ -7306,18 +7331,9 @@ fn case_mux_block_across_all_strategies_emits_always_comb_case() {
     ] {
         for seed in 0..5u64 {
             let cfg = Config {
-                seed,
                 case_mux_prob: 1.0,
                 casez_mux_prob: 0.0,
-                for_fold_prob: 0.0,
-                comb_mux_prob: 0.0,
-                priority_encoder_prob: 0.0,
-                flop_prob: 0.0,
-                max_depth: 3,
-                min_mux_arms: 2,
-                max_mux_arms: 4,
-                construction_strategy: strategy,
-                ..Config::default()
+                ..case_emission_fixture(seed, strategy)
             };
             let m = Generator::new(cfg).generate_module();
             anvil::ir::validate::validate(&m).unwrap_or_else(|e| {
@@ -7347,18 +7363,9 @@ fn casez_mux_block_across_all_strategies_emits_always_comb_casez() {
     ] {
         for seed in 0..5u64 {
             let cfg = Config {
-                seed,
                 case_mux_prob: 0.0,
                 casez_mux_prob: 1.0,
-                for_fold_prob: 0.0,
-                comb_mux_prob: 0.0,
-                priority_encoder_prob: 0.0,
-                flop_prob: 0.0,
-                max_depth: 3,
-                min_mux_arms: 2,
-                max_mux_arms: 4,
-                construction_strategy: strategy,
-                ..Config::default()
+                ..case_emission_fixture(seed, strategy)
             };
             let m = Generator::new(cfg).generate_module();
             anvil::ir::validate::validate(&m).unwrap_or_else(|e| {
@@ -8201,17 +8208,14 @@ fn every_motif_knob_is_reachable_by_steer_key() {
         .map(|k| k.name())
         .collect();
 
-    assert_eq!(
-        motif_knobs.len(),
-        7,
-        "expected the 7 module-level motif knobs decision 0035 names, got {motif_knobs:?}"
-    );
+    assert!(motif_knobs.contains(&anvil::ir::KnobId::StatefulConeProb.name()));
 
     for name in &motif_knobs {
         let mut steering = anvil::config::SteeringConfig::default();
         steering
             .set_weight(name, 2.0)
             .unwrap_or_else(|e| panic!("--steer {name}=2.0 must classify, got {e:?}"));
+        assert_eq!(steering.per_knob.get(*name), Some(&2.0));
         steering.validate().expect("weight 2.0 is valid");
     }
 

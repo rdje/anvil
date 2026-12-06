@@ -29168,3 +29168,11 @@ Fanout counts each port binding, including a memory's shared address when
 both its read and write reference it.
 Presence-only metrics can still inspect an incomplete module. Its bindings
 contribute fanout as soon as the corresponding nodes are present.
+
+## 2026-12-07 — CAPABILITY-BREADTH-EXPANSION.14e pipeline case fixtures
+
+The procedural syntax checks need settled cases that actually reach an
+output. Explicit port dimensions and terminal settings keep dynamic
+selectors in the seed sample. The tests keep their IR validation and
+procedural syntax assertions. The steering test checks the actual named
+bindings for every registered motif, including stateful composition.

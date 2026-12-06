@@ -2008,6 +2008,8 @@ that set is exactly the drift this section just paid for.
   Set it to `1` alongside `--memory-prob 1` or `--fsm-prob 1` to force
   composition when that motif is selected. With the default probability, the
   same seed retains its original RTL and random draw sequence.
+  To bias this choice during coverage steering, use
+  `--steer stateful_cone_prob=2.0`.
 - `output_generate_form` (`--output-generate-form`, default `direct`) renders
   the DUT output assignments at module scope or selects them in a
   `generate if` or `generate case` region. The selector comes from the

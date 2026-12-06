@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Capability / breadth — high value-per-effort RTL surface additions (north star)`
 - Created: `2026-06-17`
-- Last updated: `2026-12-06`
+- Last updated: `2026-12-07`
 - Owner: repo-local workflow
 
 ## Goal
@@ -1319,7 +1319,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Status: `active`
   Goal: `Generate typed combinational logic on both sides of standalone memory and FSM blocks.`
   Acceptance: `Use one default-off stateful_cone_prob control conditional on the selected motif. Preserve existing RTL bytes and random draws when disabled. Keep stateful port and timing contracts, valid widths, live gates and accurate dependency metadata.`
-  Children: `.14a` (memory), `.14b` (FSM), `.14c` (combined verification), `.14d` (stateful consumer accounting)
+  Children: `.14a` (memory), `.14b` (FSM), `.14c` (combined verification), `.14d` (stateful consumer accounting), `.14e` (pipeline fixture repairs)
   Verification: `CAPABILITY-PROPOSALS.16 accepted the initial XOR composition after 24 paired simulations and ordinary synthesis checks.`
   Commit: `pending`
 
@@ -1352,6 +1352,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Compatibility: `The first release gate found that metrics_count_fsms_split_by_moore_and_mealy and metrics_count_memories construct motif records before populating the node arena. Keep their presence counts available and count fanout only for bindings with a node in that arena.`
   Verification: `2026-12-06. Compaction, local gate orphan auditing and fanout share the memory and FSM input iterator. The public CLI counts nine uses in each legacy memory form, eleven in async read, ten in byte write, eighteen in true dual port, and six in both Moore and Mealy FSMs with stateful composition enabled. The async reproducer moves from 7/11 to 11/11 uses per node. The reused single-port address contributes two bindings and the two true-dual-port addresses each contribute two bindings. All seven enabled and seven disabled native RTL files match 3c09ead5 byte-for-byte, and ordinary seed-42 metrics match. Seven focused tests passed, including a deliberately unused gate that the orphan check detects. The pinned mdBook passed.`
   Commit: `CAPABILITY-BREADTH-EXPANSION.14d — count stateful signal uses`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.14e`
+  Status: `done`
+  Goal: `Restore the procedural case and motif steering assertions exposed by combined verification.`
+  Acceptance: `Pinned cargo test --test pipeline on 32da884b reports three failures. The previous 7ae8905b CLI generates the same RTL for the two case fixtures. Sequential seed 3 retains three CaseMux gates and emits each as a static assignment. Interleaved seed 1 retains a slice and no CasezMux nodes after compaction. Supply explicit dimensions and disable optional literal and arithmetic motifs for the case syntax fixtures. Keep the validity and always_comb assertions across all seed and strategy rows. Check every authoritative motif knob's steering route and affirm the stateful control's membership. Verify the three repaired tests before rerunning the full gate.`
+  Verification: `2026-12-07. The two original failing CLI outputs are byte-identical on 7ae8905b and 32da884b. The CaseMux fixture emits three statically folded assignments and the CasezMux fixture emits no case nodes. The repaired case fixtures use three inputs, two outputs, widths four through eight, and zero probabilities for opt-in literal terminals, coefficients, fixed shifts and fixed comparands. All 40 seed and strategy rows passed IR validation and emitted procedural case syntax. The named steering test passed for all eight registered motif controls and verified that each weight reaches its own config key. Production code is unchanged by this slice.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.14e — repair pipeline test fixtures`
 
 ## Current Frontier
 
@@ -1479,7 +1486,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 14.1 | `CAPABILITY-BREADTH-EXPANSION.14a` | `done` | All five memory variants passed paired simulation and normal synthesis. |
 | 14.2 | `CAPABILITY-BREADTH-EXPANSION.14b` | `done` | Both FSM forms match their reference simulations and pass synthesis. |
 | 14.3 | `CAPABILITY-BREADTH-EXPANSION.14d` | `done` | The stateful binding census matches all seven variants. |
-| 14.4 | `CAPABILITY-BREADTH-EXPANSION.14c` | `pending` | Verify both surfaces and their counters after implementation. |
+| 14.4 | `CAPABILITY-BREADTH-EXPANSION.14e` | `done` | The three repaired pipeline tests pass on the pinned toolchain. |
+| 14.5 | `CAPABILITY-BREADTH-EXPANSION.14c` | `pending` | Complete both surfaces' verification after the pipeline repairs. |
 
 ## Decisions
 
@@ -1667,6 +1675,7 @@ control. Point 3 was withdrawn, above.
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.14a` | Retained memory form and dependencies, native CLI/config/MCP, paired Icarus behavior, tool acceptance, default reproducibility and pinned mdBook. | Five forms and 800 sample points match. All six default exports are byte-identical. Schema 1.75 reports both additive fields. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.14b` | Retained FSM tables and dependencies, native CLI/config/MCP, paired Icarus behavior, synthesis, canonical exports and pinned mdBook. | Both FSM forms, 320 matching sample points and identical default RTL. The live provenance query reports both selector input names. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.14d` | Focused reachability checks, before-and-after CLI fanout and sharing counts, RTL byte comparison and pinned mdBook. | All seven stateful variants report their structural uses, and all 14 enabled or disabled RTL files match. |
+| `2026-12-07` | `CAPABILITY-BREADTH-EXPANSION.14e` | Before-and-after fixture replay, 40 procedural case rows and named steering checks. | Both syntax tests and the registry-driven check for eight knob bindings pass. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.13` | Focused library and CLI simulation, paired acceptance gate, source/metric count comparison, six canonical exports and pinned mdBook. | 48 clean tool operations, 30/30 library tests and matching four-state outputs. Canonical RTL is identical. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.12` | Paired CLI simulation, 29 library tests, six exported RTL comparisons, paired 12-DUT acceptance gate and pinned mdBook. | All four selector values match. Canonical RTL is identical. Both matrices have one existing Icarus warning, owned by `.13`. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.6e.2` | Current CLI sources, completed feature-gate DUT sources, emitted-column mutation and missing-row controls. | 277 rows agree on both source sets. The mutated flag and unmapped detectors fail independently. |
@@ -1808,6 +1817,7 @@ control. Point 3 was withdrawn, above.
 | `CAPABILITY-BREADTH-EXPANSION.14a` | `CAPABILITY-BREADTH-EXPANSION.14a — compose memory datapaths` | Add opt-in memory datapaths and publish schema 1.75. |
 | `CAPABILITY-BREADTH-EXPANSION.14b` | `CAPABILITY-BREADTH-EXPANSION.14b — compose FSM datapaths` | Extend stateful composition to Moore and Mealy FSMs. |
 | `CAPABILITY-BREADTH-EXPANSION.14d` | `CAPABILITY-BREADTH-EXPANSION.14d — count stateful signal uses` | Share and verify enumeration of stateful input bindings. |
+| `CAPABILITY-BREADTH-EXPANSION.14e` | `CAPABILITY-BREADTH-EXPANSION.14e — repair pipeline test fixtures` | Keep case fixtures dynamic and verify the actual motif registry. |
 | `CAPABILITY-BREADTH-EXPANSION.13` | `CAPABILITY-BREADTH-EXPANSION.13 — keep literal muxes inline` | Keep literal muxes as continuous assignments and count the emitted procedural blocks. |
 | `CAPABILITY-BREADTH-EXPANSION.12` | `CAPABILITY-BREADTH-EXPANSION.12 — preserve procedural mux values` | Use the inline mux expression in the procedural fallback and verify all selector states. |
 | `CAPABILITY-BREADTH-EXPANSION.6e.2` | `CAPABILITY-BREADTH-EXPANSION.6e.2 — verify emitted inventory rows` | Checks the emitted column with current sources and keeps a missing-row control. |
