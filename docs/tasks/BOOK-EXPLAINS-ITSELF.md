@@ -130,8 +130,11 @@ index into a tracking system the book reader has no map for.
   Commit: `BOOK-EXPLAINS-ITSELF.3d.1 — explain the architecture opening`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3d.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain the repository checks from the first doctrine through table rendering. Move thirteen references before the book citation and link checks.`
+  Acceptance: `Correct the book's stale statement that the table check is silent on short rows. The current gate rejects them outside a fixed historical exception set. Verify via the focused Markdown table controls and preserve the historical measurements as provenance.`
+  Verification: `2026-12-06. Rewrote the first group of repository checks to describe their current scope. The previous table summary said short rows were silently padded. The actual gate rejects any short row outside its fixed historical set because a missing cell can move later content under the wrong heading. An alternate index over this repository passed with a complete row and failed with one additional short row. The pinned mdBook build and tests passed. Thirteen references moved to provenance, reducing the book total from 116 to 103.`
+  Commit: `BOOK-EXPLAINS-ITSELF.3d.2 — explain the repository checks`
 
 - ID: `BOOK-EXPLAINS-ITSELF.3d.3`
   Status: `pending`
@@ -197,7 +200,6 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 4.1 | `BOOK-EXPLAINS-ITSELF.3d.2` | `pending` | Early architecture checks through table rendering. |
 | 4.2 | `BOOK-EXPLAINS-ITSELF.3d.3` | `pending` | Remaining architecture checks. |
 | 4.3 | `BOOK-EXPLAINS-ITSELF.3d.4` | `pending` | Claim verification and testing. |
 | 5 | `BOOK-EXPLAINS-ITSELF.3e` | `pending` | Structured emission. |
@@ -213,6 +215,7 @@ index into a tracking system the book reader has no map for.
 | 15 | `BOOK-EXPLAINS-ITSELF.3o` | `pending` | API overview and protocol. |
 | 16 | `BOOK-EXPLAINS-ITSELF.3p` | `pending` | API resources and prompts. |
 | 17 | `BOOK-EXPLAINS-ITSELF.3q` | `pending` | API tools. |
+| — | `BOOK-EXPLAINS-ITSELF.3d.2` | `done` | The table summary matches the short-row rule and the opening checks explain their own scope. |
 | — | `BOOK-EXPLAINS-ITSELF.3d.1` | `done` | The hierarchy, signed values and contribution history explain their own terms. |
 | — | `BOOK-EXPLAINS-ITSELF.3c` | `done` | The knobs chapter now has zero repository citations outside provenance. |
 | — | `BOOK-EXPLAINS-ITSELF.3b` | `done` | The emission and direct qualifier controls explain their scope and effect. |
@@ -254,6 +257,7 @@ index into a tracking system the book reader has no map for.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.2` | Repository Markdown check with complete and short rows selected through an isolated index, pinned mdBook and citation scan. | The complete row passed and the added short row failed. Citation count fell to 103. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d.1` | Read the hierarchy and publication records, `cargo test --release --lib signed`, pinned mdBook, citation check. | Ten unit tests passed and the whole-book citation count fell to 116. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3d` | `scripts/check_book_citations.py --report`, grouped at section boundaries. | The architecture chapter has 5, 13, 9 and 5 sites in four independently checkable sections. |
 | `2026-12-06` | `BOOK-EXPLAINS-ITSELF.3c` | Focused CLI and preset tests, live config and steering typo controls, live precedence check, pinned mdBook and anchor checks. | Knobs prose has zero of its original 37 citations. The whole-book count is 121. |
@@ -268,6 +272,7 @@ index into a tracking system the book reader has no map for.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.3d.2` | `BOOK-EXPLAINS-ITSELF.3d.2 — explain the repository checks` | Corrects the stale short-row documentation and explains the first group of checks. |
 | `BOOK-EXPLAINS-ITSELF.3d.1` | `BOOK-EXPLAINS-ITSELF.3d.1 — explain the architecture opening` | Moves architectural and contribution history outside the reader's explanation. |
 | `BOOK-EXPLAINS-ITSELF.3d` | `BOOK-EXPLAINS-ITSELF.3d — scope the architecture checks` | Splits architecture edits by the chapter's subjects. |
 | `BOOK-EXPLAINS-ITSELF.3c` | `BOOK-EXPLAINS-ITSELF.3c — finish the knobs chapter` | Explains hierarchy, presets, option spelling, errors and observed effects in the chapter. |

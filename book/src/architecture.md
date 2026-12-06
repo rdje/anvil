@@ -545,87 +545,47 @@ Knowledge Map. The live registry:
   in place — **may not grow**. The date check compares the Git index
   against `HEAD`, and compares `HEAD` against `HEAD~1` after the commit
   lands.
-- **`KNOWLEDGE-MAP`** — the generated question index is in sync with its
-  fact cards (regenerate-and-diff). Since
-  `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2` that index is a *set*:
-  a bounded root index in `KNOWLEDGE_MAP.md` over a trie of bounded
-  shards in `KNOWLEDGE_MAP-shards/`. The check therefore compares the
-  whole set **in both directions** — a shard the generator emits that
-  the tree lacks, and a shard the tree carries that the generator no
-  longer emits — and measures every emitted file against the per-shard
-  bound. Comparing one path while the generator emits many would leave
-  the rest ungated while printing the same reassuring line.
-- **`TASK-TREE-OWNERSHIP`** — a code change co-stages an owning
-  `docs/tasks/*.md`, mechanizing the doctrine above. **Since decision `0053`
-  this is also the only live-doc evidence leg.** A sibling doctrine,
-  `CODE-CHANGE-EVIDENCE`, used to assert that a code change also co-staged
-  `CHANGES.md`; when that file was retired its last assertion went with it.
-  The requirement did not weaken — it *collapsed onto the task leaf*, which is
-  where the measured result was always supposed to live, so one mechanism now
-  does the work two did.
-- **`NO-BOOT-VOLUME-REFS`** — no tracked file stores on or points at the
-  boot volume, and `std::env::temp_dir()` is named in exactly one file,
-  the runtime path resolver (decision `0031`).
-- **`EVIDENCE-CITATIONS`** — every cited bank has an authored record in
-  `docs/evidence/` or a classification in its inventory (decision `0030`
-  and amendments). A record keeps its revision, recipe and observed
-  result. Raw reports and generated digests stay in ignored `.cache/`
-  storage. An unclassified bank name fails the check.
-- **`ENUMERATION-PARITY`** — every *declared* docs/script enumeration
-  pair is in parity with the set it mirrors (decision `0033`) — including
-  this very list, which is checked against the registry it describes.
+- **`KNOWLEDGE-MAP`** — rebuilds the question index from its fact cards.
+  The index has a root in `KNOWLEDGE_MAP.md` and bounded shards in
+  `KNOWLEDGE_MAP-shards/`. The check compares the entire generated set
+  with the current set, reporting missing, extra or changed files. It
+  also checks the size of each shard.
+- **`TASK-TREE-OWNERSHIP`** — a code change co-stages its owning task file
+  under `docs/tasks/`. The task leaf records the change, how it was
+  verified and the measured result.
+- **`NO-BOOT-VOLUME-REFS`** — checks tracked files for absolute paths to
+  the operating system's scratch directories. The runtime path resolver
+  is the only code allowed to call `std::env::temp_dir()`.
+- **`EVIDENCE-CITATIONS`** — every cited run has an authored record in
+  `docs/evidence/` or a classification in its inventory. A record keeps
+  the revision, command and observed result. Generated output stays in
+  ignored `.cache/` storage. An unclassified run name fails the check.
+- **`ENUMERATION-PARITY`** — each declared documentation list matches
+  the set it describes. This list, for example, must contain exactly the
+  checks registered in the driver.
 
-  **One pair is the exception to that decision's own preferred repair,
-  and the exception is worth knowing.** `0033` prefers deleting a
-  duplicated list over gating it, because a gated copy is frozen in
-  place. `docs/TASK_TREE_INDEX.md` — the complete front door of
-  `docs/tasks/`, one identity row per task tree, plus every declared node
-  id in a trie of bounded shards beside it — may **not** be deleted,
-  because it has to *outlive* the files it mirrors: a commit subject's
-  work-unit id goes on resolving in a closed tree's ids forever, so
-  removing the copy would make the collection impossible to seal
-  (decisions `0058`, `0059`). It is therefore generated rather than
-  hand-kept, and gated rather than trusted — **being generated is not
-  being fresh**, since a file nobody regenerates drifts with no compile
-  error, no failing test and no runtime error, which is exactly `0033`'s
-  own definition of a shadow.
+  The generated `docs/TASK_TREE_INDEX.md` lists one row per task tree.
+  To look up a work-unit identifier from a commit, follow its tokens
+  through the bounded shards next to that index. The lookup includes
+  identifiers from closed trees so their commits remain traceable.
+  The check compares the full set of identifiers across the shards
+  with the tracked definitions, catching both omissions and extras.
+- **`README-GROWTH`** — checks that `README.md` stays within its line and
+  byte limits and that the project-owned `README_POLICY.md` is present.
+  A short line count can still exceed the byte limit. The check names
+  the appropriate home for details that outgrow the landing page.
+- **`TABLE-RENDER-FIDELITY`** — checks that Markdown data rows have the
+  header's column count and sit inside a table. An unescaped `|` splits
+  a cell even inside a code span. Extra cells can disappear from the
+  page, while a missing cell can move later content under the wrong
+  heading. A blank line ends a table, so a later row of pipes can appear
+  as literal text. Fenced examples are skipped. Four known short rows
+  in historical task files are tracked as fixed exceptions.
 
-  **The id domain moved out of that file, and which half moved is the
-  interesting part** (decision `0080`). The front door had grown past
-  what one read can hold, and it carried two sets with two different
-  read paths: the identity table, which a reader wants *whole*, and the
-  id domain, which a reader consults *one id at a time*. So the domain
-  is what left — into a trie keyed on each id's own tokens, every
-  emitted file inside the same one-call bound the Knowledge Map's shards
-  take — and the table stayed. The parity pair follows it: the
-  authoritative side is unchanged, and the mirrored side is now the
-  **union** of every shard's declared set, held exact in both
-  directions, so sharding cannot quietly turn one completeness proof
-  into a per-shard claim nobody joins.
-- **`README-GROWTH`** — `README.md` stays a landing page, within its
-  reviewed line **and** byte caps, with the project-owned
-  `README_POLICY.md` beside it (decision `0036`; owner directive
-  `2026-07-30`, recorded in `README_POLICY.md`). Both caps, because prose density means a file can sit
-  well under the line cap while already over the byte cap. Fails with a
-  routing hint naming the canonical home per kind of overflow; raising a
-  cap requires a new decision record, not an edit to the check.
-- **`TABLE-RENDER-FIDELITY`** — no tracked `*.md` table row over-splits past
-  its header. A GFM table row splits on every **unescaped** `|` *before*
-  inline parsing — a code span gives a pipe no protection — and the spec then
-  **ignores** cells beyond the header's column count, so that content sits in
-  the source and never reaches a rendered page. `OVERFLOW-DESTINATION-INSTRUMENTATION.6`
-  measured **36** such rows dropping **57,283** characters, including **5**
-  cells that were a row's own link to its detail file. Escape-aware and
-  fence-aware; deliberately silent on rows with *fewer* cells, which the spec
-  pads without losing anything — this gate is about content loss, not
-  tidiness. It carries a **second assertion**: a line that reads as a table row
-  and is in **no table at all**. A GFM table ends at the *first line that is not
-  a row*, so a blank line — or any other block — ends it, and every later
-  `|`-line renders as literal pipe-text, or is pulled **into** a preceding
-  blockquote by lazy continuation. `MARKDOWN-TABLE-CONTINUITY.1` measured **33**
-  such rows carrying **36,458** bytes, and **five of them were this very
-  registry**: ten doctrines in the source, five reaching the page. This
-  doctrine's own row was one of the five that did not.
+  The original separator scan found 36 rows losing 57,283 characters,
+  including five detail links. The later continuity scan found 33 rows
+  outside a table carrying 36,458 bytes. Five of those belonged to this
+  very registry.
 - **`BOOK-CITATIONS`** — book chapters explain findings in terms readers
   can follow. References to repository tasks and decisions belong in a
   final provenance section. A check counts these references in chapter
@@ -1373,4 +1333,8 @@ manifest have somewhere to go.
 - Phase 4 hierarchy closure and the 840-design matrix: `PHASE-4-HIERARCHY.3`.
 - The signed scalar design: `CAPABILITY-BREADTH-EXPANSION.7b`.
 - The December 2026 clean publication: decision `0137`.
+- Question index shards: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2`.
+- Task ownership, local paths and run records: decisions `0053`, `0031` and `0030`.
+- Checked lists, task lookup and README limits: decisions `0033`, `0058`, `0059`, `0080` and `0036`.
+- Markdown table measurements and exceptions: `OVERFLOW-DESTINATION-INSTRUMENTATION.6`, `MARKDOWN-TABLE-CONTINUITY.1` and `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.25`.
 <!--/provenance-->
