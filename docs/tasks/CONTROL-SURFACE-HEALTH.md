@@ -121,9 +121,11 @@ negative control in this repository is able to discriminate the thing it was wri
   Commit: `CONTROL-SURFACE-HEALTH.5d — restore the initial root pick census`
 
 - ID: `CONTROL-SURFACE-HEALTH.5e`
-  Status: `pending`
+  Status: `done`
   Goal: `Bring the node-order attribution inventory up to date with module finalization.`
-  Acceptance: `ir_node_order_attribution.py S6 reports cfg, check_module_ir and fold_equal_literal_muxes as unclassified. Reconcile calls with the actual candidate contract, distinguish non-mutating constructs from graph rewrites, and preserve the unknown-call floor.`
+  Acceptance: `ir_node_order_attribution.py S6 reports cfg, check_module_ir and fold_equal_literal_muxes as unclassified. Reconcile calls with the actual candidate contract, distinguish non-mutating constructs from graph rewrites, and preserve the unknown-call floor. A private one-definition fixture also showed that the same-return group accepts a two-pass disable when only one target matches. A constructed Cargo exit 101 with a valid census line was accepted despite a subsequent test assertion. Require each requested mutation exactly once and a successful producing test in either measurement mode before using any counts.`
+  Verification: `2026-12-06. The cfg attribute is metadata and the test validator borrows the module. The equal-literal mux fold replaces graph nodes, making it the sixteenth candidate. Before the fix a two-pass same-return expression accepted one matched definition, and the census accepted a printed result after a producer failure. All 12 selected controls now pass. Applying the real expressions to private copies of both Rust files inserted each of the 16 return guards once and restored the bytes. Missing and duplicate fixtures both gave exit 9. The failed-producer controls cover the ordinary reader and intern attribution, including restore on intern failure. The existing pinned release executable ran the actual 40-seed test successfully; the parser read 259 of 37,388 gates and the test reported all 260 late operands as constants. Pinned mdBook built and tested.`
+  Commit: `CONTROL-SURFACE-HEALTH.5e — validate node-order measurements`
 
 - ID: `CONTROL-SURFACE-HEALTH.5f`
   Status: `pending`
@@ -256,8 +258,9 @@ negative control in this repository is able to discriminate the thing it was wri
 | — | `CONTROL-SURFACE-HEALTH.5b` | `done` | The hierarchy checks and paired standalone clock control passed all 24 rows. |
 | — | `CONTROL-SURFACE-HEALTH.5c` | `done` | Final Yosys cell and port statistics agreed on all 12 pairs. |
 | — | `CONTROL-SURFACE-HEALTH.5d` | `done` | The isolated measurement observed both calls at the initial pick. |
-| 5 | `CONTROL-SURFACE-HEALTH.5e` | `pending` | Classify actual finalization calls and keep unclassified calls visible. |
-| 6 | `CONTROL-SURFACE-HEALTH.5f`–`.5l` | `pending` | Repair the remaining independently measured findings. |
+| — | `CONTROL-SURFACE-HEALTH.5e` | `done` | All 16 candidate passes are covered by 12 passing measurement controls. |
+| 5 | `CONTROL-SURFACE-HEALTH.5f` | `pending` | Derive the authority check's current index-depth mismatch. |
+| 6 | `CONTROL-SURFACE-HEALTH.5g`–`.5l` | `pending` | Repair the remaining independently measured findings. |
 | 7 | `CONTROL-SURFACE-HEALTH.5m` | `pending` | Rerun the sweep and decide recurrence after the repairs. |
 
 ## Decisions
@@ -303,6 +306,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `.5e` | Selected self-test, real source-copy substitutions, synthetic failed producer in both modes, live 40-seed test and pinned mdBook. | 12/12. Sixteen mutations applied once each and restored. Incomplete changes and unsuccessful runs are refused. |
 | `2026-12-06` | `.5d` | Selected self-test, legacy invocation floor, both insertions, isolated two-seed release measurement, source comparison and pinned mdBook. | 18/18. The failed old insertion is detected, both current calls are counted and the private source is restored. |
 | `2026-12-06` | `.5c` | Helper controls, paired actual seed-4 reports and modified copy, the selected 12-seed corpus and pinned mdBook. | 5/5 controls and all six corpus legs passed. A change to cell types with the same total was detected. |
 | `2026-12-06` | `.5b` | Two 40-seed profile comparisons, selected sweep, paired CLI generation and manifest metrics, Icarus, pinned mdBook. | 24/24. Seed 42 reported 2 domains and 1 chain when enabled, 0 and 0 when disabled. |
@@ -325,6 +329,7 @@ negative control in this repository is able to discriminate the thing it was wri
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.5e` | `CONTROL-SURFACE-HEALTH.5e — validate node-order measurements` | Include the literal mux fold and require complete mutations and a successful producer. |
 | `.5d` | `CONTROL-SURFACE-HEALTH.5d — restore the initial root pick census` | Restores the probe at the initial call and keeps later candidates outside this measurement. |
 | `.5c` | `CONTROL-SURFACE-HEALTH.5c — compare synthesized cell histograms` | Compare complete structured statistics and preserve detection of equal-total cell-type changes. |
 | `.5b` | `CONTROL-SURFACE-HEALTH.5b — verify standalone clock promotion` | Pair the real promotion conditions with the disabled control and keep the hierarchy motif check. |

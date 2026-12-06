@@ -926,6 +926,12 @@ The probe also checks that source changes dispatch the fast tests and that
 the final verdict remains visible through `tail`. Its fixtures stay under
 `.cache/scratch/` and create no Git commits.
 
+Run `python3 scripts/ir_node_order_attribution.py --self-test` to check the
+inventory of finalization passes that can change the node graph. Each pass
+named in an experiment must match exactly one definition. A test that
+exits with a failure produces an unmeasurable result even when it prints
+census counts before the failure.
+
 The pass-order control checks the reported reason alongside the exit status.
 A disagreement between the generator lanes and a missing definition both
 return status 2. The control checks the diagnostic for each case. Its

@@ -87,7 +87,7 @@ the **gate and operand denominators**, because a scan that matched nothing repor
 same comfortable `0` as a clean tree. It asserts nothing about the violation count —
 that ruling is `.2`'s, and an assertion here would pre-empt it.
 
-**Floors.** A configuration that prints no measurement is recorded `UNMEASURABLE` and
+**Floors.** A configuration with a failed test or a missing measurement is recorded `UNMEASURABLE` and
 the run exits `2`; no unmeasurable arm ever prints a digit. **Every child carries
 `CHILD_TIMEOUT_S`** and a timeout raises the same floor: on this workstation a freshly
 built binary can stall **before `main`** at zero CPU while `syspolicyd` validates it
@@ -95,14 +95,13 @@ built binary can stall **before `main`** at zero CPU while `syspolicyd` validate
 and that record names loops which shell out without a deadline as unprotected without
 enumerating them — this was one, running `cargo test` 32 times per sweep. It is not
 hypothetical: the first `0..40` window run above **floored at `EXIT 124`** rather than
-reporting a smaller number. A multi-pass disable
-expression is the **product** of its substitutions, so a part matching nothing zeroes
-the count and trips `negative_control.sh`'s exit-9 no-op refusal — every requested
-disable must land. `--self-test` (8 rows) derives the candidate set from
+reporting a smaller number. Each requested pass must match exactly one
+definition. An absent or duplicate target makes the substitution product
+zero and triggers the refusal. `--self-test` (12 rows) checks the candidate set against
 `finalize_generated_module` in **both** directions: S1 that every candidate is called
 there, S6 that it calls nothing outside the candidates and the declared read-only
-exclusions, so a pass added tomorrow fails the floor instead of being silently left
-out of the experiment. S8 holds the intern probe's substitution against the call site
+exclusions. The current inventory includes the equal-literal mux fold,
+which replaces gate nodes with constants. S8 holds the intern probe's substitution against the call site
 verbatim, so a refactor there fails the floor rather than silently measuring nothing.
 
 **Honest limits.** **NOT a gate** — it builds, mutates two tracked files and shells out
@@ -119,8 +118,8 @@ they are printed side by side and never differenced.
 ## Invocation
 
 ```bash
-python3 scripts/ir_node_order_attribution.py --self-test   # 8 rows, no build needed
-python3 scripts/ir_node_order_attribution.py               # the 32-configuration table
+python3 scripts/ir_node_order_attribution.py --self-test   # 12 rows, no build needed
+python3 scripts/ir_node_order_attribution.py               # run all configurations
 python3 scripts/ir_node_order_attribution.py --quick        # baseline + leave-one-active
 python3 scripts/ir_node_order_attribution.py --only merge   # restrict the per-pass arms
 python3 scripts/ir_node_order_attribution.py --attribute-intern   # the branch split

@@ -45,9 +45,9 @@ be `0`. The producing test carries its own floor — it asserts the gate and ope
 same comfortable `0` as a clean tree.
 
 A multi-pass disable expression is built as a **product** of its substitutions,
-so a part that matches nothing makes the whole count `0` and trips
-`negative_control.sh`'s exit-9 no-op refusal. Every requested disable must land,
-or the configuration does not run.
+and each individual substitution must match exactly once. A missing or
+ambiguous target makes the whole product zero and trips the control's
+exit-9 refusal. A measurement is accepted after the producing test succeeds.
 
 NOT A GATE. It builds a binary, mutates two tracked files and shells out to
 cargo; the exit code is instrument health, never repository compliance.
@@ -62,6 +62,7 @@ import pathlib
 import re
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NEGATIVE_CONTROL = ROOT / "scripts" / "negative_control.sh"
@@ -85,6 +86,7 @@ CANDIDATES: list[tuple[str, str, str]] = [
     ("fold_proven_gates", COMPACT, "return 0;"),
     ("flatten_posthoc_associative_gates", COMPACT, "return 0;"),
     ("fold_mixed_associative_constants", COMPACT, "return 0;"),
+    ("fold_equal_literal_muxes", COMPACT, "return 0;"),
     ("merge_equivalent_gates", COMPACT, "return 0;"),
     ("merge_equivalent_flops", COMPACT, "return 0;"),
     ("merge_bisimilar_flops", COMPACT, "return 0;"),
@@ -106,6 +108,7 @@ CANDIDATE_NAMES = [c[0] for c in CANDIDATES]
 NON_CANDIDATES = {
     "count_gates": "read-only trace audit — takes `&Module` and counts gates",
     "count_orphan_gates": "read-only audit — takes `&Module` and returns a count",
+    "check_module_ir": "test-only validator — reads the module through `&Module`",
     FINALIZE: "the function under inspection itself",
 }
 
@@ -184,28 +187,36 @@ def _disable_exprs(names: list[str]) -> dict[str, str]:
     Substitutions are combined with `*` rather than `;` on purpose. `eval`
     returns its last statement, so a `;`-joined expression would report only the
     last substitution's count and a part that matched nothing would pass the
-    no-op refusal unnoticed. A product is zero if any factor is zero, so
-    `negative_control.sh` exits 9 unless EVERY requested disable landed.
+    no-op refusal unnoticed. A product of per-pass match checks is zero if
+    any pass is absent or has duplicate definitions.
     """
     by_file: dict[str, list[str]] = {}
     for name in names:
         file, ret = next((f, r) for (n, f, r) in CANDIDATES if n == name)
-        by_file.setdefault(file, []).append(f"{name}\x00{ret}")
+        expr = rf"(s/\bfn ({re.escape(name)})\b([^\{{]*)\{{/fn $1$2\{{ if true {{ {ret} }}/gs == 1)"
+        by_file.setdefault(file, []).append(expr)
+    return {file: " * ".join(parts) for file, parts in by_file.items()}
 
-    exprs: dict[str, str] = {}
-    for file, tagged in by_file.items():
-        by_ret: dict[str, list[str]] = {}
-        for entry in tagged:
-            name, ret = entry.split("\x00")
-            by_ret.setdefault(ret, []).append(name)
-        parts = []
-        for ret, group in sorted(by_ret.items()):
-            alt = "|".join(sorted(group))
-            parts.append(
-                rf"(s/\bfn ({alt})\b([^\{{]*)\{{/fn $1$2\{{ if true {{ {ret} }}/gs)"
-            )
-        exprs[file] = " * ".join(parts)
-    return exprs
+
+def _read_measurement(run: subprocess.CompletedProcess, disabled: list[str]) -> dict:
+    output = run.stdout + run.stderr
+    hit = MEASURE_RE.search(output)
+    if run.returncode != 0 or not hit:
+        raise ProbeError(
+            f"no successful measurement for disabled={disabled or ['<none>']}. "
+            f"cargo exit {run.returncode}. Tail: {output.strip()[-400:]}"
+        )
+    witness = WITNESS_RE.search(output)
+    counts = [int(value) for value in hit.groups()]
+    return {
+        "violating_modules": counts[0],
+        "modules": counts[1],
+        "violating_gates": counts[2],
+        "gates": counts[3],
+        "violating_operands": counts[4],
+        "operands": counts[5],
+        "witness": witness.group(1).strip() if witness else None,
+    }
 
 
 def measure(disabled: list[str]) -> dict:
@@ -227,25 +238,7 @@ def measure(disabled: list[str]) -> dict:
                 )
             applied.append(file)
         run = _run(["cargo", "test", "--test", "pipeline", TEST, "--", "--nocapture"])
-        hit = MEASURE_RE.search(run.stdout + run.stderr)
-        if not hit:
-            raise ProbeError(
-                f"no measurement printed for disabled={disabled or ['<none>']}. "
-                "A configuration that prints nothing is a FLOOR, not a zero — the "
-                f"test may have failed to build or panicked. cargo exit {run.returncode}. "
-                f"tail: {(run.stdout + run.stderr).strip()[-400:]}"
-            )
-        w = WITNESS_RE.search(run.stdout + run.stderr)
-        g = [int(x) for x in hit.groups()]
-        return {
-            "violating_modules": g[0],
-            "modules": g[1],
-            "violating_gates": g[2],
-            "gates": g[3],
-            "violating_operands": g[4],
-            "operands": g[5],
-            "witness": w.group(1).strip() if w else None,
-        }
+        return _read_measurement(run, disabled)
     finally:
         for file in applied:
             res = _run([str(NEGATIVE_CONTROL), "restore", file])
@@ -277,14 +270,12 @@ def attribute_intern() -> int:
             )
         applied = True
         run = _run(["cargo", "test", "--test", "pipeline", TEST, "--", "--nocapture"])
+        measurement = _read_measurement(run, [])
         out = run.stdout + run.stderr
         rows = INTERN_LINE_RE.findall(out)
-        census = MEASURE_RE.search(out)
-        if not rows or not census:
+        if not rows:
             raise ProbeError(
-                "the probe printed no install line, or the census line is missing — "
-                "a configuration that prints nothing is a FLOOR, not a zero. "
-                f"cargo exit {run.returncode}. tail: {out.strip()[-400:]}"
+                f"the intern probe printed no install line. Tail: {out.strip()[-400:]}"
             )
     finally:
         if applied:
@@ -306,7 +297,7 @@ def attribute_intern() -> int:
     # that `last` means highest id. This measures it instead.
     newest = [r for r in reused if r[1] == r[5]]
     multi = [r for r in reused if int(r[4]) > 1]
-    surviving = int(census.group(3))
+    surviving = measurement["violating_gates"]
 
     print(f"  aggregate installs                        {installs}")
     print(f"  ... whose returned id OUTRANKS its gate   {len(outranking)}")
@@ -344,7 +335,7 @@ _NOT_A_CALL = {
 }
 
 
-def _called_in_finalize() -> set[str]:
+def _called_in_finalize(body: str) -> set[str]:
     """Every function `finalize_generated_module` calls, comments removed.
 
     Comment text is stripped first, or the extraction reads English: an earlier
@@ -352,7 +343,8 @@ def _called_in_finalize() -> set[str]:
     because the body's prose contains the words `audit (Rule 18)` and
     `correspondence (e.g. ...)`.
     """
-    body = re.sub(r"//[^\n]*", "", _finalize_body())
+    body = re.sub(r"//[^\n]*", "", body)
+    body = re.sub(r"#\[cfg\([^\]]*\)\]", "", body)
     return {
         name
         for name in re.findall(r"\b([a-z_][a-z0-9_]*)\s*\(", body)
@@ -363,7 +355,7 @@ def _called_in_finalize() -> set[str]:
 def self_test() -> int:
     """Floors that must hold before any figure is published."""
     rows: list[tuple[str, bool, str]] = []
-    called = _called_in_finalize()
+    called = _called_in_finalize(_finalize_body())
 
     missing = [n for n in CANDIDATE_NAMES if n not in called]
     rows.append(
@@ -395,20 +387,28 @@ def self_test() -> int:
         )
     )
 
-    rows.append(
-        (
-            "S4 an empty cargo output trips the floor rather than reading as 0",
-            MEASURE_RE.search("") is None,
-            "no measurement in empty output",
-        )
-    )
-
     sample = "ir_node_order census: modules 35/40 gates 197/37809 operands 197/113077"
+    for label, code, output in (
+        ("S4 a successful command without a census line is unusable", 0, ""),
+        ("S4b a failed test's census line is unusable", 101, sample),
+    ):
+        try:
+            _read_measurement(subprocess.CompletedProcess([], code, "", output), [])
+        except ProbeError as error:
+            rows.append((label, f"cargo exit {code}" in str(error), "measurement refused"))
+        else:
+            rows.append((label, False, "returned a measurement"))
+
+    measured = _read_measurement(subprocess.CompletedProcess([], 0, "", sample), [])
     rows.append(
         (
             "S5 the measurement regex reads all THREE numerator/denominator pairs",
-            MEASURE_RE.search(sample).groups()
-            == ("35", "40", "197", "37809", "197", "113077"),
+            measured == {
+                "violating_modules": 35, "modules": 40,
+                "violating_gates": 197, "gates": 37809,
+                "violating_operands": 197, "operands": 113077,
+                "witness": None,
+            },
             "modules, gates and operands parsed separately",
         )
     )
@@ -428,27 +428,43 @@ def self_test() -> int:
         )
     )
 
-    # A multi-pass disable must fail closed. Built on a scratch fixture so no
-    # tracked file is touched by the self-test.
-    fixture_dir = ROOT / ".cache" / "scratch" / "ir-node-order-selftest"
-    fixture_dir.mkdir(parents=True, exist_ok=True)
-    fixture = fixture_dir / "subject.rs"
-    fixture.write_text("pub fn fold_proven_gates(m: &mut Module) -> u32 { 0 }\n")
-    good = _disable_exprs(["fold_proven_gates"])[COMPACT]
-    bogus = f"{good} * (s/\\bfn no_such_pass_at_all\\b([^\\{{]*)\\{{/x/gs)"
-    rel = str(fixture.relative_to(ROOT))
-    ok_exit = _run([str(NEGATIVE_CONTROL), "apply", rel, good]).returncode
-    _run([str(NEGATIVE_CONTROL), "restore", rel])
-    bad_exit = _run([str(NEGATIVE_CONTROL), "apply", rel, bogus]).returncode
-    if bad_exit == 0:
-        _run([str(NEGATIVE_CONTROL), "restore", rel])
     rows.append(
         (
-            "S7 a disable expression with one non-matching part trips the exit-9 no-op refusal",
-            ok_exit == 0 and bad_exit == 9,
-            f"landing expr exit {ok_exit}, one-bogus-part expr exit {bad_exit}",
+            "S6b cfg attributes disappear and unclassified calls remain visible",
+            _called_in_finalize("#[cfg(test)]\ncheck_module_ir(m);\nnew_pass(m);")
+            == {"check_module_ir", "new_pass"},
+            "the attribute is metadata and both calls remain in the inventory",
         )
     )
+
+    # Both functions return u32. A single shared substitution used to match
+    # either one and accept a partial change.
+    scratch = ROOT / ".cache" / "scratch"
+    scratch.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=scratch, prefix="ir-node-order-selftest.") as tmp:
+        fixture = pathlib.Path(tmp) / "subject.rs"
+        fixture_arg = str(fixture.relative_to(ROOT))
+        env = dict(os.environ, NEGATIVE_CONTROL_BACKUP_DIR=str(fixture.parent / "backups"))
+        first = "pub fn fold_proven_gates(m: &mut Module) -> u32 { 7 }\n"
+        second = "pub fn fold_equal_literal_muxes(m: &mut Module) -> u32 { 9 }\n"
+        expr = _disable_exprs(["fold_proven_gates", "fold_equal_literal_muxes"])[COMPACT]
+        for label, original, want in (
+            ("S7 both requested passes are disabled and restored", first + second, 0),
+            ("S7b one missing pass refuses the partial change", first, 9),
+            ("S7c a duplicate definition refuses the ambiguous change", first + second * 2, 9),
+        ):
+            fixture.write_text(original, encoding="utf-8")
+            command = [str(NEGATIVE_CONTROL), "apply", fixture_arg, expr]
+            applied = subprocess.run(command, cwd=ROOT, env=env, capture_output=True)
+            changed = fixture.read_text(encoding="utf-8")
+            expected_changes = changed.count("if true { return 0; }") == 2 if want == 0 else changed == original
+            restored = True
+            if applied.returncode == 0:
+                status = subprocess.run([str(NEGATIVE_CONTROL), "restore", fixture_arg],
+                                        cwd=ROOT, env=env, capture_output=True).returncode
+                restored = status == 0 and fixture.read_text(encoding="utf-8") == original
+            rows.append((label, applied.returncode == want and expected_changes and restored,
+                         f"apply exit {applied.returncode}, expected {want}"))
 
     rows.append(
         (
