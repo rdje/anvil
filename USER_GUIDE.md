@@ -2786,6 +2786,11 @@ to add the local server from `integrations/kimi/mcp.json`.
 Use the [Codex and ChatGPT Desktop setup](book/src/agent-mcp.md#set-up-codex-and-chatgpt-desktop)
 to connect the same server to a local Codex host.
 
+Launch with `--generation-preview` to offer a small fixed DUT through
+`generate`, `introspect`, and `analyze`. The profile requires a seed and
+keeps one cached artifact. HTTP preview listeners bind to loopback.
+[Generation preview](book/src/agent-mcp.md#try-the-generation-preview-locally)
+
 The handshake reports the Cargo package version in `serverInfo.version` and
 the wire protocol in `protocolVersion`. [API versioning](book/src/api-reference.md#versioning--stability)
 

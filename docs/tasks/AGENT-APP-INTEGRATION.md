@@ -101,28 +101,28 @@ details. The local installation trials use that matrix to select their setup.
   Children: `AGENT-APP-INTEGRATION.4.0`, `AGENT-APP-INTEGRATION.4.1`
 
 - ID: `AGENT-APP-INTEGRATION.4.0`
-  Status: `active`
+  Status: `done`
   Goal: `Prove the narrow generation-only profile on a local MCP endpoint.`
   Acceptance: `Add an opt-in profile that supports one seeded DUT with fixed settings and allows generate, introspect and analyze. Lists, schemas, resource templates and dispatch agree. Verify a normal tool and resource flow and refusal of calls outside the profile. Keep the existing local registration route usable.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. The startup flag restricts both transports to generate, introspect and analyze. Both MCP revisions advertised three tools and three resource templates and rejected direct requests outside that catalog and schema. Seed 42 returned run ID 288e217dd898290b and all 220 RTL bytes matched the ordinary CLI first-module example. The analysis was readable by URI. Seed 43 replaced the earlier artifact and analysis. HTTP requires loopback. Default discovery, tool, resource, template and prompt replies matched the prior release. MCP surface census self-tests passed with 199 mapped actions and 29 local entries. Pinned hygiene and mdBook passed.`
+  Commit: `AGENT-APP-INTEGRATION.4.0 — add the local generation preview`
 
 - ID: `AGENT-APP-INTEGRATION.4.1`
-  Status: `pending`
+  Status: `deferred`
   Goal: `Prove the isolated private profile through an approved staging tunnel.`
   Acceptance: `Identify the owner-approved host, Platform organization, ChatGPT workspace and tester, with the tunnel roles documented in decision 0144. Verify the worker limits and lifecycle, then connect a real ChatGPT host for discovery, generation and resource access. An operator decides whether to add any tester before multi-user ownership checks.`
-  Verification: `pending`
+  Verification: `Deferred until the owner selects the private trial host, workspace, Platform organization and tester. The remote connection and isolation checks remain open.`
   Commit: `pending`
 
 - ID: `AGENT-APP-INTEGRATION.5`
-  Status: `pending`
+  Status: `deferred`
   Goal: `Host listings, on the owner decision only.`
   Acceptance: `The material each host requires: website, support, privacy and terms pages, domain challenge, verified identity, test cases, demo video. Prepare and show it; submit nothing until the owner approves each submission.`
-  Verification: `pending`
+  Verification: `Deferred until the owner selects a publication route and provides publisher identity and domain. The local configurations and host requirements are available in the book.`
   Commit: `pending`
 
 - ID: `AGENT-APP-INTEGRATION.6`
-  Status: `pending`
+  Status: `active`
   Goal: `The book teaches it, with examples per host.`
   Acceptance: `A chapter a reader can follow for each working host, with the commands that ran, kept honest by the existing book checks.`
   Verification: `pending`
@@ -154,10 +154,10 @@ details. The local installation trials use that matrix to select their setup.
 | 3 | `AGENT-APP-INTEGRATION.2` | `done` | Verified clean native packages and documented optional validator installation. |
 | 3.1 | `AGENT-APP-INTEGRATION.8` | `done` | MCP validation retains a bounded explanation after cleanup. |
 | 4 | `AGENT-APP-INTEGRATION.3` | `done` | Decision 0144 scopes the private preview and names the owner's decisions. |
-| 5.0 | `AGENT-APP-INTEGRATION.4.0` | `active` | Prove the restricted surface locally before connecting a host. |
-| 5.1 | `AGENT-APP-INTEGRATION.4.1` | `pending` | Requires the local profile and an approved runtime host, workspace and tester. |
-| 6 | `AGENT-APP-INTEGRATION.5` | `pending` | Outward-facing, so the owner decides each one. |
-| 7 | `AGENT-APP-INTEGRATION.6` | `pending` | The owner reviews the book. |
+| 5.0 | `AGENT-APP-INTEGRATION.4.0` | `done` | The three-tool preview works over both local transports. |
+| 5.1 | `AGENT-APP-INTEGRATION.4.1` | `deferred` | Requires an approved runtime host, workspace and tester. |
+| 6 | `AGENT-APP-INTEGRATION.5` | `deferred` | Requires the owner's choice of publisher and publication route. |
+| 7 | `AGENT-APP-INTEGRATION.6` | `active` | Finish the local walkthroughs while staging awaits operator access. |
 | 8 | `AGENT-APP-INTEGRATION.7` | `pending` | Keeps the integration alive after it lands. |
 
 ## Decisions
@@ -173,12 +173,15 @@ details. The local installation trials use that matrix to select their setup.
 
 ## Blockers
 
-- None.
+- `.4.1` needs the owner's selected host, workspace, Platform organization
+  and tester before the private connection trial. The local walkthroughs and
+  host regression checks can proceed independently.
 
 ## Verification Log
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `AGENT-APP-INTEGRATION.4.0` | Preview dispatcher and loopback-policy tests, live proof on both transports and protocol revisions, launcher census, pinned hygiene and mdBook. | All four client paths returned the expected RTL, denied out-of-scope requests and replaced the old cache entry on a new seed. Default catalogs matched the previous release. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.3` | HTTP and cache contracts, current vendor connection requirements and pricing, pinned mdBook. | The design scopes the private trial, separates the host and user identity boundaries and assigns the local and staged checks. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.8` | Focused stdio lifecycle tests, pinned hygiene and pinned mdBook. | Both protocol revisions returned early failure output in the tool entry and removed the sandbox. The existing cancellation and follow-up checks passed. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.2` | macOS arm64 and Linux GNU x86-64 clean archive installs, real macOS validator runs, incompatible-option control, and pinned mdBook. | Both installed servers initialized, and absent Verilator was explicit. The installed CLIs matched seed-42 source by SHA-256. Three real validators accepted the small book DUT. The control exposed the missing diagnostic owned by .8. |
@@ -192,6 +195,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `AGENT-APP-INTEGRATION.4.0` | `AGENT-APP-INTEGRATION.4.0 — add the local generation preview` | Adds the opt-in restricted profile and loopback contract. |
 | `AGENT-APP-INTEGRATION.3` | `AGENT-APP-INTEGRATION.3 — define the private generation preview` | Defines the engineering scope and owner approvals for any remote rollout. |
 | `AGENT-APP-INTEGRATION.8` | `AGENT-APP-INTEGRATION.8 — retain validation failure diagnostics` | Makes an ordinary validator rejection actionable from the MCP reply. |
 | `AGENT-APP-INTEGRATION.2` | `AGENT-APP-INTEGRATION.2 — verify native installation` | Records the package checks, version expectations and install steps. |

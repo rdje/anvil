@@ -250,6 +250,7 @@ def classifications(cli: dict, mcp: dict) -> dict:
     add("anvil hunt", ["--out"], "local", reason="CLI bundle directory; MCP publishes artifact resources")
 
     add("anvil-mcp", ["serve", "--http"], "local", reason="Server startup and transport selection")
+    add("anvil-mcp", ["--generation-preview"], "local", reason="Operator sets the server profile at startup")
     add("environment", ["ANVIL_MCP_TOKEN"], "local", reason="Server startup credential configuration")
     add("environment", ["ANVIL_TOOL_DEADLINE_SECS"], "local",
         reason="Process-level tool deadline configuration")

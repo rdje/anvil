@@ -718,10 +718,25 @@ fn http_server() -> McpServer {
 /// without a token. The server is [`McpServer::for_network`], so a client here
 /// cannot name files on this machine.
 pub fn serve_http(addr: SocketAddr, policy: HttpPolicy) -> io::Result<()> {
+    serve_http_with_server(addr, policy, http_server())
+}
+
+/// Serve a configured dispatcher with the network-client request restrictions.
+pub fn serve_http_with_server(
+    addr: SocketAddr,
+    policy: HttpPolicy,
+    mut server: McpServer,
+) -> io::Result<()> {
+    if server.generation_preview && !addr.ip().is_loopback() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "the generation preview requires a loopback address",
+        ));
+    }
+    server.network_client = true;
     let listener = TcpListener::bind(addr)?;
     let bound = listener.local_addr().unwrap_or(addr);
     eprintln!("anvil-mcp: HTTP transport listening on http://{bound} (POST JSON-RPC)");
-    let server = http_server();
     let policy = Arc::new(policy);
     let mut workers: Vec<JoinHandle<()>> = Vec::with_capacity(MAX_CONNECTIONS);
     for incoming in listener.incoming() {
@@ -776,6 +791,16 @@ mod tests {
     use super::*;
     use serde_json::Value;
     use std::io::{Cursor, Read};
+
+    #[test]
+    fn generation_preview_requires_a_loopback_http_address() {
+        let addr = "0.0.0.0:0".parse().unwrap();
+        let policy = HttpPolicy::for_bind(addr, Some("fixture-token".to_owned())).unwrap();
+        let error =
+            serve_http_with_server(addr, policy, McpServer::generation_preview()).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+        assert!(error.to_string().contains("requires a loopback address"));
+    }
 
     fn post(body: &str) -> String {
         post_with(body, "")

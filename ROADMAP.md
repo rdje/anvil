@@ -1482,6 +1482,8 @@ The [MCP validation report](book/src/api-tools.md#validate) keeps a bounded
 diagnostic for ordinary downstream failures after sandbox cleanup.
 [Decision 0144](docs/decisions/0144-propose-a-private-rtl-generation-preview.md)
 defines a private generation preview and the checks before staging.
+The [local preview](book/src/agent-mcp.md#try-the-generation-preview-locally)
+exercises the restricted tools and artifact cache before a private host trial.
 
 The seven lanes (north-star-ordered). Lanes 1, 2, and 6 are
 **delivered** (trees closed: lanes 1+2 `2026-06-17`, lane 6

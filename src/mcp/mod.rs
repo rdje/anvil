@@ -53,11 +53,12 @@ use std::time::Duration;
 /// dispatcher; see the module for the framing/security contract.
 mod http;
 mod matrix;
+mod preview;
 mod protocol;
 mod result_schema;
 mod stdio;
-pub use http::{resolve_http_addr, serve_http, HttpPolicy, HTTP_TOKEN_ENV};
-pub use stdio::serve_stdio;
+pub use http::{resolve_http_addr, serve_http, serve_http_with_server, HttpPolicy, HTTP_TOKEN_ENV};
+pub use stdio::{serve_stdio, serve_stdio_with_server};
 
 /// Default `n_params` for the non-DUT lanes over MCP, matching the
 /// `--lane-n-params` CLI default (`AGENT-MCP-EXPANSION.3b`).
@@ -190,6 +191,7 @@ pub struct McpServer {
     /// The client came over a network transport, so it does not get to name files
     /// on this machine (decision `0133`).
     network_client: bool,
+    generation_preview: bool,
 }
 
 impl McpServer {
@@ -206,11 +208,20 @@ impl McpServer {
         }
     }
 
+    /// A restricted single-artifact worker for the generation preview.
+    pub fn generation_preview() -> Self {
+        Self {
+            generation_preview: true,
+            ..Self::default()
+        }
+    }
+
     fn for_connection(&self) -> Self {
         Self {
             shared: Arc::clone(&self.shared),
             initialized: false,
             network_client: self.network_client,
+            generation_preview: self.generation_preview,
         }
     }
 
@@ -292,19 +303,19 @@ impl McpServer {
         let timeout_id = id.clone();
         let response = request_budget::within(class.timeout(), || match method {
             protocol::DISCOVER if stateless => {
-                let mut description = Self::server_description();
+                let mut description = self.server_description();
                 description["supportedVersions"] = json!(protocol::SUPPORTED_VERSIONS);
                 ok(id, description)
             }
-            "initialize" if !stateless => Self::on_initialize(id),
+            "initialize" if !stateless => self.on_initialize(id),
             "ping" if !stateless => ok(id, json!({})),
             "tools/list" => ok(id, self.tools_list()),
             "tools/call" => self.tools_call(id, params, stateless, class),
             "resources/list" => ok(id, self.resources_list()),
-            "resources/templates/list" => ok(id, resource_templates()),
+            "resources/templates/list" => ok(id, resource_templates(self.generation_preview)),
             "resources/read" => self.resources_read(id, params),
-            "prompts/list" => ok(id, prompts_list()),
-            "prompts/get" => prompts_get(id, params),
+            "prompts/list" if !self.generation_preview => ok(id, prompts_list()),
+            "prompts/get" if !self.generation_preview => prompts_get(id, params),
             other => err(id, METHOD_NOT_FOUND, &format!("method not found: {other}")),
         });
         response.unwrap_or_else(|failure| {
@@ -320,14 +331,20 @@ impl McpServer {
         json!({ "name": "anvil-mcp", "version": introspect::anvil_version() })
     }
 
-    fn on_initialize(id: Value) -> Value {
-        let mut description = Self::server_description();
+    fn on_initialize(&self, id: Value) -> Value {
+        let mut description = self.server_description();
         description["protocolVersion"] = json!(PROTOCOL_VERSION);
         description["serverInfo"] = Self::server_identity();
         ok(id, description)
     }
 
-    fn server_description() -> Value {
+    fn server_description(&self) -> Value {
+        if self.generation_preview {
+            return json!({
+                "capabilities": { "tools": {}, "resources": {} },
+                "instructions": "ANVIL generation preview. Use an integer seed to generate, introspect or analyze a small DUT. Read the cached artifact via the returned resource URIs. The next seed replaces the current artifact."
+            });
+        }
         // The vetted-tool list the instructions quote, derived from the closed
         // adapter registry (`SHADOW-ENUMERATION-SWEEP.6`) rather than retyped —
         // this sentence had already fallen three adapters behind it.
@@ -687,7 +704,7 @@ impl McpServer {
             "idempotentHint": false,
             "openWorldHint": true,
         });
-        json!({
+        let mut result = json!({
             "tools": [
                 {
                     "name": "generate",
@@ -924,11 +941,30 @@ impl McpServer {
                     "inputSchema": divergence_schema,
                 },
             ]
-        })
+        });
+        if self.generation_preview {
+            preview::restrict_tools(result["tools"].as_array_mut().expect("tool array"));
+        }
+        result
     }
 
     fn tools_call(&self, id: Value, params: &Value, stateless: bool, class: RequestClass) -> Value {
         let name = params.get("name").and_then(Value::as_str).unwrap_or("");
+        let arguments = params.get("arguments");
+        if self.generation_preview {
+            if preview::tool_description(name).is_none() {
+                let message = "tool is not available in the generation preview";
+                return if stateless {
+                    err(id, INVALID_PARAMS, message)
+                } else {
+                    ok(id, tool_error(message))
+                };
+            }
+            if let Err(message) = preview::check_arguments(name, arguments.unwrap_or(&Value::Null))
+            {
+                return ok(id, tool_error(message));
+            }
+        }
         let _slot = match class {
             RequestClass::Artifact | RequestClass::Downstream => match self.shared.try_workload() {
                 Some(slot) => Some(slot),
@@ -936,7 +972,7 @@ impl McpServer {
             },
             RequestClass::Metadata => None,
         };
-        let args = params.get("arguments").cloned().unwrap_or(json!({}));
+        let args = arguments.cloned().unwrap_or(json!({}));
 
         if name == "generate_batch" {
             return match self.run_generate_batch(&args) {
@@ -1018,7 +1054,7 @@ impl McpServer {
             );
         }
 
-        let (seed, cfg) = match config_from_args(&args) {
+        let (seed, cfg) = match self.tool_config(&args) {
             Ok(pair) => pair,
             Err(e) => return ok(id, tool_error(&e)),
         };
@@ -1065,6 +1101,15 @@ impl McpServer {
         }
     }
 
+    fn tool_config(&self, args: &Value) -> Result<(u64, Config), String> {
+        if self.generation_preview {
+            let seed = args["seed"].as_u64().expect("validated preview seed");
+            Ok((seed, preview::config(seed)))
+        } else {
+            config_from_args(args)
+        }
+    }
+
     fn run_generate(&self, lane: &str, args: &Value) -> Result<String, String> {
         let level = match args.get("trace") {
             Some(trace) => {
@@ -1089,7 +1134,7 @@ impl McpServer {
             return Ok(lane_generate_summary(lane, &run_id, &doc));
         }
 
-        let (seed, cfg) = config_from_args(args)?;
+        let (seed, cfg) = self.tool_config(args)?;
         let (sv, doc) = build_artifact(seed, &cfg).map_err(|e| e.to_string())?;
         self.cache_artifact_with_sv(&doc, || Ok(sv))
             .map_err(|e| e.to_string())?;
@@ -1653,12 +1698,11 @@ impl McpServer {
         {
             let artifact = CachedArtifact::dut(sv()?, doc)?;
             request_budget::check()?;
-            self.shared
-                .cache
-                .lock()
-                .expect("cache lock")
-                .standalone
-                .insert(run_id.clone(), artifact);
+            let mut cache = self.shared.cache.lock().expect("cache lock");
+            if self.generation_preview {
+                cache.standalone.clear();
+            }
+            cache.standalone.insert(run_id.clone(), artifact);
         }
         request_budget::progress("Generated artifact is available.");
         Ok(run_id)
@@ -1814,6 +1858,13 @@ impl McpServer {
                 }));
             }
         }
+        if self.generation_preview {
+            resources.retain(|entry| {
+                entry["uri"]
+                    .as_str()
+                    .is_some_and(preview::allows_artifact_resource)
+            });
+        }
         json!({ "resources": resources })
     }
 
@@ -1822,6 +1873,13 @@ impl McpServer {
             Some(u) => u,
             None => return err(id, INVALID_PARAMS, "resources/read requires a `uri`"),
         };
+        if self.generation_preview && !preview::allows_artifact_resource(uri) {
+            return err(
+                id,
+                INVALID_PARAMS,
+                "resource is not available in the generation preview",
+            );
+        }
 
         let (mime, text) = match uri {
             "anvil://catalog/knobs" => (
@@ -2172,7 +2230,7 @@ fn artifact_analysis_uri(run_id: &str, query: &str) -> String {
     introspect::artifact_resource_uri(run_id, &part)
 }
 
-fn resource_templates() -> Value {
+fn resource_templates(generation_preview: bool) -> Value {
     let run_id = "{run_id}";
     let entries = [
         (
@@ -2208,6 +2266,7 @@ fn resource_templates() -> Value {
     ];
     let templates: Vec<_> = entries
         .into_iter()
+        .filter(|(uri, ..)| !generation_preview || preview::allows_artifact_resource(uri))
         .map(|(uri, name, description, mime)| {
             json!({ "uriTemplate": uri, "name": name, "description": description, "mimeType": mime })
         })
@@ -2757,6 +2816,132 @@ mod tests {
         assert_eq!(resp["result"]["serverInfo"]["name"], "anvil-mcp");
         assert!(resp["result"]["capabilities"]["tools"].is_object());
         assert!(resp["result"]["capabilities"]["resources"].is_object());
+    }
+
+    #[test]
+    fn generation_preview_enforces_its_catalog_and_evicts_the_previous_artifact() {
+        let mut server = McpServer::generation_preview().for_connection();
+        let description = server.handle(&req(1, "initialize", json!({}))).unwrap();
+        assert!(description["result"]["capabilities"]
+            .get("prompts")
+            .is_none());
+        let discovery = server
+            .handle(&req(2, protocol::DISCOVER, stateless_params(json!({}))))
+            .unwrap();
+        assert_eq!(
+            discovery["result"]["capabilities"],
+            description["result"]["capabilities"]
+        );
+        let listing = server.handle(&req(3, "tools/list", json!({}))).unwrap();
+        let tools = listing["result"]["tools"].as_array().unwrap();
+        let names: Vec<_> = tools
+            .iter()
+            .filter_map(|tool| tool["name"].as_str())
+            .collect();
+        assert_eq!(names, ["generate", "introspect", "analyze"]);
+        assert!(tools
+            .iter()
+            .all(|tool| tool["inputSchema"]["required"] == json!(["seed"])));
+        assert!(tools
+            .iter()
+            .all(|tool| tool["inputSchema"]["properties"].get("config").is_none()));
+        let templates = server
+            .handle(&req(4, "resources/templates/list", json!({})))
+            .unwrap();
+        assert_eq!(
+            templates["result"]["resourceTemplates"]
+                .as_array()
+                .unwrap()
+                .len(),
+            3
+        );
+        assert_eq!(
+            server.handle(&req(5, "prompts/list", json!({}))).unwrap()["error"]["code"],
+            METHOD_NOT_FOUND
+        );
+        let catalog = server
+            .handle(&req(
+                6,
+                "resources/read",
+                json!({ "uri": "anvil://catalog/adapters" }),
+            ))
+            .unwrap();
+        assert_eq!(catalog["error"]["code"], INVALID_PARAMS);
+
+        assert_eq!(
+            call(&mut server, 7, "validate", json!({ "seed": 42 }))["result"]["isError"],
+            true
+        );
+        for args in [
+            json!({}),
+            json!({ "seed": -1 }),
+            json!({ "seed": 42, "config": {} }),
+            json!({ "seed": 42, "lane": "frontend" }),
+            json!({ "seed": 42, "trace": "high" }),
+        ] {
+            assert_eq!(
+                call(&mut server, 8, "generate", args)["result"]["isError"],
+                true
+            );
+        }
+        assert_eq!(
+            call(
+                &mut server,
+                9,
+                "analyze",
+                json!({
+                    "seed": 42, "query": "module_reachability",
+                })
+            )["result"]["isError"],
+            true
+        );
+
+        let generated = call(&mut server, 10, "generate", json!({ "seed": 42 }));
+        let descriptor: Value = serde_json::from_str(&tool_text_of(&generated)).unwrap();
+        let uri = &descriptor["resources"]["sv"];
+        let first = server
+            .handle(&req(11, "resources/read", json!({ "uri": uri })))
+            .unwrap();
+        assert!(first["result"]["contents"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("module mod_42_0000"));
+
+        let inspected = call(&mut server, 12, "introspect", json!({ "seed": 42 }));
+        let inspected: Value = serde_json::from_str(&tool_text_of(&inspected)).unwrap();
+        assert_eq!(inspected["request"]["run_id"], descriptor["run_id"]);
+        assert_eq!(inspected["request"]["knobs"]["max_depth"], 2);
+
+        let analysis = call(
+            &mut server,
+            13,
+            "analyze",
+            json!({ "seed": 42, "query": "output_support" }),
+        );
+        assert_eq!(analysis["result"]["isError"], false);
+        let analysis_uri =
+            artifact_analysis_uri(descriptor["run_id"].as_str().unwrap(), "output_support");
+        let cached = server
+            .handle(&req(14, "resources/read", json!({ "uri": analysis_uri })))
+            .unwrap();
+        let cached: Value =
+            serde_json::from_str(cached["result"]["contents"][0]["text"].as_str().unwrap())
+                .unwrap();
+        let returned: Value = serde_json::from_str(&tool_text_of(&analysis)).unwrap();
+        assert_eq!(cached, returned);
+
+        assert_eq!(
+            call(&mut server, 15, "generate", json!({ "seed": 7 }))["result"]["isError"],
+            false
+        );
+        let previous = server
+            .handle(&req(16, "resources/read", json!({ "uri": uri })))
+            .unwrap();
+        assert_eq!(previous["error"]["code"], INVALID_PARAMS);
+        let current = server
+            .handle(&req(17, "resources/list", json!({})))
+            .unwrap();
+        assert_eq!(current["result"]["resources"].as_array().unwrap().len(), 2);
     }
 
     // --- KNOB-ERGONOMICS-AND-PRESETS.2b.2a: presets resource + profile input --

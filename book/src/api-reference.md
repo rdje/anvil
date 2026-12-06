@@ -115,6 +115,13 @@ text `server busy. Retry after the active workload completes.` A busy
 adapter-catalog read returns application error `1001` with HTTP `503`
 on the current protocol and HTTP `200` on the legacy route.
 
+### Generation preview
+
+Use the [generation preview](agent-mcp.md#try-the-generation-preview-locally)
+to offer only seeded DUT generation, introspection, and structural analysis
+through either transport. Each call requires a seed. HTTP preview listeners
+use a loopback address, and each server process caches one artifact.
+
 ### Application deadlines
 
 Stdio and HTTP apply these budgets from application dispatch. HTTP request

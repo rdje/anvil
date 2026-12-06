@@ -28885,3 +28885,12 @@ state. The preview design puts the user boundary at the worker instead
 of deriving it from the deterministic artifact URI.
 [Decision 0144](docs/decisions/0144-propose-a-private-rtl-generation-preview.md)
 records the proposed service and the approval needed for a real tunnel.
+
+## 2026-12-06 — AGENT-APP-INTEGRATION.4.0 loopback generation preview
+
+The launch flag selects the profile before either transport opens.
+The tool list projects the restricted descriptions and input schemas
+from the existing registry. Direct calls check the same profile before
+dispatch. Each completed artifact write replaces the previous seed
+under the cache lock. Calls that share a seed reuse its construction and
+analysis resource URIs.

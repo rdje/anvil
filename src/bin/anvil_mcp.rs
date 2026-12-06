@@ -19,10 +19,10 @@
 use anvil::mcp;
 
 fn main() -> std::io::Result<()> {
-    // Hand-parse a single optional `--http <addr>` — the transport bin stays
-    // dependency-light (no clap surface). Anything else is a clean usage error.
+    // Keep launch options local to the transport binary.
     let mut args = std::env::args().skip(1);
     let mut http_addr: Option<String> = None;
+    let mut generation_preview = false;
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--http" => {
@@ -33,6 +33,7 @@ fn main() -> std::io::Result<()> {
                     )
                 })?);
             }
+            "--generation-preview" => generation_preview = true,
             "-h" | "--help" => {
                 print_usage();
                 return Ok(());
@@ -45,6 +46,11 @@ fn main() -> std::io::Result<()> {
         }
     }
 
+    let server = if generation_preview {
+        mcp::McpServer::generation_preview()
+    } else {
+        mcp::McpServer::new()
+    };
     match http_addr {
         Some(arg) => {
             let (addr, non_loopback) = mcp::resolve_http_addr(&arg)
@@ -57,15 +63,15 @@ fn main() -> std::io::Result<()> {
                     std::process::exit(2);
                 }
             };
-            if non_loopback {
+            if non_loopback && !generation_preview {
                 eprintln!(
                     "anvil-mcp: WARNING: serving {addr} beyond this machine. Clients must present \
                      the token, and this transport does not encrypt it, so put TLS in front."
                 );
             }
-            mcp::serve_http(addr, policy)
+            mcp::serve_http_with_server(addr, policy, server)
         }
-        None => mcp::serve_stdio(),
+        None => mcp::serve_stdio_with_server(server),
     }
 }
 
@@ -78,6 +84,7 @@ fn print_usage() {
          anvil-mcp --http <ADDR>   speak JSON-RPC 2.0 over HTTP POST; <ADDR> is a\n                              \
          bare PORT (binds 127.0.0.1:PORT, loopback) or IP:PORT.\n                           \
          A non-loopback address needs ANVIL_MCP_TOKEN set.\n    \
+         anvil-mcp --generation-preview  restrict either transport to a small seeded DUT\n    \
          anvil-mcp --help          show this help"
     );
 }

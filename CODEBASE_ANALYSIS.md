@@ -2225,6 +2225,10 @@ src/
 │                     non-loopback flag). NO new Cargo dependency (`std::net` /
 │                     `std::io` / `std::time` / `std::thread`); focused HTTP tests
 │                     include real-socket round-trips and shared admission checks.
+│   ├── preview.rs   The opt-in generation preview's fixed DUT settings, input
+│                     schemas, argument checks, and resource URI scope. The
+│                     dispatcher keeps the current artifact in the worker cache.
+│                     HTTP preview listeners require loopback.
 │   ├── matrix.rs    Matrix plan and gate catalog projections over `matrix_plan`.
 │                     `matrix_run` admits checked ordinary plans and returns
 │                     a bounded report from an owned temporary workspace.

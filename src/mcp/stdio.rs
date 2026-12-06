@@ -126,13 +126,17 @@ fn read_requests(
 /// handles cancellation even during downstream work. At most eight messages
 /// wait for dispatch and one application request executes at a time.
 pub fn serve_stdio() -> io::Result<()> {
+    serve_stdio_with_server(McpServer::new())
+}
+
+/// Serve a configured dispatcher over stdio.
+pub fn serve_stdio_with_server(mut server: McpServer) -> io::Result<()> {
     let (queue, messages) = mpsc::sync_channel(MAX_PENDING);
     let pending = Arc::new(PendingRequests::default());
     let reader = Arc::clone(&pending);
     let reader = thread::Builder::new()
         .name("mcp-stdin".into())
         .spawn(move || read_requests(io::stdin().lock(), &reader, queue))?;
-    let mut server = McpServer::new();
     for Request { message, tracked } in messages {
         let message = match message {
             Ok(message) => message,

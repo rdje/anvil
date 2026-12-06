@@ -282,15 +282,29 @@ Before an installation or submission trial, re-read the linked setup and
 review pages for that host. Record the date, the client version, and any
 changed transport, authentication, required metadata or review fields.
 
-#### Private preview design
+#### Try the generation preview locally
 
-The proposed remote preview serves seeded DUT generation, introspection,
-and structural analysis with fixed settings. The first trial would admit
-one tester through a private tunnel, using a worker isolated from the
-regular local server. An expanded trial would authenticate each user
-and keep that user's artifact cache in a separate worker. The preview
-design calls for expiring cached artifacts and keeping only aggregate
-service measurements. The local integrations above are available today.
+Start `anvil-mcp --generation-preview` for stdio, or run the preview
+on the local HTTP endpoint below. The profile exposes `generate`,
+`introspect`, and `analyze` with the fixed settings used by the
+[first module example](getting-started.md#your-first-module).
+
+<!-- book-test: skip — launches the local HTTP MCP server -->
+```bash
+./target/release/anvil-mcp --generation-preview --http 8765
+```
+
+Send `{"seed":42}` to `generate`. Its run ID is `288e217dd898290b`
+and its `sv` resource contains the example module. Call `introspect`
+with the same seed for construction facts. For a structural query,
+call `analyze` with `{"seed":42,"query":"output_support","target":"o_0"}`.
+`tools/list` reports the other supported queries. A successful call for
+a new seed replaces the previous artifact and its analyses in the cache.
+
+The HTTP preview binds to loopback. Its cache is scoped to the process.
+The planned private tunnel trial requires an approved tester and a worker
+isolated from the regular server. A later multi-user preview would authenticate
+each user and give them a separate worker.
 
 ### Transports: stdio (default) and HTTP
 
