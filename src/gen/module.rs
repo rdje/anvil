@@ -398,6 +398,7 @@ pub(super) fn generate_leaf_module_with_interface_profile(
 ) -> Module {
     let mut m = build_leaf_module_dispatch(g, index, interface_profile);
     m.width_parameter_type = g.cfg.width_parameter_type;
+    m.constant_literal_radix = g.cfg.constant_literal_radix;
     m.if_chain_qualifier = g.cfg.if_chain_qualifier;
     m.output_generate_form = g.cfg.output_generate_form;
     m.unbased_output_select = g.cfg.unbased_output_select;

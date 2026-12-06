@@ -87,3 +87,89 @@ fn cli_and_mcp_batch_artifacts_have_identical_sv() {
         fs::remove_dir_all(out).unwrap();
     }
 }
+
+#[test]
+fn constant_literal_radix_is_consistent_across_cli_config_and_mcp() {
+    let cli = || {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_anvil"));
+        command.args([
+            "--seed",
+            "1",
+            "--flop-prob",
+            "0",
+            "--constant-prob",
+            "0",
+            "--comb-mux-prob",
+            "1",
+            "--comb-mux-encoding-prob",
+            "1",
+            "--min-inputs",
+            "3",
+            "--max-inputs",
+            "3",
+            "--min-outputs",
+            "1",
+            "--max-outputs",
+            "1",
+            "--min-width",
+            "4",
+            "--max-width",
+            "4",
+            "--max-depth",
+            "1",
+            "--min-mux-arms",
+            "2",
+            "--max-mux-arms",
+            "2",
+        ]);
+        command
+    };
+    let stdout = |mut command: Command| {
+        let result = command.output().expect("run ANVIL");
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        String::from_utf8(result.stdout).expect("UTF-8 ANVIL output")
+    };
+
+    let hexadecimal = stdout(cli());
+    assert!(hexadecimal.contains("(4'hf) : (4'h0)"), "{hexadecimal}");
+    let mut command = cli();
+    command.args(["--constant-literal-radix", "binary"]);
+    let binary = stdout(command);
+    let expected = hexadecimal
+        .replace("4'hf", "4'b1111")
+        .replace("4'he", "4'b1110")
+        .replace("4'h0", "4'b0")
+        .replace("1'h0", "1'b0");
+    assert_eq!(binary, expected);
+
+    let mut command = cli();
+    command.args(["--constant-literal-radix", "binary", "--dump-config"]);
+    let config_json = stdout(command);
+    let config: Value = serde_json::from_str(&config_json).unwrap();
+    assert_eq!(config["constant_literal_radix"], "binary");
+    let dir = anvil::paths::process_scratch("constant-literal-radix");
+    fs::create_dir_all(&dir).expect("create literal-format fixture directory");
+    let file = dir.join("config.json");
+    fs::write(&file, config_json).unwrap();
+    let mut command = Command::new(env!("CARGO_BIN_EXE_anvil"));
+    command.args(["--seed", "1", "--config"]).arg(file);
+    assert_eq!(stdout(command), binary);
+
+    let mut server = McpServer::new();
+    let result = request(
+        &mut server,
+        "tools/call",
+        json!({
+            "name": "generate_batch", "arguments": { "config": config, "count": 1 },
+        }),
+    );
+    assert_eq!(result["isError"], false, "{result}");
+    let uri = &result["structuredContent"]["artifacts"][0]["resources"]["sv"];
+    let resource = request(&mut server, "resources/read", json!({ "uri": uri }));
+    assert_eq!(resource["contents"][0]["text"], binary);
+    fs::remove_dir_all(dir).unwrap();
+}

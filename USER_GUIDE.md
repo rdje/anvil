@@ -451,6 +451,7 @@ separate flag namespace; its flags are tabled under
 | `--if-chain-qualifier` | `none` | Select `none`, `unique`, `priority`, or `unique0` for eligible procedural case-mux chains |
 | `--width-parameterization-prob` | 0.0 | Per-module probability of width parameterization (Phase 5) |
 | `--width-parameter-type` | `int` | Select `int`, `untyped`, or signed 32-bit `logic` for generated width parameters |
+| `--constant-literal-radix` | `hex` | Choose `hex` or `binary` for sized DUT integer constants. The width and value are preserved |
 | `--positional-param-overrides` | off | Emit a child's width override as `#(value)` |
 | `--defparam-overrides` | off | Emit a child's width override as `defparam instance.W = value;` |
 | `--non-ansi-ports` | off | List port names in the module header and declare them in the body |

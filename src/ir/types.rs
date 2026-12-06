@@ -189,6 +189,8 @@ pub struct Module {
     pub(crate) direct_packed_array_ports: bool,
     /// Elaboration projection for the output assignments.
     pub(crate) output_generate_form: crate::config::OutputGenerateForm,
+    /// Base used when rendering sized integer constants in this module.
+    pub(crate) constant_literal_radix: crate::config::ConstantLiteralRadix,
     /// Render the local one-bit output generate selector with an unbased fill.
     pub(crate) unbased_output_select: bool,
     /// Render each output drive through two views of a packed union.

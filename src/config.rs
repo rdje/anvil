@@ -102,6 +102,18 @@ impl WidthParameterType {
     }
 }
 
+/// Base used to write sized integer constants in emitted DUT RTL.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
+#[serde(rename_all = "kebab-case")]
+#[clap(rename_all = "kebab-case")]
+pub enum ConstantLiteralRadix {
+    /// Use sized hexadecimal literals, such as `4'ha`.
+    #[default]
+    Hex,
+    /// Use sized binary literals, such as `4'b1010`.
+    Binary,
+}
+
 /// Qualifier for a procedural case-mux chain with disjoint explicit arms.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
 #[serde(rename_all = "kebab-case")]
@@ -1118,6 +1130,9 @@ pub struct Config {
     /// Type of the generated width parameter declaration.
     #[serde(default)]
     pub width_parameter_type: WidthParameterType,
+    /// Spelling of sized integer constants in emitted DUT RTL.
+    #[serde(default)]
+    pub constant_literal_radix: ConstantLiteralRadix,
 
     /// Render child width overrides using the declared positional slot.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -1696,6 +1711,7 @@ impl Default for Config {
             hierarchy_sequential_module_dedup: false,
             width_parameterization_prob: default_width_parameterization_prob(),
             width_parameter_type: WidthParameterType::default(),
+            constant_literal_radix: ConstantLiteralRadix::default(),
             positional_param_overrides: false,
             defparam_overrides: false,
             non_ansi_ports: false,
@@ -2453,6 +2469,9 @@ impl Config {
         if let Some(v) = o.width_parameter_type {
             self.width_parameter_type = v;
         }
+        if let Some(v) = o.constant_literal_radix {
+            self.constant_literal_radix = v;
+        }
         if let Some(v) = o.positional_param_overrides {
             self.positional_param_overrides = v;
         }
@@ -2659,6 +2678,7 @@ pub struct Overrides {
     pub soft_union_slice_prob: Option<f64>,
     pub width_parameterization_prob: Option<f64>,
     pub width_parameter_type: Option<WidthParameterType>,
+    pub constant_literal_radix: Option<ConstantLiteralRadix>,
     pub positional_param_overrides: Option<bool>,
     pub defparam_overrides: Option<bool>,
     pub non_ansi_ports: Option<bool>,
@@ -2978,6 +2998,7 @@ fn knob_group(name: &str) -> &'static str {
             return "preprocessor";
         }
         "keep_gate_signal" => return "attributes",
+        "constant_literal_radix" => return "constant_literals",
         "two_state_outputs" | "integer_output_type" | "packed_union_output_drives" => {
             return "port_types"
         }
@@ -3079,6 +3100,7 @@ fn knob_validation(name: &str, default: &serde_json::Value) -> String {
         "ram_abort_pct" => "0..=100 (0 = off)".to_string(),
         "min_width" => ">= 1".to_string(),
         "max_depth" => ">= 1".to_string(),
+        "constant_literal_radix" => "hex or binary".to_string(),
         _ => "see Config::validate()".to_string(),
     }
 }
@@ -3344,6 +3366,7 @@ mod tests {
             soft_union_slice_prob: Some(0.937),
             width_parameterization_prob: Some(0.937),
             width_parameter_type: Some(WidthParameterType::Logic),
+            constant_literal_radix: Some(ConstantLiteralRadix::Binary),
             positional_param_overrides: Some(true),
             defparam_overrides: Some(true),
             non_ansi_ports: Some(true),
@@ -3454,6 +3477,7 @@ mod tests {
         fields.remove("module_compilation_directives");
         fields.remove("keep_gate_signal");
         fields.remove("width_parameter_type");
+        fields.remove("constant_literal_radix");
         fields.remove("unbased_output_select");
         fields.remove("package_power_widths");
         fields.remove("if_chain_qualifier");
@@ -3478,6 +3502,7 @@ mod tests {
         assert!(!cfg.module_compilation_directives);
         assert!(!cfg.keep_gate_signal);
         assert_eq!(cfg.width_parameter_type, WidthParameterType::Int);
+        assert_eq!(cfg.constant_literal_radix, ConstantLiteralRadix::Hex);
         assert!(!cfg.unbased_output_select);
         assert!(!cfg.package_power_widths);
         assert_eq!(cfg.if_chain_qualifier, IfChainQualifier::None);

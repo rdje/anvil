@@ -232,7 +232,8 @@ Per §2, the struct is the single source of truth for its field list.
 `seed`; structural bounds (`min/max_inputs`, `min/max_outputs`,
 `min/max_width`, `max_depth`, `max_nodes_per_module`); process-safety governor
 (`max_rss_mb`, `ram_abort_pct`); probability knobs (`flop_prob`, `share_prob`,
-`terminal_reuse_prob`, `constant_prob`, `library_prob`); gate-mix weights
+`terminal_reuse_prob`, `constant_prob`, `library_prob`); literal spelling
+(`constant_literal_radix`, `hex` or `binary`); gate-mix weights
 (`gate_{bitwise,arith,struct,compare,reduce}_weight`); operator arity
 (`min/max_gate_arity`); coefficient motif (`coefficient_prob`,
 `min/max_coefficient`); shift-amount motif (`const_shift_amount_prob`,

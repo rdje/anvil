@@ -108,8 +108,8 @@ When evaluating an alternate spelling, compare behavior across the two
 renderings. One experiment retained the width and value of 345 sized integers
 while spelling them in binary instead of hexadecimal. Yosys proved equal
 outputs for 100 paired combinational designs, and Icarus matched all 256
-four-state vectors for each pair. The current generator emits sized IR integer
-constants in hexadecimal.
+four-state vectors for each pair. [Sized integer literals](#sized-integer-literals)
+describes the native choice.
 
 ### Comparing platforms
 
@@ -876,6 +876,23 @@ The example declares `parameter logic signed [31:0] W = 3`.
 `width_parameter_declarations_by_type` counts each emitted declaration.
 The differential simulator reads the default width from each supported
 declaration, including with non-ANSI ports.
+
+### Sized integer literals
+
+`--constant-literal-radix` and the JSON key `constant_literal_radix` control the
+base used for sized integer constants in DUT RTL. Choose `hex` (the default)
+or `binary`. For example, the same four-bit value of ten is `4'ha` in hex and
+`4'b1010` in binary. The choice preserves the seed stream, width, and value.
+
+<!-- book-test: skip — runs the local CLI -->
+```bash
+target/release/anvil --seed 1 --flop-prob 0 --constant-prob 0 \
+  --comb-mux-prob 1 --comb-mux-encoding-prob 1 --min-mux-arms 2 --max-mux-arms 2 \
+  --min-inputs 3 --max-inputs 3 --min-outputs 1 --max-outputs 1 \
+  --min-width 4 --max-width 4 --max-depth 1 --constant-literal-radix binary
+```
+
+This example emits `4'b1111` and `4'b0` as the two mux arms.
 
 ### Unbased output selectors
 

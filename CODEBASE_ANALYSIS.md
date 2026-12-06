@@ -622,6 +622,8 @@ src/
 │
 ├── config.rs         Config struct (knobs), Default impl, validate(),
 │                     CLI Overrides struct, ConfigError taxonomy.
+│                     `constant_literal_radix` selects hex or binary for the
+│                     sized constant renderer and defaults to hex.
 │                     KNOB-ERGONOMICS-AND-PRESETS.2b.1 (decision 0021):
 │                     Overrides gains 16 promoted-knob fields (the
 │                     emit_prob family, aggregate/memory/fsm/multi_clock

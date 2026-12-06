@@ -29116,3 +29116,11 @@ A marked mux can have a literal selector and two literal arms. That block
 would read no signals and Icarus reported an empty sensitivity set. The
 emitter and metric now share a check on the final operands, leaving these
 muxes inline. The generator still rolls and marks candidates in the original order.
+
+## 2026-12-06 — CAPABILITY-BREADTH-EXPANSION.7l.1 sized integer spelling
+
+The typed constant radix travels with each DUT module and is applied by the
+shared sized-literal renderer after masking to the existing width. This keeps
+binary and hexadecimal values equivalent, including folded slices and neutral
+fold literals. The choice is applied after generation decisions and is part of
+the effective configuration used for artifact request addresses.

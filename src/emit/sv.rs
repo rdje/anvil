@@ -6,8 +6,8 @@
 //! A memory's block has the clock and no reset.
 
 use crate::config::{
-    IfChainQualifier, InstanceConnectionStyle, IntegerOutputType, OutputGenerateForm, SvVersion,
-    WidthParameterType,
+    ConstantLiteralRadix, IfChainQualifier, InstanceConnectionStyle, IntegerOutputType,
+    OutputGenerateForm, SvVersion, WidthParameterType,
 };
 use crate::ir::{
     AggregateGroup, AggregateKind, AggregateLayout, BitQueryOp, Design, Direction, Flop,
@@ -1063,7 +1063,7 @@ fn to_sv_with_modules(
                 chunk_width,
             } => {
                 let src = node_ref(operands[0], m, &names);
-                let init = for_fold_init_literal(kind, *chunk_width);
+                let init = for_fold_init_literal(kind, *chunk_width, m.constant_literal_radix);
                 let symbol = for_fold_symbol(kind);
                 writeln!(out, "        {name} = {init};").unwrap();
                 writeln!(out, "        for (int i = 0; i < {trip_count}; i++) begin").unwrap();
@@ -2265,7 +2265,7 @@ fn node_ref(id: NodeId, m: &Module, names: &[Option<String>]) -> String {
             .unwrap()
             .name
             .clone(),
-        Node::Constant { width, value } => const_literal(*width, *value),
+        Node::Constant { width, value } => const_literal(*width, *value, m.constant_literal_radix),
         Node::FlopQ { flop, .. } => flop_name(*flop),
         Node::MemRead { mem, read_port, .. } => memrd_name(*mem, *read_port),
         Node::FsmOut { fsm, .. } => fsm_out_name(*fsm),
@@ -2282,7 +2282,7 @@ fn render_node_slice(m: &Module, names: &[Option<String>], id: NodeId, hi: u32, 
     let node = &m.nodes[id as usize];
     if let Node::Constant { value, .. } = node {
         let sliced = value.checked_shr(lo).unwrap_or(0);
-        return const_literal(hi - lo + 1, sliced);
+        return const_literal(hi - lo + 1, sliced, m.constant_literal_radix);
     }
     let src = node_ref(id, m, names);
     if node.width() == 1 && hi == 0 && lo == 0 {
@@ -2803,7 +2803,7 @@ fn cone_operand_ref(
             .expect("interior gate name assigned");
     }
     if let Node::Constant { width, value } = m.nodes[o as usize] {
-        return const_literal(width, value);
+        return const_literal(width, value, m.constant_literal_radix);
     }
     let i = params
         .iter()
@@ -3442,7 +3442,9 @@ fn render_static_structured_gate(
     Some(
         match resolve_static_structured_gate(op, operands, width, m)? {
             StaticStructuredFold::Arm(arm) => node_ref(arm, m, names),
-            StaticStructuredFold::Literal { width, value } => const_literal(width, value),
+            StaticStructuredFold::Literal { width, value } => {
+                const_literal(width, value, m.constant_literal_radix)
+            }
         },
     )
 }
@@ -3575,12 +3577,12 @@ fn for_fold_symbol(kind: &ForFoldKind) -> &'static str {
     }
 }
 
-fn for_fold_init_literal(kind: &ForFoldKind, width: u32) -> String {
+fn for_fold_init_literal(kind: &ForFoldKind, width: u32, radix: ConstantLiteralRadix) -> String {
     let value = match kind {
         ForFoldKind::And => bitmask(width),
         ForFoldKind::Xor | ForFoldKind::Or | ForFoldKind::Add => 0,
     };
-    const_literal(width, value)
+    const_literal(width, value, radix)
 }
 
 fn bitmask(width: u32) -> u128 {
@@ -3591,8 +3593,12 @@ fn bitmask(width: u32) -> u128 {
     }
 }
 
-fn const_literal(width: u32, value: u128) -> String {
-    format!("{width}'h{:x}", value & bitmask(width))
+fn const_literal(width: u32, value: u128, radix: ConstantLiteralRadix) -> String {
+    let value = value & bitmask(width);
+    match radix {
+        ConstantLiteralRadix::Hex => format!("{width}'h{value:x}"),
+        ConstantLiteralRadix::Binary => format!("{width}'b{value:b}"),
+    }
 }
 
 #[cfg(test)]

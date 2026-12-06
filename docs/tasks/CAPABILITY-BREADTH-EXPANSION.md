@@ -1247,9 +1247,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-PROPOSALS.1 — prove the sized literal spelling pair`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7l.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Offer a native choice of hexadecimal or binary for sized IR integer constants.`
   Acceptance: `Preserve size and value at every selected constant use. Keep the existing hexadecimal default and seed stream. Use the existing typed configuration path through Rust, CLI, persisted config and MCP. Verify the pair using the real generation entry points and four-state Icarus comparison. Check byte-identical canonical default RTL and book examples for both spellings.`
+  Verification: `2026-12-06. --constant-literal-radix and constant_literal_radix expose hex and binary, defaulting to hex. The scoped CLI, config-file and MCP batch regression reproduced the same binary HDL. The MCP knob resource lists the default and both choices. Grouped and stdout hierarchy at seed 0 contain three definitions and 32 literal-only changes. The native CLI replay matched the expected width-preserving conversion for the same 100 substantive pairs and 345 literals from CAPABILITY-PROPOSALS.1. Yosys SAT proved all binary inputs, Icarus matched 25,600 comparisons, and both rejected the planted output inversion. The six default RTL exports match 2ba6662c byte-for-byte. All 41 config rows, cargo check, pinned hygiene and pinned mdBook passed.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7l.1 — emit binary sized constants`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7l.2`
   Status: `deferred`
@@ -1418,7 +1420,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 11.1 | `CAPABILITY-BREADTH-EXPANSION.7k.1` | `done` | All three qualifiers preserve complete and disjoint procedural chains. |
 | 11.2 | `CAPABILITY-BREADTH-EXPANSION.7k.2` | `done` | The gate checks each qualifier and the Icarus control. |
 | — | `CAPABILITY-BREADTH-EXPANSION.7l` | `active` | The first equivalent spelling pair is accepted. |
-| 12 | `CAPABILITY-BREADTH-EXPANSION.7l.1` | `pending` | Implement the proven sized literal choice. |
+| — | `CAPABILITY-BREADTH-EXPANSION.7l.1` | `done` | The native choice passed CLI, MCP, synthesis and simulation checks. |
 | — | `CAPABILITY-BREADTH-EXPANSION.7l.2` | `deferred` | Additional pairs need their own evidence. |
 | 12.1.1 | `CAPABILITY-BREADTH-EXPANSION.8.1` | `done` | All 81 runnable book examples pass with the repaired command handling. |
 | 12.1.2 | `CAPABILITY-BREADTH-EXPANSION.8.2` | `done` | The pinned CI-equivalent checks and all 15 family gates pass on the repaired revision. |
@@ -1618,6 +1620,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7l.1` | CLI/config/MCP parity, hierarchy output, catalog metadata, 100 native pairs, config tests and pinned mdBook. | 345 converted constants, 25,600 matching Icarus comparisons and byte-identical canonical defaults. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.13` | Focused library and CLI simulation, paired acceptance gate, source/metric count comparison, six canonical exports and pinned mdBook. | 48 clean tool operations, 30/30 library tests and matching four-state outputs. Canonical RTL is identical. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.12` | Paired CLI simulation, 29 library tests, six exported RTL comparisons, paired 12-DUT acceptance gate and pinned mdBook. | All four selector values match. Canonical RTL is identical. Both matrices have one existing Icarus warning, owned by `.13`. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.6e.2` | Current CLI sources, completed feature-gate DUT sources, emitted-column mutation and missing-row controls. | 277 rows agree on both source sets. The mutated flag and unmapped detectors fail independently. |
@@ -1755,6 +1758,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7l.1` | `CAPABILITY-BREADTH-EXPANSION.7l.1 — emit binary sized constants` | Add a typed constant radix and verify the native pair through the public entry points. |
 | `CAPABILITY-BREADTH-EXPANSION.13` | `CAPABILITY-BREADTH-EXPANSION.13 — keep literal muxes inline` | Keep literal muxes as continuous assignments and count the emitted procedural blocks. |
 | `CAPABILITY-BREADTH-EXPANSION.12` | `CAPABILITY-BREADTH-EXPANSION.12 — preserve procedural mux values` | Use the inline mux expression in the procedural fallback and verify all selector states. |
 | `CAPABILITY-BREADTH-EXPANSION.6e.2` | `CAPABILITY-BREADTH-EXPANSION.6e.2 — verify emitted inventory rows` | Checks the emitted column with current sources and keeps a missing-row control. |

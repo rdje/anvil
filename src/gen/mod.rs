@@ -826,6 +826,7 @@ impl Generator {
         }
         for module in &mut design.modules {
             module.width_parameter_type = self.cfg.width_parameter_type;
+            module.constant_literal_radix = self.cfg.constant_literal_radix;
             module.if_chain_qualifier = self.cfg.if_chain_qualifier;
             module.output_generate_form = self.cfg.output_generate_form;
             module.unbased_output_select = self.cfg.unbased_output_select;

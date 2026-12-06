@@ -166,6 +166,11 @@ for generated width parameters. The metric
 `width_parameter_declarations_by_type` counts actual declarations.
 [Width parameter types](knobs.md#width-parameter-types)
 
+Set `config.constant_literal_radix` to `"binary"` to write sized DUT integer
+constants in binary. `"hex"` is the default. The artifact and its request
+metadata use the selected setting.
+[Sized integer literals](knobs.md#sized-integer-literals)
+
 Set `config.unbased_output_select` to `true` with `config.output_generate_form`
 set to `"if"` or `"case"`. The metric `unbased_output_select_literals`
 reports counts by the actual one-bit selector literal.

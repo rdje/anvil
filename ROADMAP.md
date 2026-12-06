@@ -962,9 +962,10 @@ the selector's four-state domain.
 when it is rendered as a procedural conditional.
 `.13` emits muxes with three literal operands inline and counts only the
 procedural mux blocks actually emitted.
-`.7l.1` is scheduled for a binary spelling of sized IR integer constants.
-The paired experiment verified 100 generated DUTs through synthesis and
-four-state simulation with the same widths and values in both forms.
+`.7l.1` exposes binary spelling for sized IR integer constants through the
+typed configuration. The paired experiment verified 100 generated DUTs
+through synthesis and four-state simulation with the same widths and values
+in both forms.
 `.6e` verifies the construct inventory's emitted column against selected
 DUT sources and preserves the historical census replay.
 
