@@ -76,6 +76,11 @@ Common argument types used throughout:
 Generate an artifact for `(seed, lane, knobs)`, cache it, and return its
 content-addressed `run_id` and resource URIs.
 
+CLI `--count` advances one seeded generator through multiple artifact
+positions. Growing the count preserves the earlier positions. Successive
+seeds passed to `generate` start separate streams. For seed 42, its second
+CLI batch artifact differs from the first artifact at seed 43.
+
 **Parameters**
 
 | Name | Type | Required | Default | Notes |
