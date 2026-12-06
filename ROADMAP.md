@@ -1428,8 +1428,10 @@ execution order is `2 → 3 → 1`:
   `0006`) + `.2` **delivered** the first richer-knob-sweep increment
   (`tool_matrix --signoff-knob-sweep-gate` + the four `saw_*` coverage
   facts, banked clean `anvil-signoff-knob-sweep-r1`). The current work
-  checks the arithmetic bounds that support cleanup, including sums and
-  products at the 128-bit wrap boundary.
+  checks the arithmetic bounds that support cleanup. The 128-bit wrap
+  repair preserves two shifted outputs, and the XOR bound removes two
+  proven-zero shifts in the historical profile corpus. The next check
+  measures constant gates that cleanup still misses.
 - `IDENTITY-DEEPENING` (`active`) — advance steering gap 2
   (NodeId-as-identity): bounded hierarchical/module semantic identity
   beyond canonical structural signatures and broader bounded sequential

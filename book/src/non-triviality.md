@@ -198,6 +198,20 @@ shift by that result leaves its input intact. When bounds for several
 variable terms indicate that the sum or product could overflow, the
 proof uses the full width range for that operation.
 
+The cleanup proof also uses a covering bound for XOR. For example,
+`(a & 32'h7fff_ffff) ^ (b & 32'h0000_0003)` is at most
+`32'h7fff_ffff`. Adding 31 stays within 32 bits and always overshifts
+a 6-bit source. Adding an extra XOR operand of `32'h8000_0000` can set
+the top bit. With `a = 32'h7fff_ffe1` and `b = 0`, the XOR reaches
+`32'hffff_ffe1`, and adding 31 wraps to zero. The cleanup pass keeps
+that shift.
+
+On December 6, 2026 this bound changed two of the 220 designs generated
+from the historical warning-census profiles. Both used `deep-hierarchy`.
+Yosys proved that each removed shift produced zero even when flop
+outputs were unconstrained. The six canonical examples and all 200
+default-seed outputs in the comparison kept their exact bytes.
+
 **Two readings of the same `Or`.** Construction reads that `Or` more
 loosely, as anything up to all-ones. Tightening it there changes which
 comparisons get built, and it changed 27 of 200 default modules when

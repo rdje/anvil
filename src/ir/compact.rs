@@ -6494,6 +6494,54 @@ mod tests {
     }
 
     #[test]
+    fn fold_proven_gates_covers_xor_without_losing_its_constant_operand() {
+        for constant in [0, 0x8000_0000] {
+            let mut m = Module {
+                max_ast_instances: 1,
+                factorization_level: FactorizationLevel::None,
+                ..Module::default()
+            };
+            let source = push_primary(&mut m, 0, 6);
+            let left = push_primary(&mut m, 1, 32);
+            let right = push_primary(&mut m, 2, 32);
+            let left_mask = push_constant(&mut m, 32, 0x7fff_ffff);
+            let right_mask = push_constant(&mut m, 32, 0x03);
+            let left = push_gate(&mut m, GateOp::And, vec![left, left_mask], 32);
+            let right = push_gate(&mut m, GateOp::And, vec![right, right_mask], 32);
+            let parity = push_constant(&mut m, 32, constant);
+            let xor = push_gate(&mut m, GateOp::Xor, vec![left, right, parity], 32);
+            let addend = push_constant(&mut m, 32, 31);
+            let amount = push_gate(&mut m, GateOp::Add, vec![xor, addend], 32);
+            let shift = push_gate(&mut m, GateOp::Shr, vec![source, amount], 6);
+            m.outputs.push(Port {
+                id: 3,
+                name: "o_0".into(),
+                width: 6,
+                dir: Direction::Out,
+            });
+            m.drives.push((3, shift));
+
+            fold_proven_gates(&mut m);
+
+            // The high constant allows XOR to reach 0xffff_ffe1, where adding 31 wraps.
+            assert!(
+                matches!(
+                    (constant, &m.nodes[shift as usize]),
+                    (0, Node::Constant { width: 6, value: 0 })
+                        | (
+                            0x8000_0000,
+                            Node::Gate {
+                                op: GateOp::Shr,
+                                ..
+                            }
+                        )
+                ),
+                "constant XOR operand {constant:#x}"
+            );
+        }
+    }
+
+    #[test]
     fn fold_proven_gates_revisits_dynamic_overshift_through_wide_slice() {
         let mut m = Module {
             max_ast_instances: 1,

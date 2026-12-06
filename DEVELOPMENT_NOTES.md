@@ -28943,3 +28943,20 @@ allowed value and obscured overflow. Checked endpoint arithmetic now
 returns the full output-width range when either endpoint could wrap.
 The directed cleanup test exercises both operations and revalidates the
 resulting graphs.
+
+## 2026-12-06 — SIGNOFF-AUTOMATION-EXPANSION.4f XOR covering bounds
+
+The covering policy now uses the highest possible set bit of the live
+operands and the constant bits left by XOR parity reduction. The tighter
+bound stays in post-construction cleanup. The directed cases establish
+both the newly recognized overshift and a preserved shift with a
+wrapping amount.
+
+The before/after comparison used cd4548ad and the candidate. It compared
+stdout for default seeds 1 through 200. For each of the 11 profile
+entries in `scripts/hunt_sweep.py` at `56a9d035`, the baseline CLI supplied
+the preset or default config. The recorded profile overrides were
+applied to that config and passed to each binary for seeds 0 through 19.
+Only deep-hierarchy seeds 1 and 6 changed RTL. After flattening each
+affected module and leaving its flop outputs free, Yosys SAT proved both
+removed shifts zero. Both pairs retained their original port interfaces.

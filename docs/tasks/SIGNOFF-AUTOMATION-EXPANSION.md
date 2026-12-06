@@ -134,11 +134,11 @@ lanes; it is opened `proposed` and promoted to `active` after
   Commit: `SIGNOFF-AUTOMATION-EXPANSION.4e — the fix reaches its module now, and 56a9d035's census claim was false`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4f`
-  Status: `pending`
+  Status: `done`
   Goal: `Rule on Xor's loose upper bound, which .4d left in a NOT DONE sentence with no owner.`
   Acceptance: `.4d says Xor has the same looseness as Or and no observed consequence, then leaves it. Like Or, Xor cannot set a bit above the highest bit any operand can have. Either tighten it under the Covering policy with its own test and negative control, and report what moves over the same 200 default modules and the census corpus, or record the measured reason it stays. Whichever way, no sentence is left saying it is untouched without a reason.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Cleanup now uses the highest possible live operand bit and includes the residual XOR constant. The construction policy still uses the previous bound. The directed low case folds the 6-bit overshift; the baseline release build at cd4548ad leaves the shift in place. The high-constant case preserves the wrapping shift. All 12 cleanup and six reproducibility tests passed. Canonical RTL exports match cd4548ad. Exact stdout comparison found 0 changes over default seeds 1–200. The same 11 profile recipes from 56a9d035, over seeds 0–19 and with their effective configuration derived from cd4548ad, changed 2 of 220 designs. Each changed one file in deep-hierarchy: seed 1 mod_1_0005 removed shr_22 = xor_65 >> 2'h2 (45 to 44 shifts); seed 6 mod_6_0004 removed shr_11 = xor_56 >> 3'h4 (25 to 24 shifts). The other 218 directory comparisons matched every RTL and header byte. Both before/after interfaces matched after Yosys elaboration. Yosys SAT proved each removed shift zero with all flop outputs free, including the flattened wrapper in seed 6. Pinned mdBook built and tested.`
+  Commit: `SIGNOFF-AUTOMATION-EXPANSION.4f — bound XOR in cleanup proofs`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4k`
   Status: `done`
@@ -194,7 +194,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `SIGNOFF-AUTOMATION-EXPANSION.4k` | `done` | The cleanup pass preserves both wide shifts and their known nonzero outputs. |
-| 2 | `SIGNOFF-AUTOMATION-EXPANSION.4f` | `pending` | `.4d` left Xor's bound in a sentence with no owner. |
+| 2 | `SIGNOFF-AUTOMATION-EXPANSION.4f` | `done` | The cover folds two proven-zero shifts in the historical corpus and preserves the 200 default outputs. |
 | 3 | `SIGNOFF-AUTOMATION-EXPANSION.4g` | `pending` | Constant gates that neither the proof pass nor Yosys's warnings can see, found by SAT on `.4e`'s review. |
 | 4 | `SIGNOFF-AUTOMATION-EXPANSION.4h` | `pending` | `.4d`'s reason for two bound policies weakened when `.4e` moved output anyway. |
 | 5 | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `pending` | An exemption resting on a string, never on an observed line. |
@@ -267,6 +267,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4f` | Directed low and high XOR cases, prior release control, canonical exports, 200 default and 220 profile pairs, Yosys proofs of both affected shifts, and pinned mdBook. | Default and canonical RTL match. Each of two deep-hierarchy designs loses one shift proved zero. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4k` | Validated 128-bit add and multiply fixtures, before/after cleanup and Icarus runs, 11 focused tests, six canonical RTL comparisons and pinned mdBook. | The repaired circuits preserve the expected output 5 on both witnesses. All six canonical files match `261a1b41`. |
 | `2026-11-06` | `SIGNOFF-AUTOMATION-EXPANSION.4j` | `scripts/yosys_warning_census.py --seeds 20` and `--self-test`; two `negative_control.sh probe` runs; three failed artifacts read by hand. | 440 runs, 402 finished, 0 lines, 0 classes. 38 exit 1, all `union soft`. Self-test 14 of 14. Controls exit 1. |
 | `2026-11-06` | `SIGNOFF-AUTOMATION-EXPANSION.4e` | `scripts/yosys_warning_census.py --seeds 20`; byte comparison over 200 default seeds; `sat` on 159 shifts; side-by-side simulation with controls; two `negative_control.sh probe` runs; `cargo test --lib`, `--test snapshots`, `--test book_examples`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Census **0 lines** over 440 runs **[corrected: half of them stopped at ABC; see `.4j`]**. **3 of 200** default modules moved. Folded shifts proved zero; 0 mismatches over 36,000 samples, and controls fire. |
@@ -282,6 +283,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `SIGNOFF-AUTOMATION-EXPANSION.4f` | `SIGNOFF-AUTOMATION-EXPANSION.4f — bound XOR in cleanup proofs` | Includes live operand bounds and the constant left after parity reduction. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4k` | `SIGNOFF-AUTOMATION-EXPANSION.4k — handle wide arithmetic wrap` | Preserves unsigned interval soundness at the 128-bit boundary. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4j` | `SIGNOFF-AUTOMATION-EXPANSION.4j — the census now runs its whole plan and reads 0 warnings over the 402 runs that finish` | First half at `9216cd1f`, which stated the correction. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4e` | `SIGNOFF-AUTOMATION-EXPANSION.4e — the fix reaches its module now, and 56a9d035's census claim was false` | Corrects `.4d`; `56a9d035`'s message cannot be changed. |
@@ -295,6 +297,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 ## Changelog
 
+- `2026-12-06` (`.4f`): Extended the cleanup bound to XOR and proved the two folds observed in the comparison corpus.
 - `2026-12-06` (`.4k`): Fixed wide addition and multiplication bounds before continuing the XOR review.
 - `2026-11-06` (`.4j`): **Closed.** The corrected census reads 402 of 440 runs finished, 0 warnings, 0 classes. `.4b`'s ruling survives.
 - `2026-11-06` (`.4j`): **The census's `with-abc` half never ran.** Found by reading a leftover temp directory. `.4b`, `.4d` and `.4e` are corrected additively, and the re-measurement is in flight.

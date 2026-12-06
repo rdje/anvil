@@ -2604,6 +2604,8 @@ src/
 │   ├── cone/semantic.rs   value-set / unsigned-bounds / exact-value proofs.
 │   │                     Addition and multiplication use checked interval endpoints.
 │   │                     A possible wrap falls back to the full output-width range.
+│   │                     Cleanup can use covering bounds for OR and XOR.
+│   │                     An XOR bound includes any remaining constant operand.
 │   │                     For a slice, project enumerated source values once.
 │   │                     A wider source within the proof limit gives an exact slice or its full domain.
 │   │                 (pure `&Module` analysis; ~1360 lines).
