@@ -538,8 +538,14 @@ pub fn run_tool(
     out_dir: &Path,
     stem: &str,
 ) -> Result<ToolInvocation> {
-    if out_dir.join(emit::OUTPUT_ASSIGNMENT_HEADER).is_file() {
-        add_assignment_include_dir(tool_name, &mut argv, out_dir);
+    let grouped_dir = out_dir.join(crate::manifest::GROUPED_DESIGN_DIR);
+    let grouped = argv.iter().map(Path::new).any(|path| {
+        path.extension().is_some_and(|extension| extension == "sv")
+            && path.parent() == Some(grouped_dir.as_path())
+    });
+    let include_dir = if grouped { &grouped_dir } else { out_dir };
+    if include_dir.join(emit::OUTPUT_ASSIGNMENT_HEADER).is_file() {
+        add_assignment_include_dir(tool_name, &mut argv, include_dir);
     }
     run_tool_within(tool_name, binary, argv, out_dir, stem, tool_deadline())
 }
@@ -2983,6 +2989,36 @@ mod tests {
             design_output,
             PathBuf::from("anvil-iverilog-argv/top_mod.iverilog.vvp")
         );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn assignment_include_search_follows_the_source_directory() {
+        let root = crate::paths::process_scratch("anvil-assignment-include-search");
+        let grouped = root.join(crate::manifest::GROUPED_DESIGN_DIR);
+        std::fs::create_dir_all(&grouped).unwrap();
+        std::fs::write(
+            root.join(emit::OUTPUT_ASSIGNMENT_HEADER),
+            "// stale header\n",
+        )
+        .unwrap();
+        emit::write_output_assignment_header(&grouped).unwrap();
+
+        for directory in [&root, &grouped] {
+            let source = directory.join("dut.sv");
+            let invocation = run_tool(
+                "iverilog-compile",
+                "true",
+                vec![source.display().to_string()],
+                &root,
+                "dut",
+            )
+            .unwrap();
+            assert!(invocation.success);
+            assert_eq!(invocation.argv[1], "-I");
+            assert_eq!(invocation.argv[2], directory.display().to_string());
+        }
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

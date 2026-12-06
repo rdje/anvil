@@ -479,6 +479,31 @@ The gate checks retention, compilation, elaboration and synthesis. The
 [bit query contracts](ir.md#bit-query-contracts) describe the
 four-state simulation check for the emitted operators.
 
+## Preprocessor and attribute acceptance
+
+`--preprocessor-gate` generates three ordinary DUT artifacts. The first
+uses inline macro definitions. A second uses a companion header, and the
+grouped design shares a header across its driven definitions. The gate
+compares emitted assignment invocations, macro scopes, compiler directive
+blocks, and kept signals with the expected counts and module metrics.
+
+<!-- book-test: skip — requires installed Verilator, Yosys and Icarus -->
+```bash
+cargo run --release --bin tool_matrix -- --preprocessor-gate --base-seed 0 --out .cache/scratch/preprocessor-gate
+```
+
+At base seed zero, the artifacts retain 20 assignment macro invocations,
+four include directives, five compilation directive blocks and five keep
+attributes. Verilator, Yosys with and without ABC, and Icarus must each
+accept all three artifacts without warnings. The report records
+`preprocessor_gate: true` and any mismatches in `coverage_gaps`.
+
+Each scenario manifest lists its companion header relative to the scenario
+directory. A resumed run checks any existing header against the authored
+source before reading its checkpoints. A missing header is regenerated
+from that source.
+[Output assignment includes](knobs.md#output-assignment-includes)
+
 ## Bitwise gate primitives
 
 Use `--gate-primitives` or set `"gate_primitives": true` to render

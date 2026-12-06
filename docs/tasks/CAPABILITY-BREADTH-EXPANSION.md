@@ -1123,12 +1123,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7h.3 — gate system functions`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7i`
-  Status: `active`
+  Status: `done`
   Goal: `Preprocessor and attributes.`
   Acceptance: `Wrap existing output with directives and macros and preserve its behavior. Attach synthesis attributes where they leave the generated design valid. Keep output deterministic, and give includes a portable artifact contract.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7i.1`, `CAPABILITY-BREADTH-EXPANSION.7i.2`, `CAPABILITY-BREADTH-EXPANSION.7i.3`, `CAPABILITY-BREADTH-EXPANSION.7i.4`, `CAPABILITY-BREADTH-EXPANSION.7i.5`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Delivered local assignment macros, compilation directive blocks, synthesis keep attributes and portable companion includes. The final gate retains 20 assignment macro invocations, four includes, five complete directive blocks and five keep attributes. All 12 tool operations pass without warnings. The component leaves own the original RTL comparisons, relocation proof, and behavioral checks. The secondary diagnostic export dependency repair remains tracked in .9.`
+  Commit: `Closed by CAPABILITY-BREADTH-EXPANSION.7i.5 — gate preprocessor forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7i.1`
   Status: `done`
@@ -1159,11 +1159,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7i.4 — bundle portable DUT includes`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7i.5`
-  Status: `pending`
+  Status: `done`
   Goal: `Gate emitted directives, macros and attributes.`
   Acceptance: `Compare physical artifacts and metrics, verify required tool columns, and provide a negative control and mdBook replay.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. The exact mdBook command at base seed zero reports preprocessor_gate with no coverage gaps. Three artifacts match metrics and physical source counts for 20 macro invocations, four includes, five keep attributes and five matched directive boundaries. Both header files have the authored bytes and their manifests name the correct relative paths. All 12 Verilator, Yosys and Icarus operations are warning-free. A resumed run rejects a changed grouped header without altering it and recreates the missing header from the authored source. A stale scenario-root header originally caused Verilator and Icarus to reject the grouped DUT. The adapters now follow the source directory, and the same control passes with the stale bytes preserved. Both skip flags are refused. Base seed 1 still passes the tools and reports three missing keep annotations. The focused changed-timescale test detects the missing preamble. The serialized gate flag participates in the existing report contract test.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7i.5 — gate preprocessor forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7j`
   Status: `pending`
@@ -1297,7 +1297,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 9.2 | `CAPABILITY-BREADTH-EXPANSION.7i.2` | `done` | All generated definitions retain balanced directives and portable logical locations. |
 | 9.3 | `CAPABILITY-BREADTH-EXPANSION.7i.3` | `done` | The selected gate signal carries a keep attribute through both Yosys plans. |
 | 9.4 | `CAPABILITY-BREADTH-EXPANSION.7i.4` | `done` | Flat, split and grouped bundles carry portable companion headers. |
-| 9.5 | `CAPABILITY-BREADTH-EXPANSION.7i.5` | `pending` | Gate retained directives, macros and attributes. |
+| 9.5 | `CAPABILITY-BREADTH-EXPANSION.7i.5` | `done` | The retained forms and both companion headers pass the focused gate. |
 | 10 | `CAPABILITY-BREADTH-EXPANSION.7j` | `pending` | The lanes already write them. |
 | 11 | `CAPABILITY-BREADTH-EXPANSION.7k` | `pending` | Needs the per-tool plan. |
 | 12 | `CAPABILITY-BREADTH-EXPANSION.7l` | `pending` | Lowest value. |
@@ -1493,6 +1493,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.5` | Exact mdBook replay, independent source census, shifted seed and changed-timescale controls, and header resume checks. | 12 tool operations pass. The shifted seed has three coverage gaps. Resume rejects a changed header and restores a missing one. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.4` | CLI/config/MCP parity, real header relocation, missing-header control, Icarus preprocessing, acceptance and differential checks. | Seven emitted includes, 12 relocated tool operations, eight MCP validation operations and 128 unmasked cross-simulator tokens. The grouped sibling layout passes the path-with-spaces control. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.3` | CLI/config/MCP parity, token census, Yosys keep checks before and after synthesis, an altered-attribute control, and paired Icarus simulation. | Six emitted and retained attributes, 20 clean tool operations and 65,536 matched four-state vectors. The control removes the recognized keep attribute. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.2` | CLI/config/MCP, directive census, grouped/split recovery, scope and diagnostic controls, and paired Icarus simulation. | Eight wrapped definitions, 64 directives, 24 clean tool operations and 65,536 matched four-state vectors. The removed time scale and injected implicit-wire controls detect their intended changes. |
@@ -1612,6 +1613,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7i.5` | `CAPABILITY-BREADTH-EXPANSION.7i.5 — gate preprocessor forms` | Checks source counts, companion files and warning-free acceptance in all four columns. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.4` | `CAPABILITY-BREADTH-EXPANSION.7i.4 — bundle portable DUT includes` | Publishes the companion header with relative paths and materializes it for controlled compilation and differential simulation. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.3` | `CAPABILITY-BREADTH-EXPANSION.7i.3 — emit synthesis keep attributes` | Marks the first eligible module-scope retained gate declaration and counts the actual annotation. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.2` | `CAPABILITY-BREADTH-EXPANSION.7i.2 — emit module directives` | Wraps all generated module definitions, including portless children, in compilation directives. |

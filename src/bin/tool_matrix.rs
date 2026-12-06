@@ -161,6 +161,10 @@ struct Cli {
     #[arg(long)]
     system_functions_gate: bool,
 
+    /// Require retained compiler directives, assignment macros, and synthesis attributes.
+    #[arg(long)]
+    preprocessor_gate: bool,
+
     /// Require each memory form and its inferred port layout in all three construction strategies.
     #[arg(long)]
     memory_forms_gate: bool,
@@ -1319,6 +1323,7 @@ enum ScenarioSet {
     ExtendedLogic,
     DataTypes,
     SystemFunctions,
+    Preprocessor,
     MemoryForms,
     InstanceArrays,
     GatePrimitives,
@@ -1608,6 +1613,8 @@ struct MatrixReport {
     data_types_gate: bool,
     #[serde(default)]
     system_functions_gate: bool,
+    #[serde(default)]
+    preprocessor_gate: bool,
     memory_forms_gate: bool,
     instance_arrays_gate: bool,
     gate_primitives_gate: bool,
@@ -1829,7 +1836,7 @@ fn main() -> Result<()> {
     );
     if matches!(
         scenario_set,
-        ScenarioSet::DataTypes | ScenarioSet::SystemFunctions
+        ScenarioSet::DataTypes | ScenarioSet::SystemFunctions | ScenarioSet::Preprocessor
     ) {
         ensure!(
             !(cli.skip_verilator || cli.skip_yosys),
@@ -2011,6 +2018,9 @@ fn main() -> Result<()> {
             &scenario_reports,
             out_dir,
         )),
+        ScenarioSet::Preprocessor => {
+            Some(preprocessor_gaps(cli.base_seed, &scenario_reports, out_dir))
+        }
         _ => None,
     };
     if let Some(emission_gaps) = emission_gaps {
@@ -2038,6 +2048,7 @@ fn main() -> Result<()> {
         extended_logic_gate: cli.extended_logic_gate,
         data_types_gate: cli.data_types_gate,
         system_functions_gate: cli.system_functions_gate,
+        preprocessor_gate: cli.preprocessor_gate,
         memory_forms_gate: cli.memory_forms_gate,
         instance_arrays_gate: cli.instance_arrays_gate,
         gate_primitives_gate: cli.gate_primitives_gate,
@@ -2312,6 +2323,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(1),
     },
     GateSpec {
+        flag: "--preprocessor-gate",
+        enabled: |c| c.preprocessor_gate,
+        scenario_set: ScenarioSet::Preprocessor,
+        unit_floor: UnitFloor::PerScenario(1),
+    },
+    GateSpec {
         flag: "--memory-forms-gate",
         enabled: |c| c.memory_forms_gate,
         scenario_set: ScenarioSet::MemoryForms,
@@ -2488,6 +2505,7 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::ExtendedLogic => build_extended_logic_scenarios(base_seed)?,
         ScenarioSet::DataTypes => emission_count_scenarios(data_type_cases(base_seed))?,
         ScenarioSet::SystemFunctions => emission_count_scenarios(system_function_cases(base_seed))?,
+        ScenarioSet::Preprocessor => emission_count_scenarios(preprocessor_cases(base_seed))?,
         ScenarioSet::MemoryForms => build_memory_form_scenarios(base_seed)?,
         ScenarioSet::InstanceArrays => emission_count_scenarios(instance_array_cases(base_seed))?,
         ScenarioSet::GatePrimitives => emission_count_scenarios(gate_primitive_cases(base_seed))?,
@@ -4960,6 +4978,92 @@ fn system_function_cases(seed: u64) -> Vec<EmissionCountCase<SystemFunctionCount
         ),
     );
     cases
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+struct PreprocessorCounts {
+    macro_invocations: usize,
+    macro_scopes: usize,
+    inline_headers: usize,
+    include_directives: usize,
+    keep_attributes: usize,
+    module_preambles: usize,
+    module_footers: usize,
+}
+
+fn preprocessor_cases(seed: u64) -> [EmissionCountCase<PreprocessorCounts>; 3] {
+    let flat = Config {
+        seed: seed.wrapping_add(42),
+        min_inputs: 2,
+        max_inputs: 2,
+        min_outputs: 2,
+        max_outputs: 2,
+        min_width: 4,
+        max_width: 4,
+        max_depth: 2,
+        flop_prob: 0.0,
+        keep_gate_signal: true,
+        ..Config::default()
+    };
+    [
+        EmissionCountCase {
+            name: "inline_assignment_macros",
+            description: "Nested output macros with in-source definitions and one kept wire",
+            config: Config {
+                output_assignment_macros: true,
+                ..flat.clone()
+            },
+            counts: PreprocessorCounts {
+                macro_invocations: 2,
+                macro_scopes: 1,
+                inline_headers: 1,
+                keep_attributes: 1,
+                ..PreprocessorCounts::default()
+            },
+        },
+        EmissionCountCase {
+            name: "included_assignment_macros",
+            description: "A compilation directive block and a companion macro header in a flat DUT",
+            config: Config {
+                output_assignment_include: true,
+                module_compilation_directives: true,
+                ..flat.clone()
+            },
+            counts: PreprocessorCounts {
+                macro_invocations: 2,
+                macro_scopes: 1,
+                include_directives: 1,
+                keep_attributes: 1,
+                module_preambles: 1,
+                module_footers: 1,
+                ..PreprocessorCounts::default()
+            },
+        },
+        EmissionCountCase {
+            name: "grouped_assignment_includes",
+            description: "Grouped output, one shared header, and a wrapped portless child",
+            config: Config {
+                hierarchy_depth: 1,
+                num_leaf_modules: 2,
+                num_child_instances: 2,
+                no_port_module: true,
+                group_design_modules: true,
+                output_generate_form: OutputGenerateForm::Case,
+                output_assignment_include: true,
+                module_compilation_directives: true,
+                ..flat
+            },
+            counts: PreprocessorCounts {
+                macro_invocations: 16,
+                macro_scopes: 3,
+                inline_headers: 0,
+                include_directives: 3,
+                keep_attributes: 3,
+                module_preambles: 4,
+                module_footers: 4,
+            },
+        },
+    ]
 }
 
 fn instance_array_cases(seed: u64) -> [EmissionCountCase; 4] {
@@ -7628,6 +7732,19 @@ fn run_scenario(
     runtime_fingerprint: Option<&str>,
     version_targeted: bool,
 ) -> Result<ScenarioReport> {
+    let scenario_dir = out_root.join(&scenario.name);
+    if let Some(relative) = scenario_assignment_header(&scenario.config) {
+        let header = scenario_dir.join(relative);
+        if cli.resume && header.exists() {
+            check_assignment_header(&header)?;
+        } else {
+            let directory = header
+                .parent()
+                .context("missing assignment include directory")?;
+            fs::create_dir_all(directory)?;
+            anvil::emit::write_output_assignment_header(directory)?;
+        }
+    }
     if scenario.config.effective_hierarchy_depth_range().is_some() {
         return run_design_scenario(
             scenario,
@@ -7647,6 +7764,25 @@ fn run_scenario(
         runtime_fingerprint,
         version_targeted,
     )
+}
+
+fn scenario_assignment_header(config: &Config) -> Option<String> {
+    config.output_assignment_include.then(|| {
+        anvil::manifest::output_assignment_header_path(
+            config.group_design_modules && config.effective_hierarchy_depth_range().is_some(),
+        )
+    })
+}
+
+fn check_assignment_header(path: &Path) -> Result<()> {
+    let source = fs::read_to_string(path)
+        .with_context(|| format!("read assignment include {}", path.display()))?;
+    ensure!(
+        source == anvil::emit::OUTPUT_ASSIGNMENT_HEADER_SOURCE,
+        "assignment include differs from the bundled header at {}",
+        path.display()
+    );
+    Ok(())
 }
 
 fn infer_memory_shape(
@@ -8130,7 +8266,7 @@ fn write_scenario_manifest(
         })
         .collect();
 
-    let manifest = serde_json::json!({
+    let mut manifest = serde_json::json!({
         "scenario": {
             "name": scenario.name,
             "description": scenario.description,
@@ -8139,6 +8275,9 @@ fn write_scenario_manifest(
         "config": scenario.config,
         "modules": manifest_modules,
     });
+    if let Some(relative) = scenario_assignment_header(&scenario.config) {
+        manifest["include_files"] = serde_json::json!([relative]);
+    }
 
     let manifest_path = scenario_dir.join("manifest.json");
     std::fs::write(&manifest_path, serde_json::to_string_pretty(&manifest)?)
@@ -8180,7 +8319,7 @@ fn write_design_scenario_manifest(
         })
         .collect();
 
-    let manifest = serde_json::json!({
+    let mut manifest = serde_json::json!({
         "scenario": {
             "name": scenario.name,
             "description": scenario.description,
@@ -8189,6 +8328,9 @@ fn write_design_scenario_manifest(
         "config": scenario.config,
         "designs": manifest_designs,
     });
+    if let Some(relative) = scenario_assignment_header(&scenario.config) {
+        manifest["include_files"] = serde_json::json!([relative]);
+    }
 
     let manifest_path = scenario_dir.join("manifest.json");
     std::fs::write(&manifest_path, serde_json::to_string_pretty(&manifest)?)
@@ -11977,6 +12119,61 @@ impl EmissionCounts for SystemFunctionCounts {
     }
 }
 
+impl EmissionCounts for PreprocessorCounts {
+    fn add_metrics(&mut self, metrics: &Metrics) {
+        self.macro_invocations += metrics.num_emitted_output_assignment_macros;
+        self.include_directives += metrics.num_emitted_output_assignment_includes;
+        if metrics.num_emitted_output_assignment_macros > 0 {
+            self.macro_scopes += 1;
+            self.inline_headers += usize::from(metrics.num_emitted_output_assignment_includes == 0);
+        }
+        self.keep_attributes += metrics.num_emitted_keep_attributes;
+        self.module_preambles += metrics.num_emitted_module_directive_blocks;
+        self.module_footers += metrics.num_emitted_module_directive_blocks;
+    }
+
+    fn add_source(&mut self, source: &str) {
+        let include = format!("`include \"{}\"", anvil::emit::OUTPUT_ASSIGNMENT_HEADER);
+        for line in source.lines().map(str::trim_start) {
+            self.macro_invocations += usize::from(line.starts_with("`ANVIL_DUT_ASSIGN "));
+            self.macro_scopes += usize::from(line == "`undef ANVIL_DUT_ASSIGN");
+            self.include_directives += usize::from(line == include);
+            self.keep_attributes += usize::from(line.starts_with("(* keep *) "));
+        }
+        self.inline_headers += source
+            .matches(anvil::emit::OUTPUT_ASSIGNMENT_HEADER_SOURCE)
+            .count();
+        let preamble =
+            "`resetall\n`default_nettype none\n`timescale 1ns/1ps\n`celldefine\n`line 1 \"";
+        self.module_preambles += source
+            .match_indices(preamble)
+            .filter(|(index, prefix)| {
+                source[index + prefix.len()..]
+                    .lines()
+                    .next()
+                    .is_some_and(|location| location.ends_with(".sv\" 0"))
+            })
+            .count();
+        self.module_footers += source
+            .matches("`endcelldefine\n`resetall\n`default_nettype wire\n")
+            .count();
+    }
+}
+
+fn preprocessor_gaps(seed: u64, reports: &[ScenarioReport], out_dir: &Path) -> Vec<String> {
+    let cases = preprocessor_cases(seed);
+    let mut gaps = emitted_source_count_gaps(&cases, reports, out_dir);
+    for case in &cases {
+        if let Some(relative) = scenario_assignment_header(&case.config) {
+            let path = out_dir.join(case.name).join(relative);
+            if let Err(error) = check_assignment_header(&path) {
+                gaps.push(format!("{}: {error:#}", case.name));
+            }
+        }
+    }
+    gaps
+}
+
 fn check_emission_count_case<Counts: EmissionCounts>(
     case: &EmissionCountCase<Counts>,
     report: &ScenarioReport,
@@ -12161,6 +12358,7 @@ fn compute_coverage_gaps(
             | ScenarioSet::HierarchySyntax
             | ScenarioSet::DataTypes
             | ScenarioSet::SystemFunctions
+            | ScenarioSet::Preprocessor
     ) {
         // These corpora check specific elaboration shapes in scenario reports.
         return gaps;
@@ -12603,6 +12801,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::HierarchySyntax
         | ScenarioSet::DataTypes
         | ScenarioSet::SystemFunctions
+        | ScenarioSet::Preprocessor
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12652,6 +12851,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::HierarchySyntax
         | ScenarioSet::DataTypes
         | ScenarioSet::SystemFunctions
+        | ScenarioSet::Preprocessor
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13486,6 +13686,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::HierarchySyntax
         | ScenarioSet::DataTypes
         | ScenarioSet::SystemFunctions
+        | ScenarioSet::Preprocessor
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13650,6 +13851,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::HierarchySyntax => "hierarchy-syntax",
         ScenarioSet::DataTypes => "data-types",
         ScenarioSet::SystemFunctions => "system-functions",
+        ScenarioSet::Preprocessor => "preprocessor",
         ScenarioSet::SvVersionSweep => "sv-version-sweep",
         ScenarioSet::FunctionEmitSweep => "function-emit-sweep",
         ScenarioSet::GenerateLoopSweep => "generate-loop-sweep",
@@ -13690,6 +13892,7 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::HierarchySyntax
         | ScenarioSet::DataTypes
         | ScenarioSet::SystemFunctions
+        | ScenarioSet::Preprocessor
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -13753,6 +13956,7 @@ mod tests {
             extended_logic_gate: false,
             data_types_gate: false,
             system_functions_gate: false,
+            preprocessor_gate: false,
             memory_forms_gate: false,
             instance_arrays_gate: false,
             gate_primitives_gate: false,
@@ -14158,6 +14362,35 @@ mod tests {
                 assert_ne!(changed, metrics);
             }
         }
+    }
+
+    #[test]
+    fn preprocessor_gate_detects_a_changed_compilation_directive() {
+        let cli = Cli::try_parse_from(["tool_matrix", "--preprocessor-gate"]).unwrap();
+        assert_eq!(
+            select_scenario_set(&cli).unwrap(),
+            ScenarioSet::Preprocessor
+        );
+        let cases = preprocessor_cases(0);
+        let plan = derive_run_plan(&cli, cases.len());
+        assert_eq!(plan.total_modules, 3);
+        assert!(plan.fail_on_coverage_gap);
+
+        let case = &cases[1];
+        let module = Generator::new(case.config.clone()).generate_module();
+        let mut metrics = PreprocessorCounts::default();
+        metrics.add_metrics(&anvil::metrics::compute(&module));
+        assert_eq!(metrics, case.counts);
+        let sv = anvil::emit::to_sv_versioned(&module, case.config.sv_version);
+        let mut original = PreprocessorCounts::default();
+        original.add_source(&sv);
+        assert_eq!(original, metrics);
+
+        let mut changed = PreprocessorCounts::default();
+        changed.add_source(&sv.replace("`timescale 1ns/1ps", "`timescale 10ns/1ns"));
+        assert_eq!(changed.module_preambles, 0);
+        assert_eq!(changed.module_footers, 1);
+        assert_ne!(changed, metrics);
     }
 
     #[test]

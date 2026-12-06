@@ -28611,3 +28611,15 @@ Place the companion header beside the source, including under designs
 for grouped output. Yosys resolves that sibling when the path has spaces.
 The grouped relocation probe could not resolve the same header from a
 separate quoted include directory.
+
+The focused preprocessor gate uses the existing emitted-source count
+comparison. It counts macro uses and their enclosing definitions, both
+ends of the compilation directive block, and keep annotations. The
+scenario manifests name companion headers. Resume verifies a present
+header before reading a checkpoint and can recreate a missing header
+from the same authored bytes.
+
+When a scenario includes grouped HDL, the adapter's include search path
+follows that source directory. The relocation control with a stale header
+in the scenario root caught Verilator and Icarus resolving the wrong file
+before the adapter followed the grouped source path.

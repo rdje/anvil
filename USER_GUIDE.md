@@ -1293,23 +1293,12 @@ by tool and synthesis plan. [Matrix recipe](book/src/recipes.md#i-want-an-execut
 
 ### Options
 
-**What this list is.** The bullets below are the **`tool_matrix` option
-reference**, and they are *exhaustive over the options `tool_matrix` declares*:
-every field of the clap `Cli` in `src/bin/tool_matrix.rs` **heads a bullet
-here**, so a new option that arrives without one is a defect in this document
-rather than something outside its scope. clap's two built-ins sit deliberately
-outside that set — they are supplied by the framework, not declared by the
-binary, which makes the exclusion **derivable** (a built-in is exactly an option
-with no `Cli` field) instead of a matter of taste. The criterion is stated here
-and the members are not counted, for the reason decision `0033` gives: a number
-written beside a list is one more copy of the list.
-
-*Heads a bullet*, not merely *appears*, is load-bearing and was measured rather
-than assumed: several options are legitimately cross-referenced inside other
-options' prose — `--iverilog-compile` eleven times — so a check asking only
-"is this option named somewhere below?" would keep passing after its own entry
-was deleted. One option, one bullet, is what makes the list checkable, and it is
-**mechanically gated** (`ENUMERATION-PARITY` pair 6) against the `Cli` struct.
+Each option declared by the clap `Cli` in `src/bin/tool_matrix.rs` heads
+one bullet. clap supplies its built-in options separately. The parity
+check (`ENUMERATION-PARITY` pair 6) compares bullet headings against the
+declared options. This catches a missing entry even when other entries
+refer to the same flag. Decision `0033` keeps the registry authoritative
+for the option count.
 
 **`tool_matrix` is a separate command with a separate namespace** from `anvil`
 and from `anvil hunt`, so a spelling shared across them is a *different* option.
@@ -1372,6 +1361,7 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
 - `--extended-logic-gate` checks eight forms per strategy.
 - `--data-types-gate` checks declarations.
 - `--system-functions-gate` checks function calls.
+- `--preprocessor-gate` checks directives, includes, macros, and attributes.
 - `--memory-forms-gate` checks memory forms and inferred ports per strategy.
 - `--instance-arrays-gate` checks clocked, recursive and specialized arrays.
 - `--gate-primitives-gate` checks scalar and vector primitives.

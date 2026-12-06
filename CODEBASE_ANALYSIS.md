@@ -2906,6 +2906,10 @@ In code (constructors / generator):
   as inline emission. The CLI manifest and MCP resources identify the
   relative companion header and the controlled validation workspace
   supplies it to the tools.
+- The preprocessor matrix gate checks the complete directive boundaries,
+  macro invocations, and keep annotations in the first artifact of each
+  scenario. Its grouped scenario resolves the companion header beside
+  the grouped SystemVerilog file.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

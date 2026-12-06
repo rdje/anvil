@@ -936,7 +936,8 @@ functions through Verilator, both Yosys plans and Icarus.
 DUT output assignments. `.7i.2` adds compilation directive blocks to
 generated module definitions. `.7i.3` adds a synthesis keep attribute
 on a retained gate declaration. `.7i.4` packages a portable output
-assignment header. `.7i.5` combines the preprocessor and attribute checks.
+assignment header. `.7i.5` gates the retained preprocessor forms,
+companion headers, and synthesis attributes through the installed tools.
 
 ## Phase 5b — Synthesizable aggregates (done)
 
