@@ -723,7 +723,13 @@ pub(super) fn finalize_generated_module(
     crate::ir::compact::fold_proven_gates(m);
     crate::ir::compact::flatten_posthoc_associative_gates(m);
     crate::ir::compact::fold_mixed_associative_constants(m);
-    crate::ir::compact::fold_equal_literal_muxes(m);
+    if crate::ir::compact::fold_equal_literal_muxes(m) > 0 {
+        // A newly literal mux can make its consumers provably constant.
+        // Normalize any remaps before checking the output roots.
+        crate::ir::compact::fold_proven_gates(m);
+        crate::ir::compact::flatten_posthoc_associative_gates(m);
+        crate::ir::compact::fold_mixed_associative_constants(m);
+    }
 
     // One-hop orphans about to reach the sweep. Construction does not hand
     // over a module free of them: the rewrite layers run on operands already
@@ -1403,6 +1409,19 @@ mod tests {
     use super::*;
     use crate::ir::{Instance, InstanceRole};
     use crate::Config;
+
+    #[test]
+    fn generated_module_propagates_literals_exposed_by_mux_cleanup() {
+        let mut module = Generator::new(Config {
+            seed: 95,
+            ..Config::default()
+        })
+        .generate_module();
+        crate::ir::validate::validate(&module).unwrap();
+        // The equal-arm mux fold exposes a zero replication and an AND
+        // that reads it. Both must fold during normal finalization.
+        assert_eq!(crate::ir::compact::fold_proven_gates(&mut module), 0);
+    }
 
     #[test]
     fn synchronous_reset_probability_selects_generated_flops() {

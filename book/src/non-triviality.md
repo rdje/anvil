@@ -295,6 +295,11 @@ equal literals. For 19 on seed 131, narrowing `i_3` from 29 bits to
 4 let the cones fit the proof budget. Both stages ran after the last
 scheduled exact cleanup in the measured revision.
 
+Finalization now revisits the consumers of a mux when the equal-literal
+fold changes it. For example, if `sel ? 1'b0 : 1'b0` becomes zero,
+`{2{mux_value}}` can become `2'b00`, along with an AND that reads only
+that replication and a zero literal.
+
 The other 529 hit the bounded proof's limits. In order of the first
 limit hit, 11 returned more than eight bits, 454 had more than three
 input or flop endpoints, and 64 depended on endpoints totaling more

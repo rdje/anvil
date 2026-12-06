@@ -28980,3 +28980,13 @@ seed 131 removes high input bits that no surviving cone reads. The
 exact prover counts the whole endpoint width, so it reaches 19 more
 literal gates after this change. Both cases fit the existing proof
 budget and have independent repair leaves.
+
+## 2026-12-06 — SIGNOFF-AUTOMATION-EXPANSION.4g.3: propagate literals after the mux fold
+
+The equal-literal mux pass can supply a constant to consumers after
+the preceding exact cleanup. When a mux changes, finalization reruns
+the existing exact proof and associative cleanup before root repair.
+This removes a zero replication and its zero AND on seed 95. In the
+canonical library example it also exposes a three-bit NOT of zero.
+Its replacement feeds a modular constant sum, and another normalization
+pass drops zero operands from four existing OR gates.

@@ -331,12 +331,18 @@ width up to 8 bits, no more than 3 canonical endpoints, endpoint
 support up to 12 bits, at most 64 cone nodes, and
 `assignment_count * cone_node_count <= 65536`.
 
-After the final mixed-constant fold, the default mux policy also checks
+After mixed-constant folding on the settled graph, the default mux policy checks
 for two literal data operands with the same width and value. For example,
 `sel ? 8'h9c : 8'h9c` becomes `8'h9c`, including when `sel` is X or Z.
 This check reads the two literals directly, so the selector cone size
 and the general proof limits do not affect it. A positive mux duplication
 rate leaves these cases available for stress testing.
+
+When that check folds a mux, ANVIL runs bounded exact cleanup again
+before checking the output roots. A zero mux result can make a
+replication constant, and an AND that reads the replication can also
+fold. The extra pass uses the same proof limits and normalizes any
+operand remaps before finalization continues.
 
 Later remap-producing passes can themselves create fresh legal
 associative opportunities by changing which already-built node an

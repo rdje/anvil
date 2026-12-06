@@ -1432,8 +1432,8 @@ execution order is `2 → 3 → 1`:
   repair preserves two shifted outputs, and the XOR bound removes two
   proven-zero shifts in the historical profile corpus. On the three
   default seeds in the constant gate census, replay identified two
-  cleanup gaps after mux folding and input narrowing. Both have focused
-  repair tasks.
+  cleanup gaps. Literal propagation now follows equal-literal mux
+  folding. The input-narrowing repair is next.
 - `IDENTITY-DEEPENING` (`active`) — advance steering gap 2
   (NodeId-as-identity): bounded hierarchical/module semantic identity
   beyond canonical structural signatures and broader bounded sequential

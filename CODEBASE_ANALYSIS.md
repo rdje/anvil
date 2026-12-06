@@ -3067,10 +3067,10 @@ In code (constructors / generator):
   a mux before applying the state partition. A retained state keeps its
   consumers through dense renumbering, including multiple `FsmOut` nodes
   on one authored FSM.
-- After the final mixed-constant fold, `fold_equal_literal_muxes` checks
+- After mixed-constant folding on the settled graph, `fold_equal_literal_muxes` checks
   both data operands of default-rate muxes for equal sized literal values.
-  It converts those mux nodes in place before output repair and liveness
-  compaction.
+  When a mux becomes a literal, finalization reruns bounded exact cleanup
+  and associative normalization before output repair and liveness compaction.
 - `gen::module::generate_leaf_module` now re-runs associative normalisation on the settled graph via `ir::compact::flatten_posthoc_associative_gates` after remap-producing passes (`fold_proven_gates`, `merge_equivalent_gates`). This keeps `nested_associative_operand_count` at zero for legal flattening opportunities and restores idempotent `And` / `Or` / `Xor` duplicate normal forms even when a later remap changes which already-built node an operand points at.
 - `gen::module::generate_leaf_module` now repairs any settled-graph output drive root whose deps have collapsed to empty after the late proof-cleanup passes. The repair swaps in a dep-bearing exact-width source (or width-adapter) before final compaction so finalized outputs stay functions of primary inputs and/or flop-Q leaves rather than trivial constants.
 - `gen::module::finalize_generated_module` reports the Rule 18 stage counts on its `module finalized` trace line (`orphans_at_entry`, `orphans_before_compact`, `gates_at_entry`, `gates_before_compact`, `gates_after_compact`, `flops_before_compact`; censused by `scripts/orphan_sweep_census.py`, `RULE-18-COMPACTION.1`). `gen::module::generate_leaf_module` runs `count_orphan_gates(m)` after the merge / before compaction as a Rule 18 safety-net audit, then `compact_node_ids`, then a second orphan audit; `m.semantic_gates_merged`, `m.flops_merged`, and `m.nodes_compacted` record the numbers of removed duplicates / unreachable nodes.
