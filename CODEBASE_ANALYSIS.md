@@ -229,7 +229,12 @@ into four explicit gaps:
    `coverage_gaps = []`, `48/0` Verilator + both Yosys). The focused
    gate's `compute_coverage_gaps` arm early-returns after the four facts,
    so it does not inherit the broad-motif richness the phase gates
-   require. The per-version acceptance gate landed the same way as
+   require. The local `scripts/constant_gate_census.py` measures retained
+   gate words and primary outputs on three flat default DUTs. It matches
+   the introspection inventory to Yosys net names, frees flop outputs,
+   uses two defined values to witness variation, and asks SAT to check
+   the remaining candidate constants.
+   The per-version acceptance gate landed the same way as
    `SV-VERSION-TARGETING.2b.2b`: `tool_matrix` gains a new
    `ScenarioSet::SvVersionSweep` + the opt-in `--sv-version-gate` flag +
    `build_sv_version_sweep_scenarios` (per IEEE 1800 target ×

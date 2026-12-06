@@ -1430,8 +1430,8 @@ execution order is `2 → 3 → 1`:
   facts, banked clean `anvil-signoff-knob-sweep-r1`). The current work
   checks the arithmetic bounds that support cleanup. The 128-bit wrap
   repair preserves two shifted outputs, and the XOR bound removes two
-  proven-zero shifts in the historical profile corpus. The next check
-  measures constant gates that cleanup still misses.
+  proven-zero shifts in the historical profile corpus. The constant
+  gate census covers three default seeds. Cleanup attribution is next.
 - `IDENTITY-DEEPENING` (`active`) — advance steering gap 2
   (NodeId-as-identity): bounded hierarchical/module semantic identity
   beyond canonical structural signatures and broader bounded sequential

@@ -53,5 +53,31 @@ marker, an echoed option and a failed process with a success message.
 Temporary tool inputs and outputs stay under the ignored
 `.cache/scratch/default-output-review/` directory.
 
+## Constant gate census
+
+With Yosys on `PATH` and a release build of ANVIL, run from the repository root.
+
+```bash
+python3 scripts/constant_gate_census.py --self-test
+python3 scripts/constant_gate_census.py
+```
+
+The census regenerates flat default seeds 95, 131 and 159. Use
+`--anvil path/to/anvil` to select the binary. The gate inventory comes from
+`--introspect` and is matched to elaborated wire names. The model also covers
+every primary output. All primary inputs and flop outputs are free defined words.
+The census keeps the Yosys scripts and logs plus a JSON report with counts
+by gate kind, individual verdicts and artifact hashes under
+`.cache/scratch/constant-gate-census/`.
+
+Two different defined values witness variation. After 24 concrete
+assignments, a candidate with a single defined value is proved or refuted
+by SAT with a four-second solver limit per signal. The controls include
+constant zero, constant one and a rare varying result whose counterexample
+requires particular values of both a primary input and a flop output.
+Exit `0` means the controls and all requested classifications completed.
+Exit `1` means at least one signal is unresolved, including a timeout or
+an unknown result. Exit `2` means a control, setup, or tool invocation failed.
+
 [Non-Triviality and Dependency Tracking](../../book/src/non-triviality.md)
-describes the historical review.
+describes the measured corpus.

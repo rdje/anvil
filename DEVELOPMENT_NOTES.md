@@ -28960,3 +28960,13 @@ applied to that config and passed to each binary for seeds 0 through 19.
 Only deep-hierarchy seeds 1 and 6 changed RTL. After flattening each
 affected module and leaving its flop outputs free, Yosys SAT proved both
 removed shifts zero. Both pairs retained their original port interfaces.
+
+## 2026-12-06 — SIGNOFF-AUTOMATION-EXPANSION.4g.1: sampled stability needs a proof
+
+The constant gate census assigns every input and flop output a defined
+word when sampling. Two different words on a named gate establish
+variation. A single observed value becomes a candidate for a SAT proof
+with all input and flop words free. SAT found a second value on 180
+gates that stayed steady across the 24 sampled assignments. The control
+uses a rare pair of values on an input and a flop output. Tying the flop
+output low makes the control fail.

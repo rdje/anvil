@@ -153,11 +153,11 @@ lanes; it is opened `proposed` and promoted to `active` after
   Children: `SIGNOFF-AUTOMATION-EXPANSION.4g.1`, `SIGNOFF-AUTOMATION-EXPANSION.4g.2`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4g.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Measure each retained gate kind and the primary outputs in the three default artifacts named by .4e.`
   Acceptance: `Use default seeds 95, 131 and 159. Match the gate inventory to ANVIL's reported metrics and the elaborated signals. Classify each gate and primary output as a proved constant, varying with two witnesses, or unresolved. Flop outputs and primary inputs are free defined words for each proof. Re-run the census from tracked source with a zero, a nonzero constant and a rare variation as controls. Record the results, bounds and regeneration procedure in the task and book.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Ran python3 scripts/constant_gate_census.py at generator revision 23533058 on Yosys 0.68+post (c12172fbae8a). The complete gate inventories were 1,122, 1,191 and 1,131, with 185, 185 and 180 constant words respectively. Of the 2,894 varying gates, 2,714 varied in the 24 samples and 180 needed a SAT counterexample. Every primary output varied in the samples: 3, 4 and 2. Zero unresolved signals. The corpus produced 8 constant shifts, including 6 zero words and 2 nonzero words. The nonzero example shr_2 on seed 95 is 28. Every proof allows any defined input or flop output. The live controls proved constant zero and one and refuted constancy on a rare input/flop assignment. Planting a stuck-low rare result failed the control. The separate inventory audit matched the whole emitted name set for each reported gate kind to the producer metrics. Yosys check -assert reported zero problems in every elaborated module. Pinned mdBook build and test passed.`
+  Commit: `SIGNOFF-AUTOMATION-EXPANSION.4g.1 — measure retained constants`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4g.2`
   Status: `pending`
@@ -207,7 +207,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 | --- | --- | --- | --- |
 | 1 | `SIGNOFF-AUTOMATION-EXPANSION.4k` | `done` | The cleanup pass preserves both wide shifts and their known nonzero outputs. |
 | 2 | `SIGNOFF-AUTOMATION-EXPANSION.4f` | `done` | The cover folds two proven-zero shifts in the historical corpus and preserves the 200 default outputs. |
-| 3 | `SIGNOFF-AUTOMATION-EXPANSION.4g.1` | `pending` | Measure every gate kind and primary output in the three default artifacts from the shift review. |
+| 3 | `SIGNOFF-AUTOMATION-EXPANSION.4g.1` | `done` | Proved 550 retained gates constant and found two different values on each of the nine primary outputs. |
 | 3a | `SIGNOFF-AUTOMATION-EXPANSION.4g.2` | `pending` | Attribute each class against cleanup and root repair, using the census from `.4g.1`. |
 | 4 | `SIGNOFF-AUTOMATION-EXPANSION.4h` | `pending` | `.4d`'s reason for two bound policies weakened when `.4e` moved output anyway. |
 | 5 | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `pending` | An exemption resting on a string, never on an observed line. |
@@ -280,6 +280,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4g.1` | Real Yosys controls, stuck-low negative control, exact gate inventory and three-seed census, pinned mdBook. | 3,444 gates classified, 550 proved constant, all 9 primary outputs varying, 0 unresolved. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4f` | Directed low and high XOR cases, prior release control, canonical exports, 200 default and 220 profile pairs, Yosys proofs of both affected shifts, and pinned mdBook. | Default and canonical RTL match. Each of two deep-hierarchy designs loses one shift proved zero. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4k` | Validated 128-bit add and multiply fixtures, before/after cleanup and Icarus runs, 11 focused tests, six canonical RTL comparisons and pinned mdBook. | The repaired circuits preserve the expected output 5 on both witnesses. All six canonical files match `261a1b41`. |
 | `2026-11-06` | `SIGNOFF-AUTOMATION-EXPANSION.4j` | `scripts/yosys_warning_census.py --seeds 20` and `--self-test`; two `negative_control.sh probe` runs; three failed artifacts read by hand. | 440 runs, 402 finished, 0 lines, 0 classes. 38 exit 1, all `union soft`. Self-test 14 of 14. Controls exit 1. |
@@ -296,6 +297,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `SIGNOFF-AUTOMATION-EXPANSION.4g.1` | `SIGNOFF-AUTOMATION-EXPANSION.4g.1 — measure retained constants` | Regenerable word-level census of every retained gate and primary output in the three default modules. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4g` | `SIGNOFF-AUTOMATION-EXPANSION.4g — scope the constant gate census` | Census and cleanup attribution tracked as separate leaves. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4f` | `SIGNOFF-AUTOMATION-EXPANSION.4f — bound XOR in cleanup proofs` | Includes live operand bounds and the constant left after parity reduction. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4k` | `SIGNOFF-AUTOMATION-EXPANSION.4k — handle wide arithmetic wrap` | Preserves unsigned interval soundness at the 128-bit boundary. |

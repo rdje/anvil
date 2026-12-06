@@ -250,11 +250,43 @@ with a nonzero witness. All three outputs change and agree across 12,000
 defined samples, 4,000 per output. Inverting `o_0` produces 4,000 defined
 differences in a separate control.
 
-**The proof is one-sided.** What it folds is true, but it does not find
-every constant. In those same three modules SAT still proves 4, 2 and 3
-other shifts zero in every state, and neither ANVIL nor a Yosys warning
-flags them. How common that is across all gates, and whether those gates
-should fold, has not been measured yet.
+### Measuring constants that survive cleanup
+
+The cleanup pass uses bounded proofs and can leave constant logic in a
+design. A December 6, 2026 census checked every retained gate and primary
+output on the three default seeds from the shift review. Yosys
+0.68+post treated each primary input and flop output as a free, defined
+word. A constant verdict covers every assignment in that combinational
+model. A varying verdict has two assignments that give different words.
+The model leaves sequential reachability open.
+
+| Default seed | Retained gates | Proved constant | Gates with two different values | Outputs with two different values |
+|---|---:|---:|---:|---:|
+| 95 | 1,122 | 185 | 937 | 3 of 3 |
+| 131 | 1,191 | 185 | 1,006 | 4 of 4 |
+| 159 | 1,131 | 180 | 951 | 2 of 2 |
+| **Total** | **3,444** | **550** | **2,894** | **9 of 9** |
+
+Every signal received a verdict. The constants include both zero and
+other values. On seed 159, `shl_7 = 2'h3 << mul_16` always returns
+zero. On seed 95, `shr_2 = and_17 >> 1'h0` always returns 28 because
+its input is constant in the same model. Of the 2,894 varying gates, 180
+showed only one value in the 24 sampled assignments. SAT found a second
+value for each one. The three seeds were chosen for the earlier shift
+review and describe only this corpus.
+
+With Yosys on `PATH` and a release build of ANVIL, rerun from the
+repository root. The JSON report gives counts by gate kind, individual
+signal verdicts and artifact hashes.
+
+<!-- book-test: skip — requires the release generator and Yosys -->
+```bash
+python3 scripts/constant_gate_census.py
+```
+
+The Yosys warning census measures tool diagnostics. The SAT census
+measures which signal words can change under its stated input and
+state assumptions.
 
 ### Comparisons at a shared bound
 
