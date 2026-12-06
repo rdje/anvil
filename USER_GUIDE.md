@@ -32,6 +32,10 @@ Generate a single module to stdout:
 anvil --seed 42
 ```
 
+When a reader closes a pipeline before consuming all the generated
+SystemVerilog or JSON, ANVIL treats the closed pipe as a normal end
+of output. ANVIL reports other errors from the stdout writer.
+
 Generate one real depth-1 hierarchical design to stdout:
 
 ```bash

@@ -1029,18 +1029,18 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.78`
-  Status: `deferred`
+  Status: `active`
   Goal: `Avoid a sequentially constant replacement for an output repaired by Rule 9.`
   Acceptance: `Schedule after the agreed capability implementation. Reuse the forced seed 42 recipe from .76.3 and check o_2 after reset with varied inputs and independent sequential reasoning. The per-bit repair accepts a correlated cone with no reachable alternate value. Measure a bounded activity check for repair candidates in the scope of CAPABILITY-PROPOSALS.31, including long-delay dynamic candidates such as o_3, before choosing a rule. Verify the replacement can vary and check the six canonical exports.`
   Verification: `Opened 2026-12-05 during .76.3. On 260 defined samples, o_2 is zero at 62a6da30 and one after the mux cleanup. In both runs the trace selects a replacement for a folded literal root. Yosys reset-defined induction confirms both constants, with successful induction at depths 2 and 3. Applying the maintained known-bit analysis to the byte-matched candidate gives zero known bits on o_2. The default-rate mux fix exposes the same existing inability to rule out a sequentially constant repair candidate. This reduces useful output activity while structural validation and per-bit repair both accept the artifact.`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.79`
-  Status: `deferred`
+  Status: `done`
   Goal: `Handle a closed standard-output consumer without panicking.`
   Acceptance: `Use a subprocess pipe with the read end closed before reading the generated artifact. Route broken-pipe writes through a conventional CLI exit and preserve ordinary output bytes and non-pipe write errors. Cover the DUT and companion stdout paths. Schedule after the active hierarchy feature slices.`
-  Verification: `2026-12-05, reproduced at 673b67ab. Launch anvil --seed 42 with Python subprocess stdout and stderr pipes, close the stdout reader immediately, read stderr and wait. The process panics in stdio with Broken pipe and exits 101. The DUT stdout path in src/main.rs uses print! rather than handling the write error, so an early-exiting consumer makes generation report a Rust panic.`
-  Commit: `pending`
+  Verification: `2026-12-06. A subprocess with the pipe read end closed before spawn exited 101 in all six baseline routes. Flat DUT, hierarchy, introspection, config, microdesign, and frontend now exit zero. The open-pipe output matches byte-for-byte at 80,383, 83,845, 18,252, 3,655, 687 and 1,162 bytes respectively. A per-child file-size limit returns the actual File too large error and exit 1 in all six routes. Both maintained subprocess tests pass. The hunt JSON writer uses the same stdout helper.`
+  Commit: `TRUST-HARDENING.79 — handle closed CLI stdout pipes`
 
 ## Current Frontier
 
@@ -1052,8 +1052,8 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 24.9 | `TRUST-HARDENING.76.1` | `done` | Combinational rewrites preserve distinct mux branch IDs at the default rate. |
 | 24.91 | `TRUST-HARDENING.76.2` | `done` | State sharing preserves separate mux branches at the default rate. |
 | 24.92 | `TRUST-HARDENING.76.3` | `done` | Default-rate literal branches fold before output repair and liveness. |
-| 24.93 | `TRUST-HARDENING.78` | `deferred` | Follow the product slices with a repair check for sequentially constant candidates. |
-| 24.94 | `TRUST-HARDENING.79` | `deferred` | Handle early stdout closure after the active hierarchy slices. |
+| 24.93 | `TRUST-HARDENING.78` | `active` | Measure a repair check for sequentially constant candidates. |
+| 24.94 | `TRUST-HARDENING.79` | `done` | An early stdout close exits cleanly across the output routes. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
@@ -1202,6 +1202,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `TRUST-HARDENING.79` | Six public output routes, preclosed pipes, open-output byte comparison and file-size limit control. | All six exit zero for a closed pipe and exit one on the file-size error. Open output is identical and both integration tests pass. |
 | `2026-12-05` | `TRUST-HARDENING.76.3` | Focused value and liveness test, four-state Icarus, forced seed and six canonical exports, paired replay, Verilator, Yosys and pinned hygiene. | Zero equal-literal muxes at zero. Three canonical changes give 8840 matching defined outputs with controls. Two repairs move in the forced seed. .78 owns the constant replacement. |
 | `2026-12-05` | `TRUST-HARDENING.76.2` | Three red-to-green state merge tests, public Rust and Icarus replay, six canonical RTL exports, pinned hygiene and pinned mdBook. | One of two duplicates merges at zero, both merge at positive rates, and all 228 defined output comparisons agree. Canonical RTL matches. |
 | `2026-12-05` | `TRUST-HARDENING.76.1` | Stage trace, checked output tables, three rate controls, six RTL exports, and Icarus, Verilator and Yosys. | Zero repeated branch IDs in the default-rate fixture. Positive-rate RTL and the canonical exports match. The paired replay isolates a changed repair to `o_3`. |
@@ -1316,6 +1317,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.79` | `TRUST-HARDENING.79 — handle closed CLI stdout pipes` | Routes artifact and report writes through a checked stdout writer. |
 | `TRUST-HARDENING.76.3` | `TRUST-HARDENING.76.3 — fold equal mux literal branches` | Folds equal literals in the settled default graph and owns the output-repair finding. |
 | `TRUST-HARDENING.76.2` | `TRUST-HARDENING.76.2 — keep distinct mux branch state` | Checks branch state identities before applying any flop or FSM merge. |
 | `TRUST-HARDENING.76.1` | `TRUST-HARDENING.76.1 — keep distinct mux data branches` | Protects default mux arms through combinational aliases and assigns the two remaining cases. |

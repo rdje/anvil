@@ -8,6 +8,10 @@ and command so another checkout can reproduce the run.
 Short "I want to do X" cookbook. Each recipe states a goal, gives the
 exact command, and explains which knobs matter.
 
+For a quick preview, use `anvil --seed 42 | head -n 8`. ANVIL exits
+successfully when the reader closes the pipe. Redirect stdout or use
+`--out` when you need the full generated artifact.
+
 ## "I want a minimal smoke-test corpus"
 
 Small, fast-to-generate modules for a CI Verilator/Yosys lint pass:

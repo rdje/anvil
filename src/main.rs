@@ -9,6 +9,7 @@ use anvil::{Config, Generator};
 use anyhow::Context;
 use clap::{Parser, Subcommand, ValueEnum};
 use std::collections::BTreeMap;
+use std::io::{self, Write};
 use std::path::PathBuf;
 use tracing::info;
 
@@ -790,6 +791,14 @@ struct HuntCommand {
     out: Option<PathBuf>,
 }
 
+fn write_stdout(args: std::fmt::Arguments<'_>) -> io::Result<()> {
+    let mut output = io::stdout().lock();
+    match output.write_fmt(args).and_then(|()| output.flush()) {
+        Err(error) if error.kind() == io::ErrorKind::BrokenPipe => Ok(()),
+        result => result,
+    }
+}
+
 fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
@@ -830,7 +839,7 @@ fn main() -> anyhow::Result<()> {
             .map_err(|e| anyhow::anyhow!("{}", e))?;
 
     if cli.dump_config {
-        println!("{}", serde_json::to_string_pretty(&cfg)?);
+        write_stdout(format_args!("{}\n", serde_json::to_string_pretty(&cfg)?))?;
         return Ok(());
     }
 
@@ -861,13 +870,13 @@ fn main() -> anyhow::Result<()> {
                     .map_err(|e| anyhow::anyhow!("{}", e))?;
                 if cli.introspect {
                     let doc = anvil::introspect::design_document(cli.seed, &cfg, &design);
-                    println!("{}", doc.to_json_pretty()?);
+                    write_stdout(format_args!("{}\n", doc.to_json_pretty()?))?;
                 } else {
                     let design_metrics = anvil::metrics::compute_design(&design);
-                    print!(
+                    write_stdout(format_args!(
                         "{}",
                         anvil::emit::to_sv_design_versioned(&design, cfg.sv_version)
-                    );
+                    ))?;
                     if cli.metrics {
                         eprintln!("{}", serde_json::to_string_pretty(&design_metrics)?);
                         for (_, metrics) in anvil::metrics::compute_design_modules(&design) {
@@ -879,10 +888,13 @@ fn main() -> anyhow::Result<()> {
                 let m = gen.generate_module();
                 if cli.introspect {
                     let doc = anvil::introspect::module_document(cli.seed, &cfg, &m);
-                    println!("{}", doc.to_json_pretty()?);
+                    write_stdout(format_args!("{}\n", doc.to_json_pretty()?))?;
                 } else {
                     let metrics = anvil::metrics::compute(&m);
-                    print!("{}", anvil::emit::to_sv_versioned(&m, cfg.sv_version));
+                    write_stdout(format_args!(
+                        "{}",
+                        anvil::emit::to_sv_versioned(&m, cfg.sv_version)
+                    ))?;
                     if cli.metrics {
                         eprintln!("{}", serde_json::to_string_pretty(&metrics)?);
                     }
@@ -1134,7 +1146,7 @@ fn build_hunt_request(args: &HuntCommand) -> anyhow::Result<anvil::hunt::HuntReq
 fn run_hunt_command(args: &HuntCommand) -> anyhow::Result<()> {
     let req = build_hunt_request(args)?;
     let report = anvil::hunt::run(&req)?;
-    println!("{}", serde_json::to_string_pretty(&report)?);
+    write_stdout(format_args!("{}\n", serde_json::to_string_pretty(&report)?))?;
     // Stdout is the report, and the exit stays 0, so this is the one place a
     // person running it by hand sees that a check they asked for did not happen.
     if let Some(notice) = report
@@ -1191,7 +1203,7 @@ fn run_non_dut_lane(cli: &Cli) -> anyhow::Result<()> {
         None => {
             // SV → stdout (matches the historical DUT default
             // behaviour for `count == 1` and no `--out`).
-            print!("{}", artifact.sv);
+            write_stdout(format_args!("{}", artifact.sv))?;
             // Manifest → stderr so it doesn't contaminate stdout
             // pipelines.
             if let Some(manifest) = &artifact.manifest {

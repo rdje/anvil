@@ -415,7 +415,9 @@ src/
 ├── main.rs           CLI entry point. Parses `Cli`, loads/merges
 │                     `Config`, validates it, runs `Generator`, and
 │                     writes stdout or per-file output with
-│                     `manifest.json`. The directory-output manifest is
+│                     `manifest.json`. The shared stdout writer flushes
+│                     artifacts and reports. A closed pipe ends output
+│                     successfully. The directory-output manifest is
 │                     written by `manifest::write_streamed_manifest`
 │                     element-by-element (generate → emit `.sv` → build
 │                     one metadata Value → stream → drop), so peak

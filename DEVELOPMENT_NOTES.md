@@ -28701,3 +28701,10 @@ concrete source set. The verifier applies the same tokenizer to the
 supplied artifacts and requires recognized constructs to have rows.
 Explicit lexical and aggregate tallies avoid counting the same syntax
 twice. Historical tool verdicts remain available through chapter replay.
+
+## 2026-12-06 — TRUST-HARDENING.79 CLI stdout writes
+
+The CLI now writes through a shared stdout helper that handles a closed
+pipe at the write or flush. The integration test closes the reader
+before starting ANVIL. A separate child file-size limit exercises a
+non-pipe write error that the standard stdout writer exposes.
