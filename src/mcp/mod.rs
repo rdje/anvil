@@ -53,7 +53,9 @@ use std::time::Duration;
 mod http;
 mod protocol;
 mod result_schema;
+mod stdio;
 pub use http::{resolve_http_addr, serve_http, HttpPolicy, HTTP_TOKEN_ENV};
+pub use stdio::serve_stdio;
 
 /// Default `n_params` for the non-DUT lanes over MCP, matching the
 /// `--lane-n-params` CLI default (`AGENT-MCP-EXPANSION.3b`).
@@ -264,9 +266,9 @@ impl McpServer {
             "prompts/get" => prompts_get(id, params),
             other => err(id, METHOD_NOT_FOUND, &format!("method not found: {other}")),
         });
-        response.unwrap_or_else(|_| {
+        response.unwrap_or_else(|failure| {
             if method == "tools/call" {
-                ok(timeout_id, tool_error(request_budget::EXPIRED))
+                ok(timeout_id, tool_error(&failure.to_string()))
             } else {
                 err(timeout_id, REQUEST_TIMED_OUT, request_budget::EXPIRED)
             }
@@ -1531,6 +1533,7 @@ impl McpServer {
                 .expect("cache lock")
                 .insert(run_id.clone(), artifact);
         }
+        request_budget::progress("Generated artifact is available.");
         Ok(run_id)
     }
 
@@ -1588,6 +1591,7 @@ impl McpServer {
                 entry.insert(artifact);
             }
         }
+        request_budget::progress("Generated artifact is available.");
         Ok((run_id, doc))
     }
 

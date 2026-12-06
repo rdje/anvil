@@ -1654,6 +1654,7 @@ pub fn validate(seed: u64, cfg: &Config, opts: &ValidateOptions) -> Result<Valid
     // Fresh per-run sandbox under the caller-fixed root (shared lifecycle).
     let sb = prepare_dut_sandbox(seed, cfg, &opts.sandbox_root, "anvil-validate")?;
     let _cleanup = SandboxCleanup((!opts.keep_sandbox).then_some(&sb.dir));
+    crate::request_budget::progress("SystemVerilog is ready for validation.");
 
     let guard = MemGuard::from_limits(opts.mem_limits);
     let is_design = sb.is_design();
@@ -1764,6 +1765,7 @@ pub fn validate_tool_specs(
 ) -> Result<ValidateReport> {
     let sb = prepare_dut_sandbox(seed, cfg, &opts.sandbox_root, "anvil-divergence")?;
     let _cleanup = SandboxCleanup((!opts.keep_sandbox).then_some(&sb.dir));
+    crate::request_budget::progress("SystemVerilog is ready for validation.");
 
     let guard = MemGuard::from_limits(opts.mem_limits);
     let is_design = sb.is_design();

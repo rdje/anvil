@@ -28795,3 +28795,13 @@ Validation sandboxes use scope cleanup so expiry can return early and
 still respect the caller's retention choice. MCP limits `hunt.seeds` to
 256, with a default of 16. ANVIL assigns busy and deadline errors outside
 the range the current MCP revision reserves. See decision 0143.
+
+## 2026-12-06 — MCP-COMPLETENESS.7.3.1 stdio request controls
+
+Stdio keeps a bounded FIFO for ordinary messages and reads cancellation
+notices on its input thread. A control record keyed by request ID lets
+the dispatcher and downstream runner stop owned work and suppress the
+cancelled response. Progress is scoped to the client's token and counts
+completed stages. The stdout lock covers a single flushed JSON line,
+so the input reader and dispatcher can both respond without interleaving
+bytes. The normal dispatcher preserves dependencies between queued calls.

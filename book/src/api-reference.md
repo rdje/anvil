@@ -134,6 +134,38 @@ exceeded`. When a metadata or resource request expires, the JSON-RPC error
 code is `1002`. Current HTTP returns `504` for that error, and legacy HTTP
 returns `200` with the JSON-RPC error body.
 
+### Stdio progress and cancellation
+
+Stdio executes admitted requests in input order, with up to eight messages
+waiting for dispatch. A request with an ID that arrives when the queue is
+full receives application error `1001`. The reader continues to accept
+cancellation notifications while one request runs.
+
+To receive progress for a tool call, include a string or integer
+`params._meta.progressToken`. ANVIL sends `notifications/progress` with the
+same token and an increasing count of completed stages. When stages finish
+close together, the count can skip a number. Ordinary requests without a
+progress token write only their response.
+
+For example, request progress on a current-version validation call.
+
+```json
+{"jsonrpc":"2.0","id":24,"method":"tools/call","params":{"name":"validate","arguments":{"seed":42,"tools":["verilator"]},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"progressToken":"seed-42"}}}
+```
+
+To cancel that call, send this notification on the same stdio connection.
+
+```json
+{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":24}}
+```
+
+ANVIL stops the matching active tool or live adapter read, cleans up and
+continues dispatching. A cancelled request produces no terminal response.
+Unknown and completed IDs are ignored. Legacy stdio uses the same token
+and cancellation fields.
+[Current MCP cancellation](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation)
+[Legacy MCP cancellation](https://modelcontextprotocol.io/specification/2024-11-05/basic/utilities/cancellation)
+
 ## The JSON-RPC envelope
 
 Every request and response is a JSON-RPC 2.0 object.
@@ -225,7 +257,7 @@ result appear in the response's `error` field with a JSON-RPC code.
 | `-32700` | parse error | the request body was not valid JSON |
 | `-32601` | method not found | an unknown `method` |
 | `-32602` | invalid params | a missing or ill-typed argument, an unknown tool on `2026-07-28`, an unknown resource URI or prompt, or an unknown `analyze` query or target |
-| `1001` | server busy | a live adapter catalog read while a workload occupies the slot |
+| `1001` | server busy | a live adapter catalog read while a workload occupies the slot, or a full stdio queue |
 | `1002` | request deadline exceeded | an expired discovery, resource or prompt request |
 
 ```json

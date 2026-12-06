@@ -2860,6 +2860,10 @@ printf '%s\n' \
  | ./target/debug/anvil-mcp
 ```
 
+Stdio clients can opt in to progress with `params._meta.progressToken` and send
+`notifications/cancelled` with the active request ID. Admitted messages run in
+input order. [Stdio progress and cancellation](book/src/api-reference.md#stdio-progress-and-cancellation)
+
 **HTTP transport (opt-in).** Besides stdio (the default), `anvil-mcp` can serve
 the same protocol over a minimal hand-rolled HTTP/1.1 POST transport with
 `--http <addr>` — one JSON-RPC request per `POST`, driving the exact same

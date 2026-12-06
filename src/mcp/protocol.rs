@@ -30,8 +30,7 @@ pub(super) fn is_stateless_request(request: &Value) -> bool {
 }
 
 pub(super) fn validate_stateless_request(request: &Value, id: &Value) -> Option<Value> {
-    let valid_id = id.is_string() || id.as_f64().is_some_and(|number| number.fract() == 0.0);
-    if request["jsonrpc"] != "2.0" || !request["method"].is_string() || !valid_id {
+    if request["jsonrpc"] != "2.0" || !request["method"].is_string() || !valid_identifier(id) {
         return Some(err(
             Value::Null,
             INVALID_REQUEST,
@@ -74,6 +73,24 @@ pub(super) fn validate_stateless_request(request: &Value, id: &Value) -> Option<
         }
     }
     None
+}
+
+pub(super) fn valid_identifier(value: &Value) -> bool {
+    value.is_string() || value.as_f64().is_some_and(|number| number.fract() == 0.0)
+}
+
+pub(super) fn progress_token(request: &Value) -> Option<&Value> {
+    request["params"]["_meta"]
+        .get("progressToken")
+        .filter(|token| valid_identifier(token))
+}
+
+pub(super) fn progress_notification(token: &Value, completed: u64, message: &str) -> Value {
+    json!({
+        "jsonrpc": "2.0",
+        "method": "notifications/progress",
+        "params": { "progressToken": token, "progress": completed, "message": message },
+    })
 }
 
 pub(super) fn decorate_result(method: &str, response: &mut Value, server_info: Value) {

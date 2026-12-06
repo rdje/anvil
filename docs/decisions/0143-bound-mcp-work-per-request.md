@@ -10,7 +10,7 @@ date: 2026-12-06
 status: accepted
 tags: [mcp, concurrency, deadlines, cancellation, progress]
 evidence: docs/tasks/MCP-COMPLETENESS.md (.7.1), src/mcp/http.rs, src/downstream/bounded.rs, src/mcp/mod.rs
-reverify: 'cargo test --lib mcp::http::tests'
+reverify: 'cargo test --lib mcp::http::tests && cargo test --release --test mcp_stdio_lifecycle'
 ---
 
 # 0143 — Bound MCP work per request
@@ -74,6 +74,13 @@ that work. Preserve complete JSON responses on requests that use the
 existing non-streaming path.
 [MCP progress](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/progress) and [MCP cancellation](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation)
 
+The stdio reader recognizes cancellation notices ahead of the ordered
+dispatch queue. One request executes at a time and eight can wait. A
+cancelled request stops at a checkpoint and releases its resources without
+a terminal response. Requests rejected at queue capacity receive `1001`.
+An opted-in progress count includes completed stages and rate-limits its
+notifications to one every 100 milliseconds.
+
 Use the request lifecycle for this work. The Tasks extension provides
 durable handles, polling and resumption across client reconnections.
 Those outcomes require a persistence and authorization contract of
@@ -81,8 +88,8 @@ their own. Revisit the extension when resumable jobs become an accepted
 product requirement.
 [MCP Tasks extension](https://modelcontextprotocol.io/extensions/tasks/overview)
 
-The record's repeatable check exercises the current HTTP framing and
-access policy. Recreate the ordering probe with a local validator
-fixture that acknowledges entry and waits for release. Start a
+The record's repeatable checks exercise the current HTTP framing and
+the stdio lifecycle on both revisions. Recreate the ordering probe with
+a local validator fixture that acknowledges entry and waits for release. Start a
 one-seed request and wait for that acknowledgement before submitting
 the second client's `tools/list` request.

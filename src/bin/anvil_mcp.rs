@@ -16,8 +16,7 @@
 //! target, so the default `anvil` build and the `--artifact dut` byte-identical
 //! contract are unaffected.
 
-use anvil::mcp::{self, McpServer};
-use std::io::{BufRead, Write};
+use anvil::mcp;
 
 fn main() -> std::io::Result<()> {
     // Hand-parse a single optional `--http <addr>` — the transport bin stays
@@ -66,26 +65,8 @@ fn main() -> std::io::Result<()> {
             }
             mcp::serve_http(addr, policy)
         }
-        None => serve_stdio(),
+        None => mcp::serve_stdio(),
     }
-}
-
-/// The default stdio transport: one JSON-RPC message per line in, one response
-/// line out, flushed per message.
-fn serve_stdio() -> std::io::Result<()> {
-    let stdin = std::io::stdin();
-    let mut stdout = std::io::stdout().lock();
-    let mut server = McpServer::new();
-
-    for line in stdin.lock().lines() {
-        let line = line?;
-        if let Some(response) = server.handle_line(&line) {
-            stdout.write_all(response.as_bytes())?;
-            stdout.write_all(b"\n")?;
-            stdout.flush()?;
-        }
-    }
-    Ok(())
 }
 
 fn print_usage() {

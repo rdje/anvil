@@ -2197,7 +2197,7 @@ src/
 │                     `.2c.1` placeholder `divergence:false` in `run_hunt` to a
 │                     real `divergence:bool` arg (the hunt-axis over MCP). No
 │                     introspection schema bump (no new resource type).
-│   └── http.rs      (`AGENT-MCP-EXPANSION.4b`). The optional hand-rolled
+│   ├── http.rs      (`AGENT-MCP-EXPANSION.4b`). The optional hand-rolled
 │                     HTTP/1.1 POST transport beside stdio, re-exported as
 │                     `mcp::serve_http` + `mcp::resolve_http_addr`. Pure framing
 │                     helpers (`read_http_request` over `BufRead`,
@@ -2213,11 +2213,14 @@ src/
 │                     non-loopback flag). NO new Cargo dependency (`std::net` /
 │                     `std::io` / `std::time` / `std::thread`); focused HTTP tests
 │                     include real-socket round-trips and shared admission checks.
+│   └── stdio.rs     An input reader handles cancellation notices while the
+│                     dispatcher consumes an ordered, eight-message queue.
+│                     Progress and responses are flushed as JSON-RPC lines.
 ├── bin/
 │   ├── anvil_mcp.rs Thin transport shell over `mcp::McpServer` (the `anvil-mcp`
 │   │                target, `AGENT-INTROSPECTION-MCP.4`). Default: the stdio
-│   │                loop — reads JSON-RPC lines from stdin, writes one response
-│   │                line per request, flushes per message. With the opt-in
+│   │                dispatcher in `mcp::serve_stdio`, which reads JSON-RPC lines
+│   │                and writes responses and opted-in progress. With the opt-in
 │   │                `--http <addr>` flag (`AGENT-MCP-EXPANSION.4b`, hand-parsed,
 │   │                no clap) it dispatches to `mcp::serve_http` instead
 │   │                (loopback default + a non-loopback stderr warning). All
@@ -3112,6 +3115,10 @@ In `ir::validate::validate_design`:
   The shared child runner uses the remaining budget when it is shorter than
   the per-program limit. The timeout checks cover the HTTP error and tool
   result, sandbox removal and successful follow-up work.
+- The stdio lifecycle test runs both protocol revisions with a local validation
+  fixture, checks progress and cancellation by request ID, and follows with
+  ordinary listing and generation. The request context keeps progress scoped
+  to the originating token and lets the child runner stop on cancellation.
 - MCP stdio tests verify discovery and per-request metadata and compare
   application results across both protocol revisions. The shared
   result framing and version checks live in `src/mcp/protocol.rs`.

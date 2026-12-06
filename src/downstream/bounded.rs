@@ -158,10 +158,15 @@ pub(crate) fn run_bounded(command: &mut Command, deadline: Duration) -> io::Resu
         }
         let left = deadline.saturating_sub(started.elapsed());
         let left = request_budget::remaining().map_or(left, |request| left.min(request));
-        if left.is_zero() {
+        let cancellation = request_budget::check_cancelled().err();
+        if left.is_zero() || cancellation.is_some() {
             timed_out = true;
             kill_tree(&mut child);
-            break child.wait()?;
+            let status = child.wait()?;
+            if let Some(error) = cancellation {
+                return Err(error);
+            }
+            break status;
         }
         std::thread::sleep(pause.min(left));
         pause = (pause * 2).min(Duration::from_millis(25));

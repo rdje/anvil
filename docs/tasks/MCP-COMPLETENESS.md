@@ -195,14 +195,14 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `pending`
 
 - ID: `MCP-COMPLETENESS.7.3.1`
-  Status: `active`
+  Status: `done`
   Goal: `Add request-scoped progress and cancellation over stdio.`
   Acceptance: `Keep stdio input available during one admitted workload. Deliver opted-in progress on its token, route cancellation to the active request ID, and verify cleanup, quiet ordinary results and a later successful request in both protocol eras.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. The release stdio test exercised both revisions with a local validator on valid generated RTL. It received progress with the original integer or string token. An unrelated cancellation kept the validation active, a ninth queued request received 1001, and the matching cancellation reaped the process and emptied its sandbox. All eight admitted listings returned in input order without a terminal line for the cancelled call. A repeated cancellation was ignored and a new generation returned an ordinary response. A focused progress test observed counts 1 and 2, then no update after cancellation. Existing release stdio checks continued to pass.`
+  Commit: `MCP-COMPLETENESS.7.3.1 — add MCP stdio request controls`
 
 - ID: `MCP-COMPLETENESS.7.3.2`
-  Status: `pending`
+  Status: `active`
   Goal: `Support request-scoped events and cancellation over HTTP.`
   Acceptance: `Deliver opted-in progress over current HTTP SSE, stop owned work when its stream closes, and keep transfer limits and ordinary JSON responses. Verify a second client can still read the catalog.`
   Verification: `pending`
@@ -239,8 +239,8 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 | 6.1 | `MCP-COMPLETENESS.7.1` | `done` | The held-validation baseline and limits are recorded in decision `0143`. |
 | 6.2.1 | `MCP-COMPLETENESS.7.2.1` | `done` | The release catalog and cached RTL arrived before validation was released. |
 | 6.2.2 | `MCP-COMPLETENESS.7.2.2` | `done` | Deadline responses, cleanup and the sweep cap are verified. |
-| 6.3.1 | `MCP-COMPLETENESS.7.3.1` | `active` | Add request-scoped progress and cancellation over stdio. |
-| 6.3.2 | `MCP-COMPLETENESS.7.3.2` | `pending` | Add HTTP request events and cancellation on stream closure. |
+| 6.3.1 | `MCP-COMPLETENESS.7.3.1` | `done` | Both stdio revisions passed progress, cancellation and ordered queue checks. |
+| 6.3.2 | `MCP-COMPLETENESS.7.3.2` | `active` | Add HTTP request events and cancellation on stream closure. |
 | 6.3.3 | `MCP-COMPLETENESS.7.3.3` | `pending` | Verify the completed lifecycle through both transports. |
 | 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
 | — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
@@ -263,6 +263,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `MCP-COMPLETENESS.7.3.1` | Release stdio lifecycle on both revisions, existing release stdio checks and focused progress test. | Matching cancellation reaches the active validator during a full queue, removes its sandbox and allows all eight admitted messages to finish in order. Progress counts increase and stop on cancellation. |
 | `2026-12-06` | `MCP-COMPLETENESS.7.2.2` | Focused MCP and cleanup tests, held release fixture, HTTP and stdio seed-cap checks. | Deadline cleanup and follow-up succeed. HTTP reports 503/1001 for busy reads and 504/1002 for expired reads. Release clients see a 256-seed cap. |
 | `2026-12-06` | `MCP-COMPLETENESS.7.2.1` | Held-validation release probe, four-connection cap, focused MCP tests and pinned mdBook. | Catalog, cached read and config finish during a held workload. Busy responses and retry pass, and the 127 MCP tests pass. |
 | `2026-12-06` | `MCP-COMPLETENESS.7.1` | Held-validation release probe, current child-timeout source and published progress, cancellation and Tasks contracts. | The second client's listing waited for the held validation to finish. Decision `0143` defines bounds for the implementation slices. |
@@ -282,6 +283,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.7.3.1` | `MCP-COMPLETENESS.7.3.1 — add MCP stdio request controls` | Keeps stdio input available during validation and scopes progress and cancellation to one request. |
 | `MCP-COMPLETENESS.7.2.2` | `MCP-COMPLETENESS.7.2.2 — bound MCP request execution` | Applies per-call budgets and the sweep cap, and corrects application error codes. |
 | `MCP-COMPLETENESS.7.2.1` | `MCP-COMPLETENESS.7.2.1 — keep MCP reads responsive` | Bounds connections and admits one workload while keeping ordinary reads available. |
 | `MCP-COMPLETENESS.7.1` | `MCP-COMPLETENESS.7.1 — define MCP request limits` | Records the release baseline and selects bounded request lifecycle handling. |

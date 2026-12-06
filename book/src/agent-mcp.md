@@ -220,6 +220,10 @@ apply on both transports.
 Stdio and HTTP accept current stateless requests and legacy initialization.
 [Protocol version and discovery](api-reference.md#lifecycle-methods)
 
+Stdio clients can request progress with a token and cancel an active tool
+by its request ID while validation is running.
+[Stdio progress and cancellation](api-reference.md#stdio-progress-and-cancellation)
+
 `tools/list` supplies display titles, annotations and output schemas. Tool
 results provide `structuredContent` alongside their JSON text block.
 [API response examples](api-reference.md#the-error-model)
