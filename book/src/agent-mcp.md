@@ -288,9 +288,10 @@ client version and verifies the seed-42 descriptor.
 
 For a desktop UI check, use the app's local connection settings and repeat
 the [generation check](#verify-a-local-connection). Record the app version,
-connection status, and returned run ID. The December 6, 2026 scripted
-results cover the CLI versions above. Desktop setup steps use the vendor
-documentation.
+connection status, and returned run ID. On December 6, 2026 the three
+CLI checks passed with the release server. The pinned Rust suite passed
+1,437 tests, and mdBook built and tested. The desktop setup steps follow
+vendor documentation. Verification in the desktop UI is pending.
 
 ### MCP host requirements
 

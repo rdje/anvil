@@ -28902,3 +28902,12 @@ authored registrations that ship to users. Its two Messages fixtures
 drive only the known local generation and validator-discovery calls.
 The Codex trial exercises discovery and the artifact read directly via
 app-server. Client profiles, traces and diagnostics go to ignored scratch.
+
+## 2026-12-06 — AGENT-APP-INTEGRATION.9 local milestone
+
+The pinned Rust and mdBook gates passed alongside all three release host
+checks. A first run under macOS process and socket restrictions left a
+timed-out shell's children running and returned an empty partial-output
+log. The process listing call failed in that environment. After stopping
+the test fixtures, the native retry passed. The follow-up owns both the
+partial-output behavior and descendant cleanup.

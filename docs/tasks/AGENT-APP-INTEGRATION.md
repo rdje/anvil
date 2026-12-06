@@ -35,7 +35,7 @@ details. The local installation trials use that matrix to select their setup.
 - ID: `AGENT-APP-INTEGRATION`
   Status: `active`
   Goal: `let people and agents use ANVIL from inside ChatGPT, Claude, Kimi and similar apps`
-  Children: `AGENT-APP-INTEGRATION.0`, `AGENT-APP-INTEGRATION.1`, `AGENT-APP-INTEGRATION.2`, `AGENT-APP-INTEGRATION.3`, `AGENT-APP-INTEGRATION.4`, `AGENT-APP-INTEGRATION.5`, `AGENT-APP-INTEGRATION.6`, `AGENT-APP-INTEGRATION.7`, `AGENT-APP-INTEGRATION.8`, `AGENT-APP-INTEGRATION.9`
+  Children: `AGENT-APP-INTEGRATION.0`, `AGENT-APP-INTEGRATION.1`, `AGENT-APP-INTEGRATION.2`, `AGENT-APP-INTEGRATION.3`, `AGENT-APP-INTEGRATION.4`, `AGENT-APP-INTEGRATION.5`, `AGENT-APP-INTEGRATION.6`, `AGENT-APP-INTEGRATION.7`, `AGENT-APP-INTEGRATION.8`, `AGENT-APP-INTEGRATION.9`, `AGENT-APP-INTEGRATION.10`
 
 - ID: `AGENT-APP-INTEGRATION.0`
   Status: `done`
@@ -143,10 +143,30 @@ details. The local installation trials use that matrix to select their setup.
   Commit: `AGENT-APP-INTEGRATION.8 — retain validation failure diagnostics`
 
 - ID: `AGENT-APP-INTEGRATION.9`
-  Status: `active`
+  Status: `done`
   Goal: `Verify the completed local host integration milestone.`
   Acceptance: `Run the pinned full Rust and mdBook verification after implementation. Replay the maintained host checks with the release server and confirm the launcher and MCP action census. Carry peer observations into the host record, with desktop or remote availability stated explicitly.`
-  Verification: `pending`
+  Verification: `2026-12-06. scripts/hygiene.sh --with-tests passed on Rust 1.98.0 across 29 targets with 1437 passed, zero failed and 34 ignored, including 144 pipeline and five book-example tests. scripts/book_gate.sh built and tested mdBook 0.4.40 under rustdoc 1.98.0. All three release host trials passed. The preview matched the CLI's 220 bytes over both transports and protocol revisions, and the default catalogs matched the retained pre-preview macOS package. MCP census self-tests passed with 199 MCP entries and 29 local entries. The initial restricted run denied four loopback fixtures and did not provide the process listing needed by two timeout fixtures. The native run passed all six. Follow-up .10 owns the two launcher defects the restriction exposed. The Codex peer confirmed its harness lacks a verified disposable ChatGPT Desktop profile. Kimi Desktop received no peer confirmation by closeout. Desktop UI and hosted trials remain unverified.`
+  Commit: `AGENT-APP-INTEGRATION.9 — verify the local integration milestone`
+
+- ID: `AGENT-APP-INTEGRATION.10`
+  Status: `active`
+  Goal: `Preserve validator diagnostics and clean up its child processes when process listing is unavailable.`
+  Acceptance: `The ordinary validator deadline and cancellation paths keep available tool output and stop the process tree. Verify compatibility with local host and supervisor interruption.`
+  Children: `AGENT-APP-INTEGRATION.10.1`, `AGENT-APP-INTEGRATION.10.2`
+
+- ID: `AGENT-APP-INTEGRATION.10.1`
+  Status: `pending`
+  Goal: `Return validator output already read when an inherited pipe stays open.`
+  Acceptance: `Use a harmless shell fixture that writes to both streams and leaves an inherited pipe open. Verify the caller receives the available text within the existing wait bound and that successful and failed ordinary commands keep their output.`
+  Verification: `Opened 2026-12-06. In the restricted .9 run, run_tool_reports_a_hang_as_a_timeout_and_keeps_its_log returned a timeout with an empty stdout log after the child had written partial. The collector sends its buffer only at end of file; an inherited writer prevents end of file and run_bounded substitutes an empty buffer after the bounded wait. The native run with working child cleanup passed.`
+  Commit: `pending`
+
+- ID: `AGENT-APP-INTEGRATION.10.2`
+  Status: `pending`
+  Goal: `Stop validator descendants without relying on process listing.`
+  Acceptance: `Run the ordinary timeout and cancellation paths with process listing unavailable. Confirm the direct tool and its harmless child exit, and preserve cleanup when the caller receives terminal or RAM supervisor interruption. Keep process ownership scoped to the current run.`
+  Verification: `Opened 2026-12-06. The restricted .9 gate could not list processes with pgrep on macOS. a_hung_tool_is_killed_with_everything_it_started returned while its known child was still running. run_bounded killed the direct process and its best-effort process listing yielded no descendants. The gate's four remaining fixture processes were stopped in their verified job group. The tests passed with native process listing available. This revisits the launch and supervisor constraints documented in TRUST-HARDENING.21.`
   Commit: `pending`
 
 ## Current Frontier
@@ -166,7 +186,9 @@ details. The local installation trials use that matrix to select their setup.
 | 6 | `AGENT-APP-INTEGRATION.5` | `deferred` | Requires the owner's choice of publisher and publication route. |
 | 7 | `AGENT-APP-INTEGRATION.6` | `done` | The three verified host setups share a worked generation and validation check. |
 | 8 | `AGENT-APP-INTEGRATION.7` | `done` | The three local client trials have a repeatable script. |
-| 9 | `AGENT-APP-INTEGRATION.9` | `active` | Verify the completed local integration milestone. |
+| 9 | `AGENT-APP-INTEGRATION.9` | `done` | The pinned gates and release host trials passed. |
+| 10.1 | `AGENT-APP-INTEGRATION.10.1` | `pending` | Retain tool diagnostics when a descendant holds a pipe open. |
+| 10.2 | `AGENT-APP-INTEGRATION.10.2` | `pending` | Restore descendant cleanup when process listing is unavailable. |
 
 ## Decisions
 
@@ -179,6 +201,7 @@ details. The local installation trials use that matrix to select their setup.
 
 - Which Kimi web and mobile accounts can install a given personal plugin, and where does its MCP server execute? The vendor documents support by surface and leaves those details for an installation trial. The local Kimi Code CLI path is independently documented.
 - Should ANVIL be offered as a public service at all? That is a question of cost, liability and identity for the owner. `.3` prepares the decision.
+- Desktop experience discussed on `2026-12-06`. Reuse the local MCP server in each desktop app, including the separately documented [DeepSeek Harness desktop route](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/mcp.md). A circuit view driven by ANVIL's design data could show a selected output's fan-in, hierarchy, registers, the exact RTL and observed validation results. [MCP Apps](https://apps.extensions.modelcontextprotocol.io/api/documents/overview.html) offers inline presentation in compatible hosts. A self-contained local HTML view gives other hosts the same circuit data. App-specific packaging, first run, update and removal should be verified in the actual desktop apps. This discussion leaves the current execution order in place.
 
 ## Blockers
 
@@ -188,6 +211,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `AGENT-APP-INTEGRATION.9` | Pinned Rust and mdBook, installed-client regression, both preview transports and both revisions, pre-preview release comparison, MCP census. | Rust passed 1437 tests. mdBook and all local release checks passed. Confined process handling has its own follow-up. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.7` | Repeatable Claude Code, Kimi and Codex host runs, missing-client control, and pinned mdBook. | All three verified the expected seed-42 artifact. Kimi reported missing Verilator and Codex returned the exact SystemVerilog. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.6` | Claude Code install, Kimi Code and Codex rediscovery, live local calls, pinned mdBook. | All three reached the current native build and returned the expected descriptor. Codex read the exact RTL and Kimi surfaced a missing validator. |
 | `2026-12-06` | `AGENT-APP-INTEGRATION.4.0` | Preview dispatcher and loopback-policy tests, live proof on both transports and protocol revisions, launcher census, pinned hygiene and mdBook. | All four client paths returned the expected RTL, denied out-of-scope requests and replaced the old cache entry on a new seed. Default catalogs matched the previous release. |
@@ -204,6 +228,7 @@ details. The local installation trials use that matrix to select their setup.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `AGENT-APP-INTEGRATION.9` | `AGENT-APP-INTEGRATION.9 — verify the local integration milestone` | Records pinned verification and owns the confined-validator follow-up. |
 | `AGENT-APP-INTEGRATION.7` | `AGENT-APP-INTEGRATION.7 — automate the local host checks` | Adds a reusable local regression for the three clients. |
 | `AGENT-APP-INTEGRATION.6` | `AGENT-APP-INTEGRATION.6 — verify the local host walkthroughs` | Adds a common worked generation checkpoint and troubleshooting. |
 | `AGENT-APP-INTEGRATION.4.0` | `AGENT-APP-INTEGRATION.4.0 — add the local generation preview` | Adds the opt-in restricted profile and loopback contract. |

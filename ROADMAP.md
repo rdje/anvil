@@ -1486,6 +1486,10 @@ The [local preview](book/src/agent-mcp.md#try-the-generation-preview-locally)
 exercises the restricted tools and artifact cache before a private host trial.
 The [host regression check](book/src/agent-mcp.md#repeat-the-host-checks)
 replays the installed local clients independently of any hosted account.
+The December 6 local milestone passed the full pinned Rust and mdBook
+gates and the three installed-client trials. Desktop UI and hosted
+connections remain open. The follow-up covers validation output and
+process cleanup in environments that restrict process listing.
 
 The seven lanes (north-star-ordered). Lanes 1, 2, and 6 are
 **delivered** (trees closed: lanes 1+2 `2026-06-17`, lane 6
