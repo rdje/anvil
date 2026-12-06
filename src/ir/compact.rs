@@ -6452,6 +6452,48 @@ mod tests {
     }
 
     #[test]
+    fn fold_proven_gates_keeps_shifts_with_wrapping_u128_amounts() {
+        for op in [GateOp::Add, GateOp::Mul] {
+            let mut m = Module {
+                name: "wide_arithmetic_shift".into(),
+                max_ast_instances: 1,
+                factorization_level: FactorizationLevel::None,
+                ..Module::default()
+            };
+            let source = push_primary(&mut m, 0, 6);
+            let left = push_primary(&mut m, 1, 128);
+            let right = push_primary(&mut m, 2, 128);
+            let top_bit = push_constant(&mut m, 128, 1 << 127);
+            let left = push_gate(&mut m, GateOp::Or, vec![left, top_bit], 128);
+            let right = push_gate(&mut m, GateOp::Or, vec![right, top_bit], 128);
+            let amount = push_gate(&mut m, op, vec![left, right], 128);
+            let shift = push_gate(&mut m, GateOp::Shr, vec![source, amount], 6);
+            m.outputs.push(Port {
+                id: 3,
+                name: "o_0".into(),
+                width: 6,
+                dir: Direction::Out,
+            });
+            m.drives.push((3, shift));
+            validate(&m).unwrap();
+
+            fold_proven_gates(&mut m);
+
+            // With both wide inputs zero, either operation wraps to zero and the
+            // output still reads the source.
+            assert!(
+                matches!(
+                    &m.nodes[shift as usize],
+                    Node::Gate { op: GateOp::Shr, operands, .. }
+                        if operands == &[source, amount]
+                ),
+                "the shift amount can wrap through {op:?}"
+            );
+            validate(&m).unwrap();
+        }
+    }
+
+    #[test]
     fn fold_proven_gates_revisits_dynamic_overshift_through_wide_slice() {
         let mut m = Module {
             max_ast_instances: 1,

@@ -191,6 +191,13 @@ constant"*. ANVIL's cleanup pass, which runs after construction, proves
 this shape too and replaces the shift with a literal, and the gates that
 only fed it are then swept away.
 
+The proof also accounts for arithmetic that can wrap. For example, two
+unsigned 128-bit operands equal to `128'h80000000000000000000000000000000`
+produce zero under either addition or multiplication at that width. A
+shift by that result leaves its input intact. When bounds for several
+variable terms indicate that the sum or product could overflow, the
+proof uses the full width range for that operation.
+
 **Two readings of the same `Or`.** Construction reads that `Or` more
 loosely, as anything up to all-ones. Tightening it there changes which
 comparisons get built, and it changed 27 of 200 default modules when

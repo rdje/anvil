@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Quality — downstream signoff automation breadth`
 - Created: `2026-06-15`
-- Last updated: `2026-11-06` (`.2a` + `.2b` both done — first richer-knob-sweep increment delivered: new metric + `ScenarioSet::SignoffKnobSweep` + `--signoff-knob-sweep-gate` + 4 `saw_*` facts, banked clean at `anvil-signoff-knob-sweep-r1`; `.2` container done; tree stays `active` with future leaves preserved)
+- Last updated: `2026-12-06`
 - Owner: repo-local workflow
 
 ## Goal
@@ -103,7 +103,7 @@ lanes; it is opened `proposed` and promoted to `active` after
   Status: `active` (container — split `2026-08-15`: `.4a` the panic (done), `.4b` the warning classifier. They arrived together from one campaign but are different defects in different functions, and only one of them has an answer yet)
   Goal: `THE ACCEPTANCE HARNESS PANICS INSTEAD OF REPORTING, and it classifies an optimization HINT as a failure. Two defects in the same surface, both measured at CAPABILITY-BREADTH-EXPANSION.5c (2026-08-15) over a 960-artifact campaign. (F7) downstream::generate_dut_artifact (src/downstream/mod.rs:1233) emits with NO validate_design call, while src/emit/sv.rs:857 does .expect("child input is bound by validated design") -- an assertion about a precondition its own caller never establishes. PROVEN BY AN A/B ON ONE SEED: anvil --config all-live --seed 47 --count 1 exits 1 with the named DesignValidateError because src/main.rs validates first; anvil hunt --seed 47 --seeds 1 --config all-live on the SAME seed exits 101 with the panic. Same input, two behaviours, one of them a crash -- and the crash is on the path anvil hunt, tool_matrix and the MCP validate tool all take. (F8b) first_tool_warning matches ANY Yosys line starting with `Warning:`, so `candiate for shiftadd optimization` -- Yosys telling you it COULD optimize -- is reported as an acceptance divergence. Measured: 1 of the campaign's 3 findings is that message.`
   Acceptance: `F7: the unvalidated path cannot panic. DECIDE WHICH IS THE CONTRACT rather than patching the symptom -- either generate_dut_artifact validates and returns Result (every caller then handles a generator defect as data, which is what a hunt harness wants: an invalid design is a FINDING, not a crash), or the emitter stops asserting and returns Result itself. The first is preferred on the evidence -- the emitter's expect names validation as the precondition, so establishing it is the smaller change -- but the caller set (hunt, tool_matrix, MCP validate, the bundle writer) must be walked, because a panic today is an exit-101 that a campaign reports as a dead profile and a Result tomorrow is a finding it can carry. Prove it with the seed-47 A/B above: BOTH paths must report the same defect, neither may panic, and a #[test] must FAIL if the validate call is deleted (DOCTRINE_ENFORCEMENT.md section 9). F8b: an optimization hint is not a warning-as-failure. DO NOT WIDEN first_tool_warning INTO A SHARED CLASSIFIER -- .4b.2b already refused that shape for iverilog's `sorry:` and split the tool plan instead; the same reasoning applies, and this tree's Non-Goals bind "no weakening of the warning-as-failure discipline", so whatever is done must NARROW by evidence rather than by taste. Measure the Yosys message population over the banked corpus first: which `Warning:` lines are advisory and which are real. DUT output byte-identical throughout -- neither defect is in the generator.`
-  Children: `SIGNOFF-AUTOMATION-EXPANSION.4a`, `SIGNOFF-AUTOMATION-EXPANSION.4b`, `SIGNOFF-AUTOMATION-EXPANSION.4d`, `SIGNOFF-AUTOMATION-EXPANSION.4e`, `SIGNOFF-AUTOMATION-EXPANSION.4f`, `SIGNOFF-AUTOMATION-EXPANSION.4g`, `SIGNOFF-AUTOMATION-EXPANSION.4h`, `SIGNOFF-AUTOMATION-EXPANSION.4i`, `SIGNOFF-AUTOMATION-EXPANSION.4j`, `SIGNOFF-AUTOMATION-EXPANSION.4c`
+  Children: `SIGNOFF-AUTOMATION-EXPANSION.4a`, `SIGNOFF-AUTOMATION-EXPANSION.4b`, `SIGNOFF-AUTOMATION-EXPANSION.4d`, `SIGNOFF-AUTOMATION-EXPANSION.4e`, `SIGNOFF-AUTOMATION-EXPANSION.4f`, `SIGNOFF-AUTOMATION-EXPANSION.4g`, `SIGNOFF-AUTOMATION-EXPANSION.4h`, `SIGNOFF-AUTOMATION-EXPANSION.4i`, `SIGNOFF-AUTOMATION-EXPANSION.4j`, `SIGNOFF-AUTOMATION-EXPANSION.4c`, `SIGNOFF-AUTOMATION-EXPANSION.4k`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4a`
   Status: `done`
@@ -139,6 +139,13 @@ lanes; it is opened `proposed` and promoted to `active` after
   Acceptance: `.4d says Xor has the same looseness as Or and no observed consequence, then leaves it. Like Or, Xor cannot set a bit above the highest bit any operand can have. Either tighten it under the Covering policy with its own test and negative control, and report what moves over the same 200 default modules and the census corpus, or record the measured reason it stays. Whichever way, no sentence is left saying it is untouched without a reason.`
   Verification: `pending`
   Commit: `pending`
+
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.4k`
+  Status: `done`
+  Goal: `Keep wide sums and products out of interval proofs when they can wrap.`
+  Acceptance: `A valid 6-bit right shift whose 128-bit amount is the sum or product of two inputs with their top bits forced has a nonzero output witness when the arithmetic wraps to zero. The normal cleanup pass must keep both shifts. Preserve the existing useful non-wrapping proofs and compare representative default RTL before and after.`
+  Verification: `2026-12-06. With a 6-bit input of 5 and both 128-bit operands zero, forcing each operand's top bit makes both the sum and the product wrap to zero. At 261a1b41, validation accepted both authored circuits and cleanup replaced each output with constant zero. Icarus read 5 from both original designs and 0 from both old cleaned designs. The interval walker now checks both endpoints before accepting an accumulated sum or product. The repaired cleanup keeps both circuits, emits the original bytes and Icarus reads 5 from both. The new regression validates the IR before and after the normal cleanup pass. All 11 focused release cleanup tests and six reproducibility tests passed. The six canonical RTL exports matched 261a1b41 byte for byte. The pinned mdBook built and tested.`
+  Commit: `SIGNOFF-AUTOMATION-EXPANSION.4k — handle wide arithmetic wrap`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4g`
   Status: `pending`
@@ -186,10 +193,11 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `SIGNOFF-AUTOMATION-EXPANSION.4f` | `pending` | `.4d` left Xor's bound in a sentence with no owner. |
-| 2 | `SIGNOFF-AUTOMATION-EXPANSION.4g` | `pending` | Constant gates that neither the proof pass nor Yosys's warnings can see, found by SAT on `.4e`'s review. |
-| 3 | `SIGNOFF-AUTOMATION-EXPANSION.4h` | `pending` | `.4d`'s reason for two bound policies weakened when `.4e` moved output anyway. |
-| 4 | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `pending` | An exemption resting on a string, never on an observed line. |
+| 1 | `SIGNOFF-AUTOMATION-EXPANSION.4k` | `done` | The cleanup pass preserves both wide shifts and their known nonzero outputs. |
+| 2 | `SIGNOFF-AUTOMATION-EXPANSION.4f` | `pending` | `.4d` left Xor's bound in a sentence with no owner. |
+| 3 | `SIGNOFF-AUTOMATION-EXPANSION.4g` | `pending` | Constant gates that neither the proof pass nor Yosys's warnings can see, found by SAT on `.4e`'s review. |
+| 4 | `SIGNOFF-AUTOMATION-EXPANSION.4h` | `pending` | `.4d`'s reason for two bound policies weakened when `.4e` moved output anyway. |
+| 5 | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `pending` | An exemption resting on a string, never on an observed line. |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4j` | `done` | **The census now runs its whole plan.** 402 of 440 runs finish, 0 warnings, 0 classes; the other 38 are `union soft`, which Yosys cannot parse. |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4e` | `done` | **The fix now reaches its module.** Census read 0 lines, against the 2 at `56a9d035`. 3 of 200 default modules moved, each reviewed by SAT and simulation. **[Corrected `2026-11-06`: that census read `synth -noabc` only; see `.4j`.]** |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.3` | `done` | **The `--diff-sim` column reports a mismatch the DUT does not have** — `normalize_trace` drops a 4-state simulator's `x` lines and keeps the 2-state simulator's, then compares positionally. Measured at `CAPABILITY-BREADTH-EXPANSION.5a`; it **blocks** that tree's `.5c` pass B. |
@@ -259,6 +267,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4k` | Validated 128-bit add and multiply fixtures, before/after cleanup and Icarus runs, 11 focused tests, six canonical RTL comparisons and pinned mdBook. | The repaired circuits preserve the expected output 5 on both witnesses. All six canonical files match `261a1b41`. |
 | `2026-11-06` | `SIGNOFF-AUTOMATION-EXPANSION.4j` | `scripts/yosys_warning_census.py --seeds 20` and `--self-test`; two `negative_control.sh probe` runs; three failed artifacts read by hand. | 440 runs, 402 finished, 0 lines, 0 classes. 38 exit 1, all `union soft`. Self-test 14 of 14. Controls exit 1. |
 | `2026-11-06` | `SIGNOFF-AUTOMATION-EXPANSION.4e` | `scripts/yosys_warning_census.py --seeds 20`; byte comparison over 200 default seeds; `sat` on 159 shifts; side-by-side simulation with controls; two `negative_control.sh probe` runs; `cargo test --lib`, `--test snapshots`, `--test book_examples`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Census **0 lines** over 440 runs **[corrected: half of them stopped at ABC; see `.4j`]**. **3 of 200** default modules moved. Folded shifts proved zero; 0 mismatches over 36,000 samples, and controls fire. |
 | `2026-11-06` | `SIGNOFF-AUTOMATION-EXPANSION.4d` | byte comparison over 200 default seeds, with and without the fix; `scripts/yosys_warning_census.py --seeds 20`; `negative_control.sh probe`; `cargo test --lib`, `--test snapshots`; `scripts/hygiene.sh`. | **0 of 200** default modules differ. Census **2 → 0** lines over 440 runs. Control exits 101. First fix rejected: 27 of 200 moved. **[Corrected `2026-11-06`: the census read 2 lines, not 0; see `.4e`.]** |
@@ -273,6 +282,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `SIGNOFF-AUTOMATION-EXPANSION.4k` | `SIGNOFF-AUTOMATION-EXPANSION.4k — handle wide arithmetic wrap` | Preserves unsigned interval soundness at the 128-bit boundary. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4j` | `SIGNOFF-AUTOMATION-EXPANSION.4j — the census now runs its whole plan and reads 0 warnings over the 402 runs that finish` | First half at `9216cd1f`, which stated the correction. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4e` | `SIGNOFF-AUTOMATION-EXPANSION.4e — the fix reaches its module now, and 56a9d035's census claim was false` | Corrects `.4d`; `56a9d035`'s message cannot be changed. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4d` | `SIGNOFF-AUTOMATION-EXPANSION.4d — prove the shift Yosys proves, and move no default output doing it` | A generator proof fix. |
@@ -285,6 +295,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 ## Changelog
 
+- `2026-12-06` (`.4k`): Fixed wide addition and multiplication bounds before continuing the XOR review.
 - `2026-11-06` (`.4j`): **Closed.** The corrected census reads 402 of 440 runs finished, 0 warnings, 0 classes. `.4b`'s ruling survives.
 - `2026-11-06` (`.4j`): **The census's `with-abc` half never ran.** Found by reading a leftover temp directory. `.4b`, `.4d` and `.4e` are corrected additively, and the re-measurement is in flight.
 - `2026-11-06` (`.4e`–`.4i`): **`.4d`'s census claim corrected: it read 2 lines, not 0.** `.4e` owns the repair, registered after its code was written, which is stated in the leaf. `.4f`, `.4g`, `.4h` and `.4i` give owners to things that sat in prose or came out of the review.

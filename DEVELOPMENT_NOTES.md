@@ -28934,3 +28934,12 @@ and the three live local client trials. The initial command reached its
 time cap during pipeline testing. The same compiled target finished the
 25 remaining pipeline cases, then the remaining integration targets and
 doctests ran. Desktop and hosted trials stay outside the verified scope.
+
+## 2026-12-06 — SIGNOFF-AUTOMATION-EXPANSION.4k wide arithmetic bounds
+
+Two legal fixtures exposed the same interval error in addition and
+multiplication. Saturating a 128-bit endpoint produced the largest
+allowed value and obscured overflow. Checked endpoint arithmetic now
+returns the full output-width range when either endpoint could wrap.
+The directed cleanup test exercises both operations and revalidates the
+resulting graphs.

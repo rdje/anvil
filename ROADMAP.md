@@ -1427,8 +1427,9 @@ execution order is `2 → 3 → 1`:
   artifact families), warning-as-failure preserved. `.1` (decision
   `0006`) + `.2` **delivered** the first richer-knob-sweep increment
   (`tool_matrix --signoff-knob-sweep-gate` + the four `saw_*` coverage
-  facts, banked clean `anvil-signoff-knob-sweep-r1`); the lane stays
-  `active` with no current frontier (higher-ceiling leaves preserved).
+  facts, banked clean `anvil-signoff-knob-sweep-r1`). The current work
+  checks the arithmetic bounds that support cleanup, including sums and
+  products at the 128-bit wrap boundary.
 - `IDENTITY-DEEPENING` (`active`) — advance steering gap 2
   (NodeId-as-identity): bounded hierarchical/module semantic identity
   beyond canonical structural signatures and broader bounded sequential

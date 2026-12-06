@@ -1141,22 +1141,14 @@ fn bounds_with_policy(
                                     .unwrap_or(default)
                             }
                         } else {
-                            let mut min_sum = exact_sum;
-                            let mut max_sum = exact_sum;
-                            let mut overflow = false;
-                            for (min, max) in live {
-                                min_sum = min_sum.saturating_add(min);
-                                max_sum = max_sum.saturating_add(max);
-                                if min_sum > mask || max_sum > mask {
-                                    overflow = true;
-                                    break;
-                                }
-                            }
-                            if overflow {
-                                default
-                            } else {
-                                (min_sum, max_sum)
-                            }
+                            // At full width, a saturated endpoint would equal the mask.
+                            live.into_iter()
+                                .try_fold((exact_sum, exact_sum), |(lower, upper), (min, max)| {
+                                    let lower = lower.checked_add(min)?;
+                                    let upper = upper.checked_add(max)?;
+                                    (lower <= mask && upper <= mask).then_some((lower, upper))
+                                })
+                                .unwrap_or(default)
                         }
                     }
                     GateOp::Sub if operands.len() == 2 => {
@@ -1195,22 +1187,14 @@ fn bounds_with_policy(
                         } else if live.len() == 1 {
                             live[0]
                         } else {
-                            let mut min_prod = 1u128;
-                            let mut max_prod = 1u128;
-                            let mut overflow = false;
-                            for (min, max) in live {
-                                min_prod = min_prod.saturating_mul(min);
-                                max_prod = max_prod.saturating_mul(max);
-                                if min_prod > width_mask(*width) || max_prod > width_mask(*width) {
-                                    overflow = true;
-                                    break;
-                                }
-                            }
-                            if overflow {
-                                default
-                            } else {
-                                (min_prod, max_prod)
-                            }
+                            let mask = width_mask(*width);
+                            live.into_iter()
+                                .try_fold((1u128, 1u128), |(lower, upper), (min, max)| {
+                                    let lower = lower.checked_mul(min)?;
+                                    let upper = upper.checked_mul(max)?;
+                                    (lower <= mask && upper <= mask).then_some((lower, upper))
+                                })
+                                .unwrap_or(default)
                         }
                     }
                     GateOp::Eq
