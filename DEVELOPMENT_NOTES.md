@@ -29256,3 +29256,11 @@ the tools in the directory reported by the hook so it can pass the fixed
 filename to `read_verilog` even when the directory contains spaces. The CLI
 boundary returns exit 2 for an unavailable check, leaving exit 1 for a
 tool's ordinary rejection of the cited fixture.
+
+## 2026-12-07 — INSTRUMENT-CATALOGUE-MEMBERSHIP.1 script discovery
+
+Review a script's normal invocation before choosing its navigation entry.
+Reusable diagnostics belong in the catalogue. Commands with a single
+documented workflow or fact belong beside it. Imported code follows its
+caller. Incidental path mentions count in the census and can be appropriate
+for private helpers, so the total named count cannot establish coverage.

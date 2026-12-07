@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: Workflow / retrieval — the front-door completeness leg
 - Created: `2026-08-28`
-- Last updated: `2026-08-28`
+- Last updated: `2026-12-07`
 - Owner: repo-local workflow
 
 ## Goal
@@ -42,7 +42,7 @@ reads, or is knowingly and recordedly not a catalogue member.
 - ID: `INSTRUMENT-CATALOGUE-MEMBERSHIP`
   Status: `active`
   Goal: `Every tracked instrument is reachable from a front door, or recordedly not a member.`
-  Children: `.0` (register the tree and measure the class), `.1` (classify the orphans by reading them), `.2` (decide the remedy against the containment doctrine)
+  Children: `.0` (register and measure), `.1` (classify scripts), `.2` (choose access paths), `.3` (fix census status)
 
 - ID: `INSTRUMENT-CATALOGUE-MEMBERSHIP.0`
   Status: `done`
@@ -52,11 +52,11 @@ reads, or is knowingly and recordedly not a catalogue member.
   Commit: `INSTRUMENT-CATALOGUE-MEMBERSHIP.0 — the catalogue is held at parity with itself`
 
 - ID: `INSTRUMENT-CATALOGUE-MEMBERSHIP.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Classify all 15 orphans by READING them — catalogue member, or correctly absent and why.`
   Acceptance: `READ THE FIRES BEFORE REPAIRING AGAINST THEM — REVERIFY-EXECUTABILITY.5a's lesson, which this tree inherits rather than rediscovers: a list is not a worklist until someone has opened every entry. Each of the 15 gets a verdict and a reason, emitted from a declared table rather than tallied by hand, and the table is FLOORED against its own staleness the way .5b's was — a row naming a path the census no longer reports as an orphan must fail the run. THE THREE KINDS ARE ALREADY VISIBLE AND MUST NOT BE ASSUMED: five general instruments from REVERIFY-EXECUTABILITY that look like plain misses; three per-record reverify_<id> producers that are arguably correct absences, since a record's own producer is cited BY the record and needs no catalogue row; and plumbing (workflow_env.sh's siblings, shard_planner.py, evidence_digest.sh) whose status is genuinely open. STATE THE DENOMINATOR EFFECT: .0's 15 is a LOWER BOUND because the predicate over-counts NAMED, so .1 should say whether a path named only in passing is really reachable — a mention inside another instrument's record is not a front-door row.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Replaying the census at bb358b6d yielded the original 15 unlisted paths, all still present in the 39 at 23297d2c. Read the current 39 scripts and their callers or owning records. The table and command below verify 11 shared diagnostics, 20 contextual commands and 8 internal files. A mention can mask a missing entry: workflow_env.sh counts as named because book-gate.md cites it as an implementation detail. This is appropriate for the sourced utility, and proves that a bare mention is insufficient evidence of discoverability. The seven census self-checks passed. A separate empty-inventory run returned 1 instead of the documented 2, scheduled under .3.`
+  Commit: `INSTRUMENT-CATALOGUE-MEMBERSHIP.1 — classify unlisted scripts`
 
 - ID: `INSTRUMENT-CATALOGUE-MEMBERSHIP.2`
   Status: `pending`
@@ -65,15 +65,98 @@ reads, or is knowingly and recordedly not a catalogue member.
   Verification: `pending`
   Commit: `pending`
 
+- ID: `INSTRUMENT-CATALOGUE-MEMBERSHIP.3`
+  Status: `pending`
+  Goal: `Return the documented status when a catalogue census prerequisite is unavailable.`
+  Acceptance: `A census with a missing Git inventory or an unloaded catalogue returns 2 with a diagnostic. The successful real census and --self-test continue to exit 0. Check the command boundary so a raised exception carrying text cannot silently produce 1.`
+  Verification: `PYTHONPATH=scripts python3 -c 'from instrument_catalogue_census import collect; collect(scripts=[])' prints the floor diagnostic but exits 1. collect raises SystemExit with a message, so the shell cannot identify the documented unavailable state (2). The current S6 check observes only that SystemExit was raised.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `INSTRUMENT-CATALOGUE-MEMBERSHIP.1` | `pending` | **Next** — classify the 15 by reading them. Deliberately before any remedy: a remedy sized against an unclassified population is sized against the wrong number, and three of the fifteen may be correct absences. |
-| 2 | `INSTRUMENT-CATALOGUE-MEMBERSHIP.2` | `pending` | The remedy, and it is constrained rather than obvious — the natural fix breaches the containment doctrine `TOOLBOX.md` lives under. Ordered last for the same reason `REVERIFY-EXECUTABILITY.3` is. |
+| 1 | `INSTRUMENT-CATALOGUE-MEMBERSHIP.3` | `pending` | Fix the census's unavailable status before using it to verify the remedy. |
+| 2 | `INSTRUMENT-CATALOGUE-MEMBERSHIP.2` | `pending` | Choose access paths for the 11 shared diagnostics within the Tier-1 read budget. |
+
+## Classification at `23297d2c`
+
+`Toolbox` identifies reusable diagnostics that a maintainer may want to find
+from the symptom. `Context` identifies commands reached through a specific
+workflow, guide or claim. `Internal` identifies files called by code or by a
+workflow entry point. `.2` decides where the shared diagnostics should appear.
+
+| Path | Role | Purpose and entry point |
+| --- | --- | --- |
+| `scripts/anvil_hunt_action.sh` | Internal | Composite Action shim invoked by `action.yml`. |
+| `scripts/check_artifact_index.sh` | Context | Staged-artifact check invoked by the hook and CI, with its documented recipe in `COMMIT.md`. |
+| `scripts/check_local_mcp_hosts.py` | Context | Local client qualification command in the agent MCP chapter. |
+| `scripts/construct_rulings.py` | Internal | Authored decision data imported by the construct inventory renderer. |
+| `scripts/control_memory_sections.sh` | Context | Explicit control for the pointer rules documented in decisions 0070, 0092 and 0094. |
+| `scripts/control_pointer_staleness.sh` | Context | Constructed control for the pointer experiment cited by decisions 0054 and 0072. |
+| `scripts/evidence_digest.sh` | Toolbox | Derives a local summary from a `tool_matrix` report for any bank. |
+| `scripts/fixture_git_inventory.sh` | Internal | Supplies the private tracked-file fixture used by the workflow and Markdown controls. |
+| `scripts/hunt_soak.py` | Context | Runs the documented scheduled cohort in the user guide and non-triviality chapter. |
+| `scripts/measure_pointer_staleness.sh` | Toolbox | Audits resume-pointer history over a caller-selected commit count. |
+| `scripts/ordered_frontier_position_census.py` | Toolbox | Joins containment declaration positions to a named tree and revision. |
+| `scripts/parity_control_fixture.py` | Internal | Prepares private fixtures for the index parity controls. |
+| `scripts/refresh_indexes.sh` | Context | Normal generated-index refresh, cited in the README and invoked by the hook and CI. |
+| `scripts/reverify_0054.sh` | Context | Replays the three measured claims in decision 0054. |
+| `scripts/reverify_0069.py` | Context | Replays the size derivations specific to decision 0069. |
+| `scripts/reverify_0105.sh` | Context | Combines the experiments backing decision 0105. |
+| `scripts/reverify_0105_leg1.py` | Context | Repeats decision 0105's per-module candidate check, reachable from its driver and the book. |
+| `scripts/reverify_0105_leg4.py` | Context | Compares the two flat-module synthesis signatures in decision 0105's driver. |
+| `scripts/reverify_0106.py` | Context | Replays the bounded Git history measure in decision 0106. |
+| `scripts/reverify_0123.py` | Context | Replays the two derivations compared in decision 0123. |
+| `scripts/reverify_arrow_census.py` | Toolbox | Checks the current or historical proof commands for arrows parsed as shell redirects. |
+| `scripts/reverify_corpus_cost.py` | Toolbox | Inspects the current proof commands for cost classes and execution prerequisites. |
+| `scripts/reverify_doubled_backslash_census.py` | Toolbox | Finds command quoting candidates in the current record corpus. |
+| `scripts/reverify_downstream_dump.py` | Context | Verifies the two named fixture dumps through the architecture chapter and fact cards. |
+| `scripts/reverify_exact_token_residue.py` | Context | Reproduces the exact-token fact card's specific counterexample. |
+| `scripts/reverify_expectation_census.py` | Toolbox | Finds proof annotations that make predictions about mutable observations. |
+| `scripts/reverify_field.py` | Internal | Shared command and annotation parser imported by other proof tools. |
+| `scripts/reverify_gfm_pipe.py` | Context | Renders the examples used by the GFM pipe fact card. |
+| `scripts/reverify_inert_leg_census.py` | Toolbox | Finds command legs that appear after a comment boundary and lists overlap with other findings. |
+| `scripts/reverify_knob_presets.py` | Context | Checks the published knob and preset claims, reachable from the user guide and fact card. |
+| `scripts/reverify_paragraph_split.py` | Context | Replays the concrete paragraph-splitting fact card. |
+| `scripts/reverify_paste_fidelity_census.py` | Toolbox | Checks current published recipes for shell parse and wrapper mismatches. |
+| `scripts/reverify_path_residue_probe.py` | Context | Preserves the refuted path-residue experiment for its task record. |
+| `scripts/reverify_precondition_census.py` | Toolbox | Lists uncreated input path candidates in proof recipes. |
+| `scripts/reverify_run.py` | Toolbox | Replays a selected fact card or the staged set through `COMMIT.md`. |
+| `scripts/rtl_netlist_modules.py` | Internal | Supplies hierarchical module and interface helpers to the equivalence tools. |
+| `scripts/shard_planner.py` | Internal | Supplies planning functions to the task and development index generators. |
+| `scripts/stage_claude_marketplace.py` | Context | Stages a private Claude Code marketplace from the agent MCP chapter. |
+| `scripts/tool_process.py` | Internal | Supplies the bounded process runner to several downstream tools. |
+
+Verify the table from the checkout root at this slice. Repeat the census and
+update the inventory before relying on the table after catalogue changes.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts python3 - <<'PY'
+from collections import Counter
+from pathlib import Path
+import re
+
+from instrument_catalogue_census import collect
+
+record = Path('docs/tasks/INSTRUMENT-CATALOGUE-MEMBERSHIP.md').read_text()
+rows = re.findall(r'^\| `(scripts/[^`]+)` \| (Toolbox|Context|Internal) \|', record, re.M)
+paths = Counter(path for path, _ in rows)
+expected = set(collect()['orphan_paths'])
+missing, stale = expected - paths.keys(), paths.keys() - expected
+duplicates = [path for path, count in paths.items() if count != 1]
+if missing or stale or duplicates:
+    raise SystemExit(f'missing={sorted(missing)}, stale={sorted(stale)}, duplicates={duplicates}')
+print(dict(sorted(Counter(role for _, role in rows).items())))
+PY
+```
 
 ## Decisions
 
+- `2026-12-07` (`.1`): Classify a tool by the scope of its invocation and the reader's
+  reason for finding it. A named decision experiment, a workflow recipe or a library import
+  already has a natural owner. Share genuinely reusable diagnostic commands through the
+  catalogue while preserving its read budget.
 - `2026-08-28` (registration): **The parity that exists is correct and holds the wrong pair.**
   `ENUMERATION-PARITY` pair 11 compares `TOOLBOX.md`'s rows to `docs/toolbox/`'s records in
   both directions and passes. Both sets are *the catalogue*. The comparison nobody declared is
@@ -113,12 +196,14 @@ reads, or is knowingly and recordedly not a catalogue member.
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
 | `2026-08-28` | `.0` | `CLASS MEASURED BY A TRACKED PRODUCER, not asserted: scripts/instrument_catalogue_census.py reports 117 tracked scripts, 102 named, 15 named by NONE, --self-test 7/7. THE HAND-COUNT THAT FOUND IT SAID 16 and the producer corrected it before publication — it had not read the docs/toolbox/ records. STRUCTURAL CAUSE IDENTIFIED: ENUMERATION-PARITY pair 11 holds TOOLBOX.md rows against docs/toolbox/ records in BOTH directions, and both sets are the catalogue, so nothing compares it to the instruments that exist. NEGATIVE-CONTROLLED: row S5 starves the catalogue corpus and requires scripts/hygiene.sh to become an orphan; S4 requires a fabricated path to be an orphan; S7 asserts named + orphan == universe; three floors exit 2 including a corpus that did not load. OWNERSHIP SEARCHED: no task file Goal names catalogue membership; CONTROL-SURFACE-HEALTH owns control health, UNGATED-PRACTICE-AUDIT owns practices, neither owns front-door reachability. THE POPULATION IS DELIBERATELY UNCLASSIFIED and .1 owns the read. THE TREE DOES NOT COMMIT ITS OWN DEFECT: the census ships with a TOOLBOX.md section 11 row and a docs/toolbox/ record, so pair 11 holds at 98 entries and the instrument is not in its own orphan list. Checks: check_doctrines.sh 12/12 PASS; check_markdown_tables.sh clean; frontier_integrity.py and index_frontier_agreement.py clean.` | `registered` (docs + one instrument; no `src/` ⇒ DUT byte-identical) |
+| `2026-12-07` | `.1` | Live and `bb358b6d` catalogue inventories, direct review of all 39 paths and their callers, and table agreement check with a stale-row control. | All 15 historical paths are still among the 39. The live census measures 175 tracked scripts, 136 named and 39 to classify. Table checks produce 11 Toolbox, 20 Context and 8 Internal. Seven census self-checks passed. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
 | `.0` (registration) | `INSTRUMENT-CATALOGUE-MEMBERSHIP.0 — the catalogue is held at parity with itself` | Docs + `scripts/instrument_catalogue_census.py` + its `docs/toolbox/` record and `TOOLBOX.md` row. `.0` is this repository's registration-commit convention ([`0106`](../decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) §(a)). |
+| `.1` | `INSTRUMENT-CATALOGUE-MEMBERSHIP.1 — classify unlisted scripts` | Verify each current path's role and schedule the census status repair. |
 
 ## Changelog
 
