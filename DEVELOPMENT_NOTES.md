@@ -29241,3 +29241,10 @@ and source widths, the concat width sum, and the for-fold packed source
 width with checked arithmetic. This preserves exact width diagnostics
 for representable shapes and returns `GateWidthOverflow` for dimensions
 that the IR cannot represent.
+
+## 2026-12-07 — DUMP-HOOK-SANDBOX-PARITY.2 dump destination checks
+
+Run the two published fixture checks on a quiet checkout and compare Git
+status before and after. A source scan found the repaired literal from the
+old sequential fixture, but missed the same filename assigned to a variable.
+The runtime check covers actual paths and is the verification for both hooks.

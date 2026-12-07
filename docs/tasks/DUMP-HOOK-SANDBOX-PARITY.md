@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: Quality / data locality + path portability (cross-cutting; no phase reopened)
 - Created: `2026-08-29`
-- Last updated: `2026-08-29`
+- Last updated: `2026-12-07`
 - Owner: repo-local workflow
 
 ## Goal
@@ -41,7 +41,7 @@ exactly as it found it.
 - ID: `DUMP-HOOK-SANDBOX-PARITY`
   Status: `active`
   Goal: `Every test-only dump hook writes into a process-scoped sandbox under the repository root and prints the path.`
-  Children: `.0` (register the tree), `.1` (repair the one instance), `.2` (decide whether anything watches the class)
+  Children: `.0` (register the tree), `.1` (repair the one instance), `.2` (choose coverage), `.3` (repair the helper)
 
 - ID: `DUMP-HOOK-SANDBOX-PARITY.0`
   Status: `done`
@@ -58,20 +58,65 @@ exactly as it found it.
   Commit: `DUMP-HOOK-SANDBOX-PARITY.1 — the dump goes to the sandbox, like its sibling`
 
 - ID: `DUMP-HOOK-SANDBOX-PARITY.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Decide whether anything watches the class, with recorded acceptance admitted as a legitimate outcome.`
   Acceptance: `DELIBERATELY LAST, on REVERIFY-EXECUTABILITY.3's precedent: a detector designed while the known instance is unrepaired is fitted to a broken baseline. THE HONEST STARTING POSITION IS THAT NO PRE-COMMIT CHECK CAN SEE THIS — an untracked file created and deleted between two commits leaves no tree to inspect (0054 (d)), which is the same structural ground TOOLBOX.md section 9 states for author scratch. So the candidates are a LEXICAL check over source (does any write call site take a bare relative literal?), which IS re-derivable from tracked files and is what .0 measured, or recorded acceptance. STATE THE CRY-WOLF RATE BEFORE PROPOSING EITHER: the population is 1 of 54 today, and a check that fires on 1 in 54 write sites has to be right about what the other 53 are doing. Must also say what the check would NOT catch — a path built at run time from a variable, which is most of them.`
-  Verification: `pending`
+  Verification: `At d62999dc, the census below found zero bare ordinary string filenames in 98 matched calls across 101 tracked Rust files. Both bare-literal controls matched, and the detector found the historical write in 834d2804^:src/ir/dedup.rs. It also missed the variable control with the same filename. There were zero false alarms in the current census and no current matches from which to estimate the precision of future alarms. Retain the two runtime checks. Both named hooks ran through the producer from a clean checkout. They printed process-specific paths in .cache/anvil-sandbox with 434 B and 963 B files. Every tool invocation accepted both, and Git porcelain was empty before and after. The producer's six self-checks also passed. The two prerequisite and path-handling defects found during this work are scheduled in .3.`
+  Commit: `DUMP-HOOK-SANDBOX-PARITY.2 — verify dump destinations`
+
+- ID: `DUMP-HOOK-SANDBOX-PARITY.3`
+  Status: `pending`
+  Goal: `Keep the dump re-verification outcomes distinct and support an on-volume sandbox directory with spaces.`
+  Acceptance: `Exercise the helper's real entry point for acceptance, a downstream rejection, an unavailable prerequisite, and a bare invocation (0, 1, 2 and 9). Run both hooks with tools installed and ANVIL_SANDBOX_ROOT set to a checkout-local path containing spaces. Require four accepting invocations per hook and unchanged Git porcelain. Preserve the existing hook names, printed path and tool modes.`
+  Verification: `Before repair, substitute a successful Cargo result with no dump line or make shutil.which return None for a downstream tool. Both branches raise SystemExit with a message, producing status 1 instead of the documented 2. A caller cannot distinguish an unavailable check from a rejected circuit by its status. Separately, set ANVIL_SANDBOX_ROOT to .cache/scratch/dump-hook-sandbox-parity.2/sandbox with spaces, generate the bisim dump and pass its printed path to lint. Verilator and Icarus accepted, but both Yosys invocations returned 1 because the directory was inserted literally into the read_verilog command. Each failure makes the fixture appear rejected even though all four tools accept it under the default directory.`
   Commit: `pending`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DUMP-HOOK-SANDBOX-PARITY.2` | `pending` | The only leaf left. Deliberately last — see its Acceptance: with `.1` landed the population is **0 of 54**, so any detector is now fitted to a repaired baseline rather than a broken one. |
+| 1 | `DUMP-HOOK-SANDBOX-PARITY.3` | `pending` | Fix the published helper's status and whitespace handling so it can reliably check both scratch hooks. |
+
+## Write-site census
+
+Run the following from the checkout root. The mask excludes comments and strings from
+call discovery while preserving offsets into the original source for the literal check.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts python3 - <<'PY'
+import re
+import subprocess
+from pathlib import Path
+from validator_rule_coverage import mask_non_code
+
+writes = re.compile(r'\b(?:fs\s*::\s*write|File\s*::\s*create)\s*\(')
+literal = re.compile(r'\s*"[^"/\\\r\n]+"\s*(?:,|\))')
+
+def census(source):
+    calls = list(writes.finditer(mask_non_code(source)))
+    return len(calls), sum(bool(literal.match(source[call.end():])) for call in calls)
+
+files = subprocess.check_output(['git', 'ls-files', '--', '*.rs'], text=True).splitlines()
+counts = [census(Path(path).read_text()) for path in files]
+print(len(files), *map(sum, zip(*counts)))
+old = subprocess.check_output(['git', 'show', '834d2804^:src/ir/dedup.rs'], text=True)
+print('old dedup:', census(old))
+for source in [
+    'fs::write("fixture.sv", rtl)',
+    'File::create("fixture.sv")',
+    'fs::write(dir.join("fixture.sv"), rtl)',
+    'let name = "fixture.sv"; fs::write(name, rtl)',
+    '// fs::write("fixture.sv", rtl)',
+]:
+    print(census(source), source)
+PY
+```
 
 ## Decisions
 
+- `2026-12-07` (`.2`): Verify each published hook by running it and comparing Git porcelain
+  before and after. The lexical census detects the old literal but cannot establish where a
+  runtime path resolves, and the current census has no matches that justify a new gate.
 - `2026-08-29` (`.0`): **A CONVENTION THAT EXISTS IN ONE PLACE AND NOT ITS SIBLING IS THE
   CHEAPEST DEFECT THERE IS, AND NOTHING LOOKS FOR IT.** The correct pattern is written out in
   `src/ir/compact.rs`, in-line, with both of its citations — the sandbox
@@ -105,6 +150,7 @@ exactly as it found it.
 | --- | --- | --- | --- |
 | `2026-08-29` | `.0` | `REPRODUCED, not read: running the fact card's own published command leaves a 963-byte untracked anvil-seq-module-merged.sv in the repository root, matched by no .gitignore rule. Population measured over tracked .rs under src/, tests/ and examples/: 54 write call sites across 69 files, exactly 1 with a bare relative literal (src/ir/dedup.rs:1047), and 2 declared ANVIL_DUMP_* hooks of which the sibling is already correct.` | `Registered. The class is one instance with an in-tree correct pattern to copy. VOLUME-DATA-LOCALITY is done and its goal is off-volume writes, which this is not, so a new tree rather than a reopened one. NO-BOOT-VOLUME-REFS is structurally blind to it. Registration only — no src/ changed, so the DUT is byte-identical.` |
 | `2026-08-29` | `.1` | `Reproduced before the edit (963-byte untracked file in the repo root) and verified after it at the TREE: git status --porcelain --untracked-files=all either side of a run shows an EMPTY diff. cargo check --all-targets exit 0; cargo test exit 0 with tests/snapshots.rs byte-identical; scripts/hygiene.sh EXIT 0 on 1.98.0, the toolchain ci.yml pins; check_doctrines.sh 12/12 PASS.` | `The hook now writes a per-process anvil-seq-module-dump directory under .cache/anvil-sandbox/ and prints it, matching its sibling exactly. hygiene.sh went RED on the first draft of the doc comment — 4 clippy doc list item without indentation, a lint absent from this workstation's default set — which is 0107's pin earning its keep. Population 1 of 54 to 0 of 54. REVERIFY-EXECUTABILITY.4c2 is unblocked.` |
+| `2026-12-07` | `.2` | Write-site census and controls above, `python3 scripts/reverify_downstream_dump.py --self-test` and `--hook bisim` / `--hook seq`, with `git status --porcelain --untracked-files=all` before and after both hooks. | Zero bare literals in 98 calls, six self-checks passed, four tool accepts for each hook and empty Git status at both boundaries. |
 
 ## Commit Log
 
@@ -112,6 +158,7 @@ exactly as it found it.
 | --- | --- | --- |
 | `.0` (registration) | `DUMP-HOOK-SANDBOX-PARITY.0 — one hook went to the sandbox and its sibling did not` | Registration only; found by `REVERIFY-EXECUTABILITY.4c2` by reproduction. |
 | `.1` | `DUMP-HOOK-SANDBOX-PARITY.1 — the dump goes to the sandbox, like its sibling` | One `src/ir/dedup.rs` hook plus its doc comment. Unblocks [`REVERIFY-EXECUTABILITY.4c2`](REVERIFY-EXECUTABILITY.md). |
+| `.2` | `DUMP-HOOK-SANDBOX-PARITY.2 — verify dump destinations` | Keep the runtime checks and schedule the two helper repairs in `.3`. |
 
 ## Changelog
 

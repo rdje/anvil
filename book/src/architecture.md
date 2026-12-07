@@ -835,6 +835,12 @@ baseline and its reproducing commands are in `docs/coverage-baseline.md`.
 Coverage describes the code exercised by an instrumented test run. A locked
 build and the coverage recipe check compilation and execution.
 
+Run `python3 scripts/reverify_downstream_dump.py --hook bisim` to check the
+flop merge fixture, or use `--hook seq` for the sequential module fixture.
+Each test writes its opt-in SystemVerilog dump to a process-specific directory
+under `.cache/anvil-sandbox/` by default. The helper uses the path printed by
+the test and runs Verilator, Yosys with and without ABC, and Icarus on that file.
+
 Check the locked crates.io versions against a local OSV advisory snapshot.
 On macOS or Linux, the refresh command uses `curl`, `shasum` and `unzip`.
 
