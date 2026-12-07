@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`, `.1u`, `.1v`, `.1w`, `.1x`, `.1y`, `.1z`, `.1aa`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`, `.1u`, `.1v`, `.1w`, `.1x`, `.1y`, `.1z`, `.1aa`, `.1ab`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -216,6 +216,13 @@ lookup. Its frontier records the state at the seal.
   Verification: `The decision blob matches the fixed baseline. The CLI produces the book's seed-1 shift in inline and task forms, with task metrics zero and one. Paired Icarus confirms all sixteen possible inputs against the explicit shift. Thirty-two focused Rust checks pass. The current gate produces twelve task modules in three scenarios, with twelve clean results in each of four downstream columns. The book, guide and fact card now describe CLI flag availability and optional tool selection. The multi-output-only and cone-only sweeps prove a false single-gate report flag in four and twelve modules respectively; STRUCTURED-EMISSION-EXPANSION-2.6 owns the fix. Census: 1,110 reviewed and 787 remaining.`
   Commit: `NOTHING-LEFT-HANGING-2.1aa — review single-output task delivery`
 
+- ID: `NOTHING-LEFT-HANGING-2.1ab`
+  Status: `done`
+  Goal: `Review the CaseMux priority-chain decision and verify its current tool guidance.`
+  Acceptance: `Resolve the ten remaining decision 0028 locators at baseline 57360955. Check the CLI and paired example including X and Z selectors, the live metric and downstream results. Reconcile any tool-selection and historical figure wording with the book and fact card. Verify both review parts.`
+  Verification: `The decision blob matches baseline 57360955. Fifteen focused tests pass. The guide's seed-one example emits the shown case and chain, with introspection counts zero and one. Paired Icarus agrees on 0, 1, X and Z, including zero on the two default outcomes. At base seed zero the current gate emits 66 chains across twelve modules, with every module contributing at least one chain and every one of the 48 completed downstream checks passing. The original 83 count is historical. The guide and fact card now state the selected tool columns and use the working current command. Census: 1,120 reviewed and 777 remaining.`
+  Commit: `NOTHING-LEFT-HANGING-2.1ab — review CaseMux priority chains`
+
 - ID: `NOTHING-LEFT-HANGING-2.1s`
   Status: `deferred`
   Goal: `Retain the optional tool-version selection proposal.`
@@ -312,6 +319,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1x` | Re-derive counts on both revisions, compare the complete hit records, and verify the frontier and book. | Restored the original and replay bases. Exactly three hits differ, all from omitted generated Markdown. |
 | `2026-12-07` | `.1y` | Compare the additive task changes, review the historical closure and run the focused signoff, cleanup, clock and real-tool checks. | The matrix can pass with zero array projections in one scenario. The signoff tree owns the guidance and gate repair. Registering them there keeps the measured partition factor at 32; the first staged draft in this census part raised it to 34 and was rejected. |
 | `2026-12-07` | `.1aa` | Replay the single-task example and gate, check mismatched multi-output and cone report flags, and re-derive the partition input. | All sixteen input samples agree. The twelve-module gate passes all four enabled downstream checks. The new review node moves the measured factor to 33 and keeps the frozen ceiling. |
+| `2026-12-07` | `.1ab` | Compare the four-state example, run the focused gate, replay the fact and book checks, and measure the guide's already committed reduction. | Both forms agree on four selector values and all 48 tool checks pass. The partition factor is 34. The guide's byte pin moves from 71,983 to the already landed 71,591; the current measurement is 70,567. The ceilings still hold. |
 
 ### Direct case-qualifier decision review
 
@@ -536,6 +544,23 @@ Source `docs/decisions/0014-structured-emission-third-surface-combinational-task
 | 198 | Selection annotates the constructed IR. | `annotate_task_emit_gates` marks eligible gates with the seeded knob roll. The focused tests preserve identity and leave excluded gates inline. |
 | 201 | The knob, matrix gate and coverage fact shipped. | `1ea5a822` implements `--task-emit-gate`; all three current scenarios light their coverage fact. The guide shows the flags to run both Yosys plans and Icarus. |
 
+### CaseMux priority-chain decision review
+
+Source `docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 27 | The recorded follow-up was picked and delivered. | `c6a90377` records the design, `45645334` implements the surface and `ee34e4c6` adds the original example. |
+| 118 | The in-place branch retains the same selector, arms and default. | The paired generated example agrees on 0, 1, X and Z in Icarus. The current CLI diff changes only the block body. |
+| 138 | The wildcard path shipped separately. | `61b8c8e2` adds the first wildcard chain. `1908a0d8` replaces its masked comparisons with a native `casez` decoder to preserve four-state matching. |
+| 164 | The flag and zero default shipped. | The seed-one metrics are zero at 0.0 and one at 1.0; the disabled example retains the parallel case. |
+| 182 | The IR contract is unchanged by the projection. | The marked and unmarked library test preserves identity and node count. The current example preserves its interface and downstream operands. |
+| 257 | The first cut was plain equality. | The deferred wildcard surface ships under decision `0029`. Its current decoder preserves native `casez` matching. |
+| 291 | The annotation carrier shipped as proposed. | `Module.case_mux_if_gates` holds the marked node identities and `num_emitted_case_mux_if_chains` counts the marked chains. |
+| 294 | The in-place emitter branch shipped. | `45645334` implements the branch. The current example retains the existing logic variable and its output drive. |
+| 299 | The candidate rule shipped with the constant-selector exclusion. | The current tests distinguish dynamic, constant, wildcard and sibling-marked gates. |
+| 302 | The knob, metric and focused gate shipped. | `58ffa1e4` adds the metric and `348b6e2c` ships the gate. The current 66-chain corpus passes all four requested tool columns. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -561,6 +586,7 @@ Source `docs/decisions/0014-structured-emission-third-surface-combinational-task
 | `.1x` | `NOTHING-LEFT-HANGING-2.1x — fix historical census bases` | Publish verified original and replay counts side by side and assign the broader migration review. |
 | `.1y` | `NOTHING-LEFT-HANGING-2.1y — review signoff automation records` | Verify focused current behavior, preserve historical corrections and assign the reproduced coverage miss. |
 | `.1aa` | `NOTHING-LEFT-HANGING-2.1aa — review single-output task delivery` | Account for the original decision, refresh the CLI guidance and assign the report classification defect. |
+| `.1ab` | `NOTHING-LEFT-HANGING-2.1ab — review CaseMux priority chains` | Verify four-state behavior and current tool coverage, and explain the selected tool plans. |
 
 ## Changelog
 

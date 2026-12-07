@@ -925,6 +925,8 @@ Because the `case` labels are **distinct constants by construction** (arm `i` �
 `SW'd{i}`), at most one equality is ever true, so the priority chain and the parallel
 `case` select the same arm for every selector value, and the trailing `else` covers exactly
 the `case` `default` — it is **behaviour-preserving by construction**.
+In four-state simulation, a selector with `X` or `Z` reaches the zero default
+in both forms.
 
 This surface is **simpler than the seventh**: a `CaseMux` is *already* declared as an
 `always_comb`-written `logic` var, so it needs **no** `<wire>__cv` output var + passthrough.
@@ -1007,10 +1009,11 @@ The same two-mechanism proof as the prior surfaces:
   the `saw_case_mux_if_emit` coverage fact. Detection here is **metric-keyed** rather than a
   text scan: this surface emits **no new identifier token** (only the `always_comb` body
   changes form), and an `if (… == …)` scan would also match FSM decode blocks, so the gate
-  keys on the exact `num_emitted_case_mux_if_chains` metric instead. Banked clean (3 scenarios
-  / 12 modules / 12 emitting a chain / 83 chains / `coverage_gaps = []` / `12/0` Verilator +
-  both Yosys + Icarus). Across that bank the priority chain adds **zero** new Verilator
-  `-Wall` warnings versus the knob-off parallel `case`.
+  keys on the exact `num_emitted_case_mux_if_chains` metric instead. The counted chain
+  must pass Verilator and the selected Yosys plan or plans. Use `--yosys-mode both
+  --iverilog-compile` to run all four checks from the original twelve-module bank.
+  That bank recorded 83 chains and zero added Verilator `-Wall` warnings versus the
+  knob-off parallel `case`.
 - Library tests pin the marking: a dynamic-selector `CaseMux` qualifies, a constant-selector
   `CaseMux`, a plain `Mux`, and a `CasezMux` do not, a gate already marked by a sibling
   projection is excluded, the prob-`0.0` path marks nothing (byte-identical), and a marked

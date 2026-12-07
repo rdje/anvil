@@ -21,8 +21,8 @@ answers:
 date: 2026-06-23
 status: current
 tags: [structured-emission, if-else-if, priority-chain, case-mux, always-comb, emission, knob, downstream, valid-by-construction, rules-first, matrix-gate, introspection, metric-keyed]
-evidence: src/ir/case_mux_if_emit.rs (annotate_case_mux_if_gates — the dynamic-selector GateOp::CaseMux candidate predicate excluding constant selectors + CasezMux + all seven sibling marks, run after them; gate_qualifies; collect-then-roll one gen_bool per candidate); src/config.rs (case_mux_if_emit_prob + the --case-mux-if-emit-prob CLI flag); src/main.rs (the flag overlay); src/gen/mod.rs (generate_module + generate_design rolls, run after mux_if); src/ir/types.rs (Module.case_mux_if_gates: BTreeSet<NodeId>); src/emit/sv.rs (the structured-case always_comb loop — the GateOp::CaseMux arm branches case…endcase → if…else if over the same operand refs + W'h0 default, no __cv passthrough); src/metrics.rs (num_emitted_case_mux_if_chains = m.case_mux_if_gates.len()); src/introspect/mod.rs (SCHEMA_VERSION 1.16); src/bin/tool_matrix.rs (--case-mux-if-gate, ScenarioSet::CaseMuxIfSweep, case_mux_if_focus_config, ModuleReport.emitted_case_mux_if = num_emitted_case_mux_if_chains > 0 [metric-keyed], saw_case_mux_if_emit); book/src/structured-emission.md; docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md; anvil-case-mux-if-gate-r1/tool_matrix_report.json (12/12 modules emit a chain / 83 chains)
-reverify: 'mkdir -p .cache/anvil-sandbox && cargo run --quiet -- --seed 1 --dump-config > .cache/anvil-sandbox/c.json && python3 -c "import json;c=json.load(open(\".cache/anvil-sandbox/c.json\"));c.update({\"case_mux_if_emit_prob\":1.0,\"flop_prob\":0.0,\"constant_prob\":0.0,\"comb_mux_prob\":0.0,\"case_mux_prob\":1.0,\"casez_mux_prob\":0.0,\"min_inputs\":3,\"max_inputs\":3,\"min_outputs\":1,\"max_outputs\":1,\"min_width\":4,\"max_width\":4,\"max_depth\":1,\"min_mux_arms\":2,\"max_mux_arms\":2});json.dump(c,open(\".cache/anvil-sandbox/cmi.json\",\"w\"))" && cargo run --quiet -- --seed 1 --config .cache/anvil-sandbox/cmi.json | tee .cache/anvil-sandbox/cmi.sv | grep -c "else if (" && iverilog -g2012 -o .cache/anvil-sandbox/cmi.vvp .cache/anvil-sandbox/cmi.sv && echo CLEAN'
+evidence: src/ir/case_mux_if_emit.rs (annotate_case_mux_if_gates, gate_qualifies); src/config.rs (case_mux_if_emit_prob); src/main.rs (--case-mux-if-emit-prob); src/gen/mod.rs (generate_module and generate_design rolls); src/ir/types.rs (Module.case_mux_if_gates); src/emit/sv.rs (always_comb rendering for GateOp::CaseMux); src/metrics.rs (num_emitted_case_mux_if_chains); src/matrix_scenarios.rs (case_mux_if_focus_config); src/matrix_runner.rs (emitted_case_mux_if, saw_case_mux_if_emit); book/src/structured-emission.md (The eighth surface); docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md; docs/tasks/STRUCTURED-EMISSION-EXPANSION.md (.17b.2b)
+reverify: 'mkdir -p .cache/scratch && out=$(mktemp -d .cache/scratch/case-priority.XXXXXX) && TMPDIR="$PWD/$out" ./target/release/anvil --seed 1 --case-mux-if-emit-prob 1.0 --flop-prob 0.0 --constant-prob 0.0 --comb-mux-prob 0.0 --case-mux-prob 1.0 --casez-mux-prob 0.0 --min-inputs 3 --max-inputs 3 --min-outputs 1 --max-outputs 1 --min-width 4 --max-width 4 --max-depth 1 --min-mux-arms 2 --max-mux-arms 2 > "$out/mod_1_0000.sv" && rg -Fq "else if (slice_0 == 1''d1) case_mux_0 = 4''ha;" "$out/mod_1_0000.sv" && TMPDIR="$PWD/$out" iverilog -g2012 -o "$out/module.vvp" "$out/mod_1_0000.sv"'
 ---
 
 # `STRUCTURED-EMISSION-EXPANSION.17b` — the procedural `if`/`else if` priority-chain emit-projection
@@ -82,7 +82,7 @@ passthrough — only the `always_comb` *body* swaps `case … endcase` → `if �
   already reads and writes only `<g>` — exactly the parallel `case`'s read/write set, so there
   is no cycle risk.
 - **Introspection:** `Metrics::num_emitted_case_mux_if_chains` (`= m.case_mux_if_gates.len()`)
-  surfaces in the `--introspect` `module_metrics` (schema `1.16`); default-off reads `0`. It
+  surfaces in the `--introspect` `module_metrics` (introduced in schema `1.16`); default-off reads `0`. It
   is **exact** because constant-selector `CaseMux` is excluded.
 - **Downstream gate:** `tool_matrix --case-mux-if-gate` (`ScenarioSet::CaseMuxIfSweep`) forces
   `case_mux_if_emit_prob = 1.0` over comb-only DUTs across all three construction strategies.
@@ -94,12 +94,12 @@ passthrough — only the `always_comb` *body* swaps `case … endcase` → `if �
   `ModuleReport.emitted_case_mux_if = module_metrics.num_emitted_case_mux_if_chains > 0`,
   **not** a text token — this surface emits no new identifier (only the `always_comb` body
   changes form), and an `if (… == …)` scan would also match FSM decode blocks. It lights
-  `saw_case_mux_if_emit` only when that module is accepted by Verilator **and** a clean Yosys
-  (a procedural `always_comb if/else if` chain is universally synthesizable, so the gate runs
-  the full plan: Verilator + both Yosys modes + Icarus). Banked clean
+  `saw_case_mux_if_emit` when that module is accepted by Verilator and the selected Yosys
+  plan or plans. Add `--yosys-mode both --iverilog-compile` to use the four checks in
   `anvil-case-mux-if-gate-r1` (3 scenarios / 12 modules / 12 emitting a chain / 83 chains
   / `coverage_gaps = []` / `12/0` Verilator + both Yosys + Icarus compile). Across the bank
   the chain adds **zero** new Verilator `-Wall` warnings versus the knob-off parallel `case`.
+  Build the release `anvil` and have Icarus on PATH for the example above.
 
 See [[structured-emission-eighth-surface-case-mux-priority-chain]] for the decision (why an
 N-way `if`/`else if` priority chain eighth — the first N-way procedural priority chain, the
