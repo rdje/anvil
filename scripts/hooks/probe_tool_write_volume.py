@@ -48,23 +48,49 @@ def main() -> int:
         parser.exit(1, "The baseline has a file-tool handler.\n")
     if len(direct["Write"]) != 1 or direct["Edit"] != direct["Write"] or direct["Read"]:
         parser.exit(1, "Expected one shared Write and Edit handler.\n")
+    handler = direct["Write"][0]
+    if handlers(current, "Bash").count(handler) != 1 or handler in handlers(prior, "Bash"):
+        parser.exit(1, "Expected one Bash route to the destination handler in the candidate.\n")
 
     same = ROOT / ".cache/scratch/volume probe/new.txt"
     outside = other.resolve() / "anvil-volume-probe/missing/new.txt"
-    cases = (
-        ("new file on the project volume", "PreToolUse", "Write", same, 0),
-        ("existing file on the project volume", "PreToolUse", "Edit", ROOT / "README.md", 0),
-        ("new file on another device", "PreToolUse", "Write", outside, 2),
-        ("edit request on another device", "PreToolUse", "Edit", outside, 2),
-        ("read on another device", "PreToolUse", "Read", outside, 0),
-        ("runtime event", "SessionStart", "Write", outside, 0),
+    file_cases = (
+        ("new file on the project volume", "Write", same, 0),
+        ("existing file on the project volume", "Edit", ROOT / "README.md", 0),
+        ("new file on another device", "Write", outside, 2),
+        ("edit request on another device", "Edit", outside, 2),
+        ("read on another device", "Read", outside, 0),
+    )
+    external = shlex.quote(str(outside.parent / "quoted destination.txt"))
+    local = shlex.quote(str(same))
+    shell_cases = (
+        ("shell output on another device", f"printf x > {external}", 2),
+        ("shell append on another device", f"printf x >> {external}", 2),
+        ("combined output on another device", f"printf x &> {external}", 2),
+        ("later output on another device", f"printf x > {local}; printf y 2>{external}", 2),
+        ("shell output on project volume", f"printf x > {local} 2>&1", 0),
+        ("shell input on another device", f"cat < {external}", 0),
+        ("quoted redirection text", f"printf '%s' {shlex.quote(f'> {external}')}", 0),
+        ("redirection text in a comment", f"true # printf x > {external}", 0),
+        ("redirection text in a here-document", f"cat <<'DOC'\n> {external}\nDOC", 0),
+        ("test expression with a comparison", f"[[ a > {external} ]]", 0),
+        ("ordinary output sink", f"printf x > {os.devnull} 2>&1", 0),
+    )
+    cases = [
+        (label, "PreToolUse", tool, {"file_path": str(path)}, expected)
+        for label, tool, path, expected in file_cases
+    ]
+    cases.append(("runtime event", "SessionStart", "Write", {"file_path": str(outside)}, 0))
+    cases.extend(
+        (label, "PreToolUse", "Bash", {"command": command}, expected)
+        for label, command, expected in shell_cases
     )
     failures = 0
-    for label, event, tool, path, expected in cases:
-        result = invoke(direct["Write"][0], {
+    for label, event, tool, tool_input, expected in cases:
+        result = invoke(handler, {
             "hook_event_name": event,
             "tool_name": tool,
-            "tool_input": {"file_path": str(path)},
+            "tool_input": tool_input,
         })
         diagnostic = GUIDANCE in result.stderr if expected == 2 else not result.stderr
         passed = result.returncode == expected and not result.stdout and diagnostic

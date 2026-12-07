@@ -14,11 +14,11 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Write|Edit",
+        "matcher": "Write|Edit|Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PROJECT_DIR}/scripts/hooks/check_tool_write_volume.py\"",
+            "command": "python3 -B \"${CLAUDE_PROJECT_DIR}/scripts/hooks/check_tool_write_volume.py\"",
             "timeout": 10
           }
         ]

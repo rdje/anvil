@@ -149,9 +149,9 @@ incident that produced this default, the census behind it and the named reversal
 `UNGATED-PRACTICE-AUDIT.1`/`.2`.
 
 In Claude Code, the repository's `PreToolUse` callback checks the destinations
-of `Write` and `Edit` calls. Use `.cache/scratch/` when writing temporary
-project files. The callback compares filesystem devices and lets Claude Code
-continue with its own session-file management.
+of `Write` and `Edit` calls and absolute literal output redirects on a single
+Bash line. Use `.cache/scratch/` when writing temporary project files. Claude
+Code manages its own session files separately.
 
 ## Keep `CODEBASE_ANALYSIS.md` true
 

@@ -564,9 +564,11 @@ Knowledge Map. The live registry:
   the operating system's scratch directories. The runtime path resolver
   is the only code allowed to call `std::env::temp_dir()`.
   Keep agent-created scratch under `.cache/scratch/`. The project's Claude Code
-  hook checks `Write` and `Edit` destinations before the tool runs. It declines
-  a destination on another filesystem device and names the project scratch
-  directory. Claude Code manages its own session files separately.
+  hook checks `Write` and `Edit` destinations and absolute literal output paths
+  in a single Bash command line. It declines a destination on another filesystem
+  device and names the project scratch directory. The shell check examines
+  command text and leaves computed paths to the calling tool. Claude Code
+  manages its own session files separately.
 - **`EVIDENCE-CITATIONS`** — every cited run has an authored record in
   `docs/evidence/` or a classification in its inventory. A record keeps
   the revision, command and observed result. Generated output stays in
