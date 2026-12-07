@@ -578,6 +578,8 @@ def self_test() -> int:
     `0` silent · `1` fired · `2` instrument, and anything else is the check being broken
     (`TOOLBOX.md` §6, where conflating a crash with a verdict cost another control four
     unearned PASSes)."""
+    from unittest.mock import patch
+
     rows: list[tuple[str, bool]] = []
 
     def case(rid: str, want: int, desc: str, **kw) -> None:
@@ -688,6 +690,53 @@ def self_test() -> int:
          pairs=[(task_path, active, sealed), (successor_path, None, unrelated)], capacity=capacity)
     case("C7", EXIT_OK, "reducing the part can recover headroom",
          pairs=[(task_path, active + b"x" * 100, active)], capacity=capacity)
+
+    # Exercise selection, blob pairing and policy loading through the normal entry point.
+    # Only the Git responses and history measurement are supplied by the fixture.
+    per_part = {
+        "ceiling": {"bytes": capacity.ceiling},
+        "rollover": {
+            "axis": "transactions", "warning_transactions": 2,
+            "rollover_required_transactions": 1,
+        },
+    }
+    registry_bytes = json.dumps({"surfaces": [
+        {"path": f"{PART_PATHSPEC}/", "limits": {"per_part": per_part}},
+    ]}).encode()
+    growth = active + b"x" * (len(sealed) - len(active))
+    for label, staged, is_seal in (("R1", True, False), ("R2", True, True),
+                                   ("R3", False, False), ("R4", False, True)):
+        before_rev, after_rev = ("HEAD", "") if staged else ("HEAD~1", "HEAD")
+        diff_args = ("--cached", "HEAD") if staged else ("HEAD~1", "HEAD")
+        proposed = {task_path: sealed, successor_path: successor} if is_seal else {task_path: growth}
+        changed = "\n".join(proposed).encode()
+        diff = ("git", "diff", "--name-only", "--no-renames", *diff_args)
+        results = {
+            ("git", "rev-parse", "--verify", "--quiet", "HEAD"): b"parent" if staged else b"tip",
+            ("git", "rev-parse", "--verify", "--quiet", "HEAD~1"): b"parent",
+            ("git", "diff", "--cached", "--quiet", "HEAD"): None if staged else b"",
+            diff: changed,
+            (*diff, "--", PART_PATHSPEC): changed,
+            ("git", "cat-file", "blob", f"{before_rev}:{REGISTRY}"): registry_bytes,
+            ("git", "cat-file", "blob", f"{before_rev}:{task_path}"): active,
+            ("git", "cat-file", "blob", f"{before_rev}:{successor_path}"): None,
+            **{("git", "cat-file", "blob", f"{after_rev}:{path}"): body
+               for path, body in proposed.items()},
+        }
+
+        def git_response(args: list[str]) -> subprocess.CompletedProcess:
+            output = results[tuple(args)]
+            return subprocess.CompletedProcess(args, int(output is None), stdout=output or b"")
+
+        route = BASIS_STAGED if staged else BASIS_TIP
+        outcome = "allows a reciprocal seal" if is_seal else "rejects low headroom"
+        with (
+            patch(f"{__name__}._run", side_effect=git_response),
+            patch(f"{__name__}.update_profile", return_value={"p90": 16}) as profile,
+        ):
+            case(label, EXIT_OK if is_seal else EXIT_BREACH, f"{route} {outcome}",
+                 basis=None, selector_live=None)
+            profile.assert_called_once_with(task_path, revision=before_rev)
 
     live_basis = resolve_basis()
     ok = live_basis in (BASIS_STAGED, BASIS_TIP, BASIS_NONE)

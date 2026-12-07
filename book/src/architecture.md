@@ -940,6 +940,12 @@ It also verifies that each rollover's successor names its predecessor.
 That check catches a missed link even if two independent index extractors
 both skip the same field.
 
+Run `python3 scripts/part_change_gate.py --self-test` to exercise the rollover
+capacity check. The staged and clean-tip controls both reject growth that
+would use the reserve and allow a seal with its reciprocal successor in the
+same change. Both routes use the registry and update history from the
+revision before the change.
+
 Run `python3 scripts/control_task_index_shards.py` to check the generated
 shards. An extra shard exists only in the private fixture. The generator
 reports it as stale, and the parity check independently reports its foreign
