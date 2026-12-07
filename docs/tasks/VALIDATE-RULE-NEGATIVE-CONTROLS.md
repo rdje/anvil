@@ -128,9 +128,77 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2a — cover casez constant operands`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b`
-  Status: `pending`
+  Status: `active`
   Goal: `Resolve the remaining unexercised and excluded validation checks by family.`
-  Acceptance: `Split the measured set into bounded slices for references, hierarchy, memory and FSM shape, and gate shape. For each unresolved guard, add a focused rejection fixture or identify an independent check that covers the condition. For excluded structural branches, use direct rejection tests that preserve termination and bindings.`
+  Children: `.2b.1` (scope), `.2b.2` (FSM row size), `.2b.3` (references and drives), `.2b.4` (memory), `.2b.5` (FSM shape), `.2b.6` (hierarchy), `.2b.7` (mux shapes), `.2b.8` (remaining gate shapes), `.2b.9` (excluded sites), `.2b.10` (verification)
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.1`
+  Status: `done`
+  Goal: `Assign the remaining validator coverage work to exact checks and schedule the FSM row-size repair.`
+  Acceptance: `Account for all 57 remaining single-return guards and 16 original exclusions. Give each fixture group a bounded scope. Verify the FSM row-size calculation and record the repair ahead of test-only groups.`
+  Verification: `2026-12-07. Six fixture groups assign all 57 remaining unexercised returns disjointly using their historical source coordinates. The structural exclusions have their own leaf. Inspection of validate.rs, the public Fsm type and build_fsm_block confirms the unchecked arithmetic is reachable by a caller-built FSM and generated FSMs use selector widths of one or two. Both frontier checks pass.`
+  Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.1 — scope validator follow-up`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.2`
+  Status: `pending`
+  Goal: `Return a typed rejection when the FSM transition row size cannot be represented.`
+  Acceptance: `A caller-built FSM can declare a selector width equal to usize::BITS and supply a matching selector signal and state-row count. The current row-size shift can overflow at this boundary. Use checked arithmetic and assert BadFsm at the boundary, retain the ordinary row-length verdict for the previous representable width and verify a valid narrow machine. Confirm generated FSMs remain valid through the existing pipeline and record the contract in the book.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.3`
+  Status: `pending`
+  Goal: `Cover nine unresolved local references and drive checks.`
+  Acceptance: `Exercise the gate operand, D and Q, three instance references, drive count and two encoded mux references at 347, 377, 400, 441, 449, 486, 751, 1140 and 1148. Mutate valid module or design fixtures and require exact errors from validate.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.4`
+  Status: `pending`
+  Goal: `Cover three unresolved memory checks.`
+  Acceptance: `Exercise the memory ID, positive address/data widths and memory read width at 500, 506 and 618 from a valid minimal memory fixture. Require the exact memory or read-node error.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.5`
+  Status: `pending`
+  Goal: `Cover thirteen unresolved FSM checks.`
+  Acceptance: `Reuse valid Moore and Mealy fixtures to exercise 633, 639, 645, 657, 665, 673, 679, 686, 697, 707, 714, 720 and 737. Preserve preceding dimensions and references for each invalid field and assert the exact verdict.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.6`
+  Status: `pending`
+  Goal: `Cover ten unresolved design hierarchy checks.`
+  Acceptance: `Use coherent child and parent modules to isolate design naming, the top, profiles, phase-specific port requirements and binding/exposure contracts at 920, 927, 948, 957, 975, 1009, 1018, 1029, 1060 and 1068. Require exact errors from validate_design.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7`
+  Status: `pending`
+  Goal: `Cover ten unresolved mux shape checks.`
+  Acceptance: `Use passing mux, case and casez fixtures to isolate 1268, 1281, 1297, 1301, 1312, 1322, 1338, 1342, 1353 and 1375. Require the expected arity or width error with the intended operand index where present.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8`
+  Status: `pending`
+  Goal: `Cover twelve unresolved non-mux gate shape checks.`
+  Acceptance: `Exercise for-fold, reduction, bit-query, shift, resize, slice and concat sites 1391, 1394, 1402, 1411, 1460, 1473, 1494, 1508, 1514, 1517, 1526 and 1546. Verify each focused test exercises the intended predicate and error.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9`
+  Status: `pending`
+  Goal: `Account for all excluded sites through their ordinary validators.`
+  Acceptance: `Map each of the 16 original exclusions and the checked FSM row-size branch to an exact native witness or add the missing fixture. Preserve binding and traversal termination. Record any overlap where one error site delegates to a checked helper.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.10`
+  Status: `pending`
+  Goal: `Verify the completed coverage repair.`
+  Acceptance: `Run the current inventory, full library calibration and named witness replay once the fixtures land. Compare exact historical categories against the current guard roster, account for added and excluded checks, and investigate unexpected survival before closure. Run the pinned local CI gate and sync the book.`
   Verification: `pending`
   Commit: `pending`
 
@@ -143,7 +211,16 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 | 1.2 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1b` | `done` | Known detected and undetected controls reproduced in the isolated native runner. |
 | 1.3 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1c` | `done` | 41 detected, 58 unexercised, 16 excluded. |
 | 2.1 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2a` | `done` | Two direct tests independently detect the constant-pattern and wildcard guard. |
-| 2.2 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b` | `pending` | Close other coverage gaps in bounded validator families. |
+| 2.2.01 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.1` | `done` | All remaining checks have a bounded owner. |
+| 2.2.02 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.2` | `pending` | Reject an unrepresentable transition row size for caller-built FSMs. |
+| 2.2.03 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.3` | `pending` | Isolate missing references and output drive counts. |
+| 2.2.04 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.4` | `pending` | Cover unresolved memory dimensions and widths. |
+| 2.2.05 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.5` | `pending` | Cover unresolved FSM dimensions and output tables. |
+| 2.2.06 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.6` | `pending` | Isolate design-level hierarchy contracts. |
+| 2.2.07 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7` | `pending` | Isolate plain and case mux shapes. |
+| 2.2.08 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8` | `pending` | Cover all remaining gate shapes in the measured cohort. |
+| 2.2.09 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9` | `pending` | Verify direct coverage of structural exclusions. |
+| 2.2.10 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.10` | `pending` | Refresh the cohort measurements after implementation. |
 | — | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | `done` | **Registered `2026-08-30` on a measured negative control**, not on a reading: 805 lib tests pass with the casez constant-pattern rule disabled, and the mutation was proved to have landed before the verdict was read. |
 
 ## Decisions
@@ -196,6 +273,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.2b.1` | Check ownership against the historical site table, inspect FSM IR and generator dimensions, run both frontier checks. | Six fixture groups cover all 57 remaining returns. The 16 original exclusions and one discovered row-size repair have explicit owners. |
 | `2026-12-07` | `.2a` | Compile the isolated release binary with the new direct validator tests and run the four-test subset with and without the selected casez return. | All four pass with the guard active. Both rejection tests fail and report the selected guard skip with it disabled. Registration and the valid fixture pass in both runs. |
 | `2026-12-07` | `.1c` | Verify snapshot inputs, compare registration records, replay each selected witness and require its guard event and test outcome. | All 41 completed replays are detected. The 58 unexercised and 16 excluded sites are recorded individually by source location. |
 | `2026-12-07` | `.1b` | Exact guarded source, native test-list parity, full unselected baseline, covered witness, unknown selector, valid casez fixture and full casez selection. | 42 of 100 guards reached. The covered witness fails as expected, the casez run passes, and the unknown selector is rejected. |
@@ -242,6 +320,7 @@ its helper. The async-read and hierarchy cycle returns at 807 and
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.2b.1` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.1 — scope validator follow-up` | Schedule the FSM row-size repair, fixture groups and deferred verification. |
 | `.2a` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2a — cover casez constant operands` | Verify each operand independently and keep the valid casez fixture as a control. |
 | `.1c` | `VALIDATE-RULE-NEGATIVE-CONTROLS.1c — measure validator guard coverage` | Replay named witnesses, record the termination exclusion and schedule direct coverage fixes. |
 | `.1b` | `VALIDATE-RULE-NEGATIVE-CONTROLS.1b — calibrate isolated controls` | Verify runtime selection and test witnesses in scratch without changing the validator in the checkout. |
