@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -84,9 +84,23 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1f — review multi-output task delivery`
 
 - ID: `NOTHING-LEFT-HANGING-2.1g`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the Phase 7 microdesign delivery records.`
   Acceptance: `Review the twelve outstanding candidates in PHASE-7-ORACLE-MICRODESIGN.md at baseline 57360955, starting at line 78. Trace the delivered generator, oracle manifest and parity path. Check a current lane example and reconcile the review across both parts.`
+  Verification: `The baseline blob matches. All sixteen parity tests pass with current Yosys, and the invoked real-tool test agrees on all five seeds across its supported fact categories. Seed 7 emits the exact book RTL and agrees with the abbreviated manifest. In particular P4 is -1 and sig is eight bits. The original parity report is unavailable. The microdesign and frontend harness commands both fail on an input path containing a space and succeed with proper filename handling. .1h owns both repairs, and .1i retains broader fact coverage behind the product lanes. Census: 1,032 reviewed and 865 remaining, USER-GUIDE-CLI-TABLE-SHADOW.md baseline line 159 next after .1h.`
+  Commit: `NOTHING-LEFT-HANGING-2.1g — review microdesign parity delivery`
+
+- ID: `NOTHING-LEFT-HANGING-2.1h`
+  Status: `pending`
+  Goal: `Run both Yosys parity harnesses from their fixture directories.`
+  Acceptance: `The existing commands interpolate filenames into Yosys scripts and fail when their parent directory contains a space. Reproduce the failure in each lane. Invoke Yosys with fixture-relative filenames and check both real parity gates from directories with spaces. Update both book chapters to explain the parity workflow.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING-2.1i`
+  Status: `deferred`
+  Goal: `Retain Phase 7's proposal for additional tool-reported facts.`
+  Acceptance: `After the agreed product lanes, evaluate whether a supported exporter can compare localparams or package constants directly. Start with one reproducible fact category and extend the comparator scope only when the tool reports the requisite facts.`
   Verification: `pending`
   Commit: `pending`
 
@@ -122,11 +136,12 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.5 | `NOTHING-LEFT-HANGING-2.1g` | `pending` | Review Phase 7 microdesign delivery. |
+| 1.6 | `NOTHING-LEFT-HANGING-2.1h` | `pending` | Repair the Yosys fixture paths in both parity harnesses. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
 | — | `NOTHING-LEFT-HANGING-2.1c` | `deferred` | Preserve the remaining direct qualifier proposals behind the product lanes. |
+| — | `NOTHING-LEFT-HANGING-2.1i` | `deferred` | Consider a new tool-reported fact category after the product lanes. |
 
 ## Decisions
 
@@ -152,6 +167,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1d` | Trace the historical signoff, replay seed 74 and the focused loop tests, and compare both outputs in downstream tools. | Both renderings pass. Icarus reports the expected value for all sixteen inputs. |
 | `2026-12-07` | `.1e` | Review the target decision and gate history, run seventeen focused tests, and replay the seed-1 profile for all three years. | The overlay and the documented tool boundaries agree with the live CLI and the book. |
 | `2026-12-07` | `.1f` | Trace the historical task design, run fifteen grouping tests, and compare the two seed-3 renderings. | Both match the book and pass the scoped downstream checks, including all 256 input combinations. |
+| `2026-12-07` | `.1g` | Run the sixteen parity tests, compare the book's seed-7 output and manifest, and try the harness commands with spaces in the fixture path. | The original scoped behavior passes. Reproduction in both lanes assigns the path defect to `.1h`. |
 
 ### Direct case-qualifier decision review
 
@@ -233,6 +249,25 @@ Source `docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.
 | 267 | The call is emitted in a combinational block for the group. | The current seed-3 example shows a task call driving its two output variables through one `always_comb`. |
 | 269 | The exposed knob, metric and dedicated gate landed. | `21bc84c5` adds the metric and `92ed8d81` adds the gate. The live CLI exposes the knob and the tool runner exposes the gate. |
 
+### Phase 7 microdesign parity review
+
+Source `docs/tasks/PHASE-7-ORACLE-MICRODESIGN.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 78 | The comparator and tool-gated harness landed. | `c91d35e7` adds the comparator proofs. The current suite passes. |
+| 90 | The scoped Yosys path is executable. | `900061cc` delivers the scoped comparator and extractor. The installed Yosys agrees on all five seeds. |
+| 96 | The original real-tool closure reached its acceptance. | `20a7b4ac` records the successful run. The report resides in the grandfathered unavailable set. |
+| 108 | The signed-modulo correction resolves the earlier mismatch. | `590be2dd` aligns the width expression. The current CLI and book agree on seed 7 with `P4 = -1` and an eight-bit signal. |
+| 110 | The scoped result still has a live check. | The current ignored test runs against Yosys and compares five seeds. Spaces in the fixture directory expose a separate invocation issue owned by `.1h`. |
+| 117 | The phase closure is durable. | `20a7b4ac` closes the phase. The book explains the scope of the real-tool comparison. |
+| 208 | Broader tool reporting has an explicit limit and owner. | The current Yosys scope omits localparams and package constants. `.1i` retains the additional-tool proposal as deferred work. |
+| 224 | The typed JSON sidecar is delivered. | The current CLI sends the complete manifest to stderr and the RTL to stdout. The seed-7 excerpt matches both. |
+| 229 | The parity harness remains separate from acceptance. | The real-tool tests compare the manifest's expected facts with the facts extracted from Yosys. |
+| 252 | Historical and contemporary parity results are distinguishable. | `20a7b4ac` records the original run on Yosys 0.64. The current release harness passes against the installed Yosys. |
+| 429 | The extractor and scope split was completed. | `900061cc` lands the extractor. The suite checks the exact scope and absent categories. |
+| 615 | Both correction and closure commits are identifiable. | `590be2dd` corrects the width semantics and `20a7b4ac` records the closing verification. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -243,6 +278,7 @@ Source `docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.
 | `.1d` | `NOTHING-LEFT-HANGING-2.1d — review wider generate loops` | Account for the original design and verify both renderings in the current book. |
 | `.1e` | `NOTHING-LEFT-HANGING-2.1e — review SV version targeting` | Account for the target selection and verify the current version-specific overlay. |
 | `.1f` | `NOTHING-LEFT-HANGING-2.1f — review multi-output task delivery` | Trace the decision and verify the current shared-input task example. |
+| `.1g` | `NOTHING-LEFT-HANGING-2.1g — review microdesign parity delivery` | Review the historical closure and assign the reproduced fixture path issue. |
 
 ## Changelog
 
