@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -183,9 +183,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2s — review CI and scratch repair records`
 
 - ID: `NOTHING-LEFT-HANGING.2t`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the next bounded group from the third containment part.`
   Acceptance: `Resume at baseline line 365. Reconcile the remaining historical priority, claim and control records with their current owner or resolution. Preserve the sealed source and reconcile the census.`
+  Verification: `Reviewed 19 candidates through baseline line 699. Verified the retained roadmap and checker owners, the published claim corrections, the index and README reductions, and the containment gate's invocation of delegated checks. The current --authority report and README growth check passed. verify_reported_claim.py --self-test passed 7/7. The sealed source matches its baseline Git object. Counts are 375 reviewed and 1,522 remaining, with the largest outstanding source at the first containment part, line 941.`
+  Commit: `NOTHING-LEFT-HANGING.2t — review containment claim records`
+
+- ID: `NOTHING-LEFT-HANGING.2u`
+  Status: `pending`
+  Goal: `Review the next bounded group of historical containment verification records.`
+  Acceptance: `Resume at baseline line 941 of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md. Read the referenced checks, confirm their dispositions and preserve the sealed source. Reconcile --review-file.`
   Verification: `pending`
   Commit: `pending`
 
@@ -207,7 +214,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.20 | `NOTHING-LEFT-HANGING.2t` | `pending` | Review the third containment part from baseline line 365. |
+| 2.21 | `NOTHING-LEFT-HANGING.2u` | `pending` | Review the first containment part from baseline line 941. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -248,6 +255,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2q` | Confirm the structured-emission delivery changes, current book versions, projection limits, CLI help and sealed source, then reconcile `--review-file`. | The final 50 blocks finish the 133 in that source. The CLI's pair wording needs correction and is owned by `.2r`. |
 | `2026-12-07` | `.2r` | Pinned release build, CLI help and matrix scenario listing, nine forced seed samples, seed-3 default comparison, 22 Rust checks, all-target check, pinned hygiene and pinned book gate. | The CLI and scenario descriptions report two to eight gates. Seven observed groups include two triples, explicit zero matches default bytes for the checked seed, and all 22 focused tests passed. |
 | `2026-12-07` | `.2s` | Check the current workflow parser and tool pins, the original CI repairs and hosted confirmations, scratch ownership, source identity, and `--review-file`. | 19 more reviewed. Five workflow files parse and both pins match the current workflow. The upcoming Rust upgrade retains its deferred owner. |
+| `2026-12-07` | `.2t` | Trace the delivered corrections and deferrals, run the claim checker self-test, README growth check, `--authority`, and `--review-file`. | 19 more reviewed. All seven claim controls and both live checks passed. |
 
 ### Structured-emission review
 
@@ -486,6 +494,23 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.md` at `57360955`.
 | 230-231 | Roadmap evidence and ruling delivered. | `7a60e563` records the probe and decision `0082`. Part five's `.24` owns the question about the seven non-phase sections. |
 | 237-238 | Roadmap reduction delivered and further treatment assigned. | `8f4a1b3b` executes the ruling and re-pins the baseline downward. The outstanding questions are deferred in part five's `.24` and `.25`. |
 | 273 | Owners corrected and final original breach settled. | `0c82c721` corrects the two owners. `9ec050cb` discharges the remaining ratchet interpretation before registration. The current doctrine driver passes. |
+| 365 | Non-phase Roadmap sections retain an owner. | The question transfers from `.30` to deferred `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.24`. The prior closed-phase ruling maintains its separate scope. |
+| 383 | Check-identity question retains an owner. | The original measured near miss and its correction are retained in this record and `e1bb3191`. The ruling transfers from `.36` to deferred `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.26`. |
+| 402 | Controls repaired and remaining registry interpretation settled. | `40cf21f9` derives current carriers and runs the two control sets. `9ec050cb` resolves the separately owned ratchet issue. |
+| 436 | Claim-verification treatment ruled. | `bd66f440` records the limit on prose enforcement and delivers a diagnostic. The book explains the publishing contract. `71ed34d7` later repairs the diagnostic's controls. |
+| 447 | Challenged findings corrected. | `a2f2456a` re-runs the findings and corrects the sealing citation, key-growth claim, hosted check scope and interpretation of the update quantum. |
+| 456 | README inventory reduction delivered. Remaining routing question remains owned. | `962ca61c` routes material to its existing homes and `5b03ad16` applies the downward re-pin. The duplicate routing description transfers to part five's deferred `.28`. |
+| 464-465 | Task front-door rules retained and the duplicate wording reduced. | `7cd96b47` performs the measured reduction and records the retained rules. `7870e47c` follows through on the transition debt. The routing follow-up has the owner named at line 456. |
+| 525 | Health-target rule settled and follow-ups assigned. | `853ba4d5` records decision `0086`. Applying the structural correction remains deferred in part five's `.31`. The shard fragmentation question remains deferred in `.32`. |
+| 533 | Shard fragmentation retains a deferred owner. | The question transfers from `.51` to `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.32`. The current shard bound is still checked. |
+| 569 | Closed-phase part target question retains a deferred owner. | The question transfers from `.31` to `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.25`. The prior reduction remains delivered as at lines 237–238. |
+| 581 | Compliance-verdict measurement made available through the normal tool. | `94ce74e2` adds the diagnostic and records why the prose gate was declined. `369701a6` and `f947dda8` handle the related bootstrap quantum and width issues. |
+| 603-604 | Ledger accumulator boundaries ruled. Execution remains owned. | `d1e402da` records decision `0091` and the existing subheadings used as parts. The remaining rolling-ledger work stays deferred in `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.39`. |
+| 613 | Published claim corrections complete. | `0a4fa1e2` records the re-derived evidence and corrects the naming and derivation claims. The delegation test it examines is delivered by `5176f6dd`. |
+| 645 | Task-part pressure question retains an owner. | The question transfers from `.29` to deferred `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.23`. The corrected basis remains identified in the sealed source. |
+| 673 | Delegated declarations now run. Broader follow-ups retain owners. | `5176f6dd` runs the inventory checks through the containment gate. The current authority report passes. Part five's `.33` owns estimator refresh, and `.36` owns the prose-to-dispatch claim. |
+| 691 | Created-fixture claim controls repaired. | `71ed34d7` isolates the test corpus. The current claim checker passes seven focused controls. The general inquiry about scheduling the wider control sweep remains deferred in part five's `.37`. |
+| 699 | Control-sweep scheduling retains a deferred owner. | The choice transfers from `.63` to `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.37`, with the existing cost and determinism requirements. |
 
 ### Fifth containment part review
 
@@ -579,6 +604,7 @@ Source `docs/tasks/CI-GATE-HEALTH.md` at `57360955`.
 | `.2q` | `NOTHING-LEFT-HANGING.2q — finish the sealed emission review` | Complete the original structured-emission record and assign the current multi-output wording correction. |
 | `.2r` | `NOTHING-LEFT-HANGING.2r — describe multi-output task groups` | Correct the stale pair wording in help, reports, source descriptions and documentation. |
 | `.2s` | `NOTHING-LEFT-HANGING.2s — review CI and scratch repair records` | Add nineteen dispositions and verify the current workflow parser and tool pins. |
+| `.2t` | `NOTHING-LEFT-HANGING.2t — review containment claim records` | Reconcile nineteen records with current diagnostic behavior and deferred owners. |
 
 ## Changelog
 
