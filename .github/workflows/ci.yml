@@ -51,7 +51,7 @@ env:
   # MSRV — the floor a USER must have, tracking `Cargo.toml`'s `rust-version`.
   # This one is the development lint level. Tying them would mean the project
   # could not see a new lint without raising the floor for its users.
-  CI_RUST_TOOLCHAIN: '1.98.0'
+  CI_RUST_TOOLCHAIN: '1.100.1'
 
   # PINNED AND NOW DECLARED — `CI-GATE-HEALTH.23`. The version was already pinned,
   # but it was pinned INSIDE A URL, twice, in the install step below. That is a

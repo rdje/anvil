@@ -241,7 +241,7 @@
   Status: `active`
   Goal: `Verify the current stable Rust release before moving the CI hygiene pin.`
   Acceptance: `Re-read the stable version, run pinned format, lint and tests on the candidate toolchain, fix any newly exposed problems in owned slices, and verify any subsequent push in hosted CI. Schedule before the next publication after the active product slices.`
-  Verification: `2026-12-05. scripts/pin_freshness.sh exited 1 after the approved fast-forward. The verified hygiene pin was 1.98.0 and the service reported stable 1.100.1. The published suite passed on its declared pin. On 2026-12-07 the live stable check confirms 1.100.1. Formatting and Clippy pass on the candidate. Full local tests and hosted verification are pending.`
+  Verification: `On 2026-12-05 the published checks passed on 1.98.0 and pin_freshness reported stable 1.100.1. On 2026-12-07 the live check confirmed 1.100.1 and the full local gate passed on that release. Hosted verification is pending.`
   Children: `.27a`, `.27b`
   Commit: `pending`
 
@@ -256,14 +256,14 @@
   Status: `in_progress`
   Goal: `Publish the verified Rust pin and read its hosted verdict.`
   Acceptance: `Complete the candidate hygiene gate, build and test the pinned mdBook, and verify publication history under the artifact rule. Move the workflow pin only after the local checks pass. Finish the fast-forward publication and follow the same commit's hosted checks to a conclusion.`
-  Verification: `The candidate format and Clippy checks pass. The local stable channel reports 1.100.1. Full candidate validation restarted after the two book examples were migrated.`
-  Commit: `pending`
+  Verification: `After the example repair, hygiene.sh --with-tests exited 0 on Rust 1.100.1. Formatting and Clippy passed, and 30 Cargo targets reported 1,491 passed, 0 failed, and 36 ignored. The committed workflow is byte-identical to the candidate workflow used by that run. The build and doctests passed on mdBook 0.4.40 under rustdoc 1.100.1. The workflow parsed, 409 local book targets resolved, and pin_freshness found the CI pin and current stable both at 1.100.1. Publication and hosted verdict pending.`
+  Commit: `CI-GATE-HEALTH.27b — pin Rust 1.100.1`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `CI-GATE-HEALTH.27b` | `in_progress` | Finish candidate validation, publish the verified batch, and read the hosted verdict. |
+| 1 | `CI-GATE-HEALTH.27b` | `in_progress` | Local gates passed. Audit the publication range and read the hosted verdict after the fast-forward. |
 | — | `CI-GATE-HEALTH.27a` | `done` | The steering and hierarchy examples run through the release CLI. All five book example tests pass. |
 | — | `CI-GATE-HEALTH.26` | `done` | **Landed `2026-08-31`: 14 doctrines hold.** Scope predicate **read** from the ownership check, pin read from `ci.yml`, three outcomes. Control **11/11**, and its silent half is the scope leg. **`.25`'s predicted 1.8 % driver cost is not observable** — 14 doctrines median **21.51 s** against 13 at **22.26 s**, below the run-to-run spread. |
 | — | `CI-GATE-HEALTH.25` | `done` | **Ruled `2026-08-31`: REGISTER, and the ruling reverses my own first reading.** `0108` refused an **act**; *is the tracked source formatted* is a **state**, squarely §3 structural. Cost measured separately from `.22`'s clippy refusal: **0.40 s** against a **22.26 s** driver — **1.8 %**, and not a compile. The toolchain argument I expected to make was **falsified**: all three installed toolchains return exit 0 on this tree. Scope-awareness discharges the real objection. |
@@ -373,6 +373,7 @@
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.27b` | `scripts/hygiene.sh --with-tests`, `scripts/book_gate.sh`, workflow and book checks, `scripts/pin_freshness.sh` | Rust 1.100.1 passed formatting, Clippy, and 1,491 tests across 30 targets with 36 ignored. mdBook 0.4.40 passed build and doctests. Current stable matches the CI pin. Hosted verification pending. |
 | `2026-12-07` | `.27a` | `cargo +1.100.1 test --test book_examples`, `scripts/book_gate.sh`, book link and citation checks | 5 tests passed, both mdBook steps passed on Rust 1.98.0, and 409 local targets resolved. |
 | `2026-08-31` | `.26` | **Register the 14th doctrine, then re-measure the prediction on the resulting tree.** `bash scripts/control_tree_formatted.sh`; `bash scripts/check_doctrines.sh`; three timed driver runs at 14 doctrines; `scripts/hygiene.sh`; `scripts/book_gate.sh`; `python3 scripts/live_doc_inventory.py --authority`. No `src/` change. | **All 14 doctrines hold; the control is 11/11; and `.25`'s predicted cost is corrected.** The check is scope-aware with `code_re` **read** out of `check_task_tree_ownership.sh` — a reader that cannot find it refuses at **2** rather than widening to everything, which is its own control row. The silent half is the design: an unformatted tree with a docs-only staged set stays **silent**, the same tree with one staged `src/` file **fires at 1**, and `tests/` fires too, which is what proves the predicate was read. **The control hit `negative_control.sh` exit 9 on its first run** — `perl -0777` anchors `^`/`$` to the file — so four rows that would have reported a comfortable silence were refused instead; the fix is `/m`. **CORRECTION:** `.25` predicted a **1.8 %** driver cost. Measured, it is not observable — 13 doctrines **21.89/22.26/22.57** (median 22.26), 14 doctrines **21.76/21.51/21.49** (median **21.51**) — so the addition sits below the run-to-run spread and the honest figure is `fmt`'s own **0.40 s**. Nine surfaces updated, all parity-gated; two registry counts moved and both are drift-checked. |
 | `2026-08-31` | `.25` | **Rule the doctrine question with every number the acceptance named, and measure the alternative rather than inherit its refusal.** Five timed `cargo +1.98.0 fmt --all --check` runs and three timed `scripts/check_doctrines.sh` runs; a three-toolchain `fmt` comparison (`stable`, `1.95.0`, `1.98.0`); `rustup toolchain list`; an **invocation** predicate over `.githooks/pre-commit`, the driver, all 13 registered checks and `ci.yml`, reported beside the **mention** predicate; `git rev-list --count origin/main..HEAD`; `bash scripts/check_doctrines.sh`. No `src/` change. | **REGISTER, scope-aware — and the ruling reverses the reading it started from.** `fmt` is **0.40 s** median (5 runs) against the driver's **22.26 s** (3 runs) — **1.8 %**, no cargo lock, nothing written under `target/`, so `.22`'s clippy-throughput refusal does not reach it. **The toolchain argument was falsified by running it**: `stable`, `1.95.0` and the `1.98.0` pin all return exit 0 with empty output on this tree, so `.19`'s 9-lint divergence was **clippy's** and generalising it to `fmt` was reasoning from a sibling. The surviving objection — a pure-docs commit would need `rustup` — is discharged by §4(5) scope-awareness on `check_task_tree_ownership.sh`'s own `code_re`, and the instance confirms the scope: `86163eb` was a **code** commit. Precedent re-derived: **0 of 13** checks invoke a toolchain directly, but `PASS-ORDER-CLAIMS` reaches `cargo` one hop down and already maps a missing one to FAIL. Exposure if left to CI: up to **300** commits (`0041` §(d.5)), **82** now. **The class is 3 of 5, not 1** — of step 1's five runnable commands, **0** are invoked at E3, `fmt`/`clippy`/`test`/`mdbook build` only by `ci.yml`, `hygiene.sh` by nothing (by design), and `cargo check --all-targets` by nothing but subsumed by `clippy --all-targets` at E4. The **mention** predicate would have reported the driver running all six — TOOLBOX §11's over-count in miniature. |
@@ -404,6 +405,7 @@
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CI-GATE-HEALTH.27b` | `CI-GATE-HEALTH.27b — pin Rust 1.100.1` | Pins the locally verified compiler and documents how to run the same checks. |
 | `CI-GATE-HEALTH.27a` | `CI-GATE-HEALTH.27a — repair runnable book examples` | Uses the release CLI invocation in both Bash examples so the harness can execute them. |
 | `CI-GATE-HEALTH.26` | `CI-GATE-HEALTH.26 — the 14th doctrine, and the predicted cost was not observable` | The check, its control, and the nine parity-gated surfaces. **No `src/` change.** |
 | `CI-GATE-HEALTH.25` | `CI-GATE-HEALTH.25 — a state is not an act, and the toolchain argument did not survive being run` | Ruling only; registers `.26` for the implementation. **No `src/` change.** |

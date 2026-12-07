@@ -956,9 +956,12 @@ ANVIL's lockfile uses `anyhow` 1.0.103 and `rand` 0.8.6. A repeat check
 against the same database cleared the two matches reported with the
 previous patch releases. [Anyhow advisory](https://rustsec.org/advisories/RUSTSEC-2026-0190.html) · [Rand advisory](https://rustsec.org/advisories/RUSTSEC-2026-0097.html)
 
-`scripts/pin_freshness.sh` compares the CI lint toolchain pin with the
-stable release. Its temporary pin-reader diagnostics stay under the
-checkout's `.cache/scratch/` and are removed after the lookup.
+`scripts/hygiene.sh --print-toolchain` reports the numbered Rust compiler
+selected by CI. Before publishing, `scripts/hygiene.sh --with-tests` runs
+formatting, Clippy, and the test suite on that compiler.
+`scripts/pin_freshness.sh` compares it with the current stable release. Its
+temporary pin-reader diagnostics stay under `.cache/scratch/` and are
+removed after the lookup.
 
 When a negative control targets a Rust test, use `fires-test:MODULE::TEST`
 with `scripts/negative_control.sh probe`. A compilation error and a failed
