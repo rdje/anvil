@@ -537,12 +537,15 @@ In the generator:
 In `validate.rs`:
 
 - Gate operands and drive roots refer to existing nodes. Each declared
-  output has exactly one drive.
+  output has exactly one drive. A missing drive and a duplicate connection
+  report `DriveCount` with the affected port and its actual count.
 - Caller-built outputs can be literals or constant expressions. For example,
   `2'h1` and `{1'b0, 1'b1}` both pass the same structural checks. The
   generator enforces its output non-triviality policy during finalization.
   [Non-Triviality and Dependency Tracking](non-triviality.md) describes that policy.
 - `m.flops[idx].id == idx` for every dense flop-table slot.
+- Flop D, Q and mux references point at existing nodes. The same rule
+  checks the selector and data references in `FlopMux::Encoded`.
 - Per-gate **arity**: each `GateOp` variant has a fixed or
   variadic-with-min operand count.
 - Per-gate **output width**: `Eq`-family gates produce 1-bit;
@@ -556,8 +559,9 @@ In `validate.rs`:
 - Every instance input binding points at a live node.
 - Every `Node::InstanceOutput` points at a real local instance.
 - At the design level: unique module names, real top module, complete
-  child input bindings, complete child output exposure, width matches
+  child input bindings, valid child output exposures, width matches
   across bindings/exposures, and an acyclic module graph.
+  The parent may leave a child output unconnected.
 
 Violation of any of these is a generator bug. The constructors do
 not panic; the validator rejects with a rich error variant (port,

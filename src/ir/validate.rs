@@ -1857,15 +1857,55 @@ mod tests {
         }
     }
 
-    #[test]
-    fn accepts_minimal_valid_module() {
+    fn minimal_valid_module() -> Module {
         let mut m = empty_module();
         let (p_a, n_a) = add_input(&mut m, "a", 4);
         let (p_b, n_b) = add_input(&mut m, "b", 4);
         let deps = DepSet::union(&[&DepSet::from_port(p_a), &DepSet::from_port(p_b)]);
         let n_and = add_and(&mut m, n_a, n_b, 4, deps);
         add_output(&mut m, "o", 4, n_and);
+        m
+    }
+
+    #[test]
+    fn accepts_minimal_valid_module() {
+        let m = minimal_valid_module();
         validate(&m).expect("valid module must pass");
+    }
+
+    #[test]
+    fn rejects_undefined_gate_operand() {
+        let mut m = minimal_valid_module();
+        validate(&m).expect("valid AND gate must pass");
+        let (_, gate) = m.drives[0];
+        let missing = m.nodes.len() as NodeId;
+        let Node::Gate { operands, .. } = &mut m.nodes[gate as usize] else {
+            panic!("the fixture output must be driven by a gate");
+        };
+        operands[1] = missing;
+
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::UndefinedOperand(node, operand)) if node == gate && operand == missing
+        ));
+    }
+
+    #[test]
+    fn rejects_missing_or_duplicate_output_drives() {
+        let mut m = minimal_valid_module();
+        validate(&m).expect("one drive must pass");
+        let drive = m.drives[0];
+        m.drives.clear();
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::DriveCount(port, 0)) if port == drive.0
+        ));
+
+        m.drives.extend([drive, drive]);
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::DriveCount(port, 2)) if port == drive.0
+        ));
     }
 
     #[test]
@@ -2071,6 +2111,25 @@ mod tests {
     }
 
     #[test]
+    fn rejects_undefined_flop_d_and_q() {
+        let mut m = flop_module();
+        validate(&m).expect("defined flop D and Q must pass");
+        let missing = m.nodes.len() as NodeId;
+        let d = m.flops[0].d.replace(missing);
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::UndefinedFlopNode { flop: 0, field: "d", node }) if node == missing
+        ));
+
+        m.flops[0].d = d;
+        m.flops[0].q = missing;
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::UndefinedFlopNode { flop: 0, field: "q", node }) if node == missing
+        ));
+    }
+
+    #[test]
     fn rejects_flop_q_that_is_not_a_flopq_node() {
         let mut m = empty_module();
         m.nodes.push(Node::Constant { width: 4, value: 0 }); // node 0
@@ -2141,6 +2200,39 @@ mod tests {
         add_output(&mut m, "o", 4, 0);
         let err = validate(&m).expect_err("flop mux refs must point at live nodes");
         assert!(matches!(err, ValidateError::UndefinedFlopNode { .. }));
+    }
+
+    #[test]
+    fn rejects_undefined_encoded_flop_mux_references() {
+        let mut m = flop_module();
+        let (sel, _) = m.intern_constant(1, 0);
+        let d = m.flops[0].d.expect("the flop fixture has a D node");
+        m.flops[0].mux = FlopMux::Encoded {
+            sel,
+            data: vec![d, d],
+        };
+        validate(&m).expect("defined encoded mux operands must pass");
+        let missing = m.nodes.len() as NodeId;
+
+        m.flops[0].mux = FlopMux::Encoded {
+            sel: missing,
+            data: vec![d, d],
+        };
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::UndefinedFlopNode { flop: 0, field: "mux.sel", node })
+                if node == missing
+        ));
+
+        m.flops[0].mux = FlopMux::Encoded {
+            sel,
+            data: vec![d, missing],
+        };
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::UndefinedFlopNode { flop: 0, field: "mux.data", node })
+                if node == missing
+        ));
     }
 
     #[test]
@@ -2481,6 +2573,42 @@ mod tests {
     #[test]
     fn accepts_valid_depth1_design() {
         validate_design(&depth1_design(8, 8)).expect("valid wrapper design must validate");
+    }
+
+    #[test]
+    fn rejects_invalid_local_instance_references() {
+        let mut design = depth1_design(8, 8);
+        validate_design(&design).expect("valid wrapper design must pass");
+        let parent = &mut design.modules[1];
+        let missing_instance = parent.instances.len() as InstanceId;
+        parent.instances[0].id = missing_instance;
+        assert!(matches!(
+            validate(parent),
+            Err(ValidateError::InstanceIdMismatch { index: 0, id, expected: 0 })
+                if id == missing_instance
+        ));
+
+        parent.instances[0].id = 0;
+        let binding = parent.instances[0].inputs[0];
+        let missing_node = parent.nodes.len() as NodeId;
+        parent.instances[0].inputs[0].1 = missing_node;
+        assert!(matches!(
+            validate(parent),
+            Err(ValidateError::UndefinedInstanceInput { instance: 0, port, node })
+                if port == binding.0 && node == missing_node
+        ));
+
+        parent.instances[0].inputs[0] = binding;
+        let (_, output) = parent.drives[0];
+        let Node::InstanceOutput { instance, .. } = &mut parent.nodes[output as usize] else {
+            panic!("the parent output must be driven by an instance output");
+        };
+        *instance = missing_instance;
+        assert!(matches!(
+            validate(parent),
+            Err(ValidateError::DanglingInstanceOutput { node, instance })
+                if node == output && instance == missing_instance
+        ));
     }
 
     #[test]
