@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks), `.2am` (finish the fourth containment part), `.2an` (review coverage steering), `.2ao` (correct steering guidance), `.2ap` (finish the first containment part)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks), `.2am` (finish the fourth containment part), `.2an` (review coverage steering), `.2ao` (correct steering guidance), `.2ap` (finish the first containment part), `.2aq` (review multi-clock and CDC records)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -337,9 +337,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2ao — document current coverage steering`
 
 - ID: `NOTHING-LEFT-HANGING.2ap`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the remaining first-part containment records.`
   Acceptance: `Resume at baseline line 1000 of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md. Check the disposition of the historical registry and adoption observations, preserve the baseline source and reconcile the census.`
+  Verification: `Reviewed all 19 remaining candidates and confirmed the baseline blob matches. Fifty-three controls pass across the collection seal and frontier validator. Both archive descriptors reproduce from their Git objects, 69 index shards regenerate, and the authority and frontier checks pass. The containment standard's current body matches the owner-named source byte-for-byte, with SHA-256 prefix 1ba14d30477188ed. Census reports 814 reviewed, 1,083 remaining and MULTI-CLOCK-CDC.md baseline line 30 next.`
+  Commit: `NOTHING-LEFT-HANGING.2ap — finish first-part containment review`
+
+- ID: `NOTHING-LEFT-HANGING.2aq`
+  Status: `pending`
+  Goal: `Review the multi-clock and clock-domain crossing records.`
+  Acceptance: `Resume at baseline line 30 of MULTI-CLOCK-CDC.md. Trace the delivered clock-domain, synchronizer and documentation behavior through focused current checks. Preserve the baseline source, keep the remaining conditions owned, and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -361,7 +368,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.42 | `NOTHING-LEFT-HANGING.2ap` | `pending` | Review the first containment part from baseline line 1000. |
+| 2.43 | `NOTHING-LEFT-HANGING.2aq` | `pending` | Review multi-clock and CDC records from baseline line 30. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -424,6 +431,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2am` | Re-derive the read budget and rollover verdict and run focused controls for the part selector and empty sample. | All 24 candidates are accounted for. Thirty-eight controls pass and existing follow-ups retain their owners. |
 | `2026-12-07` | `.2an` | Run focused Rust tests and compare CLI introspection and neutral emission. Check the steering taxonomy against its table. | All 22 candidates are accounted for. Twenty-nine focused tests pass, and the steering documentation correction has an owner. |
 | `2026-12-07` | `.2ao` | Run the exact documented commands, compare the emitted error and neutral RTL, and build and test the pinned book. | All checks pass. The guide and book describe the current keys, eligible rolls, and pooled telemetry. |
+| `2026-12-07` | `.2ap` | Verify archive retrieval, index regeneration and the current policy body. Run focused collection and frontier controls. | All 19 candidates are accounted for. Fifty-three controls pass and both archive descriptors reproduce. |
 
 ### Structured-emission review
 
@@ -1176,6 +1184,32 @@ Source `docs/tasks/COVERAGE-STEERED-GENERATION.md` at `57360955`.
 | 329 | Current rate and reproducibility controls cover the original proof shape. | Neutral seed-42 emission is byte-identical and the current hierarchy example reports both attempts and fires. `.2ao` owns clarification of what equal counts in a single sample establish. |
 | 367 | Registration followed by the recorded completed slices. | The subsequent task commits deliver the steering model, configuration, readout and category expansion. |
 
+### First containment part follow-up review
+
+Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 1000 | Initial ledger recoverability analysis had a narrower basis. | The subsequent `.8a2` and `.8b` records extend the comparison and deliver retirement. Both current archive descriptors reproduce from their Git objects. |
+| 1002 | Adoption and later policy update verified. | `d0426bd0` vendors the original body. `3f053b58` adopts the newer source. The current bodies match after their adoption fences, with SHA-256 prefix `1ba14d30477188ed`. |
+| 1008 | Date-field rule and enforcement delivered. | `16b3ab50` records the rule. `2763e617` adds the change-scoped check in the second part and keeps the historic records intact. |
+| 1010 | Collection replay check retained in a focused fixture. | `f16ff125` adds the L4c check. The current collection seal control passes all 21 cases. |
+| 1011 | Frontier disagreements repaired and checked. | `c1f68b06` records the repairs and adds the validator. It now passes 32 controls and reports zero current violations. |
+| 1012 | Derived authority history replaces a pinned tally. | `c19a53d1` adds the predicate and its cases. The authority report passes and the collection control verifies the restored result. |
+| 1013 | Duplicate path display removed from the live index. | `4e534266` records the reduction. The current index regenerates 69 shards and frontier agreement passes. |
+| 1015 | Task-tree rollover rule delivered. | Decision `0062` and `b15d2425` record the first continuation. The current index and collection controls verify the maintained references. |
+| 1016 | Rollover, date rule, and target question resolved in their own slices. | `b15d2425` and `16b3ab50` implement the first two. Decision `0066` records the measured target limit in the successor. |
+| 1018 | Split preserved separate roles for navigation and retention. | `dd341e89` delivers the front door. Current archive retrieval checks confirm the two retained objects. |
+| 1019 | Authority fields moved to derived checks. | `8947f36c` removes the pinned tallies. The current authority report re-derives the applicable declarations. |
+| 1031 | Duplicate test and index archive executed. | `3191ca76` records the evidence and `70c75b03` moves the closed rows. The current descriptor retrieves the declared historical object. |
+| 1048 | Last-updated field contract and enforcement complete. | Decision `0063` sets the bounded date rule. `2763e617` implements the follow-up with a named comparison basis. |
+| 1067 | Vacuous shard comparison removed. | `90def07c` removes the length-only predicate and gives the substantive boundary check as evidence. Current task-index generation and frontier agreement pass. |
+| 1085 | Alternate frontier ordering conventions preserved. | `c1f68b06` records the measured reason. The current validator's fixture suite accepts the supported conventions. |
+| 1169 | Historical split led to owned navigation, count and rollover work. | The original child leaves record the different pressure axes. The current collection and archive checks exercise their maintained interfaces. |
+| 1326 | Terminal status retained as the archive boundary. | `70c75b03` uses the resolved status rule. Current frontiers retain deferred work and the old index archive retrieves successfully. |
+| 1355 | Index proof and transition remain traceable. | `3191ca76` records the proof before `70c75b03` executes the move. The current archive descriptor passes. |
+| 1502 | Change ledger retired with explicit custody. | `e0a71bd3` records the retirement. Current retrieval reproduces the declared 2,691,675 B and validates the archive digest. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1222,6 +1256,7 @@ Source `docs/tasks/COVERAGE-STEERED-GENERATION.md` at `57360955`.
 | `.2am` | `NOTHING-LEFT-HANGING.2am — finish fourth-part containment review` | Account for the remaining part, reference and declaration records. |
 | `.2an` | `NOTHING-LEFT-HANGING.2an — review coverage-steered generation` | Verify steering behavior and trace the original design, delivered scopes, and deferred schedule. |
 | `.2ao` | `NOTHING-LEFT-HANGING.2ao — document current coverage steering` | Correct steering examples and explain the scope of observed coverage rates. |
+| `.2ap` | `NOTHING-LEFT-HANGING.2ap — finish first-part containment review` | Account for the remaining registry, frontier and archive records. |
 
 ## Changelog
 
