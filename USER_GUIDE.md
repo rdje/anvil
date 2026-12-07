@@ -2890,8 +2890,10 @@ It exposes three MCP primitives:
   complement to `longest_path`** and the **path-witness for `node_reach`** (`node_reach` reports
   *which* sinks, `reach_path` the longest gate-chain *to* one), provably
   `reach_path(n).sink.is_some() ⇔ node_reach(n).fanout_targets > 0`; structural gate-depth, **not**
-  timing; `target` a `"node:<id>"` (omit for all nodes). Unknown
-  query/target → `-32602`. Relations, not behaviour (no shadow simulator). `coverage_gaps` projects the already-computed `coverage_gaps` out
+  timing; `target` a `"node:<id>"` (omit for all nodes). An unknown query or
+  target returns `-32602`. An unknown target error names the target and its
+  query. These queries describe structural relationships. `coverage_gaps`
+  projects the already-computed `coverage_gaps` out
   of a recorded `tool_matrix_report.json` (inline `report` or `report_path`) so
   the agent can target *unexercised* surfaces — read-only, no recompute, no
   spawn. The controlled tools run only ANVIL's vetted downstream invocations

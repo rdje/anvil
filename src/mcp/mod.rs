@@ -1642,10 +1642,7 @@ impl McpServer {
                 return err(
                     id,
                     INVALID_PARAMS,
-                    &format!(
-                        "unknown target `{t}` for query `{query}` \
-                         (no such output/flop for output_support, or input/flop/instance-output for input_reach)"
-                    ),
+                    &format!("unknown target `{t}` for query `{query}`"),
                 );
             }
         }
@@ -4058,6 +4055,10 @@ mod tests {
             json!({ "seed": 7, "target": "no_such_output" }),
         );
         assert_eq!(resp["error"]["code"].as_i64(), Some(INVALID_PARAMS));
+        assert_eq!(
+            resp["error"]["message"],
+            "unknown target `no_such_output` for query `output_support`"
+        );
     }
 
     #[test]
@@ -4433,14 +4434,18 @@ mod tests {
             ..Config::default()
         };
         let cfg_json = serde_json::to_value(&cfg).unwrap();
-        // No instance in the top is named "no_such_instance" ⇒ -32602.
+        // The generated instance is named "u_0".
         let resp = call(
             &mut s,
             1,
             "analyze",
-            json!({ "seed": 42, "config": cfg_json, "query": "instance_input_bindings", "target": "no_such_instance" }),
+            json!({ "seed": 42, "config": cfg_json, "query": "instance_input_bindings", "target": "u0" }),
         );
         assert_eq!(resp["error"]["code"].as_i64(), Some(INVALID_PARAMS));
+        assert_eq!(
+            resp["error"]["message"],
+            "unknown target `u0` for query `instance_input_bindings`"
+        );
     }
 
     #[test]

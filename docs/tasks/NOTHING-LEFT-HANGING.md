@@ -400,11 +400,11 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2ax — document all analysis result arrays`
 
 - ID: `NOTHING-LEFT-HANGING.2ay`
-  Status: `pending`
+  Status: `done`
   Goal: `Make the unknown analysis target error relevant to its query.`
   Acceptance: `Request instance_input_bindings for u0 using the complete book seed-42 hierarchy configuration. The server correctly returns -32602 but adds output_support and input_reach target guidance unrelated to the requested query. Keep the error code and the rejected target and query. Remove the unrelated guidance and verify the exact error text for an instance query and the established output_support case. Update the book's API reference with a checked error example.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `The old stdio binary returns -32602 with the unrelated suffix for both unknown targets and resolves u_0. The updated server tests check the exact query-specific message for u0 and no_such_output and the unchanged code. All 31 focused release analysis tests pass. Pinned Rust formatting and all-target Clippy pass. The pinned mdBook build/test passed, the exact message renders with its backticks, and all 407 internal link targets resolve. The guide and API reference describe the same error.`
+  Commit: `NOTHING-LEFT-HANGING.2ay — clarify analysis target errors`
 
 - ID: `NOTHING-LEFT-HANGING.2az`
   Status: `done`
@@ -445,9 +445,8 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.51 | `NOTHING-LEFT-HANGING.2bb` | `pending` | Review the overflow records while the instrumentation itself stays deferred. |
-| 2.52 | `NOTHING-LEFT-HANGING.2ay` | `pending` | Correct the unknown target message in the coordinated Rust slot. |
 | 2.53 | `NOTHING-LEFT-HANGING.2ba` | `pending` | Reconcile the two stale knowledge cards and re-run their evidence. |
+| 2.54 | `NOTHING-LEFT-HANGING.2bb` | `pending` | Review the overflow records while the instrumentation itself stays deferred. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -520,6 +519,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2aw` | Run the three book config exports, five analysis calls and the parent driver lookup. Compare the reply excerpts and check the rendered book. | All examples resolve, all excerpt values agree, and the pinned book and links pass. |
 | `2026-12-07` | `.2ax` | Match all array keys and anchors to live replies, query an absent memory and an unreachable node, and check continuous-read adjacency and path steps. | The fourteen result rows agree. Empty optional arrays and absent sinks are omitted, and the continuous read appears in both relations. The pinned book checks pass. |
 | `2026-12-07` | `.2az` | Trace the historical dispositions, replay fourteen diagnostic controls and four focused tests, and compare the current defaults and fold counts. | All eighteen records are accounted for. The explicit-off RTL matches and the enabled sample has zero folds. |
+| `2026-12-07` | `.2ay` | Reproduce both old stdio errors, run the focused analysis suite with the two exact message checks, and verify the book and its links. | All 31 analysis tests pass. Both errors keep -32602 and identify the target and query. The book renders the checked message. |
 
 ### Structured-emission review
 
@@ -1454,6 +1454,7 @@ Source `docs/tasks/UNUSED-BITS-OF-SIGNAL.md` at `57360955`.
 | `.2aw` | `NOTHING-LEFT-HANGING.2aw — fix configured analysis examples` | Use complete configurations and verified payloads for all five examples. |
 | `.2ax` | `NOTHING-LEFT-HANGING.2ax — document all analysis result arrays` | Link all fourteen worked examples and clarify the serialized result and path fields. |
 | `.2az` | `NOTHING-LEFT-HANGING.2az — finish unused-signal-bit review` | Reconcile the remaining historical records and verify the current scoped behavior. |
+| `.2ay` | `NOTHING-LEFT-HANGING.2ay — clarify analysis target errors` | Use the same precise error form for every analysis query. |
 
 ## Changelog
 

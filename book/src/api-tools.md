@@ -452,6 +452,10 @@ forward complement to `longest_path` and the path-witness for `node_reach`). Omi
 *every* element.
 
 **Errors** — an unknown `query` or `target` → protocol error `-32602`.
+An unknown target error names the target and the query. In the seed-42
+hierarchy example, requesting `instance_input_bindings` for `u0` returns
+`` unknown target `u0` for query `instance_input_bindings` ``. Use the generated
+instance name `u_0`. [Hierarchy example](agent-mcp.md#instance_input_bindings--per-child-instance-input-bindings-the-parent-side-dual)
 
 **Result** — a `DerivedAnalysisDocument` (the `introspect` envelope with an
 `analysis` payload). The server retains the latest result for the artifact
