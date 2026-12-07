@@ -32,6 +32,7 @@ margin, which that oracle cannot do.
     python3 scripts/category_coverage_margin.py            # every category
     python3 scripts/category_coverage_margin.py --seeds 256
     python3 scripts/category_coverage_margin.py --motifs --seeds 64
+    python3 scripts/category_coverage_margin.py --counters --seeds 80
     python3 scripts/category_coverage_margin.py --json
     python3 scripts/category_coverage_margin.py --self-test
 """
@@ -69,6 +70,12 @@ MOTIF_TESTS = {
     "coefficient": "coefficient_motif_emits_compound_shapes",
     "constant-shift": "const_shift_amount_appears_in_output",
     "variable-shift": "variable_shift_amount_appears_in_output",
+}
+COUNTER_TESTS = {
+    "constant-fold": "constant_fold_layer_fires_at_default_knobs",
+    "peephole": "peephole_layer_fires_at_default_knobs",
+    "compaction": "compaction_preserves_rule_18_and_records_removals",
+    "knob-rolls": "knob_rolls_recorded_across_seeds",
 }
 
 
@@ -174,23 +181,52 @@ def parse_seed_window(source: str) -> int:
     return int(m.group(1))
 
 
+def parse_seeded_test(source: str, name: str, function: str) -> tuple[dict, str]:
+    body = test_body(source, f"fn {function}()")
+    matches = re.findall(
+        r"for seed in 0\.\.(\d+)u64 \{\s*let cfg = Config\s*\{\s*seed,\s*([^}]+)\};",
+        body,
+    )
+    if len(matches) != 1:
+        raise ProbeError(f"{function}: expected a single literal seed loop and Config")
+    window, fields = matches[0]
+    return {
+        "name": name,
+        "test": function,
+        "window": int(window),
+        "overrides": parse_config_fields(fields, function),
+    }, body
+
+
 def parse_motif_sweeps(source: str) -> list[dict]:
+    return [parse_seeded_test(source, name, test)[0] for name, test in MOTIF_TESTS.items()]
+
+
+def parse_counter_sweeps(source: str) -> list[dict]:
     sweeps = []
-    for name, function in MOTIF_TESTS.items():
-        body = test_body(source, f"fn {function}()")
-        matches = re.findall(
-            r"for seed in 0\.\.(\d+)u64 \{\s*let cfg = Config\s*\{\s*seed,\s*([^}]+)\};",
-            body,
-        )
-        if len(matches) != 1:
-            raise ProbeError(f"{function}: expected a single literal seed loop and Config")
-        window, fields = matches[0]
-        sweeps.append({
-            "name": name,
-            "test": function,
-            "window": int(window),
-            "overrides": parse_config_fields(fields, function),
-        })
+    for name, function in COUNTER_TESTS.items():
+        sweep, body = parse_seeded_test(source, name, function)
+        if name == "knob-rolls":
+            expected = re.search(r"let expected_knobs = \[([^\]]+)\];", body)
+            attempts = re.search(r"for \(k, v\) in &metrics\.(\w+) \{\s*\*total_attempts\.entry", body)
+            if expected is None or attempts is None or not re.search(r"assert!\(\s*attempts > 0,", body):
+                raise ProbeError(f"{function}: cannot derive the expected knob attempts")
+            try:
+                keys = json.loads("[" + expected[1].rstrip().removesuffix(",") + "]")
+            except json.JSONDecodeError as exc:
+                raise ProbeError(f"{function}: unsupported knob list") from exc
+            if not keys or any(type(key) is not str for key in keys) or len(keys) != len(set(keys)):
+                raise ProbeError(f"{function}: expected distinct knob names")
+            sweep.update(metric=attempts[1], keys=keys)
+        else:
+            totals = re.findall(r"(\w+) \+= metrics\.(\w+);", body)
+            if len(totals) != 1:
+                raise ProbeError(f"{function}: expected one accumulated metric")
+            total, metric = totals[0]
+            if not re.search(rf"assert!\(\s*{total}\s*>\s*0,", body):
+                raise ProbeError(f"{function}: the summed counter no longer uses a positive hit")
+            sweep.update(metric=metric, keys=[])
+        sweeps.append(sweep)
     return sweeps
 
 
@@ -326,6 +362,42 @@ def measure_motif(test: dict, base: dict, seeds: int, scratch: Path) -> dict:
     }
 
 
+def measure_counter(test: dict, base: dict, seeds: int, scratch: Path) -> dict:
+    name = test["name"]
+    metric = test["metric"]
+    keys = test["keys"]
+    expected = keys or [metric]
+    path = config_for(test, base, scratch)
+    first_hit = {}
+    scanned = 0
+    for seed in range(seeds):
+        scanned = seed + 1
+        _, metrics = generate_seed(path, seed, name)
+        value = metrics.get(metric)
+        if keys and not isinstance(value, dict):
+            raise ProbeError(f"{name}: {metric} is absent or not a map")
+        counters = value if keys else {metric: value}
+        for key in expected:
+            count = counters.get(key, 0)
+            if type(count) is not int or count < 0:
+                raise ProbeError(f"{name}: {key} is absent or not a nonnegative counter")
+            if count > 0 and key not in first_hit:
+                first_hit[key] = seed
+        if len(first_hit) == len(expected):
+            break
+    missing = [key for key in expected if key not in first_hit]
+    worst = max(first_hit.values()) if not missing else None
+    return {
+        "test": test["test"],
+        "seed_window": test["window"],
+        "seeds_scanned": scanned,
+        "first_hit": first_hit,
+        "worst_first_hit": worst,
+        "margin": None if worst is None else test["window"] - scanned,
+        "missing": missing,
+    }
+
+
 # ---------------------------------------------------------------------- self-test
 
 
@@ -431,6 +503,24 @@ def self_test() -> int:
         and not motif_present("constant-shift", "assign shl_0 = 4'h1 << i_0;", {})
         and not motif_present("constant-shift", "assign shl_0 = i_0 << 2'h1 + i_1;", {}))
 
+    counters = parse_counter_sweeps(source)
+    row("T15 counter windows and metric names come from the native tests",
+        [test["window"] for test in counters] == [40, 40, 40, 20]
+        and [test["metric"] for test in counters] == [
+            "fold_identities_applied", "peephole_rewrites_applied", "nodes_compacted", "knob_roll_attempts"
+        ]
+        and len(counters[-1]["keys"]) == 15)
+
+    signature = "fn constant_fold_layer_fires_at_default_knobs()"
+    before, after = source.split(signature, 1)
+    changed = before + signature + after.replace("total_fires > 0,", "total_fires > 1,", 1)
+    try:
+        parse_counter_sweeps(changed)
+        row("T16 a different threshold is not a first-positive-counter probe", False)
+    except ProbeError as exc:
+        row("T16 a different threshold is not a first-positive-counter probe",
+            "no longer uses a positive hit" in str(exc))
+
     failed = sum(1 for _, ok, _ in rows if not ok)
     for name, ok, note in rows:
         print(f"  [{'ok' if ok else 'FAIL'}] {name}{(' — ' + note) if note else ''}")
@@ -448,7 +538,9 @@ def main() -> int:
     ap.add_argument("--only", help="measure only probes whose names contain this text")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
-    ap.add_argument("--motifs", action="store_true", help="measure the coefficient and shift tests")
+    mode_options = ap.add_mutually_exclusive_group()
+    mode_options.add_argument("--motifs", action="store_true", help="measure the coefficient and shift tests")
+    mode_options.add_argument("--counters", action="store_true", help="measure the four default-config counter tests")
     args = ap.parse_args()
 
     if args.self_test:
@@ -456,24 +548,24 @@ def main() -> int:
 
     try:
         source = PIPELINE_RS.read_text(encoding="utf-8")
-        cases = parse_motif_sweeps(source) if args.motifs else parse_categories(source)
+        if args.motifs:
+            mode, cases, probe = "motifs", parse_motif_sweeps(source), measure_motif
+        elif args.counters:
+            mode, cases, probe = "counters", parse_counter_sweeps(source), measure_counter
+        else:
+            mode, cases, probe = "categories", parse_categories(source), measure
         if args.only:
             cases = [case for case in cases if args.only in case["name"]]
             if not cases:
                 raise ProbeError(f"--only {args.only!r} matched no probe")
         base = default_config()
+        out = {"seeds_scanned_max": args.seeds}
+        if mode == "categories":
+            out["seed_window"] = parse_seed_window(source)
         SCRATCH.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=SCRATCH) as scratch:
             directory = Path(scratch)
-            if args.motifs:
-                out = {"seeds_scanned_max": args.seeds, "motifs": {
-                    case["name"]: measure_motif(case, base, args.seeds, directory) for case in cases
-                }}
-            else:
-                out = {"seed_window": parse_seed_window(source), "seeds_scanned_max": args.seeds,
-                       "categories": {
-                           case["name"]: measure(case, base, args.seeds, directory) for case in cases
-                       }}
+            out[mode] = {case["name"]: probe(case, base, args.seeds, directory) for case in cases}
     except ProbeError as exc:
         print(f"category-coverage-margin: FLOOR — {exc}", file=sys.stderr)
         return 2
@@ -488,6 +580,15 @@ def main() -> int:
                 print(f"{name}: no hit in {result['seeds_scanned']} seeds")
             else:
                 print(f"{name}: first hit at seed {result['first_hit']}, "
+                      f"margin {result['margin']} in the {result['seed_window']}-seed window")
+        return 0
+
+    if args.counters:
+        for name, result in out["counters"].items():
+            if result["missing"]:
+                print(f"{name}: no hit for {', '.join(result['missing'])} in {result['seeds_scanned']} seeds")
+            else:
+                print(f"{name}: last first hit at seed {result['worst_first_hit']}, "
                       f"margin {result['margin']} in the {result['seed_window']}-seed window")
         return 0
 

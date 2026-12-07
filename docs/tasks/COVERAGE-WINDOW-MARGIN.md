@@ -152,9 +152,24 @@ subset picked before the criterion is written is the criterion fitted to the ans
   Commit: `COVERAGE-WINDOW-MARGIN.1b.2a — measure coefficient and shift windows`
 
 - ID: `COVERAGE-WINDOW-MARGIN.1b.2b`
-  Status: `pending`
+  Status: `active`
   Goal: `Account for the remaining 19 existence sweeps after coefficient and shift coverage.`
   Acceptance: `Keep every remaining historical test in the measurement record. Split by the actual conditions and reachable configuration surfaces as needed. Record a precise reason for each unmeasured condition and preserve the declared windows.`
+  Children: `.1b.2b.1` (current counter probes), `.1b.2b.2` (remaining 15 sweeps)
+  Verification: `2026-12-07. Extract the four default-config existence tests with native CLI metrics first. The remaining 15 tests retain their current source and windows.`
+  Commit: `pending`
+
+- ID: `COVERAGE-WINDOW-MARGIN.1b.2b.1`
+  Status: `done`
+  Goal: `Measure the constant-fold, peephole, compaction and knob-attempt windows.`
+  Acceptance: `Use each native test's default config, seed bound, metric field or expected knob list. Check the effective CLI config. Measure the first positive counter or the last first-hit knob attempt. Preserve the native per-seed and aggregate invariants, exercise the native tests, and record the 40, 40, 40 and 20 seed windows alongside the measured margins.`
+  Verification: `2026-12-07. The exact test configs round-trip through the release CLI. All three native counters and each of the 15 expected knob attempt counters are positive at seed zero. The declared bounds of 40, 40, 40 and 20 leave margins of 39, 39, 39 and 19. Their doubled bounds reproduce the same results. The four pairs took 0.128, 0.155, 0.153 and 0.139 seconds locally. All four native tests pass across their original windows. All 16 probe controls and the category, motif and counter modes pass. cargo check --all-targets, pinned hygiene and pinned mdBook pass. Refreshed the seed-42 book example from the live CLI, which measures 637/2134, 49/272 and 81/161 for sharing, coefficient and combinational mux encoding. The older example came from the April 17 rollout of the counters. No generator code or roadmap phase labels changed.`
+  Commit: `COVERAGE-WINDOW-MARGIN.1b.2b.1 — measure counter seed margins`
+
+- ID: `COVERAGE-WINDOW-MARGIN.1b.2b.2`
+  Status: `pending`
+  Goal: `Measure the remaining 15 historically registered existence sweeps.`
+  Acceptance: `Read the real test condition and config for each sweep. Separate native-only predicates and compare against live CLI data where the surfaces match. Account for all 15 and describe any unmet measurement dependency.`
   Verification: `pending`
   Commit: `pending`
 
@@ -183,7 +198,9 @@ subset picked before the criterion is written is the criterion fitted to the ans
 | — | `COVERAGE-WINDOW-MARGIN.1b.2` | `active` | Measure and account for the remaining 22 existence windows. |
 | 1.2.1 | `COVERAGE-WINDOW-MARGIN.1b.2a` | `done` | All three motifs first appear at seed zero. |
 | 1.2.1.5 | `COVERAGE-WINDOW-MARGIN.3` | `done` | The test and diagnostic require a complete literal shift amount. |
-| 1.2.2 | `COVERAGE-WINDOW-MARGIN.1b.2b` | `pending` | Measure the other 19 windows by their actual conditions. |
+| — | `COVERAGE-WINDOW-MARGIN.1b.2b` | `active` | Measure the other 19 windows by their actual conditions. |
+| 1.2.2.1 | `COVERAGE-WINDOW-MARGIN.1b.2b.1` | `done` | All three counters and all 15 knob attempt counters first register at seed zero. |
+| 1.2.2.2 | `COVERAGE-WINDOW-MARGIN.1b.2b.2` | `pending` | Account for the remaining 15 existence tests. |
 | 2 | `COVERAGE-WINDOW-MARGIN.2` | `pending` | Rule the treatment on `.1`'s numbers, with the wall-clock cost of a widened window measured per option rather than asserted. |
 | — | `COVERAGE-WINDOW-MARGIN.0` | `done` | **Registered `2026-08-31`.** 50 fixed windows, 46 test functions, 11 sizes, one derivation — and it is the window that already failed. |
 
@@ -224,6 +241,7 @@ subset picked before the criterion is written is the criterion fitted to the ans
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.2b.1` | Four native tests, all 16 probe controls, category/motif/counter commands, exact config echoes and declared versus doubled bounds. | Seed zero satisfies each measured counter condition. The native tests continue to enforce their full-window properties. Eight of the 23 historical existence sweeps have now been measured. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.3` | Native shift tests, controls for both literal radices and two false positives, 64-seed motif probe, `cargo check --all-targets`, pinned hygiene and book. | All focused checks pass. The old false positive is rejected and all three first hits and seed windows remain the same. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.2a` | Exact test config round trips, declared and doubled seed bounds, native motif tests, probe controls, independent literal shift RHS check and pinned mdBook. | Three windows measured at seed zero with margins 15, 31 and 31. The textual false-positive control is scheduled under `.3`. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.1` | Both probe self-tests, altered and mismatching live config controls, 128 and 256 seed bounds, native category test and pinned mdBook. | The probe checks the effective config and reproduces all six first hits. Compare and reduce leave margins of 113 and 89 seeds. The other four leave 127 each. |
@@ -234,6 +252,7 @@ subset picked before the criterion is written is the criterion fitted to the ans
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `COVERAGE-WINDOW-MARGIN.1b.2b.1` | `COVERAGE-WINDOW-MARGIN.1b.2b.1 — measure counter seed margins` | Measure four default-config counter conditions and recheck the book's seed-42 example. |
 | `COVERAGE-WINDOW-MARGIN.3` | `COVERAGE-WINDOW-MARGIN.3 — check the right operand of shifts` | Reject literals on the left and compound shift amounts in the constant-shift test and its diagnostic. |
 | `COVERAGE-WINDOW-MARGIN.1b.2a` | `COVERAGE-WINDOW-MARGIN.1b.2a — measure coefficient and shift windows` | Measure three native tests through the CLI and track the shift predicate repair. |
 | `COVERAGE-WINDOW-MARGIN.1b.1` | `COVERAGE-WINDOW-MARGIN.1b.1 — verify category seed margins` | Check exact test configs through the live CLI and record the measured window. |

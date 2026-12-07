@@ -99,8 +99,9 @@ python3 scripts/category_coverage_margin.py            # every category, 128 see
 python3 scripts/category_coverage_margin.py --seeds 256
 python3 scripts/category_coverage_margin.py --only reduce
 python3 scripts/category_coverage_margin.py --motifs --seeds 64
+python3 scripts/category_coverage_margin.py --counters --seeds 80
 python3 scripts/category_coverage_margin.py --json
-python3 scripts/category_coverage_margin.py --self-test # 14 rows, no binary
+python3 scripts/category_coverage_margin.py --self-test # 16 rows, no binary
 ```
 
 ## Coefficients and shift amounts
@@ -119,5 +120,22 @@ as the amount.
 | Constant shift | 32 | 0 | 31 |
 | Variable shift | 32 | 0 | 31 |
 
-The probe now accounts for four of the historically recorded 23 sweeps.
-The remaining 19 are tracked in the [coverage window task tree](../tasks/COVERAGE-WINDOW-MARGIN.md).
+## Default-config counters
+
+`--counters` reads the metric names, seed bounds and expected knob list
+from the native tests. It checks the effective config and finds the first
+positive counter for each condition. The knob-attempt result uses the
+latest first attempt among the 15 expected knobs.
+
+| Counter | Declared window | First hit | Margin |
+| --- | ---: | ---: | ---: |
+| `fold_identities_applied` | 40 | 0 | 39 |
+| `peephole_rewrites_applied` | 40 | 0 | 39 |
+| `nodes_compacted` | 40 | 0 | 39 |
+| `knob_roll_attempts` | 20 | 0 | 19 |
+
+The native tests still enforce their full-window conditions, including
+Rule 18 and design validity during compaction, and aggregate fires at
+most attempts per knob. The probe accounts for eight of the historically
+recorded 23 sweeps. The remaining 15 are tracked in the
+[coverage window task tree](../tasks/COVERAGE-WINDOW-MARGIN.md).

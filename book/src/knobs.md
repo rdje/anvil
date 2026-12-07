@@ -2226,9 +2226,10 @@ counts taken during construction. The empirical fire-rate
 `fires / attempts` is a direct check on the knob:
 
 - Default knobs at seed 42 produce ratios like
-  `share_prob: 607/1999 ≈ 0.30` (default `0.3`),
-  `coefficient_prob: 51/256 ≈ 0.20` (default `0.2`),
-  `comb_mux_encoding_prob: 49/94 ≈ 0.52` (default `0.5`).
+  `share_prob: 637/2134 ≈ 0.30` (default `0.3`),
+  `coefficient_prob: 49/272 ≈ 0.18` (default `0.2`),
+  `comb_mux_encoding_prob: 81/161 ≈ 0.50` (default `0.5`).
+  Run `anvil --seed 42 --metrics` to see the counts from your build.
 - A knob that consistently misses its configured rate
   indicates either a gating condition upstream (e.g.
   `flop_prob` rolls are gated on `flop_allowed`, so hitting
@@ -2246,6 +2247,20 @@ counts taken during construction. The empirical fire-rate
 
 This is the measurability doctrine in its most direct form:
 every probability dial's effect is a simple division away.
+
+For contributors, the counter probe finds the first attempt for each knob
+named by the native seed sweep. It also measures the first positive
+constant-fold, peephole and compaction counters using their test configs.
+
+<!-- book-test: skip — this contributor command uses a prebuilt local release binary -->
+```bash
+python3 scripts/category_coverage_margin.py --counters --seeds 80
+```
+
+In the recorded run, all four probes completed at seed zero. The test
+windows leave 39 seeds for each optimization counter and 19 for the knob
+attempts. The native tests also check graph validity and aggregate fire
+counts across their original windows.
 
 ### From measuring rolls to steering them
 
