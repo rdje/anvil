@@ -94,7 +94,7 @@ Part 2's boxes, the `DOCTRINE_ENFORCEMENT.md` §10 registry's complement — and
   Goal: `Derive the candidate set of practices from an authoritative source, state the denominator, and classify each as gate-observed, unobserved-and-healthy, or unobserved-and-eroding — on evidence.`
   Acceptance: `The derivation is stated and re-runnable, not a remembered list. Each verdict cites what was measured. "No erosion found" is a legitimate result and must be reported as such rather than reframed. Where a practice is unobserved AND healthy, say why it survives without a gate — that is the more interesting half.`
   Verification: `20 atomic obligations derived from COMMIT.md's checklist by a recorded command; classified 8 gate-observed / 1 gate-observed-but-blind / 5 unobserved-and-healthy / 1 unobserved-and-eroding / 5 not-measurable. The rule as stated FAILED its own test on the one eroding case and was refined; see Findings.`
-  Commit: `pending`
+  Commit: `0e4654fe`
 
 - ID: `UNGATED-PRACTICE-AUDIT.2`
   Status: `done`

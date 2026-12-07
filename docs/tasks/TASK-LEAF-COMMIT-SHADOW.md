@@ -115,11 +115,11 @@ This tree is the structural repair underneath it.
   Commit: `TASK-LEAF-COMMIT-SHADOW.1 — retain historical commit references`
 
 - ID: `TASK-LEAF-COMMIT-SHADOW.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Resolve the stale references on mutable records under decision 0145.`
   Acceptance: `Review the original seven cases and the current pending leaf fields. Use the historical record and Git diff to identify a real completion before filling each stale reference. Keep each sealed record byte-identical and record any unresolved source explicitly. Review each edited node's exact ID and confirm that the verification and subject still identify the same work. Run the normal repository checks.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Review of completed nodes found ten pending Commit fields, including three containers. For each, the named revision changes its exact record to done or adds a completed record. Replaced the eight mutable fields by structural ID across five files. Filled the IR node-order container's pending Verification with its two verified children and decision 0127. The two sealed files remain byte-identical. Their completion references are recorded below.`
+  Commit: `TASK-LEAF-COMMIT-SHADOW.2 — repair stale commit references`
 - ID: `TASK-LEAF-COMMIT-SHADOW.3`
   Status: `pending`
   Goal: `Measure the container-status cascade across all 90 trees: containers left active/pending whose every descendant leaf is done, and decide whether a container status should be hand-kept at all.`
@@ -131,8 +131,7 @@ This tree is the structural repair underneath it.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TASK-LEAF-COMMIT-SHADOW.2` | `pending` | Verify and correct the stale mutable references. Preserve sealed records. |
-| 3 | `TASK-LEAF-COMMIT-SHADOW.3` | `pending` | **Registered `2026-08-13` by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a`, which found it and may not fix it.** A sealed tree exposed **six** containers reading `active`/`pending` with every descendant leaf `done` — a cascade nobody closed. Same shadow shape as this tree's own subject: derivable from the children, growth-coupled to them, silent when it drifts. Ordered last: `.1`'s R1-vs-keep decision is the precedent this leaf reuses. |
+| 1 | `TASK-LEAF-COMMIT-SHADOW.3` | `pending` | **Registered `2026-08-13` by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a`, which found it and may not fix it.** A sealed tree exposed **six** containers reading `active`/`pending` with every descendant leaf `done` — a cascade nobody closed. Same shadow shape as this tree's own subject: derivable from the children, growth-coupled to them, silent when it drifts. Ordered last: `.1`'s R1-vs-keep decision is the precedent this leaf reuses. |
 | — | `TASK-LEAF-COMMIT-SHADOW.0` | `done` | Registered `2026-08-02` from a measurement over all 82 trees. |
 
 ## Historical commit audit
@@ -258,6 +257,26 @@ PY
   fields would have been a two-minute edit that left the mechanism that produces them intact — and
   the repo would have looked clean while the class stayed live.
 
+## Verified completion references
+
+For each row, compare the task record at the revision and its parent. The exact
+node either appears with status `done` or changes to that status in the commit.
+`git show REV -- docs/tasks/TREE.md` shows the change. Sealed records retain their
+original fields and use this table as a subsequent clarification.
+
+| Task | Completion commit | Reference |
+| --- | --- | --- |
+| `COVERAGE-STEERED-GENERATION.4` | `1b855897` | Updated its field to the commit that completed child `.4c` and closed the container. |
+| `IR-NODE-ORDER-CLAIM.2` | `0eec5096` | Updated its field to the commit that completed `.2b` and closed the container. |
+| `LOCAL-REFERENCE-CACHE.3` | `8a6dcf30` | Updated the field for the completed reference-cache policy decision. |
+| `OVERFLOW-DESTINATION-INSTRUMENTATION.6` | `bb446fcf` | Updated the field to the long-line repair. |
+| `OVERFLOW-DESTINATION-INSTRUMENTATION.7` | `6b00357b` | Updated the field to the table-rendering repair. |
+| `OVERFLOW-DESTINATION-INSTRUMENTATION.8` | `567d2846` | Updated the field to the index classification. |
+| `OVERFLOW-DESTINATION-INSTRUMENTATION.10` | `dd3aadc4` | Updated the field to the push-cadence record. |
+| `UNGATED-PRACTICE-AUDIT.1` | `0e4654fe` | Updated the field to agree with the Commit Log and the status transition. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4b` | `593efd4e` | Sealed. Its `.4b2` commit closed the container. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.48` | `7870e47c` | Sealed. This commit completed the byte and line axis ruling. |
+
 ## Open Questions
 
 - **Is `git log --grep=<leaf id>` genuinely total?** The `commit-msg` hook makes it so *going
@@ -281,6 +300,7 @@ PY
 | --- | --- | --- | --- |
 | `2026-08-02` | `.0` | `Measured over all 82 docs/tasks/*.md (TEMPLATE.md excluded): 625 leaf records, 424 carrying a Commit: field, 411 marked done, 7 done-but-pending, 1 live leaf-vs-Commit-Log divergence (UNGATED-PRACTICE-AUDIT.1: leaf pending, row 0e4654f). 81 of 82 trees carry a Commit Log table. Ownership search run against MEMORY-ARCH, TASK-TREE-OWNERSHIP and CHANGES-ENTRY-PLACEMENT: none owns task-leaf field integrity.` | `registered` (docs-only; DUT byte-identical) |
 | `2026-12-07` | `.1` | Audit at `aaeb01c^` and `849fcea6`, plus direct Git lookups for the alias and pre-hook completion. | A subject-prefix search leaves 69 of 1109 completed leaf fields without a candidate and 66 with multiple. Preserve the authored references. |
+| `2026-12-07` | `.2` | Compared each named node at the completion commit and its parent, reran the pending-field census and checked both sealed-file diffs. | Eight mutable fields corrected. The only two pending fields in completed records belong to the unchanged sealed files, whose commits are recorded above. |
 
 ## Commit Log
 
@@ -288,6 +308,7 @@ PY
 | --- | --- | --- |
 | `.0` (registration) | `aaeb01c` — `TASK-LEAF-COMMIT-SHADOW.0 — register the twice-recorded leaf commit hash` | Docs-only. `.0` is this repo's registration-commit convention, required because `.githooks/commit-msg` rejects a subject naming no leaf. |
 | `.1` | `TASK-LEAF-COMMIT-SHADOW.1 — retain historical commit references` | Record the lookup limits and the decision to preserve the references. |
+| `.2` | `TASK-LEAF-COMMIT-SHADOW.2 — repair stale commit references` | Update eight mutable task records and document the two sealed references. |
 
 ## Changelog
 

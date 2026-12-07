@@ -101,8 +101,8 @@ author to reach for the id comparison will find the same comment asserting it is
   Status: `done`
   Goal: `Enumerate what depends on node order, then rule: restore the invariant, narrow the claim, or record that nothing depends on it.`
   Acceptance: `THE ENUMERATION COMES FIRST AND IT IS THE LEAF'S REAL WORK. At least: emit/sv.rs's statement order; the projection surfaces that lower a cone into PROCEDURAL code, where order is NOT free (function / task / cone-function / multi-output-task / always_comb); compact_node_ids' own correctness argument; and any consumer that walks m.nodes assuming operands precede their gate. For each, state whether it is affected and how it was checked. THEN RULE. (i) Restore the invariant by topologically renumbering -- total, and it changes EVERY emitted artifact, so it is an intended output change under COMMIT.md's snapshot-acceptance protocol and needs its own justification beyond tidiness. (ii) Narrow the comment to what is true and state what compact_node_ids actually guarantees (a consistent renumbering), which costs nothing and fixes the thing that is actually wrong. (iii) Assert the invariant somewhere so it cannot silently rot -- only honest if (i) makes it true first. IF THE ANSWER IS THAT NOTHING DEPENDS ON IT, SAY SO PLAINLY AND CLOSE THE TREE: a false comment removed is a real repair, and inventing work to justify the tree would be worse than closing it.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Completed through .2a and .2b. .2a enumerates the consumers. .2b records the surviving invariant and its gate in decision 0127.`
+  Commit: `0eec5096`
   Children: `IR-NODE-ORDER-CLAIM.2a`, `IR-NODE-ORDER-CLAIM.2b`
 
 - ID: `IR-NODE-ORDER-CLAIM.2a`

@@ -526,7 +526,8 @@ only as the optional within-leaf cadence *inside* a tree. The full
 workflow is `docs/TASK_TREE.md`; the commit mechanics are `COMMIT.md`.
 When investigating older work, follow the task record's commit reference
 and check the diff. A commit can complete multiple leaves while naming
-one of them in its subject.
+one of them in its subject. Compare the node's status in that commit and
+its parent to confirm when it closed.
 
 ## Doctrine enforcement
 
