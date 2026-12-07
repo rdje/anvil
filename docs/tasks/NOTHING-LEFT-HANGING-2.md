@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -70,9 +70,16 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1d — review wider generate loops`
 
 - ID: `NOTHING-LEFT-HANGING-2.1e`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the SystemVerilog version-targeting closure records.`
   Acceptance: `Review the thirteen outstanding candidates in SV-VERSION-TARGETING.md at baseline 57360955, starting at line 32. Trace the initial feature gates and later version-specific surface owners. Verify the current CLI and book contract with focused checks and reconcile both review parts.`
+  Verification: `The baseline blob matches. Seventeen version, soft-union and matrix tests pass. The book's seed-1 profile emits eleven overlays at 2023 and none at 2012 or 2017. Configuration export and introspection report the effective year. All three profiles pass Verilator in their matching language mode, and both older targets produce identical output. With up-opts off, all targets match the default. The installed Yosys and Icarus reject the overlay declaration as documented. The historical matrix reports are unavailable. Census: 1,008 reviewed and 889 remaining, decision 0025 baseline line 27 next.`
+  Commit: `NOTHING-LEFT-HANGING-2.1e — review SV version targeting`
+
+- ID: `NOTHING-LEFT-HANGING-2.1f`
+  Status: `pending`
+  Goal: `Review the sixth structured-emission surface decision.`
+  Acceptance: `Review the twelve outstanding candidates in decision 0025 at baseline 57360955, starting at line 27. Trace the multi-output task implementation and gate evidence. Verify current behavior through the normal entry point and reconcile both review parts.`
   Verification: `pending`
   Commit: `pending`
 
@@ -108,7 +115,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.3 | `NOTHING-LEFT-HANGING-2.1e` | `pending` | Review the SystemVerilog version-targeting records. |
+| 1.4 | `NOTHING-LEFT-HANGING-2.1f` | `pending` | Review the multi-output task decision. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -136,6 +143,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1a` | Trace the historical decisions, run sixteen qualifier tests, verify normal CLI counts and corpus equivalence, and replay the old decision command. | Both probabilities at 1 emit both qualifiers. The book and fact-card claims and the stale source command have a repair owner. |
 | `2026-12-07` | `.1b` | Execute both card commands, replay the book example and priority-off control, and run the pinned book checks. | Both cards pass. The book renders the verified counts and precedence. |
 | `2026-12-07` | `.1d` | Trace the historical signoff, replay seed 74 and the focused loop tests, and compare both outputs in downstream tools. | Both renderings pass. Icarus reports the expected value for all sixteen inputs. |
+| `2026-12-07` | `.1e` | Review the target decision and gate history, run seventeen focused tests, and replay the seed-1 profile for all three years. | The overlay and the documented tool boundaries agree with the live CLI and the book. |
 
 ### Direct case-qualifier decision review
 
@@ -178,6 +186,26 @@ Source `docs/decisions/0015-structured-emission-fourth-surface-wide-lane-generat
 | 229 | The shipped gate retained its shared coverage metric. | `.8b` records the focused sweep and the original gate result. The inventory marks their reports unavailable. The current CLI still exposes the gate. |
 | 260 | Follow-on rendering surfaces have their own records. | The nested loop is `STRUCTURED-EMISSION-EXPANSION-2.1b`, and the rejected interface proposal retains its `.2` owner. |
 
+### SystemVerilog version-targeting review
+
+Source `docs/tasks/SV-VERSION-TARGETING.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 32 | The default target and unmarked cross-version output agree. | Both focused leaf and design tests pass. The current seed-1 default also matches all three explicitly selected targets with the up-opt disabled. |
+| 66 | The design contract and scope are recorded. | `eab3f4f0` opens the lane with decision `0009`; `c9895ad8` delivers the selector and emitter gate. |
+| 80 | The implementation choices were settled. | `a18d51de` records the enum order, CLI values, downstream invocation, and task split. |
+| 94 | The knob, exports and compatibility proof landed. | `c9895ad8` adds the original schema field. The current ASCII year strings agree in config and introspection at all three targets. |
+| 144 | The internal overlay model has an implementation. | `eca5d8b7` selects the low-bits slice and `59e09c4a` implements the marker and versioned render. |
+| 158 | The original up-opt's acceptance is retained. | `59e09c4a` records the focused proof and `b873b403` adds the matrix case. The live overlay and down-gate test passes. |
+| 234 | Emission still checks the 2023 target. | The book profile yields eleven declarations at 2023 and none at either lower target. Lower-target output is byte-identical across those two versions. |
+| 272 | The floor and serialization stay defined. | The two focused config tests pass and the ordinary CLI reproduces the selected bare-year value. |
+| 299 | The matching Verilator invocation has a live path. | `e3c2f4be` records the tool check. Current Verilator accepts each generated sample in its requested `1800-20xx` mode. |
+| 304 | The recorded tool boundary is reproducible. | Verilator accepts seed 1 in 2023 mode. The installed Yosys and Icarus reject the declaration at the first overlay. |
+| 308 | The implementation and follow-on gate answer the original open question. | `59e09c4a` adds the internal overlay and `b873b403` adds the tool plan and coverage gate. |
+| 323 | The recorded closure and current focused results remain distinct. | The historical verification is in `.3b.2a`. Both original matrix reports are classified as unavailable. |
+| 375 | The design split and delivery are both traceable. | `eca5d8b7` grounds the internal overlay design and `59e09c4a` delivers it. The current marked-slice tests pass. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -186,6 +214,7 @@ Source `docs/decisions/0015-structured-emission-fourth-surface-wide-lane-generat
 | `.1a` | `NOTHING-LEFT-HANGING-2.1a — review direct case qualifiers` | Account for the fourteen decisions and assign the reproduced guidance and evidence corrections. |
 | `.1b` | `NOTHING-LEFT-HANGING-2.1b — explain direct qualifier precedence` | Document the fallback and use maintained checks for current evidence. |
 | `.1d` | `NOTHING-LEFT-HANGING-2.1d — review wider generate loops` | Account for the original design and verify both renderings in the current book. |
+| `.1e` | `NOTHING-LEFT-HANGING-2.1e — review SV version targeting` | Account for the target selection and verify the current version-specific overlay. |
 
 ## Changelog
 
