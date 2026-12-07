@@ -130,7 +130,7 @@ and reply transfers have the separate limits above.
 | Request | Time budget |
 | --- | ---: |
 | Discovery, catalog and resource reads, prompts, `dump_config` and `matrix_plan` | 30 seconds |
-| `generate`, `generate_batch`, `introspect`, `analyze`, `coverage`, `coverage_gaps` | 120 seconds |
+| `generate`, `generate_batch`, `plan_target`, `introspect`, `analyze`, `coverage`, `coverage_gaps` | 120 seconds |
 | `validate`, `matrix_run`, `minimize`, `hunt`, `divergence` | 600 seconds |
 
 Each downstream program receives the smaller of its configured limit and

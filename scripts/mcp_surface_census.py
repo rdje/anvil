@@ -162,6 +162,11 @@ def collect_mcp(binary: Path) -> dict:
     cli_knobs = {knob["name"]: knob["cli_flag"] for knob in knobs}
     if not cli_knobs or len(cli_knobs) != len(knobs) or not all(type(flag) is bool for flag in cli_knobs.values()):
         raise ValueError("the live knob catalog is empty or has invalid CLI entries")
+    cli_options = {knob["name"]: knob.get("cli_option") for knob in knobs if knob["cli_flag"]}
+    if not all(isinstance(option, str) and option.startswith("--") for option in cli_options.values()):
+        raise ValueError("a knob with a CLI flag has no option spelling")
+    if len(set(cli_options.values())) != len(cli_options):
+        raise ValueError("different knobs advertise the same CLI flag")
     config = json.loads(results[3]["content"][0]["text"])
     if not isinstance(config, dict) or config.get("seed") != 0:
         raise ValueError("dump_config did not return the effective seed-zero configuration")
@@ -174,6 +179,7 @@ def collect_mcp(binary: Path) -> dict:
     return {
         "tools": {name: sorted(properties) for name, properties in definitions.items()},
         "knobs": cli_knobs,
+        "cli_options": cli_options,
         "config_fields": sorted(config),
         "matrix_gates": sorted(gate_flags),
     }
@@ -208,17 +214,15 @@ def classifications(cli: dict, mcp: dict) -> dict:
         local = {"--help", "--version"} & help_text["options"].keys()
         add(scope, local, "local", reason="Command-line documentation and version display")
 
-    aliases = {"child_instances_per_module_by_depth": "--child-instances-per-depth"}
-    for field, has_flag in mcp["knobs"].items():
-        if has_flag:
-            option = aliases.get(field, "--" + field.replace("_", "-"))
-            add("anvil", [option], "mcp", paths=[f"generate.config.{field}"])
+    for field, option in mcp["cli_options"].items():
+        add("anvil", [option], "mcp", paths=[f"generate.config.{field}"])
     for option, (field, _) in CONFIG_WITNESSES.items():
         add("anvil", [option], "mcp", paths=[f"generate.config.{field}"])
 
     generation_routes = {
         "generate": ("generate",),
         "hunt": ("hunt",),
+        "plan-target": ("plan_target",),
         "--artifact": ("generate.lane", "introspect.lane"),
         "--config": ("generate.config",),
         "--count": ("generate_batch.count",),
@@ -317,10 +321,13 @@ def self_test(cli: dict, mcp: dict, fields: list[str]) -> None:
     missing_route["tools"]["generate"].remove("lane")
     missing_gate = copy.deepcopy(mcp)
     missing_gate["matrix_gates"].pop()
+    wrong_option = copy.deepcopy(mcp)
+    wrong_option["cli_options"]["steering"] = "--steering"
     for changed_cli, changed_mcp, expected in [
         (new_cli, mcp, "unclassified CLI entries: anvil --new-census-fixture"),
         (cli, missing_route, "anvil --artifact references missing MCP path generate.lane"),
         (cli, missing_gate, "matrix gate catalog differs from CLI help"),
+        (cli, wrong_option, "classifications for absent entries: anvil --steering"),
     ]:
         try:
             check_surface(changed_cli, changed_mcp, fields)
@@ -329,7 +336,7 @@ def self_test(cli: dict, mcp: dict, fields: list[str]) -> None:
                 raise ValueError(f"self-test failed for a different reason: {error}") from error
         else:
             raise ValueError(f"self-test expected: {expected}")
-    print("mcp surface census: unclassified-option, missing-route and missing-gate controls passed", file=sys.stderr)
+    print("mcp surface census: unclassified-option, missing-route, missing-gate and flag-spelling controls passed", file=sys.stderr)
 
 
 def main() -> int:

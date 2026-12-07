@@ -177,14 +177,14 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
   Commit: `KNOB-ERGONOMICS-AND-PRESETS.8b — expose structural previews in CLI`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.8c`
-  Status: `pending`
+  Status: `done`
   Goal: `Expose the same structural preview through MCP.`
-  Acceptance: `Publish the request schema, return the measured report and use existing artifact resource handling for the generated SystemVerilog. Verify replay and parity with the CLI from a live local MCP session.`
-  Verification: `pending`
-  Commit: `pending`
+  Acceptance: `Publish the request schema, return the measured report and use existing artifact resource handling for the generated SystemVerilog. Verify replay and parity with the CLI from a live local MCP session. Repair the required CLI census in this slice. With the complete knob catalog, it guesses --steering from the field name despite the actual option --steer. Run python3 scripts/mcp_surface_census.py --self-test against the candidate release binaries to reproduce the false stale-entry failure. Consume the catalog's actual CLI spelling and prove the failed spelling is detected.`
+  Verification: `2026-12-07. The live stdio test exercises both protocol versions, matches all ten published request fields to the CLI report, compares the full measured report with the CLI, and reads identical RTL from the artifact URI. A rejected mixed motif leaves the preview available. Tool result-schema, cargo check --all-targets, pinned Rust hygiene and mdBook all pass. The initial census independently reproduced the stale --steering classification. It now consumes the catalog flag spelling and its new negative control rejects --steering. The live census maps anvil plan-target to plan_target, classifies 202 MCP entries and 30 local controls, and passes all four negative controls.`
+  Commit: `KNOB-ERGONOMICS-AND-PRESETS.8c — expose structural previews over MCP`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.8d`
-  Status: `deferred`
+  Status: `pending`
   Goal: `Verify the complete structural preview surface after the CLI and MCP routes land.`
   Acceptance: `Run the pinned local verification and check successful and unmet goals, impossible combinations, artifact replay and the runnable book examples.`
   Verification: `pending`
@@ -197,8 +197,8 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
 | — | `KNOB-ERGONOMICS-AND-PRESETS.8` | `active` | Add one measured structural preview per request. |
 | 6.2.1 | `KNOB-ERGONOMICS-AND-PRESETS.8a` | `done` | The shared resolver returns a measured preview with exact RTL and effective config. |
 | 6.2.2 | `KNOB-ERGONOMICS-AND-PRESETS.8b` | `done` | The CLI reports measured structural goals and ships a runnable replay example. |
-| 6.2.3 | `KNOB-ERGONOMICS-AND-PRESETS.8c` | `pending` | Route MCP through the same preview. |
-| 6.2.4 | `KNOB-ERGONOMICS-AND-PRESETS.8d` | `deferred` | Run combined verification after both routes land. |
+| 6.2.3 | `KNOB-ERGONOMICS-AND-PRESETS.8c` | `done` | The MCP report matches the CLI and its URI serves the same RTL. |
+| 6.2.4 | `KNOB-ERGONOMICS-AND-PRESETS.8d` | `pending` | Both implementation routes are ready for combined verification. |
 | 7 | `KNOB-ERGONOMICS-AND-PRESETS.5` | `pending` | Whether anything can **watch** a published claim nothing re-reads, over **two** measured classes — **(A)** one the binary has since falsified (`.4`), **(B)** a **causal** claim whose experiment does not discriminate (`0122` §(D)). **Widened `2026-08-30` on an owner ruling.** Class B's tractability is that its tell reads the **producer**, not the prose. Default is still **no** (`DOCTRINE_ENFORCEMENT.md` §9; `0075`); beat it with a measurement or record the refusal with one. |
 | 8 | `KNOB-ERGONOMICS-AND-PRESETS.6` | `pending` | A default ruling two decisions pointed at and nobody held. |
 | — | `KNOB-ERGONOMICS-AND-PRESETS.4` | `done` | **`.3` ticked the box on the surface it was looking at.** Its acceptance said the floor's *comment should say so*; its verification said *its header says so* — truthfully, of the header. **5 sites in 4 files** still asserted the pre-repair behaviour 15 days later, two of them inside that same file and one in a Tier-1 mandatory-in-full read. Every floor kept; only the justification rewritten. |
@@ -253,6 +253,7 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `KNOB-ERGONOMICS-AND-PRESETS.8c` | Live legacy and current stdio, `listed_tools_describe_their_structured_results`, `cargo check --all-targets`, pinned hygiene and mdBook, `mcp_surface_census.py --self-test`. | CLI and MCP reports and RTL match. Bad targets preserve prior artifacts. The census passes after using published flag spellings, and its control catches the initial false `--steering` entry. |
 | `2026-12-07` | `KNOB-ERGONOMICS-AND-PRESETS.8b` | Focused `cli_stdout` integration, `plan-target --help`, runnable book example, `cargo check --all-targets`, pinned hygiene and mdBook. | The planned memory reports three gates and retains the artifact when the zero-gate bound is missed. Ordinary CLI replay is exact and the conflicting motif request exits 1. |
 | `2026-12-07` | `KNOB-ERGONOMICS-AND-PRESETS.8a` | `cargo test --release --lib introspect::target`, `cargo check --all-targets`, pinned `scripts/hygiene.sh` and `scripts/book_gate.sh`. | All three targeted tests pass, with four exact replays, an unmet limit that keeps its artifact, and a rejected motif combination. |
 | `2026-12-07` | `KNOB-ERGONOMICS-AND-PRESETS.7` | Complete field census, previous-binary omission control, Clap options, live stdio resource and before/after config and RTL bytes. | 135 catalogued settings and 13 old omissions rejected. All three request addresses and emitted RTL match the previous binary. |
@@ -272,6 +273,7 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `KNOB-ERGONOMICS-AND-PRESETS.8c` | `KNOB-ERGONOMICS-AND-PRESETS.8c — expose structural previews over MCP` | Publish the measured report and retain its exact source through the ordinary cache. |
 | `KNOB-ERGONOMICS-AND-PRESETS.8b` | `KNOB-ERGONOMICS-AND-PRESETS.8b — expose structural previews in CLI` | Add one JSON request and response route with exact replay through ordinary CLI generation. |
 | `KNOB-ERGONOMICS-AND-PRESETS.8a` | `KNOB-ERGONOMICS-AND-PRESETS.8a — implement structural previews` | Share one resolver and measured DUT preview across the planned entry points. |
 | `KNOB-ERGONOMICS-AND-PRESETS.7` | `KNOB-ERGONOMICS-AND-PRESETS.7 — restore all knob catalog entries` | Include fields elided from the compact default config and advertise actual CLI flag spellings. |

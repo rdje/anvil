@@ -73,6 +73,25 @@ pub(super) fn document(section: &str) -> Value {
     )
 }
 
+pub(super) fn plan_target() -> Value {
+    object(
+        json!({
+            "target": { "type": "object" },
+            "checks": {
+                "type": "array",
+                "items": object(json!({
+                    "property": { "type": "string" },
+                    "requested": {},
+                    "observed": {},
+                    "met": { "type": "boolean" },
+                }), &[]),
+            },
+            "introspection": document("introspection"),
+        }),
+        &[],
+    )
+}
+
 pub(super) fn matrix_plan() -> Value {
     object(
         json!({

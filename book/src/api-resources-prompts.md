@@ -60,7 +60,7 @@ object for MCP.
 
 ### Artifact resources (per cached `run_id`)
 
-When `generate`, `generate_batch`, or another tool caches an artifact,
+When `generate`, `generate_batch`, `plan_target`, or another tool caches an artifact,
 its concrete URIs appear in `resources/list`. To use a template,
 substitute the `run_id` from the tool result and, for an analysis, its
 `query`. Then pass the expanded URI to `resources/read`.

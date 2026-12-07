@@ -450,13 +450,14 @@ results provide `structuredContent` alongside their JSON text block.
 [API response examples](api-reference.md#the-error-model)
 
 ```text
-generate · generate_batch · matrix_plan · matrix_run · introspect · analyze · coverage · dump_config · coverage_gaps · validate · minimize · hunt · divergence
+generate · generate_batch · plan_target · matrix_plan · matrix_run · introspect · analyze · coverage · dump_config · coverage_gaps · validate · minimize · hunt · divergence
 ```
 
 | Tool | Pure? | What it does |
 | --- | --- | --- |
 | `generate` | ✅ pure | Build the `(seed, config)` artifact for a `lane` (default `dut`), cache it, return its `run_id` + resource URIs. Set `trace` to include a [bounded generation trace](api-tools.md#generation-trace). |
 | `generate_batch` | ✅ pure | Advance one seeded DUT stream and return up to eight artifacts in order. [Batch generation](api-tools.md#generate_batch) |
+| `plan_target` | ✅ pure | Preview one DUT from structural goals, inspect achieved properties, and read its exact RTL by URI. [Structural target preview](api-tools.md#plan_target) |
 | `matrix_plan` | ✅ pure | Preview the selected matrix's scenarios and effective unit count. [Matrix plan](api-tools.md#matrix_plan) |
 | `matrix_run` | controlled | Validate a default or focused matrix of up to 32 units and return its report. [Matrix execution](api-tools.md#matrix_run) |
 | `introspect` | ✅ pure | Return the versioned introspection document (config echo + metrics + the `coverage_readout`) for that `lane`. |
@@ -469,7 +470,7 @@ generate · generate_batch · matrix_plan · matrix_run · introspect · analyze
 | [`hunt`](api-tools.md#hunt) | controlled | Run a deterministic seed sweep with the vetted tools and return each seed's verdict and any findings. Retrieve available source and introspection through MCP resources, or use `anvil hunt --out` to write reproducer bundles. |
 | `divergence` | controlled | **Acceptance-divergence detector**: generate the `(seed, config)` artifact, run the selected vetted tools on it, and classify whether they **disagree** on its legality — one accepts while another warns or rejects. On legal-by-construction RTL every such disagreement is a real downstream-tool bug. Returns a `DivergenceReport` with per-tool verdicts and classified disagreements such as `accept_reject`. A timeout stays in the corresponding tool verdict, outside the disagreement groups. The complement of `diff_sim`'s cross-*simulator* **trace** axis — this is the cross-*tool* **acceptance** axis. `yosys_mode = both` contributes two labelled verdicts, so a without-abc-vs-with-abc disagreement is itself a divergence. Each divergent `run_id` is cached, so `anvil://artifact/<run_id>/{sv,introspection}` resolve. A single-`(seed, config)` shim over the same detector the `hunt` `divergence` axis uses — to sweep many seeds, call `hunt` with `divergence: true`. |
 
-The eight **pure** tools are read-only: no generation side effects, no shell, no
+The nine **pure** tools are read-only: no generation side effects, no shell, no
 external tools. (`coverage_gaps` may read a report file you point it at, but it
 *runs* nothing — it relays the gap list `tool_matrix` already computed, so the
 two can never drift; `analyze` and `coverage` only project the IR / metrics the

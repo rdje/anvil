@@ -113,6 +113,12 @@ document is self-identifying and reproducible:
   DUT and the first batch artifact share an address. The batch count is outside
   the tuple, so changing the count preserves the preceding addresses.
 
+`plan_target` wraps a standalone preview's introspection document as
+`introspection` alongside the `target` and `checks` fields. The document's
+identity uses the effective config and seed. The structural goal labels and
+check results are outside this tuple. Read `introspection.artifact.sv.uri`
+for the emitted source of that preview.
+
 ---
 
 ## 4. The introspection envelope (v1.4)

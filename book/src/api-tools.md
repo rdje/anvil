@@ -36,6 +36,7 @@ fixed allow-list, sandboxed + RAM-guarded + audit-logged).
 | --- | --- | --- |
 | [`generate`](#generate) | pure | build + cache the `(seed, lane, knobs)` artifact, return its `run_id` + resource URIs |
 | [`generate_batch`](#generate_batch) | pure | advance one seeded DUT stream and return each position's resource URIs |
+| [`plan_target`](#plan_target) | pure | generate one circuit from structural goals and report the observed properties |
 | [`matrix_plan`](#matrix_plan) | pure | preview ordered matrix scenarios and effective unit counts |
 | [`matrix_run`](#matrix_run) | controlled | validate up to 32 matrix units and return the report |
 | [`introspect`](#introspect) | pure | the versioned introspection document for `(seed, lane, knobs)` |
@@ -270,6 +271,30 @@ the latest completed batch and replaces its resources as a unit. The
 combined SystemVerilog and introspection text for a batch is limited to
 16 MiB. A count or size error leaves the previous batch available. The tool
 uses the generation workload slot and its 120-second request budget.
+
+### `plan_target`
+
+Generate one DUT using the same [request fields](api-introspection.md#structural-target-previews)
+as `anvil plan-target`. All fields are optional. The default request
+previews a combinational leaf with seed `0`.
+
+```json
+{ "name": "plan_target", "arguments": {
+    "seed": 7, "memory_form": "async-read", "stateful_logic": true, "max_gates": 0
+} }
+```
+
+The result contains `target`, `checks`, and `introspection`. Each check
+reports the requested and observed values and a `met` boolean. This
+example reports the async memory and its three XOR gates. The gate limit
+has `met: false`, and the preview remains available.
+
+Pass the URI at `introspection.artifact.sv.uri` to `resources/read` for
+the exact SystemVerilog. Use `introspection.request.seed` and
+`introspection.request.knobs` with ordinary generation to replay it. An
+invalid combination, such as selecting both a memory form and an FSM,
+returns a tool error. The tool uses the generation workload slot and its
+120-second request budget.
 
 ### `matrix_plan`
 

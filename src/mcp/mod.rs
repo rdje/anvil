@@ -31,12 +31,13 @@
 //! `minimize` delta-debugger (`.5.3`), both over [`crate::downstream`] and
 //! audit-logged to the `anvil://audit/log` resource.
 
-use crate::config::Config;
+use crate::config::{Config, MemoryForm};
 use crate::divergence::{self, DivergenceOptions};
 use crate::downstream::{self, AcceptanceTool, MinimizeOptions, ValidateOptions, YosysMode};
 use crate::generation_trace::{self, TraceLevel};
 use crate::hunt::{self, HuntReport, HuntRequest};
 use crate::introspect;
+use crate::introspect::target::{preview_target, FsmOutput, TargetPreview, TargetRequest};
 use crate::mem_guard::MemGuard;
 use crate::request_budget;
 use crate::umbrella::{self, ArtifactLane};
@@ -94,8 +95,8 @@ enum RequestClass {
 impl RequestClass {
     fn for_tool(name: &str) -> Self {
         match name {
-            "generate" | "generate_batch" | "introspect" | "analyze" | "coverage"
-            | "coverage_gaps" => Self::Artifact,
+            "generate" | "generate_batch" | "plan_target" | "introspect" | "analyze"
+            | "coverage" | "coverage_gaps" => Self::Artifact,
             "validate" | "matrix_run" | "minimize" | "hunt" | "divergence" => Self::Downstream,
             _ => Self::Metadata,
         }
@@ -731,6 +732,17 @@ impl McpServer {
                     "inputSchema": batch_schema,
                 },
                 {
+                    "name": "plan_target",
+                    "title": "Preview Structural Target",
+                    "annotations": pure_annotations,
+                    "outputSchema": result_schema::plan_target(),
+                    "description": "Draft an effective DUT config, generate one preview, and compare \
+                                    the requested structure with the observed circuit. A missed bound \
+                                    keeps the preview available. Read the SystemVerilog URI in \
+                                    introspection.artifact.sv.",
+                    "inputSchema": target_request_schema(),
+                },
+                {
                     "name": "matrix_plan",
                     "title": "Preview Matrix Plan",
                     "annotations": pure_annotations,
@@ -980,6 +992,12 @@ impl McpServer {
                 Err(e) => ok(id, tool_error(&e)),
             };
         }
+        if name == "plan_target" {
+            return match self.run_plan_target(&args) {
+                Ok(text) => ok(id, tool_json(&text)),
+                Err(e) => ok(id, tool_error(&e)),
+            };
+        }
         if name == "matrix_plan" {
             return match matrix::preview(&args) {
                 Ok(text) => ok(id, tool_json(&text)),
@@ -1108,6 +1126,25 @@ impl McpServer {
         } else {
             config_from_args(args)
         }
+    }
+
+    fn run_plan_target(&self, args: &Value) -> Result<String, String> {
+        if !args.is_object() {
+            return Err("structural target arguments must be a JSON object".into());
+        }
+        let target =
+            TargetRequest::deserialize(args).map_err(|e| format!("invalid target: {e}"))?;
+        request_budget::check().map_err(|e| e.to_string())?;
+        let TargetPreview {
+            report,
+            systemverilog,
+        } = preview_target(&target).map_err(|e| e.to_string())?;
+        request_budget::check().map_err(|e| e.to_string())?;
+        let response =
+            serde_json::to_string_pretty(&report).map_err(|e| format!("serialize preview: {e}"))?;
+        self.cache_artifact_with_sv(&report.introspection, || Ok(systemverilog))
+            .map_err(|e| e.to_string())?;
+        Ok(response)
     }
 
     fn run_generate(&self, lane: &str, args: &Value) -> Result<String, String> {
@@ -2031,6 +2068,53 @@ fn config_from_args(args: &Value) -> Result<(u64, Config), String> {
         args.get("profile").and_then(Value::as_str),
         args.get("seed").and_then(Value::as_u64),
     )
+}
+
+fn target_request_schema() -> Value {
+    json!({
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+            "seed": { "type": "integer", "minimum": 0, "maximum": u64::MAX, "default": 0 },
+            "memory_form": {
+                "enum": [MemoryForm::Legacy, MemoryForm::AsyncRead, MemoryForm::ByteWrite,
+                         MemoryForm::TrueDualPort, null],
+                "description": "Standalone memory form. Choose at most one memory or FSM motif."
+            },
+            "fsm_output": {
+                "enum": [FsmOutput::Moore, FsmOutput::Mealy, null],
+                "description": "Standalone state machine output style."
+            },
+            "hierarchy": {
+                "type": "boolean", "default": false,
+                "description": "Preview the deep-hierarchy preset. Combine this goal only with seed."
+            },
+            "stateful_logic": {
+                "type": "boolean", "default": false,
+                "description": "Add XOR logic around the selected memory or state machine."
+            },
+            "output_width": {
+                "type": ["integer", "null"], "minimum": 1, "maximum": u32::MAX,
+                "description": "Desired width in bits of each standalone output."
+            },
+            "num_outputs": {
+                "type": ["integer", "null"], "minimum": 0, "maximum": u32::MAX,
+                "description": "Desired count of standalone output ports."
+            },
+            "max_gates": {
+                "type": ["integer", "null"], "minimum": 0, "maximum": usize::MAX,
+                "description": "Compare the observed standalone gate count with this upper bound."
+            },
+            "max_gate_depth": {
+                "type": ["integer", "null"], "minimum": 0, "maximum": u32::MAX,
+                "description": "Compare standalone combinational gate depth with this upper bound."
+            },
+            "min_fanout": {
+                "type": ["integer", "null"], "minimum": 0, "maximum": usize::MAX,
+                "description": "Compare the largest observed standalone fanout with this lower bound."
+            }
+        }
+    })
 }
 
 fn resolve_tool_config(
@@ -3276,6 +3360,7 @@ mod tests {
             vec![
                 "generate",
                 "generate_batch",
+                "plan_target",
                 "matrix_plan",
                 "matrix_run",
                 "introspect",
@@ -3299,6 +3384,7 @@ mod tests {
         let cases = [
             ("generate", json!({ "trace": "low" }), true),
             ("generate_batch", json!({ "count": 2 }), true),
+            ("plan_target", json!({ "seed": 7, "output_width": 4 }), true),
             ("matrix_plan", json!({ "gate": "--phase1-gate" }), true),
             (
                 "matrix_run",

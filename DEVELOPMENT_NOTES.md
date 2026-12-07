@@ -29211,3 +29211,17 @@ document. A missed measurement keeps the normal success exit code so a
 caller can read the checks and save the circuit. Invalid requests fail
 the command. The effective seed and config feed straight into the ordinary
 generation path for byte-exact replay.
+
+## 2026-12-07 — KNOB-ERGONOMICS-AND-PRESETS.8c structural preview over MCP
+
+`plan_target` passes the typed request to the shared preview planner. The
+response carries its measurements and ordinary introspection document.
+The artifact cache retains the source rendered for that measurement, so
+the resource read serves the same circuit through the ordinary content
+address. The tool shares the artifact workload slot and checks the request
+budget before generation and before publishing the resource.
+
+The live surface census initially inferred `--steering` after the catalog
+began including the `steering` field. The census now reads `cli_option`,
+which gives the actual `--steer` flag. Its negative control confirms that
+the inferred spelling fails against CLI help.

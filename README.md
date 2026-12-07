@@ -80,7 +80,9 @@ phases.
 MCP clients can use [batch generation](book/src/api-tools.md#generate_batch)
 to read up to eight artifacts from one seeded DUT stream. They can
 [preview matrix plans](book/src/api-tools.md#matrix_plan) and
-[validate bounded plans](book/src/api-tools.md#matrix_run).
+[validate bounded plans](book/src/api-tools.md#matrix_run). The
+[structural preview tool](book/src/api-tools.md#plan_target) returns
+the measured properties of one circuit and a resource URI for its RTL.
 
 The per-file map — every module, what it owns, what it enforces, and the whole
 testing surface — is [`CODEBASE_ANALYSIS.md`](CODEBASE_ANALYSIS.md).

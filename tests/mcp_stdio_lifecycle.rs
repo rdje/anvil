@@ -31,6 +31,87 @@ fn cancellation(id: &Value) -> Value {
 }
 
 #[test]
+fn structural_preview_matches_cli_and_serves_exact_rtl() {
+    let target = json!({
+        "seed": 7, "memory_form": "async-read", "stateful_logic": true, "max_gates": 0
+    });
+    let root = anvil::paths::process_scratch("mcp-structural-preview");
+    std::fs::create_dir_all(&root).unwrap();
+    let path = root.join("request.json");
+    std::fs::write(&path, target.to_string()).unwrap();
+    let cli = Command::new(env!("CARGO_BIN_EXE_anvil"))
+        .arg("plan-target")
+        .arg(path)
+        .output()
+        .unwrap();
+    std::fs::remove_dir_all(&root).unwrap();
+    assert!(cli.status.success(), "{:?}", cli.stderr);
+    let cli: Value = serde_json::from_slice(&cli.stdout).unwrap();
+
+    for modern in [false, true] {
+        let mut server = Server(
+            Command::new(env!("CARGO_BIN_EXE_anvil-mcp"))
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .spawn()
+                .unwrap(),
+        );
+        let mut stdin = server.0.stdin.take().unwrap();
+        let mut lines = BufReader::new(server.0.stdout.take().unwrap()).lines();
+        let mut exchange = |id: u64, method: &str, params: Value| {
+            writeln!(stdin, "{}", request(&json!(id), method, params, modern)).unwrap();
+            let reply: Value = serde_json::from_str(&lines.next().unwrap().unwrap()).unwrap();
+            assert_eq!(reply["id"], id);
+            assert!(reply.get("error").is_none(), "{reply}");
+            reply["result"].clone()
+        };
+        if !modern {
+            let initialized = exchange(0, "initialize", json!({}));
+            assert_eq!(initialized["protocolVersion"], "2024-11-05");
+        }
+        let listing = exchange(1, "tools/list", json!({}));
+        let tool = listing["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|tool| tool["name"] == "plan_target")
+            .unwrap();
+        let fields = tool["inputSchema"]["properties"].as_object().unwrap();
+        assert!(fields
+            .keys()
+            .eq(cli["report"]["target"].as_object().unwrap().keys()));
+
+        let preview = exchange(
+            2,
+            "tools/call",
+            json!({ "name": "plan_target", "arguments": target }),
+        );
+        assert_eq!(preview["isError"], false);
+        assert_eq!(preview["structuredContent"], cli["report"]);
+        let uri = &preview["structuredContent"]["introspection"]["artifact"]["sv"]["uri"];
+
+        let invalid = exchange(
+            3,
+            "tools/call",
+            json!({ "name": "plan_target", "arguments": {
+                "memory_form": "async-read", "fsm_output": "mealy"
+            } }),
+        );
+        assert_eq!(invalid["isError"], true);
+        assert!(invalid["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("Choose one motif"));
+
+        let resource = exchange(4, "resources/read", json!({ "uri": uri }));
+        assert_eq!(resource["contents"][0]["uri"], *uri);
+        assert_eq!(resource["contents"][0]["text"], cli["systemverilog"]);
+        drop(stdin);
+        assert!(server.0.wait().unwrap().success());
+    }
+}
+
+#[test]
 fn validation_reply_carries_bounded_failure_diagnostics_after_cleanup() {
     let root = anvil::paths::process_scratch("mcp-validation-diagnostics");
     let sandbox = root.join("workspace");
@@ -187,7 +268,7 @@ fn stdio_progress_and_cancellation_follow_the_issued_request() {
         for id in 20..28 {
             let listing = events.recv_timeout(Duration::from_secs(3)).unwrap();
             assert_eq!(listing["id"], id);
-            assert_eq!(listing["result"]["tools"].as_array().unwrap().len(), 13);
+            assert_eq!(listing["result"]["tools"].as_array().unwrap().len(), 14);
         }
         let exit_limit = Instant::now() + Duration::from_secs(2);
         for pid in pids.split_whitespace() {

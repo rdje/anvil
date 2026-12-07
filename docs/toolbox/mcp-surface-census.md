@@ -39,3 +39,8 @@ After `MCP-COMPLETENESS.3.4.3`, the census records 199 MCP entries and
 The census checks that its nested plan arguments match `matrix_plan`
 and maps ordinary tool selection to `matrix_run.tools` and
 `matrix_run.yosys_mode`.
+
+After `KNOB-ERGONOMICS-AND-PRESETS.8c`, the census records 202 MCP entries
+and 30 local controls. `anvil plan-target` maps to `plan_target`. The
+census reads the actual `cli_option` from each knob catalog entry, and
+the flag-spelling control rejects an invented `--steering` option.

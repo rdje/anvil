@@ -511,9 +511,16 @@ values, and a `met` boolean. A missed bound is a successful preview with
 | `min_fanout` | Measure a lower bound on the largest observed fanout. |
 
 With no memory, state machine, or hierarchy selected, the preview is a
-combinational leaf. Its config and metrics are available at
-`report.introspection`. The equivalent Rust API is
-`anvil::introspect::target::preview_target`.
+combinational leaf. Each memory and state machine form defines its own
+port count. Legacy memories and state machines use data widths of at
+least two bits. Byte-write memories require data widths of at least
+sixteen bits in multiples of eight. Inspect the reported measurements for
+the dimensions of the actual circuit.
+
+The config and metrics are available at `report.introspection`. The equivalent Rust API is
+`anvil::introspect::target::preview_target`. MCP clients can send the same
+request to [`plan_target`](api-tools.md#plan_target) and open the resulting
+SystemVerilog resource.
 
 ### Preview and replay an asynchronous memory
 

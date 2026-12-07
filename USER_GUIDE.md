@@ -2520,6 +2520,10 @@ DUT positions as CLI `anvil --seed 42 --count 2 --out generated`.
 Fetch their SystemVerilog and introspection from the returned URIs.
 [Batch limits and resource retention](book/src/api-tools.md#generate_batch)
 
+Use MCP `plan_target` with the same structural request as `anvil plan-target`.
+Read `introspection.artifact.sv.uri` to retrieve the exact preview source.
+[Structural preview request and result](book/src/api-tools.md#plan_target)
+
 Successful MCP tools return a JSON object in `structuredContent`. Clients
 that read `content[0].text` can parse the same object there. `tools/list`
 supplies titles, annotations and result schemas. [MCP response examples](book/src/api-reference.md#the-error-model)
@@ -2822,8 +2826,7 @@ the wire protocol in `protocolVersion`. [API versioning](book/src/api-reference.
 
 It exposes three MCP primitives:
 
-- **Tools** — the pure `generate`, `generate_batch`, `introspect`, `analyze`, `dump_config`, and
-  `coverage_gaps`, plus the controlled `validate` and `minimize`. `generate` /
+- **Tools** provide generation, analysis, planning, and validation. `generate` /
   `introspect` take an optional `lane` (`dut` — the default — `microdesign`, or
   `frontend`), so the agent can drive all three artifact families; the non-DUT
   lanes take scoped knobs (`n_params`, `n_children`) and carry an expected-facts

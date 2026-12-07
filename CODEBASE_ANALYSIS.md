@@ -2122,6 +2122,11 @@ src/
 │                     `adapters` catalogs — the last being the
 │                     `DOWNSTREAM-ADAPTER-EXPANSION.2a.2` `anvil://catalog/adapters`
 │                     discoverability resource over `downstream::adapter_catalog()`).
+│                     `plan_target` uses the ordinary artifact workload slot
+│                     and shared structural planner. The report wraps the
+│                     introspection document and registers the already rendered
+│                     SystemVerilog through `cache_artifact_with_sv`. Stdio
+│                     tests compare the report and resource bytes with the CLI.
 │                     `.5.2` adds the controlled `validate` tool (a
 │                     thin adapter over `downstream::validate`: parses the
 │                     tool allow-list + `yosys_mode`, fixes the sandbox to the OS
