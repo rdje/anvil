@@ -9,18 +9,19 @@
 # mistyped substitution reads exactly like a check that correctly did not fire).
 # A fixture has no match step, so that failure mode cannot occur here.
 #
-# WHAT IT PROVES. `scripts/check_markdown_tables.sh` carries TWO assertions:
+# The check reports three kinds of table damage:
 #   A. OVER-SPLIT — a row inside a table with more cells than its header, whose
 #      excess the GFM spec discards (OVERFLOW-DESTINATION-INSTRUMENTATION.7);
 #   B. ORPHAN     — a line that reads as a table row and is in no table at all,
 #      which renders as literal pipe-text or is absorbed into a preceding
 #      blockquote by lazy continuation (MARKDOWN-TABLE-CONTINUITY.4).
+#   C. SHORT      — a row with too few cells, leaving a column blank or shifting
+#      content under a different heading.
 #
 # THE SILENT ROWS ARE THE HALF THAT MATTERS. A gate that cries wolf gets deleted
 # and takes its real coverage with it, so every near-miss is asserted silent:
-# a fenced pseudo-table, an indented-code pseudo-table, an escaped pipe, a SHORT
-# row (the spec pads it — nothing is lost), and a blockquoted row (out of scope,
-# stated at the check's head). Each of those would be a plausible false positive.
+# a fenced pseudo-table, an indented-code pseudo-table, an escaped pipe, a row
+# without a trailing pipe, and a blockquoted row outside the scan's scope.
 #
 # It copies the real check into a private directory under `.cache/scratch/`.
 # A local Git stand-in supplies the fixture's tracked-file inventory.
@@ -97,6 +98,9 @@ HDR='| A | B |
 case_run 'A over-split row (a bare pipe in a cell)' fires \
 "${HDR}| two | a | b |
 "
+case_run 'A content after the last column would be dropped' fires \
+"${HDR}| two | a |## Changelog
+"
 case_run 'B orphan after a blank line' fires \
 "${HDR}
 | two | orphaned by a blank line |
@@ -114,9 +118,23 @@ case_run 'B orphan with no table anywhere in the file' fires \
 
 # --- and must stay SILENT on every plausible near-miss ---------------------
 case_run 'clean table' silent "${HDR}"
+case_run 'valid row without a trailing pipe' silent \
+"${HDR}| two | no trailing pipe
+"
+case_run 'valid header without a trailing pipe' silent \
+'| A | B
+| --- | ---
+| two | header has no trailing pipe |
+'
 case_run 'escaped pipe in a cell' silent \
 "${HDR}| two | a \\| b |
 "
+case_run 'escaped pipe at the end of the last cell' silent \
+"${HDR}"'| two | ends in \|
+'
+case_run 'repeated backslashes before an escaped pipe' silent \
+"${HDR}"'| two | a \\| b |
+'
 # ROW REVERSED AT `-2.25`, AND THAT IS RECORDED RATHER THAN QUIETLY FLIPPED. This row
 # asserted a short row SILENT, on the check's own reasoning that the spec pads it so
 # nothing leaves the source. True of the renderer, false of the reader: a trailing loss

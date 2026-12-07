@@ -624,10 +624,12 @@ Knowledge Map. The live registry:
   A short line count can still exceed the byte limit. The check names
   the appropriate home for details that outgrow the landing page.
 - **`TABLE-RENDER-FIDELITY`** — checks that Markdown data rows have the
-  header's column count and sit inside a table. An unescaped `|` splits
-  a cell even inside a code span. Extra cells can disappear from the
-  page, while a missing cell can move later content under the wrong
-  heading. A blank line ends a table, so a later row of pipes can appear
+  header's column count and sit inside a table. Inside a row, an unescaped
+  `|` splits a cell even inside a code span. The trailing pipe is optional.
+  Text after the last pipe becomes a cell, so a heading appended to the
+  row can disappear when the renderer drops the extra cell. Give the heading
+  its own line outside the table. A missing cell can move later content under
+  the wrong column. A blank line ends a table, so a later row of pipes can appear
   as literal text. Fenced examples are skipped. Four known short rows
   in historical task files are tracked as fixed exceptions.
 

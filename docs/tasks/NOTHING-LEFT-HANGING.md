@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -225,9 +225,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2y — review command verification follow-ups`
 
 - ID: `NOTHING-LEFT-HANGING.2z`
-  Status: `pending`
+  Status: `done`
   Goal: `Reject rendered table rows whose final extra cell can hide a heading or other content.`
   Acceptance: `Reproduce the two-column row with a heading after the final pipe. Fix scripts/check_markdown_tables.sh to count actual cells for the tables it already reads, including optional trailing pipes and escaped pipes, so extra content is detected and valid rows with an omitted trailing pipe pass. Retain the existing orphan, fence and grandfathered-short-row behavior. Verify both render outcomes, exercise focused controls and update the doctrine and book.`
+  Verification: `Count actual cells in the existing leading-pipe scan for both header and body, using the same escape rule for counting and for the dropped-content diagnostic. The five added cases all failed before the repair and pass after it. The private fixture now reports one extra cell at the joined heading and passes the separated heading. The pinned mdBook renderer shows the heading only in the separated page. The current tracked scan preserves the same four historic exceptions and passes, and all 21 private controls pass. Updated the doctrine and Architecture chapter. mdBook 0.4.40 build and test on Rust 1.98.0 passed. The next review record moves the measured p90 to 32. The related targets are re-derived and the frozen ceilings are unchanged.`
+  Commit: `NOTHING-LEFT-HANGING.2z — count Markdown table cells correctly`
+
+- ID: `NOTHING-LEFT-HANGING.2aa`
+  Status: `pending`
+  Goal: `Review the next bounded group in the structured-emission successor.`
+  Acceptance: `Resume at baseline line 47 of STRUCTURED-EMISSION-EXPANSION-2.md. Trace each concrete item to a delivered change, recorded scope ruling or owner. Preserve the baseline source and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -249,7 +256,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.26 | `NOTHING-LEFT-HANGING.2z` | `pending` | Repair the Markdown table check for content after the closing pipe. |
+| 2.27 | `NOTHING-LEFT-HANGING.2aa` | `pending` | Review the structured-emission successor from baseline line 47. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -296,6 +303,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2w` | Compare release trace output at five settings, query installed tool versions, run the 10 Action tests, read saved soak status and reconcile the baseline. | 15 more reviewed. Trace settings leave the RTL bytes identical, the expected version drift is reported and the Action tests pass. |
 | `2026-12-07` | `.2x` | Run six selected release pipeline tests, 40 census controls, check both scenario selectors and the source identity, and reconcile `--review-file`. | 25 more reviewed. All 46 focused checks pass. The two measured signal counts belong to two dates. |
 | `2026-12-07` | `.2y` | Run the three focused command censuses, verify the source and render two private Markdown fixture pages. | 19 more reviewed and 30 checks pass. The heading loss is reproduced, and `.2z` is first to act. |
+| `2026-12-07` | `.2z` | Compare the joined and separated heading through the table check and pinned renderer, run the focused controls, live Markdown check and pinned book gate. | The joined extra cell is now rejected, all 21 controls pass, and the live scan retains the same four exceptions by digest. |
 
 ### Structured-emission review
 
@@ -647,7 +655,7 @@ Source `docs/tasks/REVERIFY-EXECUTABILITY.md` at `57360955`.
 | 596 | Control fixture made independent of the repaired live card. | `0d3beaca` moves the behavior check to a constructed case. |
 | 633 | Expectation predicate and repairs completed. | `71dc2a94` corrects the selection, and `1ed08c47` delivers the scoped annotations. |
 | 650 | Scoped verification and follow-ups completed. | `1ed08c47` records the five inspected checks. `3b43dcf8` repairs and runs the previously skipped write leg. The dated inversion claim is corrected in decision `0093`. |
-| 767 | Reproduced dropped heading and assigned `.2z`. | The current table check exits 0 for a two-column row ending in a pipe followed by `## Changelog`. The pinned book renderer drops the heading there and renders it when moved to its own line. The checker counts pipe separators and treats a closing pipe as present in this case. |
+| 767 | Reproduced dropped heading and repaired at `.2z`. | The current table check exits 0 for a two-column row ending in a pipe followed by `## Changelog`. The pinned book renderer drops the heading there and renders it when moved to its own line. The old check compared separators. `.2z` compares cells and rejects the extra one. |
 | 782 | Historical execution question resolved within the chosen scope. | `0737dbf0` runs the eligible sample. Decision `0117` owns the current staged-card contract and documents the full-corpus limits. |
 | 785 | Prose-tally gate explicitly declined. | Decision `0130` records rejected predicates and assigns authors the measured-basis check, as in line 535. |
 | 790 | Historical execution assurance has an accepted limit. | Decision `0117` section (d) defines the time gap and requires a consumer sweep when the shared reader changes. The question names no particular verification with unsupported evidence. |
@@ -747,6 +755,7 @@ Source `docs/tasks/UNUSED-BITS-OF-SIGNAL.md` at `57360955`.
 | `.2w` | `NOTHING-LEFT-HANGING.2w — review release and RTL checks` | Record 15 dispositions and verify release tracing and Action inputs. |
 | `.2x` | `NOTHING-LEFT-HANGING.2x — review unused-signal-bit records` | Add 25 dispositions and verify the maintained slice and decision-operand controls. |
 | `.2y` | `NOTHING-LEFT-HANGING.2y — review command verification follow-ups` | Add 19 dispositions and schedule the reproduced table-rendering issue. |
+| `.2z` | `NOTHING-LEFT-HANGING.2z — count Markdown table cells correctly` | Check the complete cell list, correct the diagnostics and document where the heading belongs. |
 
 ## Changelog
 

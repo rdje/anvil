@@ -7,10 +7,17 @@ archetype, its check and a one-line summary. The check is
 
 ## What it proves
 
-no tracked `*.md` table row over-splits past its header. A GFM row splits on every
+No checked `*.md` table row over-splits past its header. A GFM row splits on every
 **unescaped** `|` *before* inline parsing — a code span gives a pipe no protection — and the
 spec then **ignores** cells beyond the header's column count, so that content sits in the
-source and reaches **no rendered page**. Measured at
+source and reaches **no rendered page**. In the leading-pipe tables the check reads,
+it compares cells after applying the optional trailing pipe. Text after the last
+separator is a cell, so a heading accidentally appended there can disappear even
+when the row and header contain the same number of pipes. Give such a heading its
+own line outside the table. An immediately escaped pipe remains inside its cell
+before inline parsing. [GFM tables](https://github.github.com/gfm/#tables-extension-)
+
+Measured at
 `OVERFLOW-DESTINATION-INSTRUMENTATION.6` over 243 tracked `*.md` (394 tables, 2,310 data
 rows): **36** malformed rows dropping **57,283** characters, including **5** cells that were
 a row's own link to its detail file — and the 24,990-byte line three leaves had cited as a
@@ -61,6 +68,6 @@ remove the copy, do not keep two implementations of one predicate in sync), retr
 `git show 0842586:scripts/markdown_table_continuity_census.py`. The orphan scan is
 `^\s{0,3}` where the table scan is `^\s*`, because 4+ leading spaces is an indented code
 block; a row inside a blockquote is **out of scope**, stated rather than discovered later,
-and measured empty. Both assertions are negative-controlled by
-`scripts/control_markdown_tables.sh` on a **constructed fixture** (`0047` rung R1), whose 12
-rows assert each defect fires **and** every near-miss stays silent
+and measured empty. `scripts/control_markdown_tables.sh` exercises all three assertions
+on constructed fixtures, including an appended heading, optional trailing pipes,
+escaped pipes and the fixed set of historical short rows.

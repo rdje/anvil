@@ -38,10 +38,10 @@
 #     A fence-blind scan would make the documentation of the defect the gate's
 #     first false positive.
 #
-# WHY ONLY "MORE CELLS THAN THE HEADER" FAILS. A row with FEWER cells is padded
-# with empty cells by the spec: it may look untidy, but nothing is lost. This gate
-# is about CONTENT LOSS, not tidiness, so it stays silent on short rows — a gate
-# that also cried wolf on those would be argued with instead of obeyed.
+# COUNT CELLS, NOT PIPE MARKERS. A final separator is optional. If content follows
+# it, that content is a cell the renderer can discard, including a heading that
+# was accidentally appended to the row. Rows shorter than the header can also put
+# content under the wrong column. The third assertion below covers those rows.
 #
 # ── THE SECOND ASSERTION: A ROW THAT IS IN NO TABLE AT ALL ────────────────────
 # Added by MARKDOWN-TABLE-CONTINUITY.4. The assertion above asks whether a row
@@ -117,17 +117,15 @@ report="$(perl -CSD - "${FILES[@]}" <<'PERL'
 use strict; use warnings;
 use Digest::SHA qw(sha256_hex);
 
-# Count the separators GFM would honour: a `|` preceded by an ODD number of
-# backslashes is escaped and is content, not a cell boundary.
-sub seps {
-  my $s = shift; my $n = 0;
-  for my $i (0 .. length($s) - 1) {
-    next unless substr($s, $i, 1) eq '|';
-    my $b = 0; my $j = $i - 1;
-    $b++, $j-- while $j >= 0 && substr($s, $j, 1) eq "\\";
-    $n++ unless $b % 2;
-  }
-  return $n;
+# Table parsing consumes an immediately escaped pipe before inline parsing.
+# This scan starts with a leading pipe. The final separator closes the row
+# only when it has no content after it.
+sub row_cells {
+  my ($line) = @_;
+  my @cells = split /(?<!\\)\|/, $line, -1;
+  shift @cells;
+  pop @cells if $cells[-1] !~ /\S/;
+  return @cells;
 }
 
 my ($files, $tables, $rows, $bad) = (0, 0, 0, 0);
@@ -153,18 +151,18 @@ for my $f (@ARGV) {
     next unless $L[$i] =~ /^\s*\|/
              && defined $L[$i+1] && !$fence[$i+1]
              && $L[$i+1] =~ /^\s*\|[\s:-]*-{2,}/;
-    my $hdr = seps($L[$i]); $tables++;
+    my $hdr = row_cells($L[$i]); $tables++;
     $intbl[$i] = $intbl[$i+1] = 1;
     my $k = $i + 2;
     while (defined $L[$k] && !$fence[$k] && $L[$k] =~ /^\s*\|/) {
       $rows++; $intbl[$k] = 1;
-      my $n = seps($L[$k]);
+      my @cells = row_cells($L[$k]);
+      my $n = scalar @cells;
       if ($n > $hdr) {
         $bad++;
-        my @c = split /(?<!\\)\|/, $L[$k], -1; shift @c; pop @c;
         my $drop = 0;
-        for my $q ($hdr - 1 .. $#c) { $drop += length($c[$q]) if $q >= 0 }
-        printf "BAD\t%s\t%d\t%d\t%d\t%d\n", $f, $k + 1, $n - $hdr, $hdr - 1, $drop;
+        $drop += length($_) for @cells[$hdr .. $#cells];
+        printf "BAD\t%s\t%d\t%d\t%d\t%d\n", $f, $k + 1, $n - $hdr, $hdr, $drop;
       }
       # THE THIRD ASSERTION (`-2.25`): a row with FEWER cells than its header. The
       # note under this script used to read "a row with FEWER cells than the header
@@ -183,7 +181,7 @@ for my $f (@ARGV) {
         # and middots, and sha256_hex() dies on a wide character rather than hashing it.
         my $key = "$f\t$t"; utf8::encode($key);
         printf "SHORT\t%s\t%d\t%d\t%d\t%s\t%s\n",
-          $f, $k + 1, $n - 1, $hdr - 1, sha256_hex($key), substr($t, 0, 64);
+          $f, $k + 1, $n, $hdr, sha256_hex($key), substr($t, 0, 64);
       }
       $k++;
     }
@@ -248,7 +246,8 @@ if [ "${n_bad}" -ne 0 ]; then
   note "  and the spec IGNORES cells past the header's column count. That content is in"
   note "  the source and absent from every rendered page."
   note ""
-  note "  Fix: escape the pipe that belongs to the cell's text as \\| (one backslash)."
+  note "  Escape any pipe that belongs to a cell's text as \\| (one backslash)."
+  note "  Put a heading or paragraph appended to the row on its own line outside the table."
   note "  Do NOT widen the header to absorb the split, and do NOT delete the text."
   note "  A row with FEWER cells than the header is NOT fine, and this note said it was"
   note "  until -2.25: the SPEC pads it, so nothing leaves the source — but the READER"
