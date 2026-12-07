@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -126,9 +126,16 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1l — review bounded workload behavior`
 
 - ID: `NOTHING-LEFT-HANGING-2.1m`
-  Status: `pending`
+  Status: `done`
   Goal: `Document the completed manifest after a governor checkpoint stop.`
   Acceptance: `Replace the obsolete unterminated-manifest guidance with the current completed-prefix behavior. Explain the DUT directory-output boundary and distinguish a successful manifest close from a failure while writing the manifest. Verify the guide and book against both current DUT directory paths.`
+  Verification: `Both a flat DUT batch and a hierarchical DUT batch stop with exit 99 and valid JSON when the first or second checkpoint crosses the configured threshold. Their arrays contain zero or one record respectively. An output directory at the manifest filename reports an I/O error and exits 1 in both modes. The guide and two book sections state the directory-output scope, preserved records and error boundaries. Pinned mdBook build and doctests, 408 book links, citations and rendered text pass.`
+  Commit: `NOTHING-LEFT-HANGING-2.1m — document checkpoint manifests`
+
+- ID: `NOTHING-LEFT-HANGING-2.1o`
+  Status: `pending`
+  Goal: `Correct the CLI flag to JSON key guidance.`
+  Acceptance: `The paragraph below the guide table claims every flag mechanically becomes a JSON key. The live config dump has no profile, full_factorization or child_instances_per_depth field, and the guide itself later identifies steering and per-depth spelling exceptions. Explain the ordinary mapping and these exceptions, keep the book aligned, and verify equivalent effective configurations through both input routes.`
   Verification: `pending`
   Commit: `pending`
 
@@ -171,7 +178,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.10 | `NOTHING-LEFT-HANGING-2.1m` | `pending` | Document the completed manifest after a governor checkpoint stop. |
+| 1.11 | `NOTHING-LEFT-HANGING-2.1o` | `pending` | Explain direct JSON key spelling, renamed options and convenience flags. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -208,6 +215,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1j` | Re-derive both historical book counts, compare live command help with canonical guide heads, and run enumeration parity. | The three current option sets agree. The reproduced documentation drift is assigned to `.1k`. |
 | `2026-12-07` | `.1k` | Dump config with a preset, an explicit override and the factorization alias. Run the card and five help-section controls. Build and test the book. | All displayed config values and help scopes agree with the live CLI, and the chapter renders the corrected explanation. |
 | `2026-12-07` | `.1l` | Trace workload history and exercise both DUT output branches with a bounded batch, a forced checkpoint stop and explicit node budgets. | Both manifests close with the records for completed RTL. `.1m` owns the stale guide claim and `.1n` retains the optional extensions. |
+| `2026-12-07` | `.1m` | Exercise both manifest shapes at the first and second checkpoints. Try an unavailable manifest destination and build the book. | All four sampled stops return valid manifests and exit 99. Manifest creation failures report the I/O error. Both chapters render the verified behavior. |
 
 ### Direct case-qualifier decision review
 
@@ -359,6 +367,7 @@ Source `docs/tasks/WORKLOAD-MEMORY-SAFETY.md` at `57360955`.
 | `.1j` | `NOTHING-LEFT-HANGING-2.1j — review CLI reference closure` | Account for the historical choices and assign two current documentation corrections. |
 | `.1k` | `NOTHING-LEFT-HANGING-2.1k — explain CLI convenience flags` | Explain preset and alias coverage and keep the evidence tied to current CLI sections. |
 | `.1l` | `NOTHING-LEFT-HANGING-2.1l — review bounded workload behavior` | Account for the original closeout and assign the manifest explanation repair. |
+| `.1m` | `NOTHING-LEFT-HANGING-2.1m — document checkpoint manifests` | Document valid JSON for completed DUT records when a memory checkpoint stops a run. |
 
 ## Changelog
 

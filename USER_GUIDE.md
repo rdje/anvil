@@ -490,8 +490,8 @@ separate flag namespace; its flags are tabled under
 | `--hierarchy-semantic-module-dedup` | off | Enable the opt-in bounded-semantic hierarchy module-dedup pass (on-only flag) |
 | `--hierarchy-sequential-module-dedup` | off | Enable the opt-in bounded-sequential whole-module dedup pass (on-only flag) |
 | `--bisimulation-flop-merge` | off  | Enable the opt-in bounded bisimulation flop-merge pass (on-only flag) |
-| `--max-rss-mb`          | 0        | Memory governor: abort an `--out` run once this process's resident set reaches this many MiB (`0` = off ⇒ byte-identical). Clean exit `99` naming the seed + effective knobs. See "Resource-safe runs" |
-| `--ram-abort-pct`       | 0        | Memory governor: abort an `--out` run once host used RAM reaches this percentage (`1..=100`; `0` = off). Mirrors `scripts/ram_guard.sh` from the inside. See "Resource-safe runs" |
+| `--max-rss-mb`          | 0        | Stop a DUT `--out` run at an output checkpoint when sampled process RSS reaches this many MiB. `0` disables the check. See "Resource-safe runs" |
+| `--ram-abort-pct`       | 0        | Stop a DUT `--out` run at an output checkpoint when sampled host used RAM reaches this percentage (`1..=100`). `0` disables the check. See "Resource-safe runs" |
 
 Each row's flag is also its `--config knobs.json` key: drop the leading `--` and
 write `_` for `-`. The completeness of this table against the generator's knobs
@@ -1220,9 +1220,9 @@ checkpoints). See `docs/decisions/0003-resource-safe-validation.md`.
 
 ### `anvil`'s own internal memory governor (opt-in)
 
-The opt-in governor checks memory before starting each module or
-design in a bulk `--out` run. Both thresholds default to `0`, which
-turns off sampling.
+The opt-in governor checks memory before starting each DUT module or
+hierarchical DUT design in a directory-output run (`--out`), including the
+first. Both thresholds default to `0`, which turns off sampling.
 
 ```bash
 # Stop at a checkpoint if this process's resident set has reached 8 GiB.
@@ -1233,10 +1233,11 @@ anvil --seed 42 --count 100000 --out ./gen --max-rss-mb 8192
 anvil --seed 42 --count 100000 --out ./gen --ram-abort-pct 90
 ```
 
-If a sampled threshold is reached, the governor exits **99** and
-reports the reason, seed, and effective knobs. Previously written RTL
-stays in place. The incomplete output may have an unterminated
-`manifest.json` array.
+If a sampled threshold is reached, ANVIL finishes writing `manifest.json`
+with the completed units, keeps their RTL on disk, and exits **99** with the
+reason, seed, and effective knobs. A stop before the first unit leaves the
+`modules` or `designs` array empty. A manifest write or flush failure reports
+the I/O error.
 
 Use the config-only `max_nodes_per_module` setting to steer individual
 module construction with a soft node budget. For a job that may use

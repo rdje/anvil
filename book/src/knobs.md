@@ -197,8 +197,10 @@ Control the size and topology of generated modules.
 
 ### Process-safety governor (runtime, not generation)
 
-These knobs let a bulk `--out` run stop before starting its next module
-or design, including the first. Completed RTL remains on disk.
+These knobs let a DUT `--out` run stop before starting its next module or
+hierarchical design, including the first. Completed RTL remains on disk.
+See [Bounded-memory generation](architecture.md#bounded-memory-generation-the-resource-envelope)
+for the manifest behavior after a checkpoint stop.
 
 - `max_rss_mb` sets the sampled process resident set (RSS) threshold
   in MiB. The default `0` disables the RSS check.

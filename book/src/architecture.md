@@ -145,11 +145,13 @@ output checkpoint.
    can still add nodes, so this is a soft budget for one module's node
    arena. Set it to `0` for unlimited construction, the default.
 3. **Process RAM/RSS governor** (`src/mem_guard.rs`; `--max-rss-mb` /
-   `--ram-abort-pct`). Before starting each module or design in the
-   `--out` loop, it samples the process RSS and/or the host's used RAM.
-   A sample at or above the configured threshold stops the run with
-   exit code `99` and reports the reason, seed, and effective knobs.
-   Completed RTL remains on disk. The OS reads are best-effort (Linux
+   `--ram-abort-pct`). Before starting each DUT module or hierarchical DUT
+   design in the `--out` loop, it samples the process RSS and/or the host's
+   used RAM. At a threshold, ANVIL keeps completed RTL on disk and closes
+   `manifest.json` with the completed records. It then exits `99` and
+   reports the reason, seed, and effective knobs. A stop before the first
+   artifact leaves an empty array. A manifest write or flush failure
+   reports the I/O error. The OS reads are best-effort (Linux
    `/proc`, macOS `ps` and `memory_pressure`). Both knobs default to `0`,
    which disables sampling.
 
