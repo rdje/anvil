@@ -34,3 +34,6 @@ Each review table starts with `Source` followed by the backticked source path,
 **Disposition** and **Evidence**. The report counts exact candidate matches
 and gives the first remaining line in the record with the most candidates
 left. A duplicate review, mismatched revision or unknown line exits `2`.
+Use an inclusive range such as `637-698` when the same disposition applies
+to a verified group. Both ends must identify candidates. Only candidates
+within the range count, and any overlap with another review exits `2`.

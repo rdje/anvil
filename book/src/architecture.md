@@ -512,6 +512,8 @@ that resolved it or to the task that owns any remaining work.
 Run the census with `--review-file` and the same baseline revision to count
 recorded dispositions and find where to resume. The report verifies that each
 review cites a distinct candidate in that revision.
+For a group with one verified disposition, a line range accounts for the
+candidates between its endpoints and preserves gaps in the source.
 
 Before publishing, ANVIL checks outgoing commits for generated artifacts and
 verifies attribution. When a pending commit needs repair, the audit also

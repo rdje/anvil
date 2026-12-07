@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (start the fifth part's review)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -99,9 +99,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2g — review containment and archive follow-ups`
 
 - ID: `NOTHING-LEFT-HANGING.2h`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the first bounded group from the fifth containment part.`
-  Acceptance: `Review the next candidate blocks starting at line 37 in LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.md at 57360955. Check existing dispositions and preserve the deferred work. Reconcile the new records through --review-file.`
+  Acceptance: `Review the first 15 prose and summary blocks and the 61 ordinary deferred frontier rows from lines 637–698 at 57360955. Verify each frontier row against its current declared leaf and preserve its deferred status. Support a reviewed line range with exact candidate endpoints, distinct membership and explicit evidence. Reconcile all 76 reviews through --review-file.`
+  Verification: `Reviewed 15 contextual blocks in the fifth containment part and matched the 61 candidate rows from lines 637–698 to distinct current leaves whose status is deferred. Line 643 is a superseded row outside the candidate set. --binding-axis remains diagnostic as ruled by .69. The census range control verifies endpoints, gaps, invalid order and overlap. All 23 self-tests passed. Reconciliation counts 156 reviewed and 1,741 remaining, with the largest outstanding source at baseline line 335 of the sealed adoption predecessor.`
+  Commit: `NOTHING-LEFT-HANGING.2h — verify the deferred owner roster`
+
+- ID: `NOTHING-LEFT-HANGING.2i`
+  Status: `pending`
+  Goal: `Continue the sealed live-document adoption review.`
+  Acceptance: `Use --review-file to locate the next candidate at baseline line 335. Read a bounded set, verify the live dispositions, preserve sealed source bytes and reconcile the new counts.`
   Verification: `pending`
   Commit: `pending`
 
@@ -123,7 +130,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.8 | `NOTHING-LEFT-HANGING.2h` | `pending` | Review the largest remaining task part, starting at baseline line 37. |
+| 2.9 | `NOTHING-LEFT-HANGING.2i` | `pending` | Continue the sealed containment record from baseline line 335. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -152,6 +159,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2e` | Verify the original containment and mode-fidelity commits, current registry ownership, and `python3 -B scripts/live_doc_inventory.py --authority`. | Eight reviewed. Current authority passed. The review census gives 42 reviewed and 1,855 remaining. |
 | `2026-12-07` | `.2f` | Verify historical metrics, the task-member limit, the example refresh commits and the current book, then reconcile the review baseline. | 24 more reviewed. The census gives 66 reviewed and 1,831 remaining. |
 | `2026-12-07` | `.2g` | Run `python3 -B scripts/live_doc_inventory.py --operations`, `--debt` and `scripts/verify_changes_archive.sh`, then reconcile the baseline. | 14 reviewed. Both archive descriptors retrieve their content. The zero-drift issue has its deferred owner. |
+| `2026-12-07` | `.2h` | Check the 61 explicit owners against declared statuses, run `--binding-axis` and exercise `--review-file` with a range. | 23 tests passed. 76 more reviewed, including the deferred roster. The superseded row remains outside the candidate count. |
 
 ### Structured-emission review
 
@@ -247,6 +255,29 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` at `57360955`.
 | 321 | Active-row review completed. | `.10c2` records the reduction. `.10c1` and `.10c1a` cover the parser and pinned baseline. |
 | 328 | Descriptor, missing-path checks and baseline control have outcomes. | `.10d` at `96080ec9` records the descriptor. `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.2` delivered the adopted compliance checks. `c2e0da15` pins the control baseline. |
 
+### Fifth containment part review
+
+Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 37 | The remaining mandate has owners in this part. | `.1` records the adoption and `.65` establishes the deferral and its condition. |
+| 528 | Owner-directed scope completed. | `.67` at `9d475a07` adds the task-index registry entry. Its authority and the cap are recorded separately. |
+| 549 | Section-growth question remains deferred. | `.68` declares the two unmet dimensions and the predicate that would justify reopening. |
+| 557 | Binding-axis report delivered and milestone declined. | `.69` at `edd3d47a` added the report. The live `--binding-axis` invocation still reports the axes without adding a limit. |
+| 563 | Deferral rule preserved. | Decision `0104` and `.65` define the cap and the condition for resuming a deferred leaf. |
+| 564 | Cap applied to the declared task roster. | `.65` at `13fab725` records the disposition. The remaining declared owners in lines 637–698 are verified below. |
+| 583 | Guide reduction delivered. The re-pin question remains deferred. | `.66b` completed the reduction and `.35` retains the re-pin decision. |
+| 584 | Guide reduction and its supporting record delivered. | `b1a90e5e` reduces the guide and preserves the evidence in the book. `.35` remains deferred. |
+| 596 | The exceptional reopening closed. | `.66a` measured the issue and `.66b` delivered the reduction. The reopening rule remains under decision `0104`. |
+| 608 | Deferred work retains its identifiers. | `.65` and decision `0104` retain the owners and resumption condition. |
+| 630 | Section-growth follow-up remains deferred. | The frontier refers to `.68`, as in line 549. |
+| 632 | Guide reduction completed. | `.66b` at `b1a90e5e` records the byte reduction and the retained evidence. |
+| 633 | Historical pressure note has a measured resolution. | `.66a` and `.66b` measure and resolve the guide block. Their records retain the correction to the preliminary figures. |
+| 635 | Deferral decision applied. | `.65` records the completed cap action and the criterion to reopen. |
+| 636 | Read-path warning treatment recorded. | `.2` records the warning boundary and decision `0103` gives the registration condition. |
+| 637-698 | The 61 deferred frontier candidates retain their owners. | Each candidate names a distinct leaf declared deferred in this part. Line 643 belongs to the superseded `.9` row and is outside the census. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -259,6 +290,7 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` at `57360955`.
 | `.2e` | `NOTHING-LEFT-HANGING.2e — review early containment records` | Add eight dispositions and preserve the original sealed record. |
 | `.2f` | `NOTHING-LEFT-HANGING.2f — review task groups and mux projections` | Record 24 dispositions for task groups and mux projections. |
 | `.2g` | `NOTHING-LEFT-HANGING.2g — review containment and archive follow-ups` | Add fourteen reviewed containment and archive records. |
+| `.2h` | `NOTHING-LEFT-HANGING.2h — verify the deferred owner roster` | Match the deferred frontier to declared leaves and reconcile the reviewed range. |
 
 ## Changelog
 

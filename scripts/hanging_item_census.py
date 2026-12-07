@@ -8,7 +8,7 @@ import json
 import re
 import subprocess
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -40,7 +40,9 @@ BUCKETS = ("open-reference", "terminal-reference", "unresolved-reference", "no-r
 REVIEW_SOURCE = re.compile(r"Source `([^`]+)` at `([0-9a-f]{8,64})`\.")
 REVIEW_HEADER = "| Line | Disposition | Evidence |"
 REVIEW_SEPARATOR = "| --- | --- | --- |"
-REVIEW_ROW = re.compile(r"\|\s*([1-9][0-9]*)\s*\|\s*(\S[^|]*?)\s*\|\s*(\S.*?)\s*\|")
+REVIEW_ROW = re.compile(
+    r"\|\s*([1-9][0-9]*)(?:-([1-9][0-9]*))?\s*\|\s*(\S[^|]*?)\s*\|\s*(\S.*?)\s*\|"
+)
 
 
 @dataclass(frozen=True)
@@ -173,7 +175,7 @@ def census(sources: dict[str, str]) -> dict:
     }
 
 
-def reviewed_entries(review: str, revision: str) -> Iterator[tuple[str, int]]:
+def reviewed_entries(review: str, revision: str) -> Iterator[tuple[str, int, int]]:
     lines = review.splitlines()
     found = False
     for locator_line, line in enumerate(lines, 1):
@@ -198,25 +200,35 @@ def reviewed_entries(review: str, revision: str) -> Iterator[tuple[str, int]]:
             row = REVIEW_ROW.fullmatch(lines[index])
             if row is None:
                 raise ValueError(f"malformed review row on line {index + 1}")
-            yield path, int(row[1])
+            start = int(row[1])
+            end = int(row[2]) if row[2] else start
+            if end < start:
+                raise ValueError(f"reversed review range on line {index + 1}")
+            yield path, start, end
             index += 1
     if not found:
         raise ValueError("review document contains no source locators")
 
 
 def review_progress(result: dict, reviews: list[str], revision: str) -> dict:
-    by_locator = {(row["path"], row["line"]): row for row in result["candidates"]}
+    candidate_lines: dict[str, list[int]] = defaultdict(list)
+    for row in result["candidates"]:
+        candidate_lines[row["path"]].append(row["line"])
+    candidates = {(path, line) for path, lines in candidate_lines.items() for line in lines}
     reviewed = set()
     for review in reviews:
-        for key in reviewed_entries(review, revision):
-            path, line = key
-            if key not in by_locator:
-                raise ValueError(f"review locates no candidate at {path}:{line}")
-            if key in reviewed:
-                raise ValueError(f"duplicate review for {path}:{line}")
-            reviewed.add(key)
+        for path, start, end in reviewed_entries(review, revision):
+            for endpoint in (start, end):
+                if (path, endpoint) not in candidates:
+                    raise ValueError(f"review locates no candidate at {path}:{endpoint}")
+            for line in candidate_lines[path]:
+                if start <= line <= end:
+                    key = (path, line)
+                    if key in reviewed:
+                        raise ValueError(f"duplicate review for {path}:{line}")
+                    reviewed.add(key)
 
-    remaining = [key for key in by_locator if key not in reviewed]
+    remaining = candidates - reviewed
     counts = Counter(path for path, _ in remaining)
     ordered = dict(sorted(counts.items(), key=lambda row: (-row[1], row[0])))
     next_candidate = None
@@ -334,12 +346,21 @@ Unrelated text.
         progress["reviewed"] == 1 and progress["remaining"] == 7
         and progress["next"] == {"path": task_path, "line": 21}
     )
+    span = ledger.replace("| 19 |", "| 19-22 |")
+    span_progress = review_progress(result, [span], fixture_revision)
+    checks["a review range counts candidate lines and skips the gap"] = (
+        span_progress["reviewed"] == 3 and span_progress["remaining"] == 5
+        and span_progress["next"] == {"path": task_path, "line": 23}
+    )
     for label, inputs in (
         ("duplicate reviews outside the first table are rejected", [ledger, ledger]),
         ("a different review revision is rejected", [ledger.replace("12345678", "11111111")]),
         ("an unknown review line is rejected", [ledger.replace("| 19 |", "| 20 |")]),
         ("a missing review header is rejected", [ledger.replace(REVIEW_HEADER, "")]),
         ("an empty review table is rejected", [ledger.rsplit("| 19 |", 1)[0]]),
+        ("a reversed range is rejected", [span.replace("19-22", "22-19")]),
+        ("a range endpoint must name a candidate", [span.replace("19-22", "19-20")]),
+        ("an overlapping range counts as a duplicate", [span, ledger]),
     ):
         try:
             review_progress(result, inputs, fixture_revision)
