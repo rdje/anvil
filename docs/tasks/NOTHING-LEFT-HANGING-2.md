@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -119,9 +119,23 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1k — explain CLI convenience flags`
 
 - ID: `NOTHING-LEFT-HANGING-2.1l`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the bounded workload closeout records.`
   Acceptance: `Review the twelve outstanding candidates in WORKLOAD-MEMORY-SAFETY.md at baseline 57360955, starting at line 35. Trace current generation limits and record ownership of any remaining proposals. Verify the current CLI and book limits with bounded examples and reconcile both review parts.`
+  Verification: `The baseline blob matches. Flat and hierarchical two-unit control runs return identical RTL with the optional RSS limit under budget. Controlled pressure readings of 10% and 97% against a 95% limit stop both at the second-unit checkpoint with exit 99. Each keeps a valid manifest with one completed record and matching RTL files, one flat and four hierarchical. Seed 123 produces 1,417, 33 and 5 final nodes at budgets 0, 48 and 1, demonstrating the soft bound. The DUT stdout path is unsampled and validation rejects 101%. The guide still describes an unterminated manifest after a controlled stop. .1m owns that correction, and .1n retains the original optional extensions. Census: 1,056 reviewed and 841 remaining.`
+  Commit: `NOTHING-LEFT-HANGING-2.1l — review bounded workload behavior`
+
+- ID: `NOTHING-LEFT-HANGING-2.1m`
+  Status: `pending`
+  Goal: `Document the completed manifest after a governor checkpoint stop.`
+  Acceptance: `Replace the obsolete unterminated-manifest guidance with the current completed-prefix behavior. Explain the DUT directory-output boundary and distinguish a successful manifest close from a failure while writing the manifest. Verify the guide and book against both current DUT directory paths.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING-2.1n`
+  Status: `deferred`
+  Goal: `Retain the original optional workload-control extensions.`
+  Acceptance: `Keep intra-cone memory sampling, stdout and non-DUT sampling, an opt-in JSONL sidecar, and probabilistic adaptation near the node budget deferred. A concrete workload need or owner reprioritization can activate a separate focused leaf for the needed behavior. Preserve the existing checkpoint and manifest contracts.`
   Verification: `pending`
   Commit: `pending`
 
@@ -157,12 +171,13 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.9 | `NOTHING-LEFT-HANGING-2.1l` | `pending` | Review the bounded workload closeout records. |
+| 1.10 | `NOTHING-LEFT-HANGING-2.1m` | `pending` | Document the completed manifest after a governor checkpoint stop. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
 | — | `NOTHING-LEFT-HANGING-2.1c` | `deferred` | Preserve the remaining direct qualifier proposals behind the product lanes. |
 | — | `NOTHING-LEFT-HANGING-2.1i` | `deferred` | Consider a new tool-reported fact category after the product lanes. |
+| — | `NOTHING-LEFT-HANGING-2.1n` | `deferred` | Retain optional workload control proposals until a workload needs them. |
 
 ## Decisions
 
@@ -192,6 +207,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1h` | Compare the old and new Yosys invocations and run both parity targets, pinned Rust hygiene and the book checks. | Both real-tool gates match every supported fact across five seeds each from fixture directories containing spaces. Thirty ordinary tests pass. |
 | `2026-12-07` | `.1j` | Re-derive both historical book counts, compare live command help with canonical guide heads, and run enumeration parity. | The three current option sets agree. The reproduced documentation drift is assigned to `.1k`. |
 | `2026-12-07` | `.1k` | Dump config with a preset, an explicit override and the factorization alias. Run the card and five help-section controls. Build and test the book. | All displayed config values and help scopes agree with the live CLI, and the chapter renders the corrected explanation. |
+| `2026-12-07` | `.1l` | Trace workload history and exercise both DUT output branches with a bounded batch, a forced checkpoint stop and explicit node budgets. | Both manifests close with the records for completed RTL. `.1m` owns the stale guide claim and `.1n` retains the optional extensions. |
 
 ### Direct case-qualifier decision review
 
@@ -311,6 +327,23 @@ Source `docs/tasks/USER-GUIDE-CLI-TABLE-SHADOW.md` at `57360955`.
 | 443 | The original re-measurement describes the historical revision. | `cd7f24bd` documents the revised counts. The current root help still mentions `--diff-sim` under Commands without declaring it as a root option. `.1k` updates the fact card's present references. |
 | 464 | The original classification led to verified repairs. | `cd7f24bd`, `9a7772bd`, `ccfbc230`, `9b73e808`, `6e954941` and `4f36cde9` establish the canonical homes and three checks. |
 
+### Bounded workload closeout review
+
+Source `docs/tasks/WORKLOAD-MEMORY-SAFETY.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 35 | The construction boundary still applies. | Both cone paths steer to terminals after reaching the configured budget. At budget 1 the final arena contains 5 nodes, consistent with closing cones and handling terminals. The governor checks before starting the next output unit. |
+| 101-103 | The closeout shipped. | `9e906f76` connected streamed output, budget and governor behavior in the book. Later manifest-close behavior is implemented by `7c374fdd`; `.1m` updates the stale guide paragraph. |
+| 108 | The original five leaves reached completion. | `8f7fb345`, `1c5ac85f`, `08c6bc9e`, `b825022e` and `9e906f76` carry the original work. Current samples agree on exit 99 and the completed RTL prefix. |
+| 121 | The finer-grained sampling proposal stays deferred. | `MemGuard::check` runs in the DUT output loops. `.1n` retains the deferred sampling scopes and other optional workload extensions. |
+| 181 | The chosen budget policy shipped. | `08c6bc9e` steers to terminals when the node arena reaches the threshold. Additional terminal and adapter nodes make the count a soft limit. Probability feedback is retained in `.1n`. |
+| 185 | Both configured threshold types and their precedence shipped. | `src/mem_guard.rs` checks process RSS before host used RAM, and each threshold defaults to `0`. The CLI rejects 101% and returns 99 in both directory modes when the host sample reaches 97% against a 95% limit. |
+| 190 | The streamed array choice shipped. | The flat and hierarchy outputs retain `modules` and `designs` arrays respectively. `.1n` retains the optional sidecar proposal without changing that contract. |
+| 206 | The historical documentation closeout is traceable. | `9e906f76` contains the book section. The current book still describes the soft budget and checkpoint limits, and `.1m` owns later manifest guidance. |
+| 216 | The previously pending commit locator is recoverable. | `9e906f76` is the closeout commit; `00e13178` updates its resume pointer. |
+| 224 | The original tree closed with explicit boundaries. | Closure is `9e906f76`. The original boundaries are retained in `.1n`, and the reproduced documentation defect has a focused repair in `.1m`. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -325,6 +358,7 @@ Source `docs/tasks/USER-GUIDE-CLI-TABLE-SHADOW.md` at `57360955`.
 | `.1h` | `NOTHING-LEFT-HANGING-2.1h — repair parity fixture paths` | Keep both real-tool checks working when their fixture path contains a space. |
 | `.1j` | `NOTHING-LEFT-HANGING-2.1j — review CLI reference closure` | Account for the historical choices and assign two current documentation corrections. |
 | `.1k` | `NOTHING-LEFT-HANGING-2.1k — explain CLI convenience flags` | Explain preset and alias coverage and keep the evidence tied to current CLI sections. |
+| `.1l` | `NOTHING-LEFT-HANGING-2.1l — review bounded workload behavior` | Account for the original closeout and assign the manifest explanation repair. |
 
 ## Changelog
 
