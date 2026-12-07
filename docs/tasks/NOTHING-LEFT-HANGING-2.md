@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -77,9 +77,16 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1e — review SV version targeting`
 
 - ID: `NOTHING-LEFT-HANGING-2.1f`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the sixth structured-emission surface decision.`
   Acceptance: `Review the twelve outstanding candidates in decision 0025 at baseline 57360955, starting at line 27. Trace the multi-output task implementation and gate evidence. Verify current behavior through the normal entry point and reconcile both review parts.`
+  Verification: `The baseline blob matches. All fifteen task-group tests pass, including the triple and the cap of eight. Seed 3 matches both book excerpts and reports one group enabled and zero disabled. Explicit zero and default agree. Both renderings pass Verilator and the current Yosys modes. Icarus checks both outputs against XOR and inversion over all 256 binary input combinations. The original matrix report is classified as unavailable. Census: 1,020 reviewed and 877 remaining, PHASE-7-ORACLE-MICRODESIGN.md baseline line 78 next.`
+  Commit: `NOTHING-LEFT-HANGING-2.1f — review multi-output task delivery`
+
+- ID: `NOTHING-LEFT-HANGING-2.1g`
+  Status: `pending`
+  Goal: `Review the Phase 7 microdesign delivery records.`
+  Acceptance: `Review the twelve outstanding candidates in PHASE-7-ORACLE-MICRODESIGN.md at baseline 57360955, starting at line 78. Trace the delivered generator, oracle manifest and parity path. Check a current lane example and reconcile the review across both parts.`
   Verification: `pending`
   Commit: `pending`
 
@@ -115,7 +122,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.4 | `NOTHING-LEFT-HANGING-2.1f` | `pending` | Review the multi-output task decision. |
+| 1.5 | `NOTHING-LEFT-HANGING-2.1g` | `pending` | Review Phase 7 microdesign delivery. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -144,6 +151,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1b` | Execute both card commands, replay the book example and priority-off control, and run the pinned book checks. | Both cards pass. The book renders the verified counts and precedence. |
 | `2026-12-07` | `.1d` | Trace the historical signoff, replay seed 74 and the focused loop tests, and compare both outputs in downstream tools. | Both renderings pass. Icarus reports the expected value for all sixteen inputs. |
 | `2026-12-07` | `.1e` | Review the target decision and gate history, run seventeen focused tests, and replay the seed-1 profile for all three years. | The overlay and the documented tool boundaries agree with the live CLI and the book. |
+| `2026-12-07` | `.1f` | Trace the historical task design, run fifteen grouping tests, and compare the two seed-3 renderings. | Both match the book and pass the scoped downstream checks, including all 256 input combinations. |
 
 ### Direct case-qualifier decision review
 
@@ -206,6 +214,25 @@ Source `docs/tasks/SV-VERSION-TARGETING.md` at `57360955`.
 | 323 | The recorded closure and current focused results remain distinct. | The historical verification is in `.3b.2a`. Both original matrix reports are classified as unavailable. |
 | 375 | The design split and delivery are both traceable. | `eca5d8b7` grounds the internal overlay design and `59e09c4a` delivers it. The current marked-slice tests pass. |
 
+### Multi-output task decision review
+
+Source `docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 27 | The sixth-surface decision reached delivery. | `c31fbb01` records the choice, `cae38ceb` lands the emitter, and `ca2ffb79` records the user path. |
+| 48 | The single-output predecessor and later generalization both ship. | Decision `0014` records the single-output task. `0025` and the implementation add an independent knob. |
+| 92 | Shared input formals are deduplicated. | Both seed-3 examples match the CLI. The task uses one input formal for the operand shared by XOR and inversion. |
+| 144 | The default-off and normal flag contract still holds. | Explicit zero and default produce the same 336-byte result. The enabled run produces one task group. |
+| 162 | Grouping leaves IR identity and structure intact. | The current identity and node-count tests pass alongside the exact rendered-pair proof. |
+| 170 | The downstream claim is verified on the documented example. | Both variants pass Verilator and both Yosys modes. Icarus agrees with the expected two outputs on all 256 inputs. |
+| 187 | The runner-up became the shipped surface. | `46669ec3` resolves the implementation questions and `cae38ceb` supplies the grouped task. |
+| 230 | Wider groups were delivered and bounded. | `68aeea24` extends grouping and `f6c9c1a0` records the user contract. Current tests verify a triple and the maximum of eight. |
+| 259 | The independence check is implemented. | `in_fanin` examines transitive operands. The current pair and wider-group controls exclude a dependent candidate. |
+| 263 | The chosen carrier remains in place. | `Module.multi_output_task_groups` maps each leader to its other members. The current grouping and emitter tests exercise it. |
+| 267 | The call is emitted in a combinational block for the group. | The current seed-3 example shows a task call driving its two output variables through one `always_comb`. |
+| 269 | The exposed knob, metric and dedicated gate landed. | `21bc84c5` adds the metric and `92ed8d81` adds the gate. The live CLI exposes the knob and the tool runner exposes the gate. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -215,6 +242,7 @@ Source `docs/tasks/SV-VERSION-TARGETING.md` at `57360955`.
 | `.1b` | `NOTHING-LEFT-HANGING-2.1b — explain direct qualifier precedence` | Document the fallback and use maintained checks for current evidence. |
 | `.1d` | `NOTHING-LEFT-HANGING-2.1d — review wider generate loops` | Account for the original design and verify both renderings in the current book. |
 | `.1e` | `NOTHING-LEFT-HANGING-2.1e — review SV version targeting` | Account for the target selection and verify the current version-specific overlay. |
+| `.1f` | `NOTHING-LEFT-HANGING-2.1f — review multi-output task delivery` | Trace the decision and verify the current shared-input task example. |
 
 ## Changelog
 
