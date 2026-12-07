@@ -34,17 +34,13 @@
   `LIVE_DOCUMENT_SIZE_CONTAINMENT.md` holds fifth
   ([`0052`](docs/decisions/0052-live-document-size-containment-adoption.md)). The body is left as it
   is and this bullet is the correction.
-- **What vendoring does NOT change, stated so it is not read as more than it is.** It fixes
-  *where the text lives*. It does not make any published claim re-runnable: the **267** of
-  479 `Verification:` fields naming no producer at all are exactly as they were, and
-  `0 of 33` control modes still execute at E3 or E4. Adoption state: the standard is adopted
-  (`0071`), its §7 checklist is **run** — item 1 ruled, items 2, 3 and 4 swept with tracked
-  floored producers, item 5 declined on measurement — and the residue is published in the
-  standard's own §4 format in `0071` through `0074` rather than left for a reader to hit.
-- **WHAT IS NOT ENFORCED, and it is where this standard's own violations landed.** Adoption
-  is prose; **no gate reads a claim published in prose.** All three breaches of this standard
-  committed after it was adopted landed in layer-C decision prose and **every one was caught
-  by a human asking, not by a mechanism** (`CLAIM-PROSE-UNMEASURED.0`). The narrowest class
+- The August 2026 adoption audit found **267 of 479** `Verification:` fields without a runnable
+  producer. Decisions `0071` through `0074` record the checklist results and the remaining gaps.
+  The current commit hook and CI run six declaration modes through `LIVE-DOC-CONTAINMENT`.
+  `COMMIT.md` step 2a also runs eligible commands in staged fact cards.
+- General prose claims still require review. `PASS-ORDER-CLAIMS` checks statements whose subject
+  and scope can be determined from the publication and code. A human review found three
+  decision-prose breaches after adoption (`CLAIM-PROSE-UNMEASURED.0`). The narrowest class
   of them was then measured and deliberately left ungated
   ([`0075`](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md)):
   **18** interval claims across **8 of 74** records, of which a candidate discriminator fires

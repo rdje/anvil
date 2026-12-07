@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks), `.2am` (finish the fourth containment part)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -309,9 +309,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2ak — review claim-verification adoption`
 
 - ID: `NOTHING-LEFT-HANGING.2al`
-  Status: `pending`
+  Status: `done`
   Goal: `Correct the book's account of which claim checks run during commits.`
-  Acceptance: `In book/src/architecture.md the claim-verification chapter says none of the declaration tools runs in the commit gate, categorically excludes prose checks, and reads a historical registry count as current. Reproduce the discrepancy by running scripts/check_live_doc_containment.py, reading the pre-commit driver and PASS-ORDER-CLAIMS scope, and checking COMMIT.md step 2a for staged cards. Date the historical measurements, describe the current checks and their scopes, and align the local adoption note without changing the vendored policy body. Build and test the pinned book, then return to the census at fourth containment part baseline line 564.`
+  Acceptance: `In book/src/architecture.md the claim-verification chapter says none of the declaration tools runs in the commit gate, categorically excludes prose checks, and reads a historical registry count as current. Reproduce the discrepancy by running scripts/check_live_doc_containment.py, reading the pre-commit driver and PASS-ORDER-CLAIMS scope, and checking COMMIT.md step 2a for staged cards. Date the historical measurements and align the book, local adoption note, and the equivalent passage in DOCTRINE_ENFORCEMENT.md and its pass-order references. Keep the vendored policy body byte-identical. Build and test the pinned book, then return to the census at fourth containment part baseline line 564.`
+  Verification: `The current containment checker executed all six declaration modes with exit 0. The pass-order check covered 155 sites and all repairable claims agree with the derived order. mdBook 0.4.40 built and tested under rustdoc 1.98.0. Both new headings render, 389 internal link targets resolve and the generated book carries zero task or decision citations. The policy body is byte-identical to both HEAD and the owner-named source. The prose now dates the adoption figures and explains the two scoped commit checks and the diagnostic.`
+  Commit: `NOTHING-LEFT-HANGING.2al — document current claim checks`
+
+- ID: `NOTHING-LEFT-HANGING.2am`
+  Status: `pending`
+  Goal: `Review the remaining fourth-part containment records.`
+  Acceptance: `Resume at baseline line 564 of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.md. Trace the earlier adoption, reference and declaration work and confirm current owners for unresolved items. Preserve the baseline source and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -333,7 +340,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.38 | `NOTHING-LEFT-HANGING.2al` | `pending` | Correct the book on declaration checks and executable cards. |
+| 2.39 | `NOTHING-LEFT-HANGING.2am` | `pending` | Review the fourth containment part from baseline line 564. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -392,6 +399,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2ai` | Run focused tool, simulator and version tests, compare the ordinary CLI spellings, and check currently installed tools against the historical evidence. | The 28 candidates are accounted for. Twenty-one tests pass and existing operator prerequisites remain recorded. |
 | `2026-12-07` | `.2aj` | Reproduce ledger indexes, check relative links, run the focused probe controls and compare current containment declarations. | All 27 candidates are accounted for. Fifty-five controls pass and the 33 file links resolve. |
 | `2026-12-07` | `.2ak` | Run focused adoption and card-runner controls, compare the policy body byte for byte, and execute the containment checker. | All 24 candidates are accounted for. Fifty-six controls pass, and the book discrepancy has an owner. |
+| `2026-12-07` | `.2al` | Run the six declaration checks, scoped pass-order check and pinned book gate. Compare the neutral policy body to its sources. | All checks pass. The book and policy describe the current checks and preserve the adoption measurements as historical. |
 
 ### Structured-emission review
 
@@ -1129,6 +1137,7 @@ Source `docs/tasks/CLAIM-VERIFICATION-ADOPTION.md` at `57360955`.
 | `.2ai` | `NOTHING-LEFT-HANGING.2ai — review trust-hardening follow-ups` | Confirm local tool behavior and trace historical checks and outstanding owners. |
 | `.2aj` | `NOTHING-LEFT-HANGING.2aj — finish third-part containment review` | Account for the remaining ledger, Roadmap, bootstrap and ownership records. |
 | `.2ak` | `NOTHING-LEFT-HANGING.2ak — review claim-verification adoption` | Account for the adopted policy, probes, controls and surviving work. |
+| `.2al` | `NOTHING-LEFT-HANGING.2al — document current claim checks` | Correct book and policy descriptions of automated declaration checks and human review. |
 
 ## Changelog
 

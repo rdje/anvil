@@ -13,9 +13,9 @@
 # one commit, including `src/config.rs`'s account of `casez_mux_if` — which runs
 # NINTH of ten.
 #
-# WHY THIS IS REGISTRABLE WHERE A PROSE CLAIM IS NOT. DOCTRINE_ENFORCEMENT.md §9
-# records that nothing here reads a claim published in prose, and that the one
-# candidate predicate over prose gave OPPOSITE VERDICTS TO TWO VERBATIM COPIES OF
+# WHY THIS CHECK HAS A STRUCTURAL ORACLE. DOCTRINE_ENFORCEMENT.md §9
+# leaves free-form claims to human verification. The interval predicate over
+# prose gave OPPOSITE VERDICTS TO TWO VERBATIM COPIES OF
 # ONE SENTENCE. This class is different in kind: it is a JOIN, not a reading. The
 # executed order is derived from one file, and the SUBJECT of a sentence is read
 # off the declaration, call site or filename it belongs to — never off the

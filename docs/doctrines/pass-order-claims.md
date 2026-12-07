@@ -23,8 +23,8 @@ IS REGISTRABLE ONLY BECAUSE IT IS NOT A PREDICATE OVER PROSE.** The claim was ch
 `-2.4d` rather than assumed: of the other twelve, only `ENUMERATION-PARITY` reads author-written
 text at all, and it reads **only inside an `<!--enum:…-->` fence** — a *marked set*, not a
 sentence, which is exactly the repair `0037` made when whole-file matching proved vacuous. No
-other registered check reads unfenced prose. §9's standing limit is that *nothing here
-reads a claim published in prose*, and the one candidate that was tried
+other registered check read unfenced prose at that point. §9 leaves free-form claims
+to human verification. The interval predicate that was tried
 ([`0075`](../decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md)) fired 3
 times for 1 real defect and **gave opposite verdicts to two verbatim copies of one
 sentence** — it was reading a claim's neighbours. This check reads neither. The **order**

@@ -800,8 +800,8 @@ and falsified; not durable — the instrument is untracked"* is a
 signoff-grade sentence. A claim with a named gap is usable; a claim with a
 hidden gap is the defect.
 
-**What ANVIL added, and what it deliberately did not.** Measured over the
-479 published `Verification:` records in `docs/tasks/`, legs 1 and 2 were
+The August 2026 adoption audit measured 479 published `Verification:`
+records in `docs/tasks/`. In that sample, legs 1 and 2 were
 already house convention — but only *lexically* measurable, since a record
 that names a command is indistinguishable from one that ran it. Leg 3 is
 different: *"is the producer tracked?"* is a fact about the tree, so
@@ -827,18 +827,10 @@ cost of matching by basename. Sweeping **published constants**
 question even covers: dated historical measurements are claims about a
 *past* tree, and policy caps are deliberately *not* functions of the tree —
 fitting a cap to current size is exactly what ANVIL's own cap decisions
-refuse. What is left is **464** declared registry constants and **6**
-carried in the scripts that gate a commit.
-
-That sweep produced the honest residue worth repeating here, because it is
-the shape of gap this whole standard exists to make sayable rather than to
-make disappear:
-
-> §5B asks that such a constant be **derived or gated**. ANVIL satisfies
-> *derived* — every one of the 464 is recomputed by a named tool that fails
-> when it does not reproduce. It does not satisfy *gated*: **none of those
-> tools runs in the commit gate**, so re-derivation happens when a person
-> asks for it and at no other time.
+refuse. That sweep measured **464** declared registry constants and **6**
+carried in the scripts that gated a commit at adoption. A named tool
+recomputed each registry constant. Running those tools was manual at the
+time of the sweep.
 
 The same leaf caught one of its own claims mid-flight — an ad-hoc walk
 reported `0` of those 464 constants because it had defined its recursion
@@ -847,16 +839,36 @@ caught by promoting the measurement into an instrument with a floor. That
 is leg 3 paying for itself inside the leaf that adopted it, and it is the
 best short argument for the standard that this repository can offer.
 
-### The part that is adopted but *not* enforced — stated, because silence would be the defect
+### Current commit and CI checks
 
-Everything above is measured over a **field**: the `Verification:` record of a
-task-tree node. Adoption is otherwise prose, and **no gate in ANVIL reads a
-claim published in a sentence.** That is not a hypothetical gap. In the very
-session that adopted the standard, three of its own rules were broken — an
-interval with no source anywhere in the working set, an *"all four…"*
-over-claim that was false for one member, and a correction whose evidence sat
-in an ignored directory — **all three in decision-record prose, and every one
-caught by a human asking rather than by a mechanism.**
+The commit hook and CI both run `LIVE-DOC-CONTAINMENT`. Once the registry
+and document limit checks pass, it runs six declaration checks from
+`scripts/live_doc_inventory.py`. These cover surface classification
+(`--classify`), aggregate declarations (`--axis-liveness`), debt (`--debt`),
+maintained references (`--authority`), partitions (`--partitions`), and
+retention operations (`--operations`). Run the same containment check
+locally with `python3 scripts/check_live_doc_containment.py`. Its
+`delegated` output line reports the result of each mode.
+
+The commit workflow runs `python3 scripts/reverify_run.py --changed` to
+execute eligible `reverify:` commands in staged knowledge and decision
+cards. It reports when the staged set contains no cards. When a shared
+producer changes, check the unchanged cards that depend on it as part of
+that change.
+
+### Claims in prose
+
+Certain structured claims in live prose have dedicated checks.
+`PASS-ORDER-CLAIMS` checks “runs last” statements when it can identify the
+pass from the statement or its code context. It derives the order from
+the generator. `python3 scripts/pass_order_census.py --census` reports
+statements with ambiguous subjects for review.
+
+For general prose, publish the command and the revision or input it ran
+against. State any inference or missing verification explicitly. During
+the August 2026 adoption, a human review found three errors in decision
+prose, including an interval with no source, a claim about all four members
+that failed for one member, and a correction backed by an ignored file.
 
 On August 16, 2026, `scripts/prose_interval_census.py` examined 18 duration
 claims across 8 of 74 decision records. It looked for nearby text naming
@@ -881,11 +893,8 @@ and check both copies get the same verdict.** If they disagree, the predicate
 is measuring proximity, not the claim — and no amount of vocabulary tuning
 fixes it, because the property it needs is not in the text.
 
-So the registry stays at eleven, the census ships as an instrument rather than
-a gate, and the residue is written where a reader meets it — in
-`CLAIM_VERIFICATION.md`'s own adoption note, in `DOCTRINE_ENFORCEMENT.md`'s
-honest-limits list, and in `TOOLBOX.md`. **Read the three legs as a discipline
-you owe, not as one this repository will catch you failing.**
+`scripts/prose_interval_census.py` remains a diagnostic. Use its results
+to locate claims for review and verify each measurement at its stated basis.
 
 ## Testing strategy
 
