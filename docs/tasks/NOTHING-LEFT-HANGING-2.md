@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -56,9 +56,16 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1a — review direct case qualifiers`
 
 - ID: `NOTHING-LEFT-HANGING-2.1b`
-  Status: `pending`
+  Status: `done`
   Goal: `Describe direct case-qualifier eligibility and precedence accurately.`
   Acceptance: `Correct the book and case-qualifier fact card using the live seed-7 example. Explain why priority remains eligible after an ineligible or unsuccessful unique attempt. Preserve the historical observations in decision 0044, link the four-state refinement, and replace the stale evidence command with focused current tests. Verify the changed cards and pinned book.`
+  Verification: `Both card commands pass. The decision runs 16 qualifier tests. The fact card asserts that counts, attempts and fires are (4,4,4) and (3,3,3). The book command returns 4 and 3, and a priority-off control returns 4 and 0. Pinned mdBook, the rendered example, 407 links and the citation check pass.`
+  Commit: `NOTHING-LEFT-HANGING-2.1b — explain direct qualifier precedence`
+
+- ID: `NOTHING-LEFT-HANGING-2.1d`
+  Status: `pending`
+  Goal: `Review the fourth structured-emission surface decision.`
+  Acceptance: `Review the thirteen outstanding candidates in decision 0015 at baseline 57360955, starting at line 26. Trace the wide-lane render rules and gate evidence, verify the live settings and book example, and reconcile both review parts.`
   Verification: `pending`
   Commit: `pending`
 
@@ -94,7 +101,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.1 | `NOTHING-LEFT-HANGING-2.1b` | `pending` | Correct the qualifier guidance and evidence. |
+| 1.2 | `NOTHING-LEFT-HANGING-2.1d` | `pending` | Review the wide-lane surface decision. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -120,6 +127,7 @@ lookup. Its frontier records the state at the seal.
 | --- | --- | --- | --- |
 | `2026-12-07` | `.0` | Measure the next table, compare the predecessor, and reconcile the census and frontier. | The recorded locators and dispositions are intact. The successor owns the next review. |
 | `2026-12-07` | `.1a` | Trace the historical decisions, run sixteen qualifier tests, verify normal CLI counts and corpus equivalence, and replay the old decision command. | Both probabilities at 1 emit both qualifiers. The book and fact-card claims and the stale source command have a repair owner. |
+| `2026-12-07` | `.1b` | Execute both card commands, replay the book example and priority-off control, and run the pinned book checks. | Both cards pass. The book renders the verified counts and precedence. |
 
 ### Direct case-qualifier decision review
 
@@ -148,6 +156,7 @@ Source `docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.m
 | --- | --- | --- |
 | `.0` | `NOTHING-LEFT-HANGING-2.0 — continue the review in a new part` | Register the successor and carry open and deferred work across. |
 | `.1a` | `NOTHING-LEFT-HANGING-2.1a — review direct case qualifiers` | Account for the fourteen decisions and assign the reproduced guidance and evidence corrections. |
+| `.1b` | `NOTHING-LEFT-HANGING-2.1b — explain direct qualifier precedence` | Document the fallback and use maintained checks for current evidence. |
 
 ## Changelog
 

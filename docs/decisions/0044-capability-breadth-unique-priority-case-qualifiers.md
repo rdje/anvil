@@ -20,7 +20,7 @@ answers:
 date: 2026-08-01
 status: accepted
 tags: [capability, breadth, case-qualifier, unique, priority, case-mux, casez-mux, emission, downstream, valid-by-construction, rules-first, north-star, measurement]
-reverify: "sed -n '797,806p' src/emit/sv.rs; echo default-arm-exit=$?; grep -n 'wildcard_bits = 1' -A 6 src/gen/cone/motifs.rs; echo wildcard-exit=$?; grep -rn 'build_casez_patterns' src/ --include='*.rs'; echo patterns-exit=$?   # EVERY LEG IS BEFORE THIS COMMENT: a reverify: is ONE LINE and a shell comment runs to end of line, so legs 2 and 3 were unreachable until REVERIFY-EXECUTABILITY.6c3. LEG 1: the default: arm is written unconditionally for every non-projected CaseMux/CasezMux, which is FULL. LEGS 2 AND 3: the SOLE casez pattern source, giving arm i the care-value i with one do-not-care LSB, which is PARALLEL. These three reads re-establish the by-construction claim from TRACKED SOURCE ALONE. THE LINE NUMBERS ARE A DATED OBSERVATION per 0114 -- read on 2026-08-28 -- and they move with every edit to src/emit/sv.rs; the stable claim is the pair of qualifiers, not the span. The corpus and runtime numbers below came from a scratch checker under .cache/, untracked by design per 0031 and 0043; its DURABLE replacement is the in-crate test required by .4 acceptance, not a tracked shell script. AMENDED 2026-08-28 by REVERIFY-EXECUTABILITY.6c3 per 0056; this record prose is UNTOUCHED."
+reverify: "cargo test --release --lib ir::case_qualifier::tests:: -- --test-threads=1"
 evidence: >
   Measured 2026-08-01 with Verilator 5.046, Yosys 0.64 and Icarus Verilog 13.0.
   (a) Emitter reading — src/emit/sv.rs:800-806 writes a `default:` arm for every non-projected
@@ -55,6 +55,14 @@ evidence: >
   (`0041` §(b) *decide, don't ask*). The scope call this record makes — a **new strand**
   rather than a rewrite of `.1` — is recorded in full below precisely because it was
   the one judgement an agent could have got wrong silently.
+
+**2026-12-07 verification update.** The 2026-08-28 command amendment made
+three source reads executable. The fixed emitter span now points to a
+different projection. The current command runs the maintained qualifier
+tests for default coverage and uniqueness, including the selector proof
+from [decision 0141](0141-prove-direct-case-uniqueness-over-four-state-selectors.md).
+The original source spans and tool results below describe the August 1
+measurement.
 
 ## Context
 

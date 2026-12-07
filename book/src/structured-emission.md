@@ -1522,11 +1522,22 @@ cargo run --release -- --seed 7 --count 8 \
   --priority-case-prob 1.0 --out ./cq-priority
 ```
 
-`unique` is rolled first, and a gate it claims is **not** rolled for `priority` — so each
-knob's recorded fires equal its metric exactly, and
-`num_emitted_unique_cases + num_emitted_priority_cases` is the total number of qualified
-statements. With both knobs at `1.0`, `priority` therefore reports *no attempts at all*
-rather than a fire rate of `0/0`.
+ANVIL rolls `unique` first where it can prove uniqueness. It considers
+`priority` on an eligible gate whenever that gate has yet to receive a
+qualifier. This includes gates that cannot qualify for `unique`. The sum
+of `num_emitted_unique_cases` and `num_emitted_priority_cases` gives the
+total qualified statements. Each knob's recorded fires match its metric.
+
+<!-- book-test: skip — prints introspection JSON -->
+```bash
+anvil --seed 7 --flop-prob 0 --comb-mux-prob 0 \
+  --case-mux-prob 0.5 --casez-mux-prob 0.5 \
+  --unique-case-prob 1 --priority-case-prob 1 --introspect
+```
+
+This module reports four `unique` statements and three `priority` statements.
+In `coverage_readout.knob_fire_rates`, `unique_case_prob` records four attempts
+and four fires. `priority_case_prob` records three attempts and three fires.
 
 ### How anvil proves it
 

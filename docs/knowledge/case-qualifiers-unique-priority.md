@@ -21,7 +21,7 @@ date: 2026-08-01
 status: current
 tags: [case-qualifier, unique, priority, emission, knob, assertion, downstream, valid-by-construction, matrix-gate, introspection, gotcha]
 evidence: src/ir/case_qualifier.rs (CaseQualifier + gate_qualifies + annotate_case_qualifiers + the FULL/PARALLEL property test and its firing negative controls); src/ir/types.rs (Module.case_qualifiers); src/emit/sv.rs (the qualifier prefix on the two UNPROJECTED case/casez branches); src/config.rs (unique_case_prob / priority_case_prob + the "case_qualifier" knob_group arm); src/ir/knob_id.rs (the `qualifiers` steering category); src/metrics.rs (num_emitted_unique_cases / num_emitted_priority_cases); src/bin/tool_matrix.rs (ScenarioSet::CaseQualifierSweep, --case-qualifier-gate, scenario_emits_unique_case_qualifier); docs/evidence/anvil-case-qualifier-gate-r1.md; docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md; book/src/structured-emission.md "A different kind of thing: case qualifiers"
-reverify: 'cargo run --quiet --release -- --seed 7 --flop-prob 0.0 --comb-mux-prob 0.0 --case-mux-prob 0.5 --casez-mux-prob 0.5 --unique-case-prob 1.0 | grep -c "unique case\|unique casez"'
+reverify: 'set -o pipefail; cargo run --quiet --release -- --seed 7 --flop-prob 0 --comb-mux-prob 0 --case-mux-prob 0.5 --casez-mux-prob 0.5 --unique-case-prob 1 --priority-case-prob 1 --introspect | python3 -c "import json,sys; i=json.load(sys.stdin)[\"introspection\"]; m=i[\"module_metrics\"]; f=i[\"coverage_readout\"][\"knob_fire_rates\"]; counts=[(m[\"num_emitted_\"+q+\"_cases\"], f[q+\"_case_prob\"][\"attempts\"], f[q+\"_case_prob\"][\"fires\"]) for q in (\"unique\", \"priority\")]; assert counts == [(4,4,4),(3,3,3)], counts; print(counts)"'
 ---
 
 # A qualifier decorates a rendering; it does not replace one
@@ -46,26 +46,26 @@ That one sentence explains every design choice that looks surprising:
 
 ## Why emitting an assertion is safe here
 
-A qualifier is a **claim a simulator checks at runtime**. Emitting one that could be false
-would inject the exact sim/synth divergence class ANVIL exists to *find in tools*. It is
-admissible only because both asserted properties are free from the generator — no analysis
-pass, no generate-then-filter:
+A case qualifier is an assertion about which arms can match. The emitter
+always supplies the default arm. The pass establishes uniqueness before it
+can select `unique`.
 
 | property | asserted by | why it holds |
 | --- | --- | --- |
 | **FULL** (some `case_item` matches) | `priority` and `unique` | `emit/sv.rs` writes a `default:` arm for **every** `CaseMux`/`CasezMux` that renders as a statement, and `default` is itself a `case_item` |
-| **PARALLEL** (no two match) | `unique` | `CaseMux` labels arm `i` with the integer `i`; `build_casez_patterns` is the **sole** `casez` pattern source and gives arm `i` the care-value `i` with one don't-care bit |
+| **PARALLEL** (at most one explicit arm matches) | `unique` | Explicit labels must fit the selector and be pairwise exclusive. A multi-arm `CasezMux` also requires a selector proven unable to produce Z. |
 
-**Therefore the `default:` arm is never made conditional on the qualifier** — it is the
-thing that makes FULL true. Both halves are asserted over real generated output by the
-property test in `src/ir/case_qualifier.rs`, each with a firing negative control.
+The focused tests in `src/ir/case_qualifier.rs` cover the default arm,
+disjoint labels, and the selector restriction. The latter follows the
+four-state proof in [decision 0141](../decisions/0141-prove-direct-case-uniqueness-over-four-state-selectors.md).
 
 ## Two operational gotchas
 
-1. **`unique` is rolled first, and a gate it claims is *not* rolled for `priority`.** So
-   each knob's `knob_roll_fires` equals its metric exactly. With both knobs at `1.0`,
-   `priority` reports **no attempts at all** — not a `0/0` rate. That is why the gate runs
-   one scenario per qualifier rather than one with both on.
+1. **`unique` has first choice on gates with a uniqueness proof.** A direct
+   gate that has yet to receive a qualifier can still roll `priority`. The
+   telemetry fires match the emitted counts for both knobs. The seed-7
+   example uses both probabilities at `1.0` and reports four `unique`
+   attempts and three `priority` attempts, all of which fire.
 2. **Icarus is a recorded no-op for `unique`, and `first_tool_warning` would have missed
    it.** `iverilog`/`vvp` exits `0` but prints `vvp.tgt sorry: Case unique/unique0 qualities
    are ignored.` once per qualified block — which does **not** contain the substring
@@ -77,10 +77,12 @@ property test in `src/ir/case_qualifier.rs`, each with a firing negative control
 
 ## Proving it yourself
 
-The `reverify` above prints the number of qualified statements on a selector-biased shape.
-The behaviour-preservation proof is one `sed` away — generate the same seed with the knob
-off, strip the keyword from the ON corpus, and `diff`: over 8 modules and 176 qualified
-statements the diff is **empty**.
+The `reverify` command checks the emitted metrics, attempts, and fires for
+the seed-7 module. To check the RTL, generate the same seed with both knobs
+disabled and compare the files after stripping the qualifier prefixes. The
+2026-12-07 both-enabled corpus of eight modules emitted 88 `unique` and 47
+`priority` statements. Each file matched its disabled counterpart after
+prefix removal.
 
 Banked: [`anvil-case-qualifier-gate-r1`](../evidence/anvil-case-qualifier-gate-r1.md) — 52
 modules, 359 qualified statements, `coverage_gaps = []`, Verilator 52/0, both Yosys modes
