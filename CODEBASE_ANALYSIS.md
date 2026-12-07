@@ -3200,6 +3200,9 @@ In `ir::validate::validate_design`:
 
 ## Testing surface
 
+- The Phase 7 and Phase 8 real Yosys parity checks run in fixture
+  directories whose paths contain spaces. Each compares the tool's
+  report with the generated manifest across five fixed seeds.
 - The MCP result comparison includes the empty resource-template list.
   The unknown-tool case checks the current protocol error and the legacy
   tool error and verifies that it adds no audit records.

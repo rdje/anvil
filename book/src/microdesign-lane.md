@@ -186,6 +186,11 @@ forever. A bug report is therefore two numbers, not an attachment.
   `yosys_scope_ignores_localparams_and_package_constants` pins
   explicitly rather than leaving as a silent gap.
 
+Run the Yosys check with `cargo test --release --test microdesign_parity -- --ignored parity_against_real_yosys_write_json`.
+The harness runs Yosys in its local fixture directory and uses filenames
+relative to that directory. The test exercises a directory with spaces in
+its path.
+
 The lane is also sealed off from the DUT lane: it is a separate
 generator path (`src/microdesign/`), never invoked from the DUT
 generate path, so enabling it cannot perturb DUT output. The

@@ -740,7 +740,8 @@ fn parity_against_real_yosys_write_json() {
     }
 
     let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
-        .join("microdesign-parity-phase7-yosys");
+        .join("microdesign-parity-phase7-yosys")
+        .join("case files");
     std::fs::create_dir_all(&dir).expect("can create the harness output dir");
 
     let scope = yosys_write_json_scope();
@@ -750,18 +751,20 @@ fn parity_against_real_yosys_write_json() {
         let unit = build_constexpr_unit(seed, N_PARAMS);
         let manifest = build_manifest(&unit, seed);
 
-        let sv_path = dir.join(format!("mc_{seed}.sv"));
+        let sv_name = format!("mc_{seed}.sv");
+        let yosys_name = format!("mc_{seed}.yosys.json");
+        let sv_path = dir.join(&sv_name);
         let manifest_path = dir.join(format!("mc_{seed}.json"));
-        let yosys_path = dir.join(format!("mc_{seed}.yosys.json"));
+        let yosys_path = dir.join(&yosys_name);
         std::fs::write(&sv_path, emit_sv(&unit, seed)).expect("write .sv");
         std::fs::write(&manifest_path, emit_manifest(&unit, seed)).expect("write manifest .json");
 
+        // Use local filenames so the fixture directory stays outside the Yosys script.
         let script = format!(
-            "read_verilog -sv {sv}; hierarchy -top mc_{seed}; proc; opt; write_json {out}",
-            sv = sv_path.display(),
-            out = yosys_path.display(),
+            "read_verilog -sv {sv_name}; hierarchy -top mc_{seed}; proc; opt; write_json {yosys_name}"
         );
         let status = std::process::Command::new("yosys")
+            .current_dir(&dir)
             .arg("-q")
             .arg("-p")
             .arg(&script)

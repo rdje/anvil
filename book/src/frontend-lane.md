@@ -187,6 +187,11 @@ layers as its sibling:
   message on a Verilator build lacking those flags rather than
   silently passing).
 
+Run the Yosys hierarchy check with `cargo test --release --test frontend_parity -- --ignored parity_against_real_yosys_hierarchy_write_json`.
+The harness keeps the RTL, manifest, and Yosys report together in a local
+fixture directory. Yosys reads and writes filenames relative to that
+directory, including when its path contains spaces.
+
 As with every non-DUT lane, the generator path (`src/frontend/`) is
 sealed off from the DUT lane. It reuses the microdesign lane's
 `ConstExpr` algebra, evaluator, and SV expression printer, so the two

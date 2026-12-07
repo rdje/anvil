@@ -29367,3 +29367,10 @@ parallelism under serial callers too. The shared simulator launch supplies `-j 1
 so each comparison builds one model with one worker. The one-bit clock-domain
 examples provide a fixed input for comparing the results through Icarus and
 Verilator.
+
+## 2026-12-07 — NOTHING-LEFT-HANGING-2.1h Yosys fixture paths
+
+Yosys parses the script passed to `-p` and splits an unquoted filename
+containing spaces. Both parity harnesses set the child's working directory
+to the fixture directory and pass simple local filenames in the script.
+Each harness checks this invocation in a directory with spaces in its path.

@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -91,16 +91,23 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1g — review microdesign parity delivery`
 
 - ID: `NOTHING-LEFT-HANGING-2.1h`
-  Status: `pending`
+  Status: `done`
   Goal: `Run both Yosys parity harnesses from their fixture directories.`
   Acceptance: `The existing commands interpolate filenames into Yosys scripts and fail when their parent directory contains a space. Reproduce the failure in each lane. Invoke Yosys with fixture-relative filenames and check both real parity gates from directories with spaces. Update both book chapters to explain the parity workflow.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Both original seed-7 commands fail when the fixture parent contains a space. Both repaired commands run from the fixture directory and pass for all five reference seeds in each lane. The two targets also pass all 30 ordinary tests. Pinned format, Clippy, all-target type checks, mdBook build and doctests, 407 book links, and book citations pass.`
+  Commit: `NOTHING-LEFT-HANGING-2.1h — repair parity fixture paths`
 
 - ID: `NOTHING-LEFT-HANGING-2.1i`
   Status: `deferred`
   Goal: `Retain Phase 7's proposal for additional tool-reported facts.`
   Acceptance: `After the agreed product lanes, evaluate whether a supported exporter can compare localparams or package constants directly. Start with one reproducible fact category and extend the comparator scope only when the tool reports the requisite facts.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING-2.1j`
+  Status: `pending`
+  Goal: `Review the CLI table shadow closure records.`
+  Acceptance: `Review the twelve outstanding candidates in USER-GUIDE-CLI-TABLE-SHADOW.md at baseline 57360955, starting at line 159. Trace the table ownership and delivered checks, verify the live guide and book contract with focused checks, and reconcile both review parts.`
   Verification: `pending`
   Commit: `pending`
 
@@ -136,7 +143,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.6 | `NOTHING-LEFT-HANGING-2.1h` | `pending` | Repair the Yosys fixture paths in both parity harnesses. |
+| 1.7 | `NOTHING-LEFT-HANGING-2.1j` | `pending` | Review the CLI table shadow closure records. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -168,6 +175,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1e` | Review the target decision and gate history, run seventeen focused tests, and replay the seed-1 profile for all three years. | The overlay and the documented tool boundaries agree with the live CLI and the book. |
 | `2026-12-07` | `.1f` | Trace the historical task design, run fifteen grouping tests, and compare the two seed-3 renderings. | Both match the book and pass the scoped downstream checks, including all 256 input combinations. |
 | `2026-12-07` | `.1g` | Run the sixteen parity tests, compare the book's seed-7 output and manifest, and try the harness commands with spaces in the fixture path. | The original scoped behavior passes. Reproduction in both lanes assigns the path defect to `.1h`. |
+| `2026-12-07` | `.1h` | Compare the old and new Yosys invocations and run both parity targets, pinned Rust hygiene and the book checks. | Both real-tool gates match every supported fact across five seeds each from fixture directories containing spaces. Thirty ordinary tests pass. |
 
 ### Direct case-qualifier decision review
 
@@ -279,6 +287,7 @@ Source `docs/tasks/PHASE-7-ORACLE-MICRODESIGN.md` at `57360955`.
 | `.1e` | `NOTHING-LEFT-HANGING-2.1e — review SV version targeting` | Account for the target selection and verify the current version-specific overlay. |
 | `.1f` | `NOTHING-LEFT-HANGING-2.1f — review multi-output task delivery` | Trace the decision and verify the current shared-input task example. |
 | `.1g` | `NOTHING-LEFT-HANGING-2.1g — review microdesign parity delivery` | Review the historical closure and assign the reproduced fixture path issue. |
+| `.1h` | `NOTHING-LEFT-HANGING-2.1h — repair parity fixture paths` | Keep both real-tool checks working when their fixture path contains a space. |
 
 ## Changelog
 

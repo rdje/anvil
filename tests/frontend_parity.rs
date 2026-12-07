@@ -673,8 +673,9 @@ fn parity_against_real_yosys_hierarchy_write_json() {
         return;
     }
 
-    let dir =
-        std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("frontend-parity-phase8-yosys");
+    let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join("frontend-parity-phase8-yosys")
+        .join("case files");
     std::fs::create_dir_all(&dir).expect("can create the harness output dir");
 
     let scope = yosys_hierarchy_scope();
@@ -684,9 +685,11 @@ fn parity_against_real_yosys_hierarchy_write_json() {
         let unit = build_acceptable_unit(seed, N_PARAMS, N_CHILDREN);
         let manifest = build_manifest(&unit);
 
-        let sv_path = dir.join(format!("acc_{seed}.sv"));
+        let sv_name = format!("acc_{seed}.sv");
+        let yosys_name = format!("acc_{seed}.yosys.json");
+        let sv_path = dir.join(&sv_name);
         let manifest_path = dir.join(format!("acc_{seed}.json"));
-        let yosys_path = dir.join(format!("acc_{seed}.yosys.json"));
+        let yosys_path = dir.join(&yosys_name);
         std::fs::write(&sv_path, emit_sv(&unit)).expect("write .sv");
         std::fs::write(&manifest_path, emit_manifest(&unit)).expect("write manifest .json");
 
@@ -694,12 +697,12 @@ fn parity_against_real_yosys_hierarchy_write_json() {
         // entry. `proc; opt` collapses the empty-bodied child
         // instances out of `.cells`, dropping the hierarchy-aware
         // facts the Phase-8 comparator needs.
+        // Use local filenames so the fixture directory stays outside the Yosys script.
         let script = format!(
-            "read_verilog -sv {sv}; hierarchy -top acc_{seed}; write_json {out}",
-            sv = sv_path.display(),
-            out = yosys_path.display(),
+            "read_verilog -sv {sv_name}; hierarchy -top acc_{seed}; write_json {yosys_name}"
         );
         let status = std::process::Command::new("yosys")
+            .current_dir(&dir)
             .arg("-q")
             .arg("-p")
             .arg(&script)
