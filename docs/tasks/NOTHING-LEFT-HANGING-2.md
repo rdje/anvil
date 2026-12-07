@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`, `.1u`, `.1v`, `.1w`, `.1x`, `.1y`, `.1z`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`, `.1u`, `.1v`, `.1w`, `.1x`, `.1y`, `.1z`, `.1aa`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -209,6 +209,13 @@ lookup. Its frontier records the state at the seal.
   Verification: `pending`
   Commit: `pending`
 
+- ID: `NOTHING-LEFT-HANGING-2.1aa`
+  Status: `done`
+  Goal: `Review the single-output task decision and refresh its current usage guidance.`
+  Acceptance: `Resolve the ten remaining decision 0014 locators at baseline 57360955. Check the normal CLI, examples, introspection and coverage gate. Exercise the inline and task forms on the full input domain of the book example, correct stale flag and tool-selection guidance, and assign any reproduced report defect. Reconcile both review parts.`
+  Verification: `The decision blob matches the fixed baseline. The CLI produces the book's seed-1 shift in inline and task forms, with task metrics zero and one. Paired Icarus confirms all sixteen possible inputs against the explicit shift. Thirty-two focused Rust checks pass. The current gate produces twelve task modules in three scenarios, with twelve clean results in each of four downstream columns. The book, guide and fact card now describe CLI flag availability and optional tool selection. The multi-output-only and cone-only sweeps prove a false single-gate report flag in four and twelve modules respectively; STRUCTURED-EMISSION-EXPANSION-2.6 owns the fix. Census: 1,110 reviewed and 787 remaining.`
+  Commit: `NOTHING-LEFT-HANGING-2.1aa — review single-output task delivery`
+
 - ID: `NOTHING-LEFT-HANGING-2.1s`
   Status: `deferred`
   Goal: `Retain the optional tool-version selection proposal.`
@@ -304,6 +311,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1w` | Trace the historical corrections, run the census controls and check the recorded-round registry join. | All 19 identities carry recorded answers. The independent authorship and scoring gates stay in place. `.1x` owns the stale summary. |
 | `2026-12-07` | `.1x` | Re-derive counts on both revisions, compare the complete hit records, and verify the frontier and book. | Restored the original and replay bases. Exactly three hits differ, all from omitted generated Markdown. |
 | `2026-12-07` | `.1y` | Compare the additive task changes, review the historical closure and run the focused signoff, cleanup, clock and real-tool checks. | The matrix can pass with zero array projections in one scenario. The signoff tree owns the guidance and gate repair. Registering them there keeps the measured partition factor at 32; the first staged draft in this census part raised it to 34 and was rejected. |
+| `2026-12-07` | `.1aa` | Replay the single-task example and gate, check mismatched multi-output and cone report flags, and re-derive the partition input. | All sixteen input samples agree. The twelve-module gate passes all four enabled downstream checks. The new review node moves the measured factor to 33 and keeps the frozen ceiling. |
 
 ### Direct case-qualifier decision review
 
@@ -511,6 +519,23 @@ Source `docs/tasks/SIGNOFF-AUTOMATION-EXPANSION.md` at `57360955`.
 | 282 | The four declared facts are checked for the combined report. | All four aggregate facts pass at the default base seed. The interleaved array case misses its fact, assigned to `SIGNOFF-AUTOMATION-EXPANSION.6`. |
 | 285 | The memory and mux calibrations still produce their facts. | All three memory-and-FSM and all three mux scenarios realize their target in the four-unit window. The dated `.2b` record retains the downstream evidence. |
 
+### Single-output task decision review
+
+Source `docs/decisions/0014-structured-emission-third-surface-combinational-task.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 43 | The scoped single-gate task shipped. | `55761f9a` implements the operand task. The current book example agrees on all sixteen four-bit inputs. |
+| 87 | The recorded acceptance holds for the focused corpus. | All twelve emitted task modules pass Verilator, both Yosys plans and Icarus. The current check has that stated scope. |
+| 110 | The default-off knob shipped with CLI and JSON entry points. | `--task-emit-prob` is present. The same seed gives a metric of zero off and one on in the current example. |
+| 154 | The interface proposal has an explicit deferred owner. | `STRUCTURED-EMISSION-EXPANSION-2.2` records the required downstream acceptance before picking it. |
+| 158 | The nested generate form shipped as a separate projection. | The successor's `.1b` owns the nested generate surface, with a separate knob, metrics and gate. |
+| 163 | Multi-output tasks shipped as a separate opt-in form. | Decision `0025` and the `.12b` descendants own that form. The resulting shared declaration false positive is assigned to `STRUCTURED-EMISSION-EXPANSION-2.6`. |
+| 191 | The output-var and passthrough integration won. | `7b6a5007` pins the design. The current book example preserves `shr_0` as the original continuous-assignment wire. |
+| 196 | Each task gets its own procedural call. | The marked-gate emission check and current seed-1 example contain the `always_comb` call and local output variable. |
+| 198 | Selection annotates the constructed IR. | `annotate_task_emit_gates` marks eligible gates with the seeded knob roll. The focused tests preserve identity and leave excluded gates inline. |
+| 201 | The knob, matrix gate and coverage fact shipped. | `1ea5a822` implements `--task-emit-gate`; all three current scenarios light their coverage fact. The guide shows the flags to run both Yosys plans and Icarus. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -535,6 +560,7 @@ Source `docs/tasks/SIGNOFF-AUTOMATION-EXPANSION.md` at `57360955`.
 | `.1w` | `NOTHING-LEFT-HANGING-2.1w — review claim measurement records` | Confirm the recorded registry join, preserve independent authorship and assign the summary corrections. |
 | `.1x` | `NOTHING-LEFT-HANGING-2.1x — fix historical census bases` | Publish verified original and replay counts side by side and assign the broader migration review. |
 | `.1y` | `NOTHING-LEFT-HANGING-2.1y — review signoff automation records` | Verify focused current behavior, preserve historical corrections and assign the reproduced coverage miss. |
+| `.1aa` | `NOTHING-LEFT-HANGING-2.1aa — review single-output task delivery` | Account for the original decision, refresh the CLI guidance and assign the report classification defect. |
 
 ## Changelog
 

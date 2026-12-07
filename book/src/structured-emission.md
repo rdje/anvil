@@ -387,13 +387,16 @@ The same two-mechanism proof as the prior surfaces:
 - A `num_emitted_combinational_tasks` metric (a post-hoc count of the
   marked gates) is surfaced in the
   [introspection document](agent-mcp.md) (schema `1.10`).
-- The repo-owned `tool_matrix --task-emit-gate` forces
-  `task_emit_prob = 1.0` over comb-only DUTs across all three
-  construction strategies and fails unless the emitted tasks are accepted
-  **warning-clean** by Verilator and both Yosys modes (and Icarus when
-  enabled), gated on a `saw_combinational_task_emit` coverage fact. It is
-  banked clean (3 scenarios / 12 modules / 12 emitting a task /
-  `coverage_gaps = []`).
+- `tool_matrix --task-emit-gate` sets `task_emit_prob = 1.0` in one
+  combinational scenario per construction strategy. Its coverage fact
+  requires emitted task text accepted by Verilator and the selected
+  Yosys plan or plans. Use `--yosys-mode both --iverilog-compile` to run
+  the four checks from the original twelve-module gate.
+
+In mixed-projection reports, `num_emitted_combinational_tasks` counts
+single-gate tasks. The broad text flag `emitted_combinational_task`
+also matches a multi-output task, which starts with the same declaration
+keywords. Check the count when you need to distinguish the two forms.
 
 The task form exercises a procedural call and an output argument. Its
 calculation remains combinational and uses the gate's existing operands.

@@ -1424,22 +1424,13 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   at `anvil-generate-loop-gate-r1` (3 scenarios / 12 modules / 8
   emitting a loop / `coverage_gaps = []` / Verilator 12/0 / Yosys 12/0 both
   modes / Icarus compile 12/0).
-- `--task-emit-gate` to run the repo-owned combinational `task automatic`
-  emit gate (`STRUCTURED-EMISSION-EXPANSION.6b.2b`) and fail unless the report
-  proves the third richer-structured emission surface (decision `0014`) fires
-  **by construction** and is downstream-accepted. It forces
-  `task_emit_prob = 1.0` over a comb-only single-module DUT across all three
-  construction strategies, so every qualifying combinational gate is projected
-  to a behaviour-preserving `task automatic` over its direct operands (called
-  from `always_comb` into a `<wire>__tv` output var), and requires the
-  `saw_combinational_task_emit` fact (a genuinely-emitted task, detected from
-  the emitted SV text, accepted by Verilator **and** Yosys). Like a function
-  (and unlike the `union soft` up-opt), a combinational `task` is universally
-  synthesizable, so the gate runs the full Verilator + both Yosys modes (+
-  Icarus when `--iverilog-compile` is set) plan. Banked clean at
-  `anvil-task-emit-gate-r1` (3 scenarios / 12 modules / 12 emitting a
-  task / `coverage_gaps = []` / Verilator 12/0 / Yosys 12/0 both modes /
-  Icarus compile 12/0).
+- `--task-emit-gate` sets `task_emit_prob = 1.0` in one combinational
+  scenario per construction strategy. It requires `saw_combinational_task_emit`
+  from emitted task text accepted by Verilator and every enabled Yosys plan.
+  The task computes one eligible gate from its direct operands. Use
+  `--yosys-mode both --iverilog-compile` to reproduce the four checks in
+  the original `anvil-task-emit-gate-r1` run, which passed for all twelve
+  modules.
 - `--cone-function-gate` to run the repo-owned multi-gate-cone `function
   automatic` emit gate (`STRUCTURED-EMISSION-EXPANSION.10b.2`) and fail unless
   the report proves the fifth richer-structured emission surface (decision
