@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (start the fifth part's review)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -92,9 +92,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2f — review task groups and mux projections`
 
 - ID: `NOTHING-LEFT-HANGING.2g`
-  Status: `pending`
+  Status: `done`
   Goal: `Continue the live-document adoption review where the census resumes.`
   Acceptance: `Review a bounded group starting on line 191 at baseline 57360955. Check each concrete item against the current successor and its record. Reconcile authored dispositions through --review-file.`
+  Verification: `Reviewed 14 blocks at baseline lines 191–328. The operations check returned 0 and archive retrieval recovered both retained records. The old zero-drift expectation still differs from the current debt report and is already owned by deferred successor LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.10. The obsolete baseline control was fixed at c2e0da15. The sealed source matches its baseline blob. Review counts are 80 reviewed, 1,817 remaining, with the largest outstanding file LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.md starting at line 37.`
+  Commit: `NOTHING-LEFT-HANGING.2g — review containment and archive follow-ups`
+
+- ID: `NOTHING-LEFT-HANGING.2h`
+  Status: `pending`
+  Goal: `Review the first bounded group from the fifth containment part.`
+  Acceptance: `Review the next candidate blocks starting at line 37 in LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.md at 57360955. Check existing dispositions and preserve the deferred work. Reconcile the new records through --review-file.`
   Verification: `pending`
   Commit: `pending`
 
@@ -116,7 +123,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.7 | `NOTHING-LEFT-HANGING.2g` | `pending` | Review live-document adoption records from baseline line 191. |
+| 2.8 | `NOTHING-LEFT-HANGING.2h` | `pending` | Review the largest remaining task part, starting at baseline line 37. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -144,6 +151,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2d` | Inspect the loop and task delivery commits and corresponding book sections, then reconcile the review table with `--review-file`. | 34 reviewed, 1,863 remaining. The next candidate is line 112 of the sealed live-document adoption record. |
 | `2026-12-07` | `.2e` | Verify the original containment and mode-fidelity commits, current registry ownership, and `python3 -B scripts/live_doc_inventory.py --authority`. | Eight reviewed. Current authority passed. The review census gives 42 reviewed and 1,855 remaining. |
 | `2026-12-07` | `.2f` | Verify historical metrics, the task-member limit, the example refresh commits and the current book, then reconcile the review baseline. | 24 more reviewed. The census gives 66 reviewed and 1,831 remaining. |
+| `2026-12-07` | `.2g` | Run `python3 -B scripts/live_doc_inventory.py --operations`, `--debt` and `scripts/verify_changes_archive.sh`, then reconcile the baseline. | 14 reviewed. Both archive descriptors retrieve their content. The zero-drift issue has its deferred owner. |
 
 ### Structured-emission review
 
@@ -224,6 +232,20 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` at `57360955`.
 | 176 | Maintained-reference policy adopted. Remaining part definitions have owners. | `.4b2a` at `b86a14d5` added the class rules. The registry's three pending definitions point to `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.5` and `.42`, both deferred. |
 | 177 | Authority and navigation responsibilities are recorded. | `.4b2a` implemented the authority measure. The current registry carries the remaining deferred owners as in line 176. The current `--authority` check passed. |
 | 184 | Historical partition pressure and stale authority tally have dispositions. | `.5b` at `5d92644e` handled the denominator. `.20` at `8947f36c` removed the stale tally. The current authority report passed for `TOOLBOX.md`. |
+| 191 | Operations coverage and map partition follow-up delivered. | `.4b2c` at `3b629e1c` records the operations. `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c2` delivers the bounded map, and `.20` resolves the stale authority tally. |
+| 204 | Debt-baseline registration completed. | `.5a` at `cb39d71a` pins the resulting records. The mode-control defect referenced from `.4a` was fixed by `NEGATIVE-CONTROL-MODE-FIDELITY.1`. |
+| 211 | Debt coverage delivered. The card expectation remains owned. | `.5b` at `5d92644e` added the missing debt dimensions. The current report has nonzero drift and `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.10` owns the expected-value correction. `.20` repaired the stale authority tally. |
+| 257 | Historical measurement corrected. | `.8a2` at `9fa93691` breaks out the sources and revises `.8a`'s interpretation. |
+| 262 | Corrective analysis delivered. | `.8a2` records the measured correction and includes the instrument change. |
+| 264 | Corrected result acted on. | `.8b` at `e0a71bd3` retires the live ledger. `docs/archive/changes-md.md` supplies the exact source identity. |
+| 271 | Retained ledger retrieval verified. | The archive descriptor and current archive check recover `CHANGES.md` from Git. |
+| 299 | Closed-tree history retained. | `.10b` at `70c75b03` moves the closed rows out of the active index, with a matching archive descriptor. |
+| 300 | Active frontier normalization delivered. | `.10c2` at `387200fb` establishes a single frontier per active record. |
+| 306 | Closed-row recoverability check delivered. | `.10a` at `3191ca76` records the checked row set and its controls. |
+| 307 | Residual tokens and scanner limit recorded. | `.10a` records the outcomes and the knowledge card `an-exact-token-residue-cannot-see-its-own-prefix` describes the lexical limit. |
+| 314 | Closed-row removal and retrieval completed. | `.10b` records the terminal-status boundary. The current archive check retrieves the original index. |
+| 321 | Active-row review completed. | `.10c2` records the reduction. `.10c1` and `.10c1a` cover the parser and pinned baseline. |
+| 328 | Descriptor, missing-path checks and baseline control have outcomes. | `.10d` at `96080ec9` records the descriptor. `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.2` delivered the adopted compliance checks. `c2e0da15` pins the control baseline. |
 
 ## Commit Log
 
@@ -236,6 +258,7 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` at `57360955`.
 | `.2d` | `NOTHING-LEFT-HANGING.2d — resolve earlier loop and task records` | Add 17 verified dispositions for earlier structured-emission work. |
 | `.2e` | `NOTHING-LEFT-HANGING.2e — review early containment records` | Add eight dispositions and preserve the original sealed record. |
 | `.2f` | `NOTHING-LEFT-HANGING.2f — review task groups and mux projections` | Record 24 dispositions for task groups and mux projections. |
+| `.2g` | `NOTHING-LEFT-HANGING.2g — review containment and archive follow-ups` | Add fourteen reviewed containment and archive records. |
 
 ## Changelog
 
