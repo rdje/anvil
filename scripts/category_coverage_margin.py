@@ -33,6 +33,7 @@ margin, which that oracle cannot do.
     python3 scripts/category_coverage_margin.py --seeds 256
     python3 scripts/category_coverage_margin.py --motifs --seeds 64
     python3 scripts/category_coverage_margin.py --counters --seeds 80
+    python3 scripts/category_coverage_margin.py --hierarchy --seeds 64
     python3 scripts/category_coverage_margin.py --json
     python3 scripts/category_coverage_margin.py --self-test
 """
@@ -77,6 +78,19 @@ COUNTER_TESTS = {
     "compaction": "compaction_preserves_rule_18_and_records_removals",
     "knob-rolls": "knob_rolls_recorded_across_seeds",
 }
+HIERARCHY_TESTS = {
+    "sibling-route": "hierarchy_child_inputs_can_be_routed_from_sibling_instance_outputs",
+    "parent-composed-route": "hierarchy_child_inputs_can_be_bound_through_parent_composed_logic",
+    "parent-local-flops": "hierarchy_parents_can_emit_local_flops",
+    "registered-sibling-route": "hierarchy_child_inputs_can_be_registered_from_sibling_instance_outputs",
+    "registered-parent-composed-route": "hierarchy_child_inputs_can_be_registered_from_parent_composed_logic",
+}
+STRATEGY_NAMES = {
+    "ConstructionStrategy::Sequential": "sequential",
+    "ConstructionStrategy::Shuffled": "shuffled",
+    "ConstructionStrategy::Interleaved": "interleaved",
+    "ConstructionStrategy::GraphFirst": "graph-first",
+}
 
 
 class ProbeError(RuntimeError):
@@ -97,7 +111,7 @@ def test_body(source: str, signature: str) -> str:
     return body.split("\n#[test]", 1)[0]
 
 
-def parse_config_fields(fields: str, name: str) -> dict:
+def parse_config_fields(fields: str, name: str, *, strategy: str | None = None) -> dict:
     fields = fields.strip()
     defaults = "..Config::default()"
     if not fields.endswith(defaults):
@@ -111,8 +125,10 @@ def parse_config_fields(fields: str, name: str) -> dict:
         if field is None:
             raise ProbeError(f"{name}: unsupported Config field {line!r}")
         key, literal = field.groups()
-        if key == "construction_strategy" and literal == "ConstructionStrategy::GraphFirst":
-            value = "graph-first"
+        if key == "construction_strategy":
+            value = strategy if literal == "strategy" else STRATEGY_NAMES.get(literal)
+            if value is None:
+                raise ProbeError(f"{name}: unsupported construction strategy {literal!r}")
         else:
             try:
                 value = json.loads(literal)
@@ -181,8 +197,7 @@ def parse_seed_window(source: str) -> int:
     return int(m.group(1))
 
 
-def parse_seeded_test(source: str, name: str, function: str) -> tuple[dict, str]:
-    body = test_body(source, f"fn {function}()")
+def parse_seed_loop(body: str, function: str) -> tuple[int, str]:
     matches = re.findall(
         r"for seed in 0\.\.(\d+)u64 \{\s*let cfg = Config\s*\{\s*seed,\s*([^}]+)\};",
         body,
@@ -190,10 +205,16 @@ def parse_seeded_test(source: str, name: str, function: str) -> tuple[dict, str]
     if len(matches) != 1:
         raise ProbeError(f"{function}: expected a single literal seed loop and Config")
     window, fields = matches[0]
+    return int(window), fields
+
+
+def parse_seeded_test(source: str, name: str, function: str) -> tuple[dict, str]:
+    body = test_body(source, f"fn {function}()")
+    window, fields = parse_seed_loop(body, function)
     return {
         "name": name,
         "test": function,
-        "window": int(window),
+        "window": window,
         "overrides": parse_config_fields(fields, function),
     }, body
 
@@ -227,6 +248,33 @@ def parse_counter_sweeps(source: str) -> list[dict]:
                 raise ProbeError(f"{function}: the summed counter no longer uses a positive hit")
             sweep.update(metric=metric, keys=[])
         sweeps.append(sweep)
+    return sweeps
+
+
+def parse_hierarchy_sweeps(source: str) -> list[dict]:
+    sweeps = []
+    for name, function in HIERARCHY_TESTS.items():
+        body = test_body(source, f"fn {function}()")
+        window, fields = parse_seed_loop(body, function)
+        choices = re.search(r"for strategy in \[([^\]]+)\]\s*\{", body)
+        if choices is None or not re.search(r"\bconstruction_strategy:\s*strategy,", fields):
+            raise ProbeError(f"{function}: expected a strategy list used by the seed config")
+        variants = [item.strip() for item in choices[1].rstrip().removesuffix(",").split(",")]
+        if len(variants) != len(set(variants)) or any(item not in STRATEGY_NAMES for item in variants):
+            raise ProbeError(f"{function}: expected distinct recognized construction strategies")
+        guards = re.findall(r"if\s+metrics\.(\w+)\s*>\s*0\s*\{", body)
+        if len(guards) != 1:
+            raise ProbeError(f"{function}: expected one positive metric guard")
+        for variant in variants:
+            strategy = STRATEGY_NAMES[variant]
+            sweeps.append({
+                "name": f"{name}-{strategy}",
+                "test": function,
+                "window": window,
+                "overrides": parse_config_fields(fields, function, strategy=strategy),
+                "metric": guards[0],
+                "keys": [],
+            })
     return sweeps
 
 
@@ -273,6 +321,29 @@ def config_for(cat: dict, base: dict, scratch: Path) -> Path:
     return path
 
 
+def parse_metrics_stream(stream: str, name: str) -> dict:
+    decoder = json.JSONDecoder()
+    records = []
+    while stream := stream.lstrip():
+        try:
+            record, end = decoder.raw_decode(stream)
+        except json.JSONDecodeError as exc:
+            raise ProbeError(f"{name}: stderr did not contain a complete metrics stream") from exc
+        if not isinstance(record, dict):
+            raise ProbeError(f"{name}: expected metrics objects on stderr")
+        records.append(record)
+        stream = stream[end:]
+    if not records:
+        raise ProbeError(f"{name}: stderr did not contain metrics")
+    first, *modules = records
+    if isinstance(first.get("module"), str) and not modules:
+        return first
+    if (isinstance(first.get("design"), str) and modules
+            and all(isinstance(module.get("module"), str) for module in modules)):
+        return first
+    raise ProbeError(f"{name}: expected one module or a design followed by its module metrics")
+
+
 def generate_seed(path: Path, seed: int, name: str) -> tuple[str, dict]:
     try:
         res = _run(
@@ -283,7 +354,7 @@ def generate_seed(path: Path, seed: int, name: str) -> tuple[str, dict]:
         raise ProbeError(f"{name}: seed {seed} exceeded the {BINARY_TIMEOUT_S}s deadline") from exc
     if res.returncode:
         raise ProbeError(f"{name}: seed {seed} exited {res.returncode}: {res.stderr.strip()[-300:]}")
-    return res.stdout, json.loads(res.stderr)
+    return res.stdout, parse_metrics_stream(res.stderr, f"{name}, seed {seed}")
 
 
 def measure(cat: dict, base: dict, seeds: int, scratch: Path) -> dict:
@@ -521,6 +592,40 @@ def self_test() -> int:
         row("T16 a different threshold is not a first-positive-counter probe",
             "no longer uses a positive hit" in str(exc))
 
+    hierarchy = parse_hierarchy_sweeps(source)
+    row("T17 five hierarchy tests provide four strategies, exact windows and positive metrics",
+        len(hierarchy) == 20
+        and {test["window"] for test in hierarchy} == {32}
+        and [test["overrides"]["construction_strategy"] for test in hierarchy]
+            == list(STRATEGY_NAMES.values()) * 5
+        and [test["metric"] for test in hierarchy[::4]] == [
+            "child_input_bindings_from_instance_outputs",
+            "child_input_bindings_from_parent_composed_logic",
+            "hierarchy_parent_local_flops",
+            "child_input_bindings_from_registered_instance_outputs",
+            "child_input_bindings_from_registered_parent_composed_logic",
+        ])
+    signature = f"fn {HIERARCHY_TESTS['sibling-route']}()"
+    guard = "if metrics.child_input_bindings_from_instance_outputs > 0 {"
+    before, after = source.split(signature, 1)
+    changed = before + signature + after.replace(guard, guard.replace("> 0", "> 1"), 1)
+    try:
+        parse_hierarchy_sweeps(changed)
+        row("T18 a different hierarchy condition is rejected", False)
+    except ProbeError as exc:
+        row("T18 a different hierarchy condition is rejected", "positive metric guard" in str(exc))
+
+    module = '{"module": "leaf", "nodes_compacted": 3}\n'
+    design = '{"design": "top", "hierarchy_parent_local_flops": 1}\n'
+    row("T19 the metrics stream keeps the first design object or the single flat module",
+        parse_metrics_stream(module, "control")["nodes_compacted"] == 3
+        and parse_metrics_stream(design + module, "control")["hierarchy_parent_local_flops"] == 1)
+    try:
+        parse_metrics_stream(module + design, "control")
+        row("T20 a metrics stream in the wrong order is rejected", False)
+    except ProbeError as exc:
+        row("T20 a metrics stream in the wrong order is rejected", "design followed by" in str(exc))
+
     failed = sum(1 for _, ok, _ in rows if not ok)
     for name, ok, note in rows:
         print(f"  [{'ok' if ok else 'FAIL'}] {name}{(' — ' + note) if note else ''}")
@@ -541,6 +646,7 @@ def main() -> int:
     mode_options = ap.add_mutually_exclusive_group()
     mode_options.add_argument("--motifs", action="store_true", help="measure the coefficient and shift tests")
     mode_options.add_argument("--counters", action="store_true", help="measure the four default-config counter tests")
+    mode_options.add_argument("--hierarchy", action="store_true", help="measure hierarchy routes and parent flops")
     args = ap.parse_args()
 
     if args.self_test:
@@ -552,6 +658,8 @@ def main() -> int:
             mode, cases, probe = "motifs", parse_motif_sweeps(source), measure_motif
         elif args.counters:
             mode, cases, probe = "counters", parse_counter_sweeps(source), measure_counter
+        elif args.hierarchy:
+            mode, cases, probe = "hierarchy", parse_hierarchy_sweeps(source), measure_counter
         else:
             mode, cases, probe = "categories", parse_categories(source), measure
         if args.only:
@@ -583,8 +691,8 @@ def main() -> int:
                       f"margin {result['margin']} in the {result['seed_window']}-seed window")
         return 0
 
-    if args.counters:
-        for name, result in out["counters"].items():
+    if mode in ("counters", "hierarchy"):
+        for name, result in out[mode].items():
             if result["missing"]:
                 print(f"{name}: no hit for {', '.join(result['missing'])} in {result['seeds_scanned']} seeds")
             else:

@@ -100,8 +100,9 @@ python3 scripts/category_coverage_margin.py --seeds 256
 python3 scripts/category_coverage_margin.py --only reduce
 python3 scripts/category_coverage_margin.py --motifs --seeds 64
 python3 scripts/category_coverage_margin.py --counters --seeds 80
+python3 scripts/category_coverage_margin.py --hierarchy --seeds 64
 python3 scripts/category_coverage_margin.py --json
-python3 scripts/category_coverage_margin.py --self-test # 16 rows, no binary
+python3 scripts/category_coverage_margin.py --self-test # 20 rows, no binary
 ```
 
 ## Coefficients and shift amounts
@@ -136,6 +137,22 @@ latest first attempt among the 15 expected knobs.
 
 The native tests still enforce their full-window conditions, including
 Rule 18 and design validity during compaction, and aggregate fires at
-most attempts per knob. The probe accounts for eight of the historically
-recorded 23 sweeps. The remaining 15 are tracked in the
+most attempts per knob.
+
+## Hierarchy routes and parent-local flops
+
+`--hierarchy` reads each test's strategy list and first positive design
+metric guard. The CLI writes a design metrics object followed by
+per-module objects in hierarchy mode. The probe validates that order
+and reads the design record. The native tests also require successful
+design validation and consistent metric counts.
+
+Sibling routes, parent-composed routes, their registered forms and
+parent-local flops all first occur at seed zero in the measured run.
+This holds across Sequential, Shuffled, Interleaved and the GraphFirst
+alias. With a native window of 32 seeds, each case has 31 seeds of
+margin. The results match when the probe bound is doubled.
+
+The probe accounts for 13 of the historically recorded 23 sweeps.
+The remaining ten are tracked in the
 [coverage window task tree](../tasks/COVERAGE-WINDOW-MARGIN.md).

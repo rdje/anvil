@@ -167,9 +167,24 @@ subset picked before the criterion is written is the criterion fitted to the ans
   Commit: `COVERAGE-WINDOW-MARGIN.1b.2b.1 — measure counter seed margins`
 
 - ID: `COVERAGE-WINDOW-MARGIN.1b.2b.2`
-  Status: `pending`
+  Status: `active`
   Goal: `Measure the remaining 15 historically registered existence sweeps.`
   Acceptance: `Read the real test condition and config for each sweep. Separate native-only predicates and compare against live CLI data where the surfaces match. Account for all 15 and describe any unmet measurement dependency.`
+  Children: `.1b.2b.2a` (five hierarchy sweeps), `.1b.2b.2b` (ten other sweeps)
+  Verification: `2026-12-07. The five hierarchy tests have one positive design-metric condition per strategy and validate the graph in each sampled seed. The other ten require further RTL or IR checks, or measure aggregate conditions rather than independent first hits.`
+  Commit: `pending`
+
+- ID: `COVERAGE-WINDOW-MARGIN.1b.2b.2a`
+  Status: `done`
+  Goal: `Measure the four hierarchy route and one parent-local-flop existence sweeps.`
+  Acceptance: `Read the strategy lists, literal configs, seed bounds and positive metric guards from the native tests. Echo the effective CLI config for all 20 test/strategy cases. Measure first hits at declared and doubled bounds. Run all five native tests for the graph validity and metric consistency assertions they enforce. Preserve every window.`
+  Verification: `2026-12-07. The first CLI replay raised Extra data because hierarchy mode emits a design metrics object followed by per-module objects on stderr. A seed-zero sequential sibling-route replay emitted one design record and three module records. The probe now decodes that sequence in order and rejects malformed streams. All 20 test/strategy cases echo their exact config and reach their target at seed zero for bounds of 32 and 64, yielding margins of 31. Both bounds for all cases took 2.430 seconds together on this host. All five native tests and 20 probe controls pass. Existing category, motif and counter results are unchanged. cargo check --all-targets, pinned hygiene and pinned mdBook pass. The native windows and generator behavior are unchanged.`
+  Commit: `COVERAGE-WINDOW-MARGIN.1b.2b.2a — measure hierarchy seed margins`
+
+- ID: `COVERAGE-WINDOW-MARGIN.1b.2b.2b`
+  Status: `pending`
+  Goal: `Account for the remaining ten source, surface and cross-config sweeps.`
+  Acceptance: `Measure independent first hits using the same native predicates where available. Account for fixed-sample conditions and aggregate comparisons explicitly, with a precise record of any unmeasured condition.`
   Verification: `pending`
   Commit: `pending`
 
@@ -200,7 +215,9 @@ subset picked before the criterion is written is the criterion fitted to the ans
 | 1.2.1.5 | `COVERAGE-WINDOW-MARGIN.3` | `done` | The test and diagnostic require a complete literal shift amount. |
 | — | `COVERAGE-WINDOW-MARGIN.1b.2b` | `active` | Measure the other 19 windows by their actual conditions. |
 | 1.2.2.1 | `COVERAGE-WINDOW-MARGIN.1b.2b.1` | `done` | All three counters and all 15 knob attempt counters first register at seed zero. |
-| 1.2.2.2 | `COVERAGE-WINDOW-MARGIN.1b.2b.2` | `pending` | Account for the remaining 15 existence tests. |
+| — | `COVERAGE-WINDOW-MARGIN.1b.2b.2` | `active` | Account for the remaining 15 existence tests. |
+| 1.2.2.2.1 | `COVERAGE-WINDOW-MARGIN.1b.2b.2a` | `done` | All 20 test and strategy pairs reach their target at seed zero. |
+| 1.2.2.2.2 | `COVERAGE-WINDOW-MARGIN.1b.2b.2b` | `pending` | Account for the remaining ten tests by their exact conditions. |
 | 2 | `COVERAGE-WINDOW-MARGIN.2` | `pending` | Rule the treatment on `.1`'s numbers, with the wall-clock cost of a widened window measured per option rather than asserted. |
 | — | `COVERAGE-WINDOW-MARGIN.0` | `done` | **Registered `2026-08-31`.** 50 fixed windows, 46 test functions, 11 sizes, one derivation — and it is the window that already failed. |
 
@@ -241,6 +258,7 @@ subset picked before the criterion is written is the criterion fitted to the ans
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.2b.2a` | Five native tests, 20 probe controls, both hierarchy bounds, exact config echoes, JSON result and regression runs of the three older probe modes. | Seed zero satisfies all 20 hierarchy metric conditions. The probe reads the actual design-and-module metrics stream. Thirteen of 23 historical existence sweeps have been measured. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.2b.1` | Four native tests, all 16 probe controls, category/motif/counter commands, exact config echoes and declared versus doubled bounds. | Seed zero satisfies each measured counter condition. The native tests continue to enforce their full-window properties. Eight of the 23 historical existence sweeps have now been measured. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.3` | Native shift tests, controls for both literal radices and two false positives, 64-seed motif probe, `cargo check --all-targets`, pinned hygiene and book. | All focused checks pass. The old false positive is rejected and all three first hits and seed windows remain the same. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.2a` | Exact test config round trips, declared and doubled seed bounds, native motif tests, probe controls, independent literal shift RHS check and pinned mdBook. | Three windows measured at seed zero with margins 15, 31 and 31. The textual false-positive control is scheduled under `.3`. |
@@ -252,6 +270,7 @@ subset picked before the criterion is written is the criterion fitted to the ans
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `COVERAGE-WINDOW-MARGIN.1b.2b.2a` | `COVERAGE-WINDOW-MARGIN.1b.2b.2a — measure hierarchy seed margins` | Measure five hierarchy tests and handle the ordered CLI metrics stream. |
 | `COVERAGE-WINDOW-MARGIN.1b.2b.1` | `COVERAGE-WINDOW-MARGIN.1b.2b.1 — measure counter seed margins` | Measure four default-config counter conditions and recheck the book's seed-42 example. |
 | `COVERAGE-WINDOW-MARGIN.3` | `COVERAGE-WINDOW-MARGIN.3 — check the right operand of shifts` | Reject literals on the left and compound shift amounts in the constant-shift test and its diagnostic. |
 | `COVERAGE-WINDOW-MARGIN.1b.2a` | `COVERAGE-WINDOW-MARGIN.1b.2a — measure coefficient and shift windows` | Measure three native tests through the CLI and track the shift predicate repair. |

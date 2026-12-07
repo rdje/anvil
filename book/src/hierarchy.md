@@ -405,6 +405,25 @@ That separation is deliberate. `validate(&Module)` guards one module's
 internal circuit invariants. `validate_design(&Design)` guards the
 cross-module contract.
 
+With `--metrics` on a single hierarchy run, the CLI writes the design
+metrics object to stderr first, followed by one metrics object per
+module. The RTL goes to stdout. When reading stderr programmatically,
+decode the objects in order.
+
+The contributor probe below reads the seed windows, strategies and
+metrics from five native tests for sibling routes, parent-composed
+routes, their registered forms and parent-local flops.
+
+<!-- book-test: skip — this contributor command uses a prebuilt local release binary -->
+```bash
+python3 scripts/category_coverage_margin.py --hierarchy --seeds 64
+```
+
+In the recorded run, all 20 test and strategy pairs reached their
+target at seed zero. Each native test has a 32-seed window, so the
+measured margin was 31 seeds. The tests also validate the design graph
+and check that the corresponding top-level metrics are consistent.
+
 ## Emission model
 
 The emitter now has three entry points:

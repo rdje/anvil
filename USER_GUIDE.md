@@ -205,6 +205,10 @@ anvil --seed 41 --count 1 --out ./generated-hier --hierarchy-depth 1 --num-leaf-
 #   per-design hierarchy metrics.
 ```
 
+For a single hierarchy run to stdout with `--metrics`, stderr contains
+a sequence of JSON objects. The design metrics object comes first,
+followed by one object per module.
+
 Typical use: sweep a knob over a few values, grep the metrics
 block, verify the knob is producing the intended distribution
 shift. Examples:
