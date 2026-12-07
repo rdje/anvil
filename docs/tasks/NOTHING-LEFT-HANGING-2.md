@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`, `.1u`, `.1v`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -161,9 +161,23 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1r — explain tool disagreement reports`
 
 - ID: `NOTHING-LEFT-HANGING-2.1t`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the first agent introspection and MCP closure records.`
   Acceptance: `Review the eleven outstanding candidates in AGENT-INTROSPECTION-MCP.md at baseline 57360955, starting at line 89. Trace the delivered introspection entry points, schema and resource boundaries. Compare current help and read-only outputs with the book and reconcile both review parts.`
+  Verification: `The baseline blob matches. Legacy stdio discovery reports 14 tools, five prompts and five artifact templates. Seed 42 CLI and MCP introspection match exactly at schema 1.75, and all 72,103 cached RTL bytes match CLI output. The current coverage projection and empty-tool validation and minimization agree with the historical closure. Five prompt tests pass. The live explain_artifact prompt points at a nonexistent top-level config field, assigned to .1u. CLI --introspect on frontend leaves its RTL and manifest unchanged; .1v owns the book's overbroad CLI description. Census: 1,078 reviewed and 819 remaining.`
+  Commit: `NOTHING-LEFT-HANGING-2.1t — review MCP introspection closure`
+
+- ID: `NOTHING-LEFT-HANGING-2.1u`
+  Status: `deferred`
+  Goal: `Point the explain_artifact prompt at the real configuration field.`
+  Acceptance: `The live MCP prompts/get explain_artifact result asks the caller to read a top-level config key. The introspect result places effective settings inside request.knobs. Correct the shared prompt and its two book examples when Rust build capacity is available. Verify the prompt and the resulting field through ordinary MCP requests.`
+  Verification: `Reproduced 2026-12-07 using legacy stdio prompts/get and introspect on seed 42. The prompt mentions config and the returned envelope has request.knobs.`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING-2.1v`
+  Status: `pending`
+  Goal: `Document the DUT scope of one-shot CLI introspection.`
+  Acceptance: `State how to request the DUT introspection envelope on the CLI and how to get the corresponding non-DUT envelope via MCP. Correct the one-shot headings and examples in the book and guide. Check the current CLI output and the MCP projection in all three lanes.`
   Verification: `pending`
   Commit: `pending`
 
@@ -213,7 +227,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.14 | `NOTHING-LEFT-HANGING-2.1t` | `pending` | Review the first agent introspection and MCP closure records. |
+| 1.15 | `NOTHING-LEFT-HANGING-2.1v` | `pending` | Document the DUT scope of one-shot CLI introspection. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -222,6 +236,7 @@ lookup. Its frontier records the state at the seal.
 | — | `NOTHING-LEFT-HANGING-2.1n` | `deferred` | Retain optional workload control proposals until a workload needs them. |
 | — | `NOTHING-LEFT-HANGING-2.1p` | `deferred` | Reject the reproduced steering typo when the shared Rust build window is available. |
 | — | `NOTHING-LEFT-HANGING-2.1s` | `deferred` | Retain the optional tool-version registry proposal. |
+| — | `NOTHING-LEFT-HANGING-2.1u` | `deferred` | Correct the live prompt and book examples when the Rust build window is available. |
 
 ## Decisions
 
@@ -256,6 +271,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1o` | Compare guide heads and Config fields, then generate seed 42 through CLI overrides and equivalent JSON. | Both settings and RTL match. A top-level misspelling is rejected. The reproduced nested steering omission moves to `.1p`. |
 | `2026-12-07` | `.1q` | Trace the historical closure and run focused classifier, matrix, MCP and end-to-end checks on the cached build. | The ordinary tool calls and fixture classifications agree with current code. `.1r` owns corrections to how the documentation describes the result. |
 | `2026-12-07` | `.1r` | Check classifier fixtures and a completed three-seed reference run, run the updated fact card, and verify the README and book. | Current report fields, comparison classes and first-run guidance agree with the intended interpretation. |
+| `2026-12-07` | `.1t` | Compare the book and original records with CLI, MCP stdio, cached artifacts, prompts and controlled tool outputs. | Schema and byte equality hold. The reproduced prompt-field and CLI-scope documentation issues have separate owners. |
 
 ### Direct case-qualifier decision review
 
@@ -409,6 +425,24 @@ Source `docs/tasks/ACCEPTANCE-DIVERGENCE-HUNTING.md` at `57360955`.
 | 227 | The pending status was historical. | `59f248c9` registered the tree and `e7a3de82` completed the design leaf. |
 | 325 | The historical pointer was superseded by completed integration. | `2fa2cc3f` lands the matrix column and `5d3c4303` closes the tree. |
 
+### Agent introspection and MCP closure review
+
+Source `docs/tasks/AGENT-INTROSPECTION-MCP.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 89 | The first server shipped and coverage projection arrived later. | `5db5ebc9` delivered the separate stdio binary. `edd716d5` added `coverage_gaps`; the live inline report projects a stored list without running a tool. |
+| 169 | The first book closeout shipped. | `ac4cebf4` documents the entry points. The current seed-42 book envelope matches the CLI address and RTL byte count. |
+| 185 | All five workflow prompts remain reachable. | `b6f02ea2` delivers the prompt registry. Live list and input validation agree with the five prompt tests. The wrong configuration field in `explain_artifact` is owned by `.1u`. |
+| 212 | The original minimization leaf shipped. | `381ec01d` closes the third controlled-tool child. Current seed 42 and an empty tool set return `reproduced_initial=false`. |
+| 240 | Controlled validation shipped and the sandbox location later moved. | `65db6c38` adds validation. The current tool call shares the CLI's artifact address and reports a path under the repository sandbox. |
+| 257 | The shared invocation layer was delivered. | `64f0bbee` extracts the shared downstream layer. The current MCP and CLI entry points use the same configured validation surface. |
+| 292 | The typed CLI envelope was delivered. | `aec51e2e` adds `--introspect`. Current seed 42 matches the MCP introspection and cached bytes. `.1v` documents which lanes use the one-shot option. |
+| 329 | Both transport stages were decided and delivered. | `5db5ebc9` delivers stdio. `ce395de8` later adds HTTP. The current stdio handshake and read-only calls pass. |
+| 330 | The separate binary is the maintained entry point. | Cargo declares `anvil-mcp`; the ordinary CLI and MCP binary both run through their published commands. |
+| 332 | Validation followed the original read-only cut. | `5db5ebc9` delivers the initial slice, and `65db6c38` introduces `validate`. Both the original and expanded tools appear in current discovery. |
+| 335 | Schema versioning was specified. | `defc196e` establishes the wire record. Current `SCHEMA_VERSION`, the book and both entry points report `1.75`. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -428,6 +462,7 @@ Source `docs/tasks/ACCEPTANCE-DIVERGENCE-HUNTING.md` at `57360955`.
 | `.1o` | `NOTHING-LEFT-HANGING-2.1o — explain JSON knob keys` | Teach verified flag mappings and assign the nested steering validation defect. |
 | `.1q` | `NOTHING-LEFT-HANGING-2.1q — review tool acceptance comparison` | Trace the three delivered surfaces, check current reports, and assign documentation corrections. |
 | `.1r` | `NOTHING-LEFT-HANGING-2.1r — explain tool disagreement reports` | Bring the first-run guidance, API description and fact evidence into agreement with tool results. |
+| `.1t` | `NOTHING-LEFT-HANGING-2.1t — review MCP introspection closure` | Review the original API stages and assign the prompt and CLI scope repairs. |
 
 ## Changelog
 
