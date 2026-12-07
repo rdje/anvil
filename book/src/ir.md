@@ -549,8 +549,9 @@ In `validate.rs`:
 - Per-gate **arity**: each `GateOp` variant has a fixed or
   variadic-with-min operand count.
 - Per-gate **output width**: `Eq`-family gates produce 1-bit;
-  `Slice` produces `hi - lo + 1`; `Concat` produces the sum of
-  operand widths; others match output-width from operand widths.
+  reductions also produce one bit. `Slice` takes one source, requires
+  `hi >= lo`, and produces `hi - lo + 1` bits. `Concat` takes at least
+  one source and produces the sum of its operand widths.
 - Derived widths must fit `u32`. `Slice` checks the result and minimum
   source widths, `Concat` checks the operand-width sum, and `ForFold`
   checks the packed source width `trip_count * chunk_width`. Validation

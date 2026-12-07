@@ -189,11 +189,11 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11 — check derived gate widths`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8`
-  Status: `pending`
+  Status: `done`
   Goal: `Cover twelve unresolved non-mux gate shape checks.`
   Acceptance: `Exercise for-fold, reduction, bit-query, shift, resize, slice and concat sites 1391, 1394, 1402, 1411, 1460, 1473, 1494, 1508, 1514, 1517, 1526 and 1546. Verify each focused test exercises the intended predicate and error.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. Five native tests exercise the twelve remaining returns using passing neighbors. They check the exact gate and error detail for for-fold count and widths, reduction result width, zero-width bit-query input, shift and resize operand counts, slice count and bounds and result width, and empty concat. All 67 release validator tests pass. Production source matches d186e64d. cargo check --all-targets, pinned hygiene, pinned mdBook and both frontier checks pass.`
+  Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8 — test non-mux gate shapes`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9`
   Status: `pending`
@@ -226,7 +226,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 | 2.2.06 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.6` | `done` | Six depth-one design tests exercise all ten hierarchy guards. |
 | 2.2.07 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7` | `done` | Three native tests exercise all ten mux shape guards. |
 | 2.2.08 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11` | `done` | Unrepresentable derived widths return `GateWidthOverflow`. |
-| 2.2.09 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8` | `pending` | Cover all remaining gate shapes in the measured cohort. |
+| 2.2.09 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8` | `done` | Five native tests exercise the twelve assigned gate checks. |
 | 2.2.10 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9` | `pending` | Verify direct coverage of structural exclusions. |
 | 2.2.11 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.10` | `pending` | Refresh the cohort measurements after implementation. |
 | — | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | `done` | **Registered `2026-08-30` on a measured negative control**, not on a reading: 805 lib tests pass with the casez constant-pattern rule disabled, and the mutation was proved to have landed before the verdict was read. |
@@ -281,6 +281,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.2b.8` | Run release `ir::validate::tests`, compare production bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | All 67 pass. Five tests cover twelve assigned checks from passing gate fixtures. |
 | `2026-12-07` | `.2b.11` | Run `derived_gate_widths`, the for-fold and selectable slice/concat release pipeline tests, byte-compare and lint the seed-3 sample, and run inventory, all-target, hygiene, mdBook and frontier checks. | Four invalid dimensions return the exact width error. Three representable boundaries pass. Both generated-circuit tests and the identical RTL sample pass their checks. |
 | `2026-12-07` | `.2b.7` | Run release `ir::validate::tests`, compare production source bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | All 60 pass. Three new tests exercise the ten assigned mux shape guards with exact counts and operand positions. |
 | `2026-12-07` | `.2b.6` | Run release `ir::validate::tests`, compare production source bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | All 57 tests pass. Six depth-one design tests isolate the ten assigned design errors with exact fields. |
@@ -335,6 +336,7 @@ its helper. The async-read and hierarchy cycle returns at 807 and
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.2b.8` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8 — test non-mux gate shapes` | Cover the remaining gate size, count and index errors. |
 | `.2b.11` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11 — check derived gate widths` | Use checked arithmetic for slice, concat and for-fold dimensions. |
 | `.2b.7` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7 — test mux shapes` | Isolate plain, case and casez width and count checks. Record the adjacent derived-width repair. |
 | `.2b.6` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.6 — test hierarchy guards` | Cover design names, planned widths, portless instances, bindings and exposures. |

@@ -3255,6 +3255,8 @@ In `ir::validate::validate_design`:
   The depth-one design fixture checks the top and module names, planned
   widths, portless instances, and child bindings and exposures.
   Plain, `case` and `casez` mux fixtures check operand counts and widths.
+  Other gate fixtures check for-fold packing, reductions, bit queries,
+  shifts, signed resize, slice and concat.
 - `src/gen/cone.rs` — inline unit tests covering flop assemblers, `ceil_log2`, `pick_mux_arm_count`, width-adapter cases, comb-mux generation, DAG-sharing sanity, anti-collapse, dep-bearing terminal picking, coefficient-width clamping, dynamic overshift proofs, exact-selector `CaseMux` / `CasezMux` bounds cleanup, exact small-set budgeting, support caps, priority-encoder width-domain guards, selectable Slice/Concat shape guards, CLI alias behavior, and category / leaf-knob exercise coverage.
 - `src/gen/mod.rs` — an inline unit test proving that a saved generator checkpoint reproduces the exact next module after restore.
 - `src/gen/invariant_tests.rs` validates the module and design at settled boundaries on the actual generator path. The checkpoints compile into the unit-test build. The test checks that sharing, compaction, elaborated ports, and function projection change the sampled IR.

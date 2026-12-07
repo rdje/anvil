@@ -2476,6 +2476,106 @@ mod tests {
         );
     }
 
+    fn assert_gate_output_width_error(
+        m: &Module,
+        gate: NodeId,
+        expected_op: GateOp,
+        expected_width: u32,
+        actual_width: u32,
+    ) {
+        let error = validate(m).expect_err("invalid gate result width must be rejected");
+        assert!(
+            matches!(
+                error,
+                ValidateError::GateOutputWidth { node, op, expected, got }
+                    if node == gate && op == expected_op
+                        && expected == expected_width && got == actual_width
+            ),
+            "unexpected result width error for {expected_op:?}: {error:?}"
+        );
+    }
+
+    #[test]
+    fn rejects_for_fold_operand_count_and_dimensions() {
+        let op = GateOp::ForFold {
+            kind: ForFoldKind::Add,
+            trip_count: 2,
+            chunk_width: 4,
+        };
+        let (mut m, gate) = gate_shape_fixture(op, &[8], 4);
+        validate(&m).expect("packed source with two four-bit chunks must pass");
+        gate_operands_mut(&mut m, gate).clear();
+        assert_gate_arity_error(&m, gate, op, "1", 0);
+
+        let single_chunk = GateOp::ForFold {
+            kind: ForFoldKind::Add,
+            trip_count: 1,
+            chunk_width: 4,
+        };
+        let (m, gate) = gate_shape_fixture(single_chunk, &[4], 4);
+        assert_gate_arity_error(&m, gate, single_chunk, "trip_count >= 2", 1);
+
+        let (m, gate) = gate_shape_fixture(op, &[8], 3);
+        assert_gate_output_width_error(&m, gate, op, 4, 3);
+
+        let (m, gate) = gate_shape_fixture(op, &[7], 4);
+        assert_gate_operand_width_error(&m, gate, op, 0, 8, 7);
+    }
+
+    #[test]
+    fn rejects_reduction_result_width_and_empty_bit_query_input() {
+        let reduction = GateOp::RedAnd;
+        let (m, _) = gate_shape_fixture(reduction, &[8], 1);
+        validate(&m).expect("one-bit reduction result must pass");
+        let (m, gate) = gate_shape_fixture(reduction, &[8], 2);
+        assert_gate_output_width_error(&m, gate, reduction, 1, 2);
+
+        let query = GateOp::BitQuery(BitQueryOp::CountOnes);
+        let (m, _) = gate_shape_fixture(query, &[1], 1);
+        validate(&m).expect("one-bit population count input and result must pass");
+        let (m, gate) = gate_shape_fixture(query, &[0], 1);
+        assert_gate_operand_width_error(&m, gate, query, 0, 1, 0);
+    }
+
+    #[test]
+    fn rejects_shift_and_signed_resize_operand_counts() {
+        let shift = GateOp::Shl;
+        let (mut m, gate) = gate_shape_fixture(shift, &[8, 3], 8);
+        validate(&m).expect("shift with a value and amount must pass");
+        gate_operands_mut(&mut m, gate).truncate(1);
+        assert_gate_arity_error(&m, gate, shift, "2", 1);
+
+        let resize = GateOp::Signed(SignedOp::Resize);
+        let (mut m, gate) = gate_shape_fixture(resize, &[4], 8);
+        validate(&m).expect("signed resize with one source must pass");
+        gate_operands_mut(&mut m, gate).clear();
+        assert_gate_arity_error(&m, gate, resize, "1", 0);
+    }
+
+    #[test]
+    fn rejects_slice_operand_count_bounds_and_result_width() {
+        let slice = GateOp::Slice { hi: 3, lo: 2 };
+        let (mut m, gate) = gate_shape_fixture(slice, &[8], 2);
+        validate(&m).expect("two-bit slice of an eight-bit source must pass");
+        gate_operands_mut(&mut m, gate).clear();
+        assert_gate_arity_error(&m, gate, slice, "1", 0);
+
+        let reversed = GateOp::Slice { hi: 2, lo: 3 };
+        let (m, gate) = gate_shape_fixture(reversed, &[8], 2);
+        assert_gate_output_width_error(&m, gate, reversed, 0, 2);
+
+        let (m, gate) = gate_shape_fixture(slice, &[8], 3);
+        assert_gate_output_width_error(&m, gate, slice, 2, 3);
+    }
+
+    #[test]
+    fn rejects_concat_with_no_operands() {
+        let (mut m, gate) = gate_shape_fixture(GateOp::Concat, &[4, 4], 8);
+        validate(&m).expect("two four-bit operands must make an eight-bit concat");
+        gate_operands_mut(&mut m, gate).clear();
+        assert_gate_arity_error(&m, gate, GateOp::Concat, ">= 1", 0);
+    }
+
     fn mux_fixture(selector_width: u32) -> (Module, NodeId, NodeId) {
         let mut m = empty_module();
         let (p_a, n_a) = add_input(&mut m, "a", 4);

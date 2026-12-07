@@ -1153,7 +1153,10 @@ expression-level operator family and the case/casez surfaces.
 **Where enforced:** `src/gen/cone.rs` —
 `build_for_fold_recursive`, `build_for_fold_pool_only`,
 `make_for_fold`, `pick_for_fold_trip_count`, `pick_for_fold_kind`.
-Validator: `check_gate_shape`'s `ForFold` arm. Emitter:
+Validator: `check_gate_shape`'s `ForFold` arm requires one packed
+source, at least two chunks, and a result one chunk wide. For example,
+two four-bit chunks require an eight-bit source and a four-bit result.
+Emitter:
 `src/emit/sv.rs` declares the target as `logic` and emits one
 `always_comb begin ... for (int i = 0; i < N; i++) ... end end` block
 per dynamic for-fold node, or one continuous `assign` for a
