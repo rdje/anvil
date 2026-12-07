@@ -6,9 +6,7 @@
 - Status: `active`
 - Roadmap lane: Live-doc hygiene / task-tree record integrity
 - Created: `2026-08-02`
-- Last updated: `2026-08-13` (**`.3` registered** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a` —
-  the container-status cascade, the same shadow shape one field over; frontier `.1`.) Previously
-  `2026-08-02` (registered from a measurement; frontier `.1`)
+- Last updated: `2026-12-07`
 - Owner: repo-local task-tree workflow
 
 ## Goal
@@ -50,6 +48,10 @@ independent derivations exist for a leaf's commit:
 
 `feedback_full_factorization` (**one mechanism, never two**) is decided against the second copy, and
 the 7 stale leaves are the predicted consequence arriving on schedule.
+
+`.1` tested the proposed Git derivation and found completed leaves whose commits use a
+different ID. [Decision 0145](../decisions/0145-retain-historical-task-commit-references.md)
+records the result and the narrower repair.
 
 ## How it was found — and why the finding is not "be more careful"
 
@@ -106,17 +108,16 @@ This tree is the structural repair underneath it.
   Commit: `aaeb01c`
 
 - ID: `TASK-LEAF-COMMIT-SHADOW.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Decide R1 (delete the per-leaf Commit: field) against the stated alternative, and prove the derivation before anything is deleted.`
   Acceptance: `A decision record. The derivation from git log --grep must be MEASURED over all 424 fields with the residue stated — commits predating the commit-msg hook, and the work-commit vs backfill-commit disambiguation rule. "Keep the field" is a legitimate outcome, but it must answer feedback_full_factorization rather than skip it.`
-  Verification: `pending`
-  Commit: `pending`
-
+  Verification: `At aaeb01c^ the current parser finds 625 node records and 425 Commit fields across 81 task files. Requiring the backtick to close immediately after its status token reproduces 424 fields. The extra field belongs to BOOK-PARAGRAPH-BLOBS.3, whose split status contains prose inside the backticks. The 82nd Markdown file is TEMPLATE.md. At 849fcea6, 1109 completed leaves carry Commit fields: 974 with one exact non-backfill subject prefix, 66 with multiple, and 69 with none. The fields include 66 references to pre-hook commits and 60 references outside the candidate set, with possible overlap. A literal search has no hits for two leaves. The diff at 4aad8403 proves the completion of TRUST-HARDENING.8b under the .49 subject, and 997b0a62 proves the pre-hook Phase 8 spelling. Keep historical references under decision 0145. The seven current pending leaf fields are enumerated by the audit below.`
+  Commit: `TASK-LEAF-COMMIT-SHADOW.1 — retain historical commit references`
 
 - ID: `TASK-LEAF-COMMIT-SHADOW.2`
   Status: `pending`
-  Goal: `Execute .1's decision across all 82 trees plus docs/TASK_TREE_README.md, docs/tasks/TEMPLATE.md and COMMIT.md task-tree rule 2.`
-  Acceptance: `Mechanical and reversible. Edits anchored STRUCTURALLY on the leaf id, never on a text match (the failure that opened this tree), with a substitution count asserted per file. The 7 stale leaves are resolved. scripts/check_doctrines.sh stays 11/11.`
+  Goal: `Resolve the stale references on mutable records under decision 0145.`
+  Acceptance: `Review the original seven cases and the current pending leaf fields. Use the historical record and Git diff to identify a real completion before filling each stale reference. Keep each sealed record byte-identical and record any unresolved source explicitly. Review each edited node's exact ID and confirm that the verification and subject still identify the same work. Run the normal repository checks.`
   Verification: `pending`
   Commit: `pending`
 - ID: `TASK-LEAF-COMMIT-SHADOW.3`
@@ -130,13 +131,120 @@ This tree is the structural repair underneath it.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TASK-LEAF-COMMIT-SHADOW.1` | `pending` | **Next.** Decide before editing 82 files. The derivation must be proven first: R1 is only safe if `git log --grep` really is total. |
-| 2 | `TASK-LEAF-COMMIT-SHADOW.2` | `pending` | Execute. Deliberately after `.1`, and deliberately mechanical. |
+| 1 | `TASK-LEAF-COMMIT-SHADOW.2` | `pending` | Verify and correct the stale mutable references. Preserve sealed records. |
 | 3 | `TASK-LEAF-COMMIT-SHADOW.3` | `pending` | **Registered `2026-08-13` by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a`, which found it and may not fix it.** A sealed tree exposed **six** containers reading `active`/`pending` with every descendant leaf `done` — a cascade nobody closed. Same shadow shape as this tree's own subject: derivable from the children, growth-coupled to them, silent when it drifts. Ordered last: `.1`'s R1-vs-keep decision is the precedent this leaf reuses. |
 | — | `TASK-LEAF-COMMIT-SHADOW.0` | `done` | Registered `2026-08-02` from a measurement over all 82 trees. |
 
+## Historical commit audit
+
+Run the census from the checkout root. Direct Commit Log rows are counted by
+their first cell and grouped references may be absent from that count. An exact
+subject candidate is only a starting point for the diff review.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 - 'aaeb01c^' 849fcea6 <<'PY'
+from collections import Counter, defaultdict
+import re
+import subprocess
+import sys
+
+NODE = re.compile(r'^- ID: `([^`]+)`[ \t]*$', re.M)
+STATUS = re.compile(r'^  Status:[ \t]*`?([a-z_]+)', re.M)
+FIELD = re.compile(r'^  Commit:[ \t]*(.+)$', re.M)
+UNIT = re.compile(r'^([A-Z][A-Z0-9-]+(?:\.[0-9][0-9A-Za-z]*)+)(?:\s|$)')
+SHORT_HASH = re.compile(r'^`?([0-9a-f]{7,40})(?:`|\s|$)')
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args], text=True)
+
+
+def read_history(rev):
+    exact, titles = defaultdict(list), defaultdict(list)
+    raw = git('log', '-z', '--format=%H%x00%s%x00%b', rev).split('\0')
+    messages = []
+    for sha, subject, body in zip(raw[0::3], raw[1::3], raw[2::3]):
+        match = UNIT.match(subject)
+        backfill = subject.lower().endswith('backfill the landed commit hash')
+        if match and not backfill:
+            exact[match[1]].append(sha)
+        titles[subject].append(sha)
+        messages.append(subject + '\n' + body)
+    return exact, titles, messages
+
+
+def refs(field, titles, hashes):
+    first = SHORT_HASH.match(field)
+    if first:
+        return [sha for sha in hashes if sha.startswith(first[1])]
+    return titles[field.strip().strip('`')]
+
+
+def inspect(rev):
+    exact, titles, messages = read_history(rev)
+    hashes = [sha for group in titles.values() for sha in group]
+    earlier = set(git('rev-list', '2d01e8eb^').splitlines())
+    files = [p for p in git('ls-tree', '-r', '--name-only', rev, '--', 'docs/tasks').splitlines()
+             if p.endswith('.md') and not p.endswith('/TEMPLATE.md')]
+    rows = Counter(trees=len(files))
+    pending = []
+    for path in files:
+        text = git('show', f'{rev}:{path}')
+        name = path.removeprefix('docs/tasks/').removesuffix('.md')
+        table = text.partition('\n## Commit Log\n')[2].split('\n## ', 1)[0]
+        table_ids = set()
+        for line in table.splitlines():
+            if line.startswith('|'):
+                left = line.split('|')[1].strip()
+                first = re.match(r'^`?(\.[0-9][0-9A-Za-z.]*)`?(?:\s|$)', left)
+                if first:
+                    table_ids.add(name + first[1])
+                for token in re.findall(r'`([^`]+)`', left):
+                    if UNIT.fullmatch(token):
+                        table_ids.add(token)
+        nodes = NODE.split(text)
+        for task, raw in zip(nodes[1::2], nodes[2::2]):
+            record = re.split(r'^## ', raw, maxsplit=1, flags=re.M)[0]
+            status, field = STATUS.search(record), FIELD.search(record)
+            if not status:
+                continue
+            rows['node records'] += 1
+            if not field:
+                continue
+            container = bool(re.search(r'^  Children:', record, re.M))
+            rows['all commit fields'] += 1
+            if re.match(r'^  Status: `[a-z_]+`', status[0] + record[status.end():]):
+                rows['fields with a closed status span'] += 1
+            rows['container fields' if container else 'leaf fields'] += 1
+            if status[1] != 'done' or container:
+                continue
+            rows['done leaf fields'] += 1
+            rows['table has a direct row' if task in table_ids else 'table has no direct row'] += 1
+            candidates = exact[task]
+            rows['exact start: zero' if not candidates else 'exact start: one' if len(candidates)==1 else 'exact start: many'] += 1
+            rows['no substring hit'] += not any(task in message for message in messages)
+            values = refs(field[1], titles, hashes)
+            rows['prehook field reference'] += bool(set(values) & earlier)
+            rows['reference outside exact start'] += bool(values) and not bool(set(values) & set(candidates))
+            rows['missing both exact start and reference'] += not candidates and not values
+            rows['exact field reference'] += bool(values)
+            if field[1].strip('`') == 'pending':
+                pending.append(task)
+    print(rev)
+    for name in sorted(rows):
+        print(f'{name}: {rows[name]}')
+    print('done-pending:', ', '.join(pending))
+
+for revision in sys.argv[1:] or ['HEAD']:
+    inspect(revision)
+PY
+```
+
 ## Decisions
 
+- `2026-12-07` (`.1`): Preserve historical completion references. Exact subject prefixes
+  are a useful candidate search. Alias and cross-leaf completions require the authored
+  reference or a direct check of the historical task diff. See decision 0145.
 - `2026-08-02` (registration): **Measured before registering, with a denominator.** *"I mistyped a
   backfill twice"* is an incident; **7 stale leaves of 411 done, across four unrelated trees and many
   weeks, none authored by the session that found them** is a class. Without the denominator this
@@ -163,6 +271,8 @@ This tree is the structural repair underneath it.
 
 ## Blockers
 
+- `.1` scoped the repair to mutable records. The sealed-member restriction below remains
+  in force, and no longer blocks `.2`.
 - **`.2`'s sweep can no longer assume every member of `docs/tasks/` is writable, and it is one of them that changed.** `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` was `sealed` `2026-08-13` ([`0064`](../decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md)) and carries **56** `Commit:` fields. A sealed file may not be written, so a mechanical deletion across *all* trees must either **exclude** that member — leaving the collection inconsistent on the very field the sweep normalizes — or **breach** the seal. **Blocks `.2`, not `.1`.** *Unblock condition:* `.1`'s decision record states which, and if it excludes, states how a reader of the sealed file knows the field there is pre-sweep. Found while auditing `0064`'s cost claim, recorded at [`0065`](../decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d) — the general form is that **sealing a member removes it from the domain of every registered sweep over the collection**, which a rollover costing only its own bytes does not surface.
 
 ## Verification Log
@@ -170,12 +280,14 @@ This tree is the structural repair underneath it.
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
 | `2026-08-02` | `.0` | `Measured over all 82 docs/tasks/*.md (TEMPLATE.md excluded): 625 leaf records, 424 carrying a Commit: field, 411 marked done, 7 done-but-pending, 1 live leaf-vs-Commit-Log divergence (UNGATED-PRACTICE-AUDIT.1: leaf pending, row 0e4654f). 81 of 82 trees carry a Commit Log table. Ownership search run against MEMORY-ARCH, TASK-TREE-OWNERSHIP and CHANGES-ENTRY-PLACEMENT: none owns task-leaf field integrity.` | `registered` (docs-only; DUT byte-identical) |
+| `2026-12-07` | `.1` | Audit at `aaeb01c^` and `849fcea6`, plus direct Git lookups for the alias and pre-hook completion. | A subject-prefix search leaves 69 of 1109 completed leaf fields without a candidate and 66 with multiple. Preserve the authored references. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
 | `.0` (registration) | `aaeb01c` — `TASK-LEAF-COMMIT-SHADOW.0 — register the twice-recorded leaf commit hash` | Docs-only. `.0` is this repo's registration-commit convention, required because `.githooks/commit-msg` rejects a subject naming no leaf. |
+| `.1` | `TASK-LEAF-COMMIT-SHADOW.1 — retain historical commit references` | Record the lookup limits and the decision to preserve the references. |
 
 ## Changelog
 

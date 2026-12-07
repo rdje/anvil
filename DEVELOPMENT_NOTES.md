@@ -29271,3 +29271,10 @@ Toolbox section 11 links to a member record for claim and work-record
 checks. The member carries the commands for the 11 reusable instruments
 found by the review. The grouped entry and shorter census row use 142 fewer
 bytes of the mandatory read while preserving the original census link.
+
+## 2026-12-07 — TASK-LEAF-COMMIT-SHADOW.1 historical references
+
+An exact task ID in a commit subject identifies a candidate for the leaf's
+completion. A single commit may also close other leaves. Preserve a leaf's
+authored historical reference and follow its diff before repairing a stale
+field, as specified by decision 0145.
