@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -211,9 +211,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2w — review release and RTL checks`
 
 - ID: `NOTHING-LEFT-HANGING.2x`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the next bounded group in the unused-signal-bits record.`
   Acceptance: `Resume at baseline line 86 of UNUSED-BITS-OF-SIGNAL.md. Check each concrete item against the delivered generation behavior, verification and declared scope. Preserve the source and reconcile the census.`
+  Verification: `Reviewed 25 candidates through baseline line 249. Checked both builder call paths, the shared emitted-fold counter, post-construction repair and fallback, historical measurements and the completed flop attribution. Six release pipeline tests passed. Static-fold census and dead-signal attribution controls passed 9/9 and 31/31. Both matrix selectors remain present. The 43,436 and 43,437 source values describe two recorded runs with the same warning count. The current source matches the baseline. Counts are 459 reviewed and 1,438 remaining. The next source is REVERIFY-EXECUTABILITY.md, line 242.`
+  Commit: `NOTHING-LEFT-HANGING.2x — review unused-signal-bit records`
+
+- ID: `NOTHING-LEFT-HANGING.2y`
+  Status: `pending`
+  Goal: `Review the next bounded group in the command verification record.`
+  Acceptance: `Resume at baseline line 242 of REVERIFY-EXECUTABILITY.md. Trace resolved defects, preserve scoped observations and track every open item to an owner. Reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -235,7 +242,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.24 | `NOTHING-LEFT-HANGING.2x` | `pending` | Review the unused-signal-bits record from baseline line 86. |
+| 2.25 | `NOTHING-LEFT-HANGING.2y` | `pending` | Review the command verification record from baseline line 242. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -280,6 +287,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2u` | Run tip part-change, frontier and index agreement, index reproduction, `--partitions`, archive retrieval and `--review-file`. Compare the sealed object. | 25 more reviewed. All live checks passed, and both archive descriptors still retrieve. |
 | `2026-12-07` | `.2v` | Verify fourth-part source identity and owners, then run memory architecture, containment, selector, inapplicable-part and quantum checks and `--review-file`. | 19 more reviewed. Both live checks and all 49 focused controls passed. |
 | `2026-12-07` | `.2w` | Compare release trace output at five settings, query installed tool versions, run the 10 Action tests, read saved soak status and reconcile the baseline. | 15 more reviewed. Trace settings leave the RTL bytes identical, the expected version drift is reported and the Action tests pass. |
+| `2026-12-07` | `.2x` | Run six selected release pipeline tests, 40 census controls, check both scenario selectors and the source identity, and reconcile `--review-file`. | 25 more reviewed. All 46 focused checks pass. The two measured signal counts belong to two dates. |
 
 ### Structured-emission review
 
@@ -661,6 +669,29 @@ Source `docs/tasks/TRUST-HARDENING.md` at `57360955`.
 | 426-427 | Action profile input wired to the CLI. | `460aa1ff` fixes the action and adds the argument check. All 10 current Action tests pass with their contained fixtures. |
 | 434 | The synthesizability and structural-rules descriptions were corrected. | `94bb0072` updates the relevant book chapters for procedural blocks, memory declarations and sequential shapes. The current book describes procedural muxes and tasks, including the later group-size clarification in `.2r`. |
 
+### Unused-signal-bits review
+
+Source `docs/tasks/UNUSED-BITS-OF-SIGNAL.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 86 | Retired branch disposition and separate-clone custody recorded. | `adb07e5a` preserves the analysis, and `31f9fe3e` removes the stale local registrations. Decisions `0118` and `0041` record the off-volume clone's owner custody. |
+| 107 | Source-selection decision implemented and measured. | `37f016bb` records `0131`. `7d87470d` delivers and re-measures the real knob, and `24735d84` delivers the scoped gate. |
+| 113-114 | Default-off slice source selection delivered in both builders. | `7d87470d` implements the shared selector. Both call sites remain in `src/gen/cone.rs`, and the focused pipeline test verifies absence of rolls at zero, source reuse and repeatability. The book states the measurement's scope and remaining cases. |
+| 135 | Construction-time decision strategy ruled and implemented. | `113b5ec6` records decision `0122`, and `740467ae` delivers the shared builder change. `eac7cacc` shares the emission fold condition with metrics. |
+| 146-147 | The operand rule, shared call path and generation controls delivered. | `740467ae` adds the default-off knob for the three structured operations. Both focused end-to-end fold and default checks pass. The later per-module repair remains in the same documented scope. |
+| 152-154 | Two cleanup causes measured and post-construction treatment delivered. | `4c64ce18` corrects the attribution and `723a4b50` records the census and decision `0124`. `86163eb5` applies the treatment. All nine current census controls pass. |
+| 161-162 | Post-construction repair delivered and checked. | `86163eb5` puts the repair before compaction and after the proof passes. Current pipeline checks verify elimination on the sampled build and no combinational cycle. `c8205434` handles the later combination with no same-width leaf. |
+| 168-169 | Formatting failure repaired and its enforcement owner recorded. | `8086b55f` contains the formatting correction. `c212324b` records the existing asymmetry between source hygiene and commit gates. |
+| 176 | Historical producer results and corrected recheck paths preserved. | `5d1169cb` records the re-run. `fa5d5618` fixes the admissibility check at the reader. The cited cadence and counts describe the original date. |
+| 182 | Cause and retired builder claims reconciled. | `4c64ce18` records two sufficient cleanup causes. `TRUST-HARDENING.19c` later removes the retired Rust builder while retaining the strategy alias. |
+| 187-189 | Shared emitter counter delivered. | `eac7cacc` derives the count through the emitter's fold condition. The focused count comparison passed in the current pipeline binary. |
+| 195-203 | The then-planned measurement and gate were delivered. | `01085956` records the 40-seed result at 43,436 declared signals. `bdacbc86` separately re-measures 43,437 and updates the book. Decision `0131` records the later value. Both runs measured 284 `UNUSEDSIGNAL` warnings at the raised setting. `35ab4320` delivers the gate. |
+| 209 | Gate delivered with measured failure and success. | `35ab4320` records the scenario floor and tool checks. The current matrix still exposes the decision-operand gate. |
+| 215-216 | Remaining combinational-only fold repaired. | `c8205434` adds the existing-node fallback with a fan-in walk. Current pipeline checks verify the operand and cycle behavior. |
+| 228 | Unread flop attribution completed. | `ee82e6bb` records 16 of 16 whose reader is folded away. The current attribution self-test passes 31 rows, including the flop-to-declaration join. |
+| 249 | Original comparison retains its corpus scope. | `723a4b50` records the 40-module treatment before the repair. `c8205434` gives the third cause in a different, combinational-only configuration. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -689,6 +720,7 @@ Source `docs/tasks/TRUST-HARDENING.md` at `57360955`.
 | `.2u` | `NOTHING-LEFT-HANGING.2u — review containment verification` | Reconcile 25 verification records and confirm current checks and archive identity. |
 | `.2v` | `NOTHING-LEFT-HANGING.2v — review fourth-part containment records` | Add 19 dispositions and verify the current containment and measurement checks. |
 | `.2w` | `NOTHING-LEFT-HANGING.2w — review release and RTL checks` | Record 15 dispositions and verify release tracing and Action inputs. |
+| `.2x` | `NOTHING-LEFT-HANGING.2x — review unused-signal-bit records` | Add 25 dispositions and verify the maintained slice and decision-operand controls. |
 
 ## Changelog
 
