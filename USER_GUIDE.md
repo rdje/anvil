@@ -493,9 +493,12 @@ separate flag namespace; its flags are tabled under
 | `--max-rss-mb`          | 0        | Stop a DUT `--out` run at an output checkpoint when sampled process RSS reaches this many MiB. `0` disables the check. See "Resource-safe runs" |
 | `--ram-abort-pct`       | 0        | Stop a DUT `--out` run at an output checkpoint when sampled host used RAM reaches this percentage (`1..=100`). `0` disables the check. See "Resource-safe runs" |
 
-Each row's flag is also its `--config knobs.json` key: drop the leading `--` and
-write `_` for `-`. The completeness of this table against the generator's knobs
-is mechanically gated — see `ENUMERATION-PARITY` in
+Most direct flags have an underscore-separated JSON key. For `--max-depth 4`,
+use `"max_depth": 4`. The repeatable `--steer` and `--child-instances-per-depth`
+flags map to `steering` and `child_instances_per_module_by_depth` respectively.
+`--profile` and the factorization aliases select effective settings. Use
+`anvil --seed 42 --profile arithmetic-heavy --dump-config` to see the JSON
+values for a run. The table coverage check is `ENUMERATION-PARITY` in
 [`DOCTRINE_ENFORCEMENT.md`](DOCTRINE_ENFORCEMENT.md).<!--/enum:knob-flags-->
 
 For port widths above 128 bits, constant operations can stay in the emitted

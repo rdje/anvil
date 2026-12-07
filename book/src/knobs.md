@@ -1891,6 +1891,13 @@ a configuration field. A convenience option can set several fields. For example,
 level. Mode options such as `--count` and `--out` have their own sections in the
 guide.
 
+In JSON, `--max-depth 4` corresponds to `"max_depth": 4`. The `--steer` flag
+maps to `steering`, and `--child-instances-per-depth` maps to
+`child_instances_per_module_by_depth`. Run
+`anvil --seed 42 --profile arithmetic-heavy --dump-config` to see the effective
+JSON after applying a preset. Pass that JSON to `--config` with the same seed
+to reproduce the configuration.
+
 `ENUMERATION-PARITY` pair 5 checks that the guide covers the options mapped by
 `cli_overrides` in `src/main.rs`. The config resolver applies `--profile`
 separately. Run `anvil --help` to see the options your build accepts.

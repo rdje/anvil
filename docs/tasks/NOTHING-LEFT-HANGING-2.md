@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -133,9 +133,23 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1m — document checkpoint manifests`
 
 - ID: `NOTHING-LEFT-HANGING-2.1o`
-  Status: `pending`
+  Status: `done`
   Goal: `Correct the CLI flag to JSON key guidance.`
   Acceptance: `The paragraph below the guide table claims every flag mechanically becomes a JSON key. The live config dump has no profile, full_factorization or child_instances_per_depth field, and the guide itself later identifies steering and per-depth spelling exceptions. Explain the ordinary mapping and these exceptions, keep the book aligned, and verify equivalent effective configurations through both input routes.`
+  Verification: `Compared all 134 guide flags with declared Config fields. The five spelling or convenience exceptions are the per-depth override, steering, the preset selector and the two factorization aliases. Seed 42 produces identical effective JSON and RTL with explicit flags and the equivalent JSON fields. A misspelled top-level key fails by name. A misspelled nested steering key silently returns 0 and omits the steering block, so .1p owns that defect separately. The book command and chapter render pass.`
+  Commit: `NOTHING-LEFT-HANGING-2.1o — explain JSON knob keys`
+
+- ID: `NOTHING-LEFT-HANGING-2.1p`
+  Status: `deferred`
+  Goal: `Reject misspelled fields inside steering JSON.`
+  Acceptance: `A Config containing steering.per_categroy with datapath weight 2 currently exits 0 and drops the requested steering. Fix the nested field validation when the Rust build window is available. Preserve valid per_knob and per_category configs, prove the rejection on the CLI and the shared Config API, and sync the book.`
+  Verification: `Reproduced 2026-12-07 using --config and --dump-config. The valid per_category fixture reports the requested datapath weight. The typo fixture reports no steering and produces no diagnostic.`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING-2.1q`
+  Status: `pending`
+  Goal: `Review the downstream acceptance comparison records.`
+  Acceptance: `Review the eleven outstanding candidates in ACCEPTANCE-DIVERGENCE-HUNTING.md at baseline 57360955, starting at line 60. Trace the delivered comparison and diagnostics using the normal test entry points and supported RTL examples, and reconcile both review parts.`
   Verification: `pending`
   Commit: `pending`
 
@@ -178,13 +192,14 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.11 | `NOTHING-LEFT-HANGING-2.1o` | `pending` | Explain direct JSON key spelling, renamed options and convenience flags. |
+| 1.12 | `NOTHING-LEFT-HANGING-2.1q` | `pending` | Review the downstream acceptance comparison records. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
 | — | `NOTHING-LEFT-HANGING-2.1c` | `deferred` | Preserve the remaining direct qualifier proposals behind the product lanes. |
 | — | `NOTHING-LEFT-HANGING-2.1i` | `deferred` | Consider a new tool-reported fact category after the product lanes. |
 | — | `NOTHING-LEFT-HANGING-2.1n` | `deferred` | Retain optional workload control proposals until a workload needs them. |
+| — | `NOTHING-LEFT-HANGING-2.1p` | `deferred` | Reject the reproduced steering typo when the shared Rust build window is available. |
 
 ## Decisions
 
@@ -216,6 +231,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1k` | Dump config with a preset, an explicit override and the factorization alias. Run the card and five help-section controls. Build and test the book. | All displayed config values and help scopes agree with the live CLI, and the chapter renders the corrected explanation. |
 | `2026-12-07` | `.1l` | Trace workload history and exercise both DUT output branches with a bounded batch, a forced checkpoint stop and explicit node budgets. | Both manifests close with the records for completed RTL. `.1m` owns the stale guide claim and `.1n` retains the optional extensions. |
 | `2026-12-07` | `.1m` | Exercise both manifest shapes at the first and second checkpoints. Try an unavailable manifest destination and build the book. | All four sampled stops return valid manifests and exit 99. Manifest creation failures report the I/O error. Both chapters render the verified behavior. |
+| `2026-12-07` | `.1o` | Compare guide heads and Config fields, then generate seed 42 through CLI overrides and equivalent JSON. | Both settings and RTL match. A top-level misspelling is rejected. The reproduced nested steering omission moves to `.1p`. |
 
 ### Direct case-qualifier decision review
 
@@ -368,6 +384,7 @@ Source `docs/tasks/WORKLOAD-MEMORY-SAFETY.md` at `57360955`.
 | `.1k` | `NOTHING-LEFT-HANGING-2.1k — explain CLI convenience flags` | Explain preset and alias coverage and keep the evidence tied to current CLI sections. |
 | `.1l` | `NOTHING-LEFT-HANGING-2.1l — review bounded workload behavior` | Account for the original closeout and assign the manifest explanation repair. |
 | `.1m` | `NOTHING-LEFT-HANGING-2.1m — document checkpoint manifests` | Document valid JSON for completed DUT records when a memory checkpoint stops a run. |
+| `.1o` | `NOTHING-LEFT-HANGING-2.1o — explain JSON knob keys` | Teach verified flag mappings and assign the nested steering validation defect. |
 
 ## Changelog
 
