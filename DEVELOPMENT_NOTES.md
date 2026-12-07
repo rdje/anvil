@@ -29264,3 +29264,10 @@ Reusable diagnostics belong in the catalogue. Commands with a single
 documented workflow or fact belong beside it. Imported code follows its
 caller. Incidental path mentions count in the census and can be appropriate
 for private helpers, so the total named count cannot establish coverage.
+
+## 2026-12-07 — INSTRUMENT-CATALOGUE-MEMBERSHIP.2 grouped diagnostic navigation
+
+Toolbox section 11 links to a member record for claim and work-record
+checks. The member carries the commands for the 11 reusable instruments
+found by the review. The grouped entry and shorter census row use 142 fewer
+bytes of the mandatory read while preserving the original census link.

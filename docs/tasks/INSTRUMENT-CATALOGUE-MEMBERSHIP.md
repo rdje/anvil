@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `INSTRUMENT-CATALOGUE-MEMBERSHIP`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: Workflow / retrieval — the front-door completeness leg
 - Created: `2026-08-28`
 - Last updated: `2026-12-07`
@@ -40,7 +40,7 @@ reads, or is knowingly and recordedly not a catalogue member.
 ## Task Tree
 
 - ID: `INSTRUMENT-CATALOGUE-MEMBERSHIP`
-  Status: `active`
+  Status: `done`
   Goal: `Every tracked instrument is reachable from a front door, or recordedly not a member.`
   Children: `.0` (register and measure), `.1` (classify scripts), `.2` (choose access paths), `.3` (fix census status)
 
@@ -59,11 +59,11 @@ reads, or is knowingly and recordedly not a catalogue member.
   Commit: `INSTRUMENT-CATALOGUE-MEMBERSHIP.1 — classify unlisted scripts`
 
 - ID: `INSTRUMENT-CATALOGUE-MEMBERSHIP.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Decide the remedy against the live-document containment doctrine, not around it.`
   Acceptance: `THE OBVIOUS REMEDY IS FORBIDDEN AND THAT IS THE WHOLE DIFFICULTY: TOOLBOX.md is a mandatory Tier-1 read, and 0098/0099 split its member rows out to docs/toolbox/ precisely because a read contract cannot carry a member list whose growth law is one row per instrument. So adding N rows is a containment breach, not a fix. The candidates are at least: rows for the members .1 finds (costed against the ceiling), a recorded exclusion class for per-record producers, or a THIRD comparison registered under ENUMERATION-PARITY holding the catalogue against a DECLARED instrument set — which relocates the question to who declares the set. A RECORDED ACCEPTANCE IS A LEGITIMATE OUTCOME (0081): if the measured reachability cost is smaller than the containment cost, say so with the measurement and close. DO NOT PROPOSE A GATE BEFORE .1 RULES: a check over an unclassified population would block commits on a question with no answer, which is the failure .0 of REVERIFY-EXECUTABILITY refused.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Added one Toolbox section 11 link to a record with the exact 11 reusable diagnostic commands. Shortened the adjacent census row using its existing member record, so TOOLBOX.md shrank 142 B compared with 8b6ceffc. The live_doc_inventory.py --census Tier-1 total fell from 229310 B to 229154 B within the 262144 B limit. The comparison below followed the index link and checked that every path exists, each of the 11 Toolbox-classified commands appears once and the remaining unlisted set is exactly the 20 Context plus 8 Internal rows. Live census: 175 tracked, 147 named, 28 unlisted. Census self-checks 7/7, reverify_run.py --self-test 14/14, evidence digest self-test and both history commands passed. Incidental path mentions still count as named in the broad census.`
+  Commit: `INSTRUMENT-CATALOGUE-MEMBERSHIP.2 — link shared diagnostics`
 
 - ID: `INSTRUMENT-CATALOGUE-MEMBERSHIP.3`
   Status: `done`
@@ -74,9 +74,7 @@ reads, or is knowingly and recordedly not a catalogue member.
 
 ## Current Frontier
 
-| Order | Leaf | Status | Why next |
-| --- | --- | --- | --- |
-| 1 | `INSTRUMENT-CATALOGUE-MEMBERSHIP.2` | `pending` | Choose access paths for the 11 shared diagnostics within the Tier-1 read budget. |
+None. The reviewed commands have documented entry points or code callers.
 
 ## Classification at `23297d2c`
 
@@ -127,8 +125,9 @@ workflow entry point. `.2` decides where the shared diagnostics should appear.
 | `scripts/stage_claude_marketplace.py` | Context | Stages a private Claude Code marketplace from the agent MCP chapter. |
 | `scripts/tool_process.py` | Internal | Supplies the bounded process runner to several downstream tools. |
 
-Verify the table from the checkout root at this slice. Repeat the census and
-update the inventory before relying on the table after catalogue changes.
+Run the check from the checkout root. It accepts the original classification
+at `.1` and checks the linked commands once `.2` installs them. Recheck the
+inventory before using this dated table after later catalogue changes.
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts python3 - <<'PY'
@@ -141,17 +140,31 @@ from instrument_catalogue_census import collect
 record = Path('docs/tasks/INSTRUMENT-CATALOGUE-MEMBERSHIP.md').read_text()
 rows = re.findall(r'^\| `(scripts/[^`]+)` \| (Toolbox|Context|Internal) \|', record, re.M)
 paths = Counter(path for path, _ in rows)
-expected = set(collect()['orphan_paths'])
-missing, stale = expected - paths.keys(), paths.keys() - expected
+toolbox = Path('TOOLBOX.md').read_text()
+link = re.search(r'^\| \[Claim and work-record checks\]\(([^)]+)\)', toolbox, re.M)
+commands = []
+if link:
+    member = Path(link.group(1)).read_text()
+    commands = re.findall(r'`(?:python3|bash) (scripts/[^\s`]+)', member)
+    wanted = Counter(path for path, role in rows if role == 'Toolbox')
+    if Counter(commands) != wanted or not all(Path(path).is_file() for path in commands):
+        raise SystemExit('linked commands do not match the reviewed Toolbox entries')
+expected = paths.keys() - set(commands)
+unlisted = set(collect()['orphan_paths'])
+missing, stale = unlisted - expected, expected - unlisted
 duplicates = [path for path, count in paths.items() if count != 1]
 if missing or stale or duplicates:
     raise SystemExit(f'missing={sorted(missing)}, stale={sorted(stale)}, duplicates={duplicates}')
 print(dict(sorted(Counter(role for _, role in rows).items())))
+print(f'{len(commands)} linked commands, {len(unlisted)} unlisted paths')
 PY
 ```
 
 ## Decisions
 
+- `2026-12-07` (`.2`): Use one linked member record for claim and work-record checks.
+  This gives the reusable commands a route from their common purpose and keeps their
+  invocation details outside the mandatory read. The catalogue remains a navigation aid.
 - `2026-12-07` (`.1`): Classify a tool by the scope of its invocation and the reader's
   reason for finding it. A named decision experiment, a workflow recipe or a library import
   already has a natural owner. Share genuinely reusable diagnostic commands through the
@@ -197,6 +210,7 @@ PY
 | `2026-08-28` | `.0` | `CLASS MEASURED BY A TRACKED PRODUCER, not asserted: scripts/instrument_catalogue_census.py reports 117 tracked scripts, 102 named, 15 named by NONE, --self-test 7/7. THE HAND-COUNT THAT FOUND IT SAID 16 and the producer corrected it before publication — it had not read the docs/toolbox/ records. STRUCTURAL CAUSE IDENTIFIED: ENUMERATION-PARITY pair 11 holds TOOLBOX.md rows against docs/toolbox/ records in BOTH directions, and both sets are the catalogue, so nothing compares it to the instruments that exist. NEGATIVE-CONTROLLED: row S5 starves the catalogue corpus and requires scripts/hygiene.sh to become an orphan; S4 requires a fabricated path to be an orphan; S7 asserts named + orphan == universe; three floors exit 2 including a corpus that did not load. OWNERSHIP SEARCHED: no task file Goal names catalogue membership; CONTROL-SURFACE-HEALTH owns control health, UNGATED-PRACTICE-AUDIT owns practices, neither owns front-door reachability. THE POPULATION IS DELIBERATELY UNCLASSIFIED and .1 owns the read. THE TREE DOES NOT COMMIT ITS OWN DEFECT: the census ships with a TOOLBOX.md section 11 row and a docs/toolbox/ record, so pair 11 holds at 98 entries and the instrument is not in its own orphan list. Checks: check_doctrines.sh 12/12 PASS; check_markdown_tables.sh clean; frontier_integrity.py and index_frontier_agreement.py clean.` | `registered` (docs + one instrument; no `src/` ⇒ DUT byte-identical) |
 | `2026-12-07` | `.1` | Live and `bb358b6d` catalogue inventories, direct review of all 39 paths and their callers, and table agreement check with a stale-row control. | All 15 historical paths are still among the 39. The live census measures 175 tracked scripts, 136 named and 39 to classify. Table checks produce 11 Toolbox, 20 Context and 8 Internal. Seven census self-checks passed. |
 | `2026-12-07` | `.3` | `--self-test`, `--json`, CLI with empty `PATH`, and CLI with `GIT_DIR` set to a nonexistent scratch path. | Seven self-checks passed, both prerequisite failures exit 2, and the ordinary census returns the same partition and exit 0. |
+| `2026-12-07` | `.2` | Exact command and path comparison through the Toolbox link, census and runner self-checks, both history commands, and `live_doc_inventory.py --census` / `--authority`. | All 11 commands are reachable, the remaining set has 28 scripts, and Tier 1 uses 229154 of 262144 B. The first commit check caught the old index count. The current declaration is 130 entries including the existing non-member link. |
 
 ## Commit Log
 
@@ -205,6 +219,7 @@ PY
 | `.0` (registration) | `INSTRUMENT-CATALOGUE-MEMBERSHIP.0 — the catalogue is held at parity with itself` | Docs + `scripts/instrument_catalogue_census.py` + its `docs/toolbox/` record and `TOOLBOX.md` row. `.0` is this repository's registration-commit convention ([`0106`](../decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) §(a)). |
 | `.1` | `INSTRUMENT-CATALOGUE-MEMBERSHIP.1 — classify unlisted scripts` | Verify each current path's role and schedule the census status repair. |
 | `.3` | `INSTRUMENT-CATALOGUE-MEMBERSHIP.3 — fix census exit status` | Check the return code for unavailable inputs at the CLI boundary. |
+| `.2` | `INSTRUMENT-CATALOGUE-MEMBERSHIP.2 — link shared diagnostics` | Link one member that holds all 11 commands. |
 
 ## Changelog
 

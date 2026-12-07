@@ -1,7 +1,7 @@
 # MEMORY — resume pointer (layer A)
 
 ## Current state
-- active_work_unit: `INSTRUMENT-CATALOGUE-MEMBERSHIP`
-- next_action: `INSTRUMENT-CATALOGUE-MEMBERSHIP.2` — choose access paths for the 11 shared diagnostics within the Tier-1 read budget.
+- active_work_unit: `TASK-LEAF-COMMIT-SHADOW`
+- next_action: `TASK-LEAF-COMMIT-SHADOW.1` — measure how reliably Git history identifies the completing commit for a task leaf.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.

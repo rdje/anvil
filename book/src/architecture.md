@@ -709,6 +709,9 @@ same driver in CI (E4) — which a `--no-verify` cannot reach. When a
 generated artifact misbehaves, look up the relevant instrument in
 `TOOLBOX.md`. Each entry gives its command and purpose. The instrument's
 record in `docs/toolbox/` explains how it works and what output to expect.
+The Claim and work-record checks entry gives commands for replaying a claim,
+reviewing published recipes, summarizing a tool matrix report, and checking
+resume pointers against Git history.
 Workflow commands live with the steps that call them. A claim's dedicated
 reproduction command lives with that claim. Run
 `python3 scripts/instrument_catalogue_census.py` to list script paths absent
