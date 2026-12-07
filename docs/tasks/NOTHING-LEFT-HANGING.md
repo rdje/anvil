@@ -414,9 +414,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2az — finish unused-signal-bit review`
 
 - ID: `NOTHING-LEFT-HANGING.2bb`
-  Status: `pending`
+  Status: `done`
   Goal: `Account for the historical overflow instrumentation records.`
   Acceptance: `Review the 17 candidates from line 7 of OVERFLOW-DESTINATION-INSTRUMENTATION.md at baseline 57360955. Trace the historical measurements, ratified meanings and remaining deferral without changing the overflow task or resuming instrumentation. Verify the current relevant contract with lightweight checks and reconcile the census.`
+  Verification: `Reviewed all 17 candidates and confirmed baseline blob identity. The memory check passes at seven lines and 429 bytes. The table check verifies 7,432 rows across 880 tables, and all 18 frontier agreement controls pass. The live task metadata and generated index both say deferred. The maintained frontier row advertises .4 as next, and the check accepts that row and rejects a pause notice with hides-open-work because it reads the node status alone. .2bc owns both the row and checker correction. Census reports 905 reviewed and 992 remaining, with decision 0016 baseline line 27 after the correction.`
+  Commit: `NOTHING-LEFT-HANGING.2bb — review overflow records`
+
+- ID: `NOTHING-LEFT-HANGING.2bc`
+  Status: `pending`
+  Goal: `Respect tree-level pauses in the cross-tree frontier check.`
+  Acceptance: `The maintained overflow row says .4 next even though the tree and generated index say deferred. The checker accepts .4 next and rejects the accurate None active row because it reads leaf status without tree status. Reuse the canonical tree metadata reader. Accept the pause notice and reject the false next claim while preserving first-open checks on active trees and explicit deferred leaves. Update the row, instrument record and book. Prove the old row fails and the corrected row passes while the original task file stays byte-identical. Resume the census at decision 0016 baseline line 27.`
   Verification: `pending`
   Commit: `pending`
 
@@ -445,7 +452,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.54 | `NOTHING-LEFT-HANGING.2bb` | `pending` | Review the overflow records while the instrumentation itself stays deferred. |
+| 2.55 | `NOTHING-LEFT-HANGING.2bc` | `pending` | Make the frontier check and row agree with the recorded owner pause. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -520,6 +527,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2az` | Trace the historical dispositions, replay fourteen diagnostic controls and four focused tests, and compare the current defaults and fold counts. | All eighteen records are accounted for. The explicit-off RTL matches and the enabled sample has zero folds. |
 | `2026-12-07` | `.2ay` | Reproduce both old stdio errors, run the focused analysis suite with the two exact message checks, and verify the book and its links. | All 31 analysis tests pass. Both errors keep -32602 and identify the target and query. The book renders the checked message. |
 | `2026-12-07` | `.2ba` | Replay both amended card commands and their local examples. Check Markdown parsing and book links. | The reader edge agrees in both directions, the unreachable node omits sink, and the twelve distinct Rust tests pass. |
+| `2026-12-07` | `.2bb` | Reconcile seventeen records and check the memory, table and task status. Try both versions of the overflow row against the current checker. | Historical work and the pause have durable owners. The row check ignores the tree status and .2bc owns the correction. |
 
 ### Structured-emission review
 
@@ -1398,6 +1406,30 @@ Source `docs/tasks/UNUSED-BITS-OF-SIGNAL.md` at `57360955`.
 | 501 | Ruling and follow-up are complete. | Decision `0122` intentionally applies the treatment before construction. `.4a1a1` verifies the later repair and `.5` traces the remaining class. |
 | 528 | Worktree disposition and product response are both recorded. | `adb07e5a` preserves the obsolete implementation's analysis, `31f9fe3e` records removed registrations and decision `0041` records custody. The later treatment and counters are covered above. |
 
+### Overflow instrumentation record review
+
+Source `docs/tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 7 | Owner pause remains in force. | Decision `0050` and the tree metadata record the pause. The generated index shows `deferred`. `.4` stays pending behind the pause, and `.9` has since been superseded. The maintained frontier row still labels `.4` as next. |
+| 161 | Historical snapshot duplication led to a delivered replacement. | `0860b85c` records the token measurement. Decisions `0042` and `0050`, `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2` and the current four-field pointer account for the original surfaces. |
+| 240 | Standing directives relocated with recorded authority. | `4f3d5082` and `0041` record the original authorization and destinations. `6dbe0668` is the latest cadence decision in this tree's history. |
+| 246 | Fact-card relocation delivered. | `6c0c9537` and the Verification Log name the twelve authored cards and retained references. The current memory check verifies the resume shape and knowledge index. |
+| 247 | Byte-size obligation discharged. | `6c0c9537` records 6,037 B at the original step. `e8016177` installs the cap. The current pointer has seven lines and 429 B and passes the check. |
+| 261 | Measurement gave the rendering defect its own work. | `bb446fcf` records the long-line census, structural table limitation and handoff to `.7` and `.8`. Both follow-ups are closed. |
+| 268 | The table repair and its check landed. | `6b00357b` records the three original classes. The current table check parses 7,432 rows in 880 tables and accepts only its four recorded short-row exceptions. |
+| 282 | Mixed index reshaping delivered by its successor. | Decision `0042` records the one-frontier contract. `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2` owns and completed the original `.9` work. |
+| 283 | Supersession has a completed owner and durable link. | The task marks `.9` superseded and names the delivered successor. Its commit subject is resolvable in the current Git history. |
+| 306 | Relocation authority and evidence retained. | `4f3d5082` records the historical counts and preserves the owner's directives through `0041`. |
+| 307 | Historical memory and card counts belong to the baseline. | `6c0c9537` records both measurements. The current resume field policy is decisions `0050` and `0051`. |
+| 309 | Table structure finding has a completed remediation. | `bb446fcf` measures the cases. `6b00357b` fixes rendering, and the current table check verifies the tracked Markdown census. |
+| 432 | Measurement, rendering repair and classification have separate owners. | `.6`, `.7` and `.8` landed in `bb446fcf`, `6b00357b` and `567d2846` respectively. |
+| 450 | Registry boundaries retained. | `e8016177` installs the memory cap inside `MEMORY-ARCH`. The current registry still owns table rendering through `TABLE-RENDER-FIDELITY`. |
+| 479 | Original relocation and proof recorded. | `6c0c9537` has the historical token comparison, measured bytes and knowledge-card change. Current verification uses the shorter resume pointer and generated index. |
+| 480 | Historical directive trace is durable. | `4f3d5082` and decision `0041` carry the full reference and verbatim owner text. The memory pointer samples only current resume state. |
+| 491 | Commit locator and retained-token evidence resolve. | `6c0c9537` resolves within the current append-only history. The shortened pointer and separate fact cards remain. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1456,6 +1488,7 @@ Source `docs/tasks/UNUSED-BITS-OF-SIGNAL.md` at `57360955`.
 | `.2az` | `NOTHING-LEFT-HANGING.2az — finish unused-signal-bit review` | Reconcile the remaining historical records and verify the current scoped behavior. |
 | `.2ay` | `NOTHING-LEFT-HANGING.2ay — clarify analysis target errors` | Use the same precise error form for every analysis query. |
 | `.2ba` | `NOTHING-LEFT-HANGING.2ba — align analysis knowledge cards` | Document continuous readers and omitted sinks, with focused reproduction commands. |
+| `.2bb` | `NOTHING-LEFT-HANGING.2bb — review overflow records` | Reconcile the historical records and schedule the reproduced pause-status mismatch. |
 
 ## Changelog
 
