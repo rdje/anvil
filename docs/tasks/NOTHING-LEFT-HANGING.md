@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -162,9 +162,23 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2p — review index and registry follow-ups`
 
 - ID: `NOTHING-LEFT-HANGING.2q`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the next structured-emission decisions and evidence records.`
   Acceptance: `Resume at baseline line 1694 from --review-file. Confirm current projection behavior, settled scope and any outstanding owner against the primary implementation and book. Preserve the sealed source.`
+  Verification: `Reviewed the final 50 candidates in the sealed source through line 2910, completing all 133 there. Verified the original loop and task choices, their later variants, the CasezMux correction and all 18 current API example versions. The existing slice and interface/modport owners remain as recorded. The current CLI help still describes the multi-output task as a pair, reproduced with target/release/anvil --help. The short guide and scenario descriptions also carry the old pair wording. The group limit is eight in code and the book. Scheduled correction at .2r. The sealed source matches its baseline Git object. Counts are 337 reviewed and 1,560 remaining, with the largest outstanding source at CI-GATE-HEALTH.md line 54.`
+  Commit: `NOTHING-LEFT-HANGING.2q — finish the sealed emission review`
+
+- ID: `NOTHING-LEFT-HANGING.2r`
+  Status: `pending`
+  Goal: `Describe the multi-output task's actual group size in the CLI and reports.`
+  Acceptance: `Reproduce the old help with anvil --help and verify the current group limit in the implementation. Replace pair-only wording in the CLI, configuration and report descriptions, and the short guide. Keep accurate pair examples and historical delivery notes. Verify the built CLI and scenario behavior, the existing projection tests and the current book.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING.2s`
+  Status: `pending`
+  Goal: `Review the first bounded group from the CI gate record.`
+  Acceptance: `Resume at baseline line 54 of CI-GATE-HEALTH.md. Check each concrete item against current workflow facts and its owner, preserve published evidence, and reconcile --review-file.`
   Verification: `pending`
   Commit: `pending`
 
@@ -186,7 +200,8 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.17 | `NOTHING-LEFT-HANGING.2q` | `pending` | Review the sealed structured-emission record from baseline line 1694. |
+| 2.18 | `NOTHING-LEFT-HANGING.2r` | `pending` | Correct the current multi-output task descriptions. |
+| 2.19 | `NOTHING-LEFT-HANGING.2s` | `pending` | Review CI gate records from baseline line 54. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -224,6 +239,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2n` | Verify the corresponding delivery revisions, successor owner chain, `gen_dev_notes_index.py --check`, the sealed blob, and `--review-file`. | 14 more reviewed. The current development-notes index and all 29 shards reproduce from the ledger. |
 | `2026-12-07` | `.2o` | Inspect field and policy changes, run runner and census self-tests, verify source identity, and reconcile `--review-file`. | 18 more reviewed. All 39 targeted controls passed. |
 | `2026-12-07` | `.2p` | Check `gen_task_index.py --check`, the private shard controls, the lane census self-test, the sealed blob, and `--review-file`. | 21 more reviewed. All 69 index shards reproduce, and all 35 focused controls passed. |
+| `2026-12-07` | `.2q` | Confirm the structured-emission delivery changes, current book versions, projection limits, CLI help and sealed source, then reconcile `--review-file`. | The final 50 blocks finish the 133 in that source. The CLI's pair wording needs correction and is owned by `.2r`. |
 
 ### Structured-emission review
 
@@ -310,6 +326,41 @@ Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md` at `57360955`.
 | 1604 | Multi-output task delivered. Default language records scope. | `cae38ceb` adds the separate opt-in probability and `ca2ffb79` documents it. |
 | 1629 | Previously deferred multi-output task candidate delivered. | `cae38ceb` implements the supported pair. The sixth-surface chapter explains its independent operands and input deduplication. |
 | 1653 | Cone-function follow-up and related candidates have dispositions. | `6125ea51`, `ca2ffb79` and `26bfdb3e` close the cone function, multi-output task and nested-generate work. Interface/modport stays deferred. Separate knobs and existing IR are recorded scope decisions. |
+| 1694 | Wider-lane design implemented. | `afb57186` uses the existing loop knob and metric. The fourth-surface chapter shows the indexed part-select. The snapshot clause describes the historical default scope. |
+| 1724 | Generate-loop decision delivered. | `c57d5b46` selects the surface. `2129035e` adds its gate and `909c82a9` documents it. |
+| 1748 | Single-gate function design delivered. | `095e4714` selects it and `15844d98` adds the projection. The first-surface chapter documents the default and exclusions. |
+| 1766 | Historical registration superseded by delivery. | The original lane shipped nine surfaces and sealed. `26bfdb3e` records the successor's tenth surface. |
+| 1771 | First-surface selection answered. | `095e4714` records decision `0012`. The alternatives have their current dispositions at line 1330 and in the combinational task delivery. |
+| 1774 | Second-surface selection answered. | `c57d5b46` records decision `0013`. The loop is documented in its own chapter section. |
+| 1776-1778 | Loop design details settled and implemented. | `0f821d71` picks the annotation and rendering. `909c82a9` documents the original loop. The current book lists both the CLI flag and the config key. |
+| 1785 | Forced loop corpus demonstrated. | `2129035e` records the emission coverage result and adds the dedicated matrix check. |
+| 1790 | Third-surface selection answered. | `b90bdffb` records decision `0014`. `55761f9a` implements the selected combinational task. |
+| 1794 | Task integration choice implemented and documented. | `7b6a5007` records the design. `55761f9a` implements the task variable and assignment shown in the third-surface chapter. |
+| 1808-1810 | Ninth-surface example refresh and metric completed. | `3d944fd3` adds the metric and `715209f1` updates the examples. `1908a0d8` corrects four-state behavior and updates the ninth-surface chapter. |
+| 1814-1816 | Eighth-surface metric and example refresh completed. | `58ffa1e4` adds the metric and `ee34e4c6` updates the book. |
+| 1826-1828 | Sixth-surface metric and example refresh completed. | `21bc84c5` adds the metric and `ca2ffb79` updates the book examples. |
+| 1836 | Cone-function delivery and related candidates accounted for. | `6125ea51` closes the cone function. `ca2ffb79` and `26bfdb3e` close the original runner-up and nested generate. Interface/modport remains deferred. |
+| 1864-1866 | Ninth-surface historical refresh closed. | The metric and docs are in `3d944fd3` and `715209f1`, with the current correction in `1908a0d8`. |
+| 1870-1872 | Eighth-surface refresh and earlier analyze samples accounted for. | `ee34e4c6` refreshes the eighth-surface examples and `fd8aa7c6` updates the older analyze samples. The current example versions agree with the schema constant. |
+| 1874-1875 | CaseMux design delivered and CasezMux follow-up closed. | `45645334` implements the CaseMux chain. `61b8c8e2` adds the CasezMux projection and `1908a0d8` corrects first-match behavior. |
+| 1876-1877 | Seventh-surface check and refresh completed. | `2fc1a16b` adds the metric and matrix check. `470699ef` updates the examples and user documentation. |
+| 1883 | Wider-group design delivered. Current help correction assigned to `.2r`. | `87905282` records the design, `68aeea24` implements the limit of eight, and `f6c9c1a0` documents it. The CLI help still carries the initial pair description from `cae38ceb`. |
+| 1884-1886 | Sixth-surface refresh closed. | `21bc84c5` adds the metric. `ca2ffb79` completes the user docs and example refresh. |
+| 1889 | Deferred runner-up shipped as the sixth surface. | `cae38ceb` adds the multi-output task. `ca2ffb79` documents it and `68aeea24` later widens the groups. |
+| 1894 | Cone-function follow-up shipped. | `081583d7` adds the projection and `6125ea51` documents it. Multi-output tasks and nested generate shipped separately. |
+| 1897 | Wider-lane follow-up shipped. | `afb57186` adds the wide part-select, and the fourth-surface chapter documents its coverage. |
+| 1926 | Ninth-surface deferred examples refreshed. | `715209f1` updates the four cited historical examples, as verified at line 1301. |
+| 1990 | Eighth-surface deferred examples refreshed. | `ee34e4c6` updates the example chapters after the metric in `58ffa1e4`. |
+| 2033-2058 | CasezMux follow-up shipped and its selector semantics corrected. | `45645334` delivers CaseMux. `715209f1` closes the original CasezMux delivery and `1908a0d8` changes the emitted selection to preserve four-state behavior. |
+| 2084-2100 | Seventh-surface docs and gate complete. | `2fc1a16b` adds the check. `470699ef` closes the documentation and refreshes the examples. |
+| 2180-2213 | Wider-group follow-up delivered. | `68aeea24` widens the grouping rule and `f6c9c1a0` documents the real three-member example and group limit. |
+| 2233-2278 | Sixth-surface metric and deferred examples complete. | `21bc84c5` adds the counter and `ca2ffb79` completes the example refresh. |
+| 2335 | Originally deferred multi-output task shipped. | `cae38ceb` implements the projection and `ca2ffb79` closes the docs. |
+| 2407-2419 | Cone-function design and original remaining options have dispositions. | `081583d7` and `6125ea51` deliver the function. `ca2ffb79` and `26bfdb3e` close tasks and nested generate. Interface/modport remains deferred. |
+| 2483 | Wider-lane follow-up delivered. | `afb57186` extends the replication predicate and emitter path. The current fourth-surface section shows the part-select. |
+| 2665-2767 | Original loop and its wide-lane follow-up documented. | `909c82a9` closes the original loop docs. `afb57186` adds and documents the wider form under the same knob. |
+| 2887 | Single-gate function delivered, and slice-aware projection has an owner. | `15844d98` adds the first projection. `GateOp::Slice` is still excluded from that predicate. `STRUCTURED-EMISSION-EXPANSION-2.5` owns the proposed slice extension. |
+| 2910 | Multi-level cone follow-up delivered. | `081583d7` implements the cone function and `6125ea51` documents it. The original annotation scope is recorded in its first-surface design. |
 
 ### Live-document adoption review
 
@@ -496,6 +547,7 @@ Source `docs/tasks/REVERIFY-EXECUTABILITY.md` at `57360955`.
 | `.2n` | `NOTHING-LEFT-HANGING.2n — review ledger and roadmap records` | Add fourteen dispositions and confirm the ledger index still reproduces. |
 | `.2o` | `NOTHING-LEFT-HANGING.2o — review command verification repairs` | Record 18 dispositions and verify the current runner and its two diagnostic censuses. |
 | `.2p` | `NOTHING-LEFT-HANGING.2p — review index and registry follow-ups` | Reconcile 21 entries and verify the current task index and lane inventory checks. |
+| `.2q` | `NOTHING-LEFT-HANGING.2q — finish the sealed emission review` | Complete the original structured-emission record and assign the current multi-output wording correction. |
 
 ## Changelog
 
