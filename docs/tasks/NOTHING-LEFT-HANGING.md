@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -281,9 +281,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2ag — finish second containment review`
 
 - ID: `NOTHING-LEFT-HANGING.2ah`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the shadow enumeration sweep records.`
   Acceptance: `Resume at baseline line 227 of SHADOW-ENUMERATION-SWEEP.md. Confirm prior repairs against the maintained enumeration and verify the owners or reasons for remaining items. Preserve the baseline source and reconcile the census.`
+  Verification: `Reviewed all 28 candidates and confirmed the baseline source identity. Nineteen current Rust tests pass across CLI override application, coverage merge, gate registration, adapter schemas and catalogue. Enumeration parity passes for the live documentation and registry pairs. The census reports 670 reviewed, 1,227 remaining and TRUST-HARDENING.md baseline line 575 next.`
+  Commit: `NOTHING-LEFT-HANGING.2ah — review enumeration parity records`
+
+- ID: `NOTHING-LEFT-HANGING.2ai`
+  Status: `pending`
+  Goal: `Continue the trust-hardening review from its earlier checkpoint.`
+  Acceptance: `Resume at baseline line 575 of TRUST-HARDENING.md. Trace remaining observations to current generator, tool and documentation behavior. Preserve the baseline evidence and explicit operator holds. Reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -305,7 +312,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.34 | `NOTHING-LEFT-HANGING.2ah` | `pending` | Review the shadow enumeration sweep from baseline line 227. |
+| 2.35 | `NOTHING-LEFT-HANGING.2ai` | `pending` | Review trust hardening from baseline line 575. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -360,6 +367,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2ae` | Compare both output modes, verify the current fact card and the bounded hierarchy example, then run the pinned book and link checks. | The selector feeds next-state logic in both modes. One Mealy definition is counted even when instantiated twice. |
 | `2026-12-07` | `.2af` | Reconcile historical CI records, run the four focused control suites, check live fixture paths and verify the baseline blob. | All 30 cases reviewed, 89 controls pass, and the fixture census finds zero fixed names. |
 | `2026-12-07` | `.2ag` | Verify containment declarations, index reproduction, frontier agreement and the catalogue, bounds, lane and rollover controls. | The second containment part is complete. All live checks and 57 controls pass. |
+| `2026-12-07` | `.2ah` | Read the original decision and implementation commits, run the focused Rust tests and live enumeration parity, and verify the source blob. | All 28 candidates resolved against current behavior or dated decisions. All 19 Rust tests and enumeration checks pass. |
 
 ### Structured-emission review
 
@@ -939,6 +947,29 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md` at `57360955`.
 | 1531 | The archival-member-bound finding received separate owners. | Decision `0068` and the three `.4` successors give each collection its measured disposition. |
 | 1549 | Historical target remeasurement and residue were recorded. | Decision `0066` carries the derivation. `0c82c721` repairs the owner fields. Part five's `.11` retains the deferred multiplicand issue. |
 
+### Shadow enumeration review
+
+Source `docs/tasks/SHADOW-ENUMERATION-SWEEP.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 227 | The classification was delivered as a decision. | `9ffabea2` introduces decision `0033` and the directed review. Its changed files are documentation. |
+| 240 | CLI override correspondence is checked. | `9a082e90` adds both the all-fields and one-field application tests. Both pass against the current field set. |
+| 268 | The original override controls were exercised. | `9a082e90` records the omission, cross-wiring and incomplete fixture cases. The maintained test fixture remains an exhaustive literal. |
+| 283 | Adapter registration drives the MCP schemas. | `75057a4e` renders the schema sets from `registered_adapter_ids`. The current test walks controlled tool schemas and compares them with the live registry. |
+| 325 | Adapter propagation checks were delivered. | `75057a4e` records the registration-only control. Current schema, advertised prose, unknown-tool message and resource catalogue tests pass. |
+| 403 | Gate registration is protected by the command metadata check. | `4f9720f1` derives the expected registrations from Clap. Current registration, gate selection and report checks pass. |
+| 440 | Gate activation and per-scenario floors are checked together. | `4f9720f1` records the omitted-row control. The maintained tests check coverage activation and unit floors through CLI parsing. |
+| 488 | Coverage accumulator checks remain active in both forms. | `25b4ebf2` records the cross-wiring control. Eight current coverage accumulation tests pass. |
+| 541-552 | The class and discovery limit were settled. | Decision `0033` records the semantic classification and the original directed sweep. Current named pairs are checked at their maintained entry points. |
+| 559 | CLI override follow-up delivered. | `9a082e90` gives the original field measurement and the two guards. The historical field count belongs to that revision. |
+| 564-573 | Matrix gate design and refusal recorded. | `4f9720f1` derives activation from the registered flag. The default scenario set can still carry the Phase 1 gate. The maintained registration and activation tests pass. |
+| 582-593 | Exhaustive fixture and single-field checks delivered. | `9a082e90` records the fixture contract and demonstrates why each leg detects a different fault. Current tests pass both legs. |
+| 598-609 | Derived allow-lists and emitted-schema walk delivered. | `75057a4e` derives schema sets and messages from registration. The live test walks the emitted tool list and checks the tools that expose adapter selection. |
+| 616-624 | Docs pair storage and coverage scope ruled. | `8f94cf08` records the pair table and book allow-list checks. The current enumeration check passes the registered book and guide surfaces. |
+| 631-640 | Documentation parity repaired and covered. | `8f94cf08` records the stale registry copies and removes the duplicated counts. The current full parity check passes. |
+| 667 | Repeated classification verification retained. | `9ffabea2` records the scoped documentation change and decision `0033`. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -977,6 +1008,7 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md` at `57360955`.
 | `.2ae` | `NOTHING-LEFT-HANGING.2ae — clarify Mealy FSM guidance` | Document the two consumers of the selector and the distinction between definition and instance counts. |
 | `.2af` | `NOTHING-LEFT-HANGING.2af — review CI gate follow-ups` | Review 30 records and verify the current pin and scratch controls. |
 | `.2ag` | `NOTHING-LEFT-HANGING.2ag — finish second containment review` | Reconcile 29 historical records with delivered checks and continuing owners. |
+| `.2ah` | `NOTHING-LEFT-HANGING.2ah — review enumeration parity records` | Reconcile 28 records and check the maintained Rust and documentation pairs. |
 
 ## Changelog
 
