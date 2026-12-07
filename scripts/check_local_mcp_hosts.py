@@ -21,8 +21,6 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = ROOT / "target/release"
 SCRATCH = ROOT / ".cache/scratch/agent-app-integration/regression"
-EXPECTED_RUN = "494072a81212846d"
-EXPECTED_SV = f"anvil://artifact/{EXPECTED_RUN}/sv"
 MARKER = "ANVIL_LOCAL_HOST_TRIAL"
 PROMPT = f"{MARKER}. Generate a default ANVIL DUT with seed 42 and return its artifact URI."
 MODEL = "claude-sonnet-4-6"
@@ -34,10 +32,11 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
-def verify_descriptor(value):
-    require(value.get("run_id") == EXPECTED_RUN, "unexpected seed-42 run ID")
+def verify_descriptor(value, reference):
+    require(value.get("run_id") == reference["request"]["run_id"], "unexpected seed-42 run ID")
     require(value.get("kind") == "module", "the generated artifact is not a module")
-    require(value.get("resources", {}).get("sv") == EXPECTED_SV, "unexpected SystemVerilog URI")
+    require(value.get("resources", {}).get("sv") == reference["artifact"]["sv"]["uri"],
+            "unexpected SystemVerilog URI")
 
 
 @contextmanager
@@ -137,7 +136,7 @@ class MessagesHandler(BaseHTTPRequestHandler):
             )
             self.server.checked_absence = True
         elif "toolu_anvil_generate" in results:
-            verify_descriptor(tool_result_json(results["toolu_anvil_generate"]))
+            verify_descriptor(tool_result_json(results["toolu_anvil_generate"]), self.server.reference)
             self.server.generated = True
             if self.server.validator:
                 return {
@@ -198,8 +197,9 @@ def tool_result_json(content):
 
 
 @contextmanager
-def messages_fixture(generator, validator=None):
+def messages_fixture(reference, generator, validator=None):
     with ThreadingHTTPServer(("127.0.0.1", 0), MessagesHandler) as server:
+        server.reference = reference
         server.generator = generator
         server.validator = validator
         server.generated = False
@@ -217,7 +217,7 @@ def messages_fixture(generator, validator=None):
             thread.join(timeout=5)
 
 
-def check_claude(executable, workspace, env, log):
+def check_claude(executable, workspace, env, log, reference):
     env.update(CLAUDE_CONFIG_DIR=str(workspace / "profile"), DISABLE_AUTOUPDATER="1",
                CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", ENABLE_TOOL_SEARCH="false")
     stage = run([sys.executable, ROOT / "scripts/stage_claude_marketplace.py"], ROOT, env, log).strip()
@@ -229,7 +229,7 @@ def check_claude(executable, workspace, env, log):
     require(any("plugin:anvil:anvil" in line and "Connected" in line for line in health.splitlines()),
             "the installed Claude MCP server did not connect")
     tool = "mcp__plugin_anvil_anvil__generate"
-    with messages_fixture(tool) as (_, url):
+    with messages_fixture(reference, tool) as (_, url):
         env.update(ANTHROPIC_API_KEY="fixture-key", ANTHROPIC_BASE_URL=url)
         run([executable, "-p", "--no-session-persistence", "--model", MODEL,
              "--permission-mode", "default", "--allowedTools", tool,
@@ -237,7 +237,7 @@ def check_claude(executable, workspace, env, log):
             workspace, env, log)
 
 
-def check_kimi(executable, workspace, env, log):
+def check_kimi(executable, workspace, env, log, reference):
     profile = workspace / "profile"
     shutil.copyfile(ROOT / "integrations/kimi/mcp.json", profile / "mcp.json")
     bin_dir = workspace / "bin"
@@ -250,7 +250,7 @@ def check_kimi(executable, workspace, env, log):
                KIMI_DISABLE_TELEMETRY="1", KIMI_DISABLE_CRON="1", PATH=f"{bin_dir}:/usr/bin:/bin")
     generator = "mcp__anvil__generate"
     validator = "mcp__anvil__validate"
-    with messages_fixture(generator, validator) as (_, url):
+    with messages_fixture(reference, generator, validator) as (_, url):
         (profile / "config.toml").write_text(f"""
 default_model = "fixture"
 [providers.fixture]
@@ -305,7 +305,7 @@ def app_server_request(process, responses, identifier, method, params):
     raise RuntimeError(f"Codex did not answer {method}")
 
 
-def check_codex(executable, workspace, env, log):
+def check_codex(executable, workspace, env, log, reference):
     env["CODEX_HOME"] = str(workspace / "profile")
     command = [executable, "app-server", "--listen", "stdio://"]
     for setting in (
@@ -344,9 +344,10 @@ def check_codex(executable, workspace, env, log):
             generated = call(4, "mcpServer/tool/call", {
                 "threadId": thread_id, "server": "anvil", "tool": "generate", "arguments": {"seed": 42},
             })
-            verify_descriptor(generated.get("structuredContent") or tool_result_json(generated["content"]))
+            descriptor = generated.get("structuredContent") or tool_result_json(generated["content"])
+            verify_descriptor(descriptor, reference)
             result = call(5, "mcpServer/resource/read", {
-                "threadId": thread_id, "server": "anvil", "uri": EXPECTED_SV,
+                "threadId": thread_id, "server": "anvil", "uri": reference["artifact"]["sv"]["uri"],
             })
             source = run([RELEASE / "anvil", "--seed", "42"], workspace, env, log)
             require(result["contents"][0]["text"] == source, "Codex resource differed from CLI output")
@@ -373,6 +374,10 @@ def main():
     location.mkdir(parents=True, exist_ok=True)
     workspace = Path(tempfile.mkdtemp(prefix="hosts-", dir=location))
     print(f"Trial data: {workspace.relative_to(ROOT)}", flush=True)
+    reference_dir = workspace / "reference"
+    reference_dir.mkdir()
+    reference = json.loads(run([RELEASE / "anvil", "--seed", "42", "--introspect"], reference_dir,
+                               isolated_environment(reference_dir), reference_dir / "cli.log"))
     for name in dict.fromkeys(options.host or checks):
         executable = shutil.which(name)
         require(executable, f"install {name} and place it on PATH")
@@ -380,7 +385,7 @@ def main():
         host_dir.mkdir()
         env = isolated_environment(host_dir)
         log = host_dir / "client.log"
-        checks[name](executable, host_dir, env, log)
+        checks[name](executable, host_dir, env, log, reference)
         version = run([executable, "--version"], host_dir, env, log).strip()
         print(f"{name} ({version}): verified local ANVIL generation for seed 42", flush=True)
 

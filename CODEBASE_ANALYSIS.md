@@ -3231,8 +3231,9 @@ In `ir::validate::validate_design`:
   fields in `src/mcp/result_schema.rs`.
 - `scripts/check_local_mcp_hosts.py` exercises the installed Claude Code,
   Kimi Code and Codex clients in fresh profiles on the repository volume.
-  The two Messages clients use scripted replies on loopback. Codex calls
-  the local app-server and compares the seed-42 resource with the CLI.
+  The two Messages clients use scripted replies on loopback. All three
+  check the seed-42 descriptor against the current CLI introspection reply.
+  Codex also reads the artifact and compares the RTL bytes with the CLI.
 - `tests/mcp_batch.rs` compares the RTL of a flat and a grouped
   hierarchical DUT batch against CLI `--count`. The MCP unit test
   checks stable stream identities, replay, and full-batch replacement

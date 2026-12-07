@@ -442,9 +442,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2be — review local app integration`
 
 - ID: `NOTHING-LEFT-HANGING.2bf`
-  Status: `pending`
+  Status: `done`
   Goal: `Derive the local app replay expectation from the current release binaries.`
   Acceptance: `Reproduce the verifier rejection using a normal generate seed 42 response from the current anvil-mcp and the older fixed ID in check_local_mcp_hosts.py. Derive the expected descriptor and artifact URI from the corresponding local CLI introspection, then pass the expectation to each client check. Preserve independent descriptor validation and prove a different artifact is rejected. Run the installed local fixtures where available and compare the ordinary CLI and server outputs. Explain the current-run expectation in the book and revise its preview example to use the returned run ID. Verify the preview by replaying its effective configuration. Hosted and directory work stays deferred.`
+  Verification: `The replay now reads one reference from the current release CLI before the host trials. Its ordinary seed-42 descriptor is accepted, and four controls reject a different seed, a stale ID, a different URI and a different artifact kind. Claude Code 2.1.335, Kimi Code 2.9.0 and Codex CLI 0.174.0 pass the normal installed-client script with fresh local profiles. Codex reads all 72,103 RTL bytes, matching the CLI. The local preview result matches the 220-byte CLI replay at its returned effective settings. The book explains the returned URI and current-build comparison. Pinned mdBook, 407 internal links and the citation check pass.`
+  Commit: `NOTHING-LEFT-HANGING.2bf — fix local app replay expectations`
+
+- ID: `NOTHING-LEFT-HANGING.2bg`
+  Status: `pending`
+  Goal: `Review the book paragraph containment records.`
+  Acceptance: `Review the 16 candidates starting at line 70 of BOOK-PARAGRAPH-BLOBS.md at baseline 57360955. Trace the delivered readability rules and current checks, verify the current contract with focused controls, and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -473,7 +480,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.58 | `NOTHING-LEFT-HANGING.2bf` | `pending` | Repair the reproduced stale local app replay expectation. |
+| 2.59 | `NOTHING-LEFT-HANGING.2bg` | `pending` | Review the book paragraph records and their current checks. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -552,6 +559,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2bc` | Run the frontier self-tests, the live check, a stale-row control, memory verification and the pinned book. | All twenty controls and the live rows pass. The stale row fails and the deferred task file is byte-identical. |
 | `2026-12-07` | `.2bd` | Verify sixteen dispositions, run twelve focused tests, compare book RTL and exercise the live tool paths. | Both variants elaborate, the enabled variant emits one cone function, and all 4,096 input combinations agree. |
 | `2026-12-07` | `.2be` | Trace sixteen records and compare current ordinary and preview stdio responses with the CLI. Run the existing host verifier against the ordinary result. | Both local server paths agree with the CLI. The replay verifier and the preview walkthrough use old IDs and have a repair owner. |
+| `2026-12-07` | `.2bf` | Check the current reference and four failure controls, run the three installed client fixtures, replay the preview and verify the book. | All three client trials and both byte comparisons pass. The book uses the returned URI. |
 
 ### Structured-emission review
 
@@ -1562,6 +1570,7 @@ Source `docs/tasks/AGENT-APP-INTEGRATION.md` at `57360955`.
 | `.2bc` | `NOTHING-LEFT-HANGING.2bc — honor tree pauses in the task index` | Resolve frontier claims against both the tree pause and its leaf records. |
 | `.2bd` | `NOTHING-LEFT-HANGING.2bd — review cone function delivery` | Trace the historical proposal to the shipped cone, its controls and the later surfaces. |
 | `.2be` | `NOTHING-LEFT-HANGING.2be — review local app integration` | Verify both current local routes and own the reproduced replay expectation drift. |
+| `.2bf` | `NOTHING-LEFT-HANGING.2bf — fix local app replay expectations` | Derive the seed-42 artifact from the CLI that shipped with the server and verify all local clients. |
 
 ## Changelog
 

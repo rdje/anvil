@@ -286,7 +286,9 @@ The script uses fresh profiles under `.cache/scratch/`. It installs
 the Claude Code marketplace, checks Kimi's missing-validator response,
 and reads the Codex artifact through its app-server. Claude Code and
 Kimi use scripted model responses on loopback. The script prints the
-client version and verifies the seed-42 descriptor.
+client version and checks each seed-42 descriptor against the run ID and
+SystemVerilog URI reported by the current local CLI. The resource bytes
+read through Codex must also match the CLI's SystemVerilog output.
 
 For a desktop UI check, use the app's local connection settings and repeat
 the [generation check](#verify-a-local-connection). Record the app version,
@@ -339,8 +341,9 @@ on the local HTTP endpoint below. The profile exposes `generate`,
 ./target/release/anvil-mcp --generation-preview --http 8765
 ```
 
-Send `{"seed":42}` to `generate`. Its run ID is `288e217dd898290b`
-and its `sv` resource contains the example module. Call `introspect`
+Send `{"seed":42}` to `generate` and read the returned `resources.sv` URI
+to get the example module. The run ID includes the schema version, so use
+the URI from the current reply. Call `introspect`
 with the same seed for construction facts. For a structural query,
 call `analyze` with `{"seed":42,"query":"output_support","target":"o_0"}`.
 `tools/list` reports the other supported queries. A successful call for
