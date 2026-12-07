@@ -3565,7 +3565,8 @@ In `ir::validate::validate_design`:
   Its `--live` option checks all three routes in the local Claude Code executable
   through the repository's loopback fixture and isolated scratch settings.
 - The verification pipeline hook uses `scripts/hooks/pipeline_segments.py`
-  for line-based operator detection with the shared shell quote scanner.
+  for operator detection with the shared shell quote scanner and skips
+  complete here-documents with supported literal contents.
   The hook applies its existing command-head rules to the resulting segments.
 - `scripts/check_doctrines.sh` — the doctrine-enforcement registry+driver
   (`DOCTRINE-ENFORCEMENT-ADOPTION`, decision `0026`) — clean: every registered

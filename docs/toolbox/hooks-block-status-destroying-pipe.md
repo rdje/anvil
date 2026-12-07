@@ -28,14 +28,17 @@ it and its transcript is the doctrine driver's, which is cheap and idempotent.
 Each line is divided into command segments using actual shell operators. Quoted
 or escaped bars and separators, output redirections and comments have no effect
 on the split. Both `|` and `|&` count as pipes. A logged pipeline leaves later
-segments subject to the same check. Here-document bodies are still scanned
-line by line until the body recognition work in `.14b`.
+segments subject to the same check. A complete here-document with a simple
+identifier delimiter is skipped when quoted or when its unquoted body has no
+expansion or continuation markers. Supported forms include `<<'EOF'`, `<<EOF`,
+`<<-EOF`, and multiple bodies in opener order. The opener and later commands
+are checked. Expanding, incomplete, or ambiguous forms keep line-based checks.
 
 ## Output
 
 exit `2` + the safe forms. Narrow by construction: only this project's verification heads,
 so `git log | tail` and `git diff | tail` never fire. The control is
-`scripts/hooks/probe_block_status_destroying_pipe.sh` — **66 rows**, and the section to read
+`scripts/hooks/probe_block_status_destroying_pipe.sh` — **78 rows**, and the section to read
 is **THE DERIVATION**: it greps every `scripts/*.sh` for the verdict-line convention and
 requires each member to be a head or one of the two named exemptions, floored at 6 carriers so
 a broken grep is loud rather than comfortable. That join had **no subject** before `.13`,

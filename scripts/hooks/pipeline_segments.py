@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find one-line shell pipeline segments for the verification hook."""
+"""Find shell pipeline segments in simple command lines and here-documents."""
 
 import re
 import sys
@@ -11,18 +11,30 @@ from reverify_field import comment_start, scan
 
 
 OPERATORS = re.compile(r"&&|\|\||;|>\||\|&?")
+HEREDOC_OPEN = re.compile(r"(?<!<)<<(-)?(?!<)")
+HEREDOC_WORD = re.compile(
+    r"""[ \t]*(?P<quote>['"]?)(?P<word>[A-Za-z_][A-Za-z_0-9]*)(?P=quote)(?=$|[ \t;&|<>()])"""
+)
 
 
-def pipeline_segments(line: str) -> Iterator[str]:
+def shell_line(line: str, open_quote: str) -> tuple[str, str, str]:
+    prefix_size = len(open_quote)
+    line = open_quote + line
     line = line[:comment_start(line)]
     masked = ["\0"] * len(line)
+    remaining_quote = ""
     for index, character, state, escaped in scan(line):
-        if state == "bare" and not escaped:
+        if state == "quote":
+            remaining_quote = "" if remaining_quote else character
+        elif state == "bare" and not escaped:
             masked[index] = character
+    return line[prefix_size:], "".join(masked[prefix_size:]), remaining_quote
 
+
+def pipeline_segments(line: str, masked: str) -> Iterator[str]:
     start = 0
     contains_pipe = False
-    for operator in OPERATORS.finditer("".join(masked)):
+    for operator in OPERATORS.finditer(masked):
         token = operator.group()
         if token in {"|", "|&"}:
             contains_pipe = True
@@ -35,7 +47,42 @@ def pipeline_segments(line: str) -> Iterator[str]:
         yield line[start:]
 
 
+def after_heredocs(lines: list[str], start: int, line: str, masked: str) -> int:
+    # Grouping, tests and arithmetic can give a bare << a different role.
+    if any(token in masked for token in ("(", "`", "[[", "$[")):
+        return start
+
+    cursor = start
+    for opener in HEREDOC_OPEN.finditer(masked):
+        delimiter = HEREDOC_WORD.match(line, opener.end())
+        if delimiter is None:
+            return start
+        for index in range(cursor, len(lines)):
+            text = lines[index].lstrip("\t") if opener[1] else lines[index]
+            if text == delimiter["word"]:
+                cursor = index + 1
+                break
+            if not delimiter["quote"] and any(char in text for char in "$`\\"):
+                # Expansion or a continued line can change the commands or the terminator.
+                return start
+        else:
+            return start
+    return cursor
+
+
+def command_pipelines(command: str) -> Iterator[str]:
+    lines = command.split("\n")
+    index = 0
+    open_quote = ""
+    while index < len(lines):
+        previous_quote = open_quote
+        line, masked, open_quote = shell_line(lines[index], previous_quote)
+        yield from pipeline_segments(line, masked)
+        index += 1
+        if not (previous_quote or open_quote):
+            index = after_heredocs(lines, index, line, masked)
+
+
 if __name__ == "__main__":
-    for source_line in sys.stdin:
-        for segment in pipeline_segments(source_line.rstrip("\n")):
-            print(segment)
+    for segment in command_pipelines(sys.stdin.read()):
+        print(segment)

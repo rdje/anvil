@@ -135,6 +135,20 @@ probe BLOCK 'cargo test "case&&other||more" | tail -1'
 probe BLOCK 'cargo test |& tail -1'
 probe BLOCK 'scripts/ram_guard.sh --log .cache/test.log -- cargo test | tail -1; cargo test | tail -1'
 
+echo "=== HERE-DOCUMENT DATA AND SURROUNDING COMMANDS ==="
+probe allow "$(printf "cat <<'EOF'\ncargo test | tail -1\nEOF\n")"
+probe allow "$(printf 'cat <<"EOF"\ncargo test | tail -1\nEOF\n')"
+probe allow "$(printf 'cat <<EOF\ncargo test | tail -1\nEOF\n')"
+probe allow "$(printf 'cat <<-EOF\n\tcargo test | tail -1\n\tEOF\n')"
+probe allow "$(printf "cat <<A <<'B'\ncargo test | tail -1\nA\ncargo check | tail -1\nB\n")"
+probe BLOCK "$(printf 'cargo test <<EOF | tail -1\ndata\nEOF\n')"
+probe BLOCK "$(printf 'cat <<EOF\ncargo test | tail -1\nEOF\ncargo check | tail -1\n')"
+probe BLOCK "$(printf 'cat <<< "EOF"\ncargo test | tail -1\nEOF\n')"
+probe BLOCK "$(printf 'echo $((1 << SHIFT))\ncargo test | tail -1\nSHIFT\n')"
+probe BLOCK "$(printf 'cat <<EOF\ncargo test | tail -1\n')"
+probe BLOCK "$(printf 'cat <<EOF\n$(\ncargo test | tail -1\n)\nEOF\n')"
+probe BLOCK "$(printf "printf 'start\n<<EOF\nend'\ncargo test | tail -1\nEOF\n")"
+
 echo "=== FAIL-OPEN ==="
 printf '' | bash "$H" >/dev/null 2>&1; echo "  empty stdin -> exit $? (want 0)"
 printf 'not json' | bash "$H" >/dev/null 2>&1; echo "  garbage     -> exit $? (want 0)"

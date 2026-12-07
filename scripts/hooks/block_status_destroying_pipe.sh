@@ -54,7 +54,8 @@ cmd="$(printf '%s' "${input}" | jq -r '.tool_input.command // empty' 2>/dev/null
 
 # Analyze each pipeline separately so a pipe elsewhere in the tool input
 # cannot attach to a verification command. The lexer respects ordinary
-# shell quoting and comments within each line.
+# shell quoting and comments within each line and skips supported complete
+# here-document bodies.
 # The verification heads. Deliberately a short, explicit allowlist.
 #
 # `git commit` / `git push` were added at UNGATED-PRACTICE-AUDIT.4, and they are
