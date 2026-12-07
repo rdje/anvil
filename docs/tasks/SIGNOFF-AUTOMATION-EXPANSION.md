@@ -60,7 +60,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 - ID: `SIGNOFF-AUTOMATION-EXPANSION`
   Status: `active`
   Goal: `Broaden downstream signoff automation (sweeps, columns, artifact families).`
-  Children: `SIGNOFF-AUTOMATION-EXPANSION.1`, `SIGNOFF-AUTOMATION-EXPANSION.2`, `SIGNOFF-AUTOMATION-EXPANSION.3`, `SIGNOFF-AUTOMATION-EXPANSION.4` (itself `.4a` + `.4b`)
+  Children: `SIGNOFF-AUTOMATION-EXPANSION.1`, `SIGNOFF-AUTOMATION-EXPANSION.2`, `SIGNOFF-AUTOMATION-EXPANSION.3`, `SIGNOFF-AUTOMATION-EXPANSION.4`, `SIGNOFF-AUTOMATION-EXPANSION.5`, `SIGNOFF-AUTOMATION-EXPANSION.6`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.1`
   Status: `done`
@@ -223,10 +223,26 @@ lanes; it is opened `proposed` and promoted to `active` after
   Verification: `2026-12-07. The saved export and the baseline 13a97805 CLI both produce the Yosys constant-shift warning for seed 20. The four historical overrides in the book produce the same RTL bytes as the saved config. Yosys SAT proves D bit 7 always zero, proves shr_2 zero when Q bit 7 is zero, and returns result 2 at free Q=177 for the unconstrained proof. The generated unsigned right-shift pass seeds the existing bound walker from inductive register facts and applies the proof only before finalizing generated RTL. Free-state cleanup keeps its earlier contract. Public hunt for the same config changes one acceptance divergence to one clean result using Verilator, Yosys both and Icarus. The paired Icarus check samples 16,000 defined output words after reset with zero differences, and catches an inversion in all 4,000 samples on the selected output. The free-state review sees 21 before and 20 after shifts, with no unanswered queries. The current dedup-identity seed 15 top compiles cleanly under the historically relevant Yosys no-ABC plan. Both directed Rust tests pass. The unmasked register-update and resetless controls keep the shift, and the maximum case selector reaches its zero default while preserving the data path. Pinned all-target check, format and Clippy pass. Six repeat-generation tests pass. Five canonical exports match 13a97805 exactly. Only sibling_route changes, in mod_42_0001, removing shr_4 = 4'h1 >> mux_54. Yosys proves the register update preserves bit 3 set from reset and the removed shift is zero under that invariant. The module list and all interfaces match. Paired Icarus agrees on 16,000 defined words for the affected leaf and 64,000 for the wrapper, with both inversion controls caught on all 4,000 samples. The six additional sampled default seeds match the baseline. Pinned mdBook build/test and all 389 local targets pass.`
   Commit: `SIGNOFF-AUTOMATION-EXPANSION.4l — fold proven post-reset shifts`
 
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.5`
+  Status: `pending`
+  Goal: `Explain how to read a signoff knob-sweep report.`
+  Acceptance: `Reconcile the guide, book and fact card with the current matrix. Explain the three-strategy scenario layout, combined coverage check, completed tool columns and actual emitted port widths. Update the source locators and runnable fact check. Retain the dated bank result as historical evidence. Keep the scenario gap visible until .6 resolves it.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.6`
+  Status: `deferred`
+  Goal: `Exercise the intended feature in each signoff knob-sweep scenario.`
+  Acceptance: `Resume when the shared Rust build window is available. Reproduce seed zero with tool_matrix --signoff-knob-sweep-gate --skip-verilator --skip-yosys. The interleaved aggregate scenario emits four packed structs, all design-level array counts zero, but the joint report passes. Give the recipe port groups that remain eligible after input-width cleanup and require each named scenario's expected fact. Verify the missing-fact control and default signoff entry point with Verilator and both Yosys plans. Align the guide and book. Preserve generator width cleanup and ordinary RTL defaults.`
+  Verification: `Reproduced 2026-12-07. The twelve scenarios produce 48 units with zero aggregate coverage gaps, even though all four interleaved wrapper input groups combine scalar and eight-bit fields. A separate normal CLI control with the three array recipe configs at one-bit widths emits four input arrays per strategy. The actual candidate matrix and downstream checks await execution.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 0 | `SIGNOFF-AUTOMATION-EXPANSION.5` | `pending` | Explain current coverage facts and tool results in the user-facing report. |
+| — | `SIGNOFF-AUTOMATION-EXPANSION.6` | `deferred` | Restore coverage in the interleaved aggregate case when the shared Rust build window opens. |
 | 1 | `SIGNOFF-AUTOMATION-EXPANSION.4k` | `done` | The cleanup pass preserves both wide shifts and their known nonzero outputs. |
 | 2 | `SIGNOFF-AUTOMATION-EXPANSION.4f` | `done` | The cover folds two proven-zero shifts in the historical corpus and preserves the 200 default outputs. |
 | 3 | `SIGNOFF-AUTOMATION-EXPANSION.4g.1` | `done` | Proved 550 retained gates constant and found two different values on each of the nine primary outputs. |
@@ -243,7 +259,6 @@ lanes; it is opened `proposed` and promoted to `active` after
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4c` | `superseded` | **Registered in error `2026-08-31` and withdrawn the same day.** F6 was owned and **fixed** by `PHASE-4-HIERARCHY.4` on `2026-08-15`. I read a landed layer-B *BLOCKED* note as current state; the index row said otherwise and I had printed it. |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4d` | `done` | **Fixed.** The proof now covers an `Or` of masked terms, with 0 of 200 default modules changed. Census 2 → 0 warning lines. **[Corrected `2026-11-06`: false. The census read 2 lines at this commit, so the fix missed its module. `.4e` repaired it, and that repair moves 3 of 200 default modules. The census itself had a broken `with-abc` plan: see `.4j`.]** |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4b` | `done` | **Measured then ruled.** 220 artifacts, 440 runs, one message class **[corrected `2026-11-06`: the `with-abc` half stopped at ABC; see `.4j`]**. One exact Yosys sentence about a declined optimization is exempt, and every other warning stays a failure. |
-| — | (none active) | — | First increment delivered (`.1` decision + `.2a`/`.2b` knob-sweep gate, banked clean). The tree stays `active` because decision `0006` preserves higher-ceiling future leaves (a new acceptance column; non-DUT lanes under the acceptance columns; remaining unswept knobs/axes) — each to be scoped as its own design+impl pair when this lane is next picked. Per the lane order (`2 → 3 → 1`), the next lane is `IDENTITY-DEEPENING` (Lane 1, `proposed` → promote to `active`). |
 
 ## Decisions
 

@@ -196,11 +196,11 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1x — fix historical census bases`
 
 - ID: `NOTHING-LEFT-HANGING-2.1y`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the signoff automation closure records.`
   Acceptance: `Review the eleven outstanding candidates in SIGNOFF-AUTOMATION-EXPANSION.md at baseline 57360955, starting at line 81. Trace the delivered signoff commands and bounded evidence, verify normal entry points with focused checks, and reconcile both review parts.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Before this review the signoff tree differed from the baseline only by the additive .4l record and its indexes. The CLI lists twelve scenarios. Five gate tests, twelve shift and cleanup tests, two clock promotion tests, all sixteen warning census controls and the live Yosys hint check pass. A default seed-zero run with downstream checks skipped generates 48 units and passes coverage while its interleaved aggregate scenario emits four packed structs and zero packed arrays. Cleanup shrinks scalar-only child inputs before the wrapper binds their real widths; a mixed-width wrapper input group then selects the struct projection. The global Boolean check merges the sequential and shuffled array results into one true fact. SIGNOFF-AUTOMATION-EXPANSION.5 owns the misleading guide and fact references. SIGNOFF-AUTOMATION-EXPANSION.6 owns restoring and checking the missing scenario fact. Census: 1,100 reviewed and 797 remaining.`
+  Commit: `NOTHING-LEFT-HANGING-2.1y — review signoff automation records`
 
 - ID: `NOTHING-LEFT-HANGING-2.1z`
   Status: `deferred`
@@ -255,7 +255,6 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.18 | `NOTHING-LEFT-HANGING-2.1y` | `pending` | Review the signoff automation closure records. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -304,6 +303,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1v` | Check DUT CLI and MCP equality, reject the two unsupported DUT output combinations, and compare the non-DUT manifests and RTL across the two entry points. | All three lanes agree with the documented entry-point scope. The pinned book checks and rendered guidance pass. |
 | `2026-12-07` | `.1w` | Trace the historical corrections, run the census controls and check the recorded-round registry join. | All 19 identities carry recorded answers. The independent authorship and scoring gates stay in place. `.1x` owns the stale summary. |
 | `2026-12-07` | `.1x` | Re-derive counts on both revisions, compare the complete hit records, and verify the frontier and book. | Restored the original and replay bases. Exactly three hits differ, all from omitted generated Markdown. |
+| `2026-12-07` | `.1y` | Compare the additive task changes, review the historical closure and run the focused signoff, cleanup, clock and real-tool checks. | The matrix can pass with zero array projections in one scenario. The signoff tree owns the guidance and gate repair. Registering them there keeps the measured partition factor at 32; the first staged draft in this census part raised it to 34 and was rejected. |
 
 ### Direct case-qualifier decision review
 
@@ -493,6 +493,24 @@ Source `docs/tasks/CLAIM-SHAPE-SHADOW-RUN.md` at `57360955`.
 | 408 | The original published count was corrected. | `899a99d5` gives 6,021 on the immutable `6e87bd8` basis. The historical 6,014 remains an original observation. |
 | 420 | The current enumeration and answer split reproduce. | The live challenge re-derives R1 7, R2 4 and R3 9, with 16 assertions and three refusals across distinct identities. |
 
+### Signoff automation closure review
+
+Source `docs/tasks/SIGNOFF-AUTOMATION-EXPANSION.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 81 | The design shipped as a separate gate. | `92a04c82` records the design and `5de8e917` implements it. The CLI lists twelve scenarios, with two flat and two hierarchy recipes per strategy. |
+| 126 | The cleanup proof is live and the original warning count was corrected. | Both OR proof controls pass. `.4e` corrects the missed case and `.4j` records the full-plan rerun. |
+| 133 | The zero-term case is covered and the corpus count has a stated scope. | The directed cleanup test passes. The later `.4j` note distinguishes the 402 complete runs from the 38 parse failures. |
+| 138 | The deferred XOR decision was implemented. | `23533058` adds the tighter bound to cleanup. The focused case covers the residual XOR constant. |
+| 139 | The directed low and high XOR cases retain their intended results. | The current test exercises both. The `.4f` verification retains the separate 200-default and 220-profile comparison bases. |
+| 208 | The earlier hierarchy fault has its original owner. | `a99aab88` owns the fault and `45512fee` fixes promotion after binding. Both current promotion regressions pass. |
+| 214 | The widened search was superseded by the existing repair. | `a060be49` records that `.4c1` no longer owns an open root-cause task. |
+| 215 | The probability threshold was a historical sizing rule. | The `.4c` correction records corroboration over 440 seeds and points to the original `.4` fix. No new sweep was needed for this review. |
+| 279 | Decision `0006` selected the first focused increment. | The CLI and current scenario registry implement that increment. The later acceptance surfaces have separate owners. |
+| 282 | The four declared facts are checked for the combined report. | All four aggregate facts pass at the default base seed. The interleaved array case misses its fact, assigned to `SIGNOFF-AUTOMATION-EXPANSION.6`. |
+| 285 | The memory and mux calibrations still produce their facts. | All three memory-and-FSM and all three mux scenarios realize their target in the four-unit window. The dated `.2b` record retains the downstream evidence. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -516,6 +534,7 @@ Source `docs/tasks/CLAIM-SHAPE-SHADOW-RUN.md` at `57360955`.
 | `.1v` | `NOTHING-LEFT-HANGING-2.1v — clarify one-shot introspection scope` | Explain where each artifact lane exposes its introspection document. |
 | `.1w` | `NOTHING-LEFT-HANGING-2.1w — review claim measurement records` | Confirm the recorded registry join, preserve independent authorship and assign the summary corrections. |
 | `.1x` | `NOTHING-LEFT-HANGING-2.1x — fix historical census bases` | Publish verified original and replay counts side by side and assign the broader migration review. |
+| `.1y` | `NOTHING-LEFT-HANGING-2.1y — review signoff automation records` | Verify focused current behavior, preserve historical corrections and assign the reproduced coverage miss. |
 
 ## Changelog
 
