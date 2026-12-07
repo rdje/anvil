@@ -803,7 +803,10 @@ sessions.
   `MemoryWritePort { enable: we, address: waddr, data: wdata, byte_enable: None }` and
   set `read_addresses` to `vec![raddr]`. Its output leaf is
   `Node::MemRead { mem: 0, read_port: 0, width: 8 }` for memory zero.
-  Validation checks the port count, read slot and each source width.
+  Validation checks the memory table slot, positive address and data
+  widths, port count, read slot and each source width. A read leaf must
+  have the memory's data width. A four-bit read node on this eight-bit
+  memory reports `MemReadWidthMismatch`.
   An authored `MemKind::AsyncRead` uses the same port bindings and reads
   continuously from the selected address. Its write port uses the module
   clock. Validation follows local address dependencies so a continuous

@@ -7827,6 +7827,66 @@ mod tests {
     }
 
     #[test]
+    fn memory_validation_rejects_bad_slot_and_dimensions() {
+        use crate::ir::{validate::ValidateError, MemKind};
+
+        let mut m = memory_leaf(4, 8, MemKind::SimpleDualPort);
+        validate(&m).expect("valid memory slot and dimensions must pass");
+        m.memories[0].id = 1;
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::BadMemory {
+                mem: 1,
+                reason: "memory table slot id mismatch",
+            })
+        ));
+
+        m.memories[0].id = 0;
+        m.memories[0].addr_width = 0;
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::BadMemory {
+                mem: 0,
+                reason: "addr_width and data_width must be >= 1",
+            })
+        ));
+
+        m.memories[0].addr_width = 4;
+        m.memories[0].data_width = 0;
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::BadMemory {
+                mem: 0,
+                reason: "addr_width and data_width must be >= 1",
+            })
+        ));
+    }
+
+    #[test]
+    fn memory_validation_rejects_wrong_read_width() {
+        use crate::ir::{validate::ValidateError, MemKind};
+
+        let mut m = memory_leaf(4, 8, MemKind::SimpleDualPort);
+        validate(&m).expect("read width matching the memory word must pass");
+        let (_, read) = m.drives[0];
+        let Node::MemRead { width, .. } = &mut m.nodes[read as usize] else {
+            panic!("the memory fixture output must be driven by a read node");
+        };
+        *width = 4;
+        m.outputs[0].width = 4;
+
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::MemReadWidthMismatch {
+                node,
+                mem: 0,
+                got: 4,
+                expected: 8,
+            }) if node == read
+        ));
+    }
+
+    #[test]
     fn async_memory_read_rejects_address_feedback_between_edges() {
         use crate::ir::{validate::ValidateError, MemKind};
 
