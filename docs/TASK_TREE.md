@@ -100,7 +100,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `LOCAL-REFERENCE-CACHE` | **None active** — `.1` landed the SV LRM cache; further reference caches would open as new `.N` leaves, and none is queued. |
 | `USABILITY-LANE-OWNERSHIP` | **None active** — `.1` registered the seven owner-directed lanes; those lanes are themselves the live frontiers, picked per PNT. |
 | `DOWNSTREAM-ADAPTER-EXPANSION` | **None active** — `.2` is complete (registry + catalog, `sv2v`, `slang`); `surelog`/UHDM and a generic commercial wrapper are open-ended `.2d+` picks. |
-| `KNOB-ERGONOMICS-AND-PRESETS` | **`.8d` next** — verify the complete CLI and MCP structural preview feature. |
+| `KNOB-ERGONOMICS-AND-PRESETS` | **`.5` next** — measure whether a published knob claim can be checked for drift. |
 | `CI-PACKAGING-DISTRIBUTION` | **None active** — `.2` is complete (release workflow + composite Action + docs); more targets, a Marketplace listing and an MCP-driven variant are optional `.N` picks. |
 | `PHASE-4-HIERARCHY` | **None active** — `.4` closed `2026-08-15`: multi-clock promotion appended ports to children the planner had already bound. **1 of 96 → 0 of 96**. |
 | `CAPABILITY-BREADTH-EXPANSION` | **None active** — stateful motif composition passed the required verification. Further spelling variants await paired evidence. |

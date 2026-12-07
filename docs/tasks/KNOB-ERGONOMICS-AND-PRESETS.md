@@ -155,12 +155,12 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
   Commit: `KNOB-ERGONOMICS-AND-PRESETS.7 — restore all knob catalog entries`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.8`
-  Status: `active`
+  Status: `done`
   Goal: `Recommend a reproducible DUT configuration from supported structural targets and measure its preview.`
   Acceptance: `Use CAPABILITY-PROPOSALS.10 as the measured scope. Reuse typed config resolution, named presets and existing metrics. Choose a deterministic construction-time configuration for selected motifs and structural bounds, generate one preview, and report which requested properties it reaches with the effective seed and config. Give a clear validation error for incompatible flat memory and FSM requests. Keep rules-first generation and default output behavior. Deliver the shared resolver first, expose it through CLI and MCP, then verify both routes with exact replay and a measured unmet goal.`
   Children: `.8a` (shared resolver and preview), `.8b` (CLI), `.8c` (MCP), `.8d` (combined verification)
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. The shared planner, plan-target CLI and plan_target MCP routes generate one measured preview with exact source and effective config. The combined verification in .8d passes, including exact replay, intentionally unmet bounds and the full pinned CI gate.`
+  Commit: `Closed by KNOB-ERGONOMICS-AND-PRESETS.8d — verify structural previews`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.8a`
   Status: `done`
@@ -184,21 +184,22 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
   Commit: `KNOB-ERGONOMICS-AND-PRESETS.8c — expose structural previews over MCP`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.8d`
-  Status: `pending`
+  Status: `done`
   Goal: `Verify the complete structural preview surface after the CLI and MCP routes land.`
   Acceptance: `Run the pinned local verification and check successful and unmet goals, impossible combinations, artifact replay and the runnable book examples.`
-  Verification: `pending`
+  Verification: `2026-12-07. CLI and live stdio MCP reports match across 12 requests, covering combinational defaults and dimensions, both legacy memory port topologies, async-read, byte-write, true-dual-port, Moore, Mealy, depth-two-to-three hierarchy and two unmet bounds. All exact sources match MCP resource bytes and ordinary CLI replay from the echoed config and seed. Ordinary MCP generate returns the same URI from those effective inputs. The two missed bounds report 3 gates against a maximum of 0, and fanout 2 against a minimum of 500. Both routes reject six invalid requests, and six ordinary CLI seed outputs match the retained pre-catalog binary. Verilator 5.054 lint and Yosys 0.68+post synth -noabc with check -assert pass for all twelve. The pinned Rust 1.98.0 local CI gate at 78c3f2c2 passes with 1452 tests passed, zero failed and 36 ignored across 30 targets, including 144 pipeline cases and all five runnable-book checks. All 15 doctrines and both pinned mdBook 0.4.40 checks pass.`
+  Commit: `KNOB-ERGONOMICS-AND-PRESETS.8d — verify structural previews`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 6.1 | `KNOB-ERGONOMICS-AND-PRESETS.7` | `done` | All 135 settings and the actual CLI flags are available. |
-| — | `KNOB-ERGONOMICS-AND-PRESETS.8` | `active` | Add one measured structural preview per request. |
+| — | `KNOB-ERGONOMICS-AND-PRESETS.8` | `done` | The shared planner and both entry points pass combined verification. |
 | 6.2.1 | `KNOB-ERGONOMICS-AND-PRESETS.8a` | `done` | The shared resolver returns a measured preview with exact RTL and effective config. |
 | 6.2.2 | `KNOB-ERGONOMICS-AND-PRESETS.8b` | `done` | The CLI reports measured structural goals and ships a runnable replay example. |
 | 6.2.3 | `KNOB-ERGONOMICS-AND-PRESETS.8c` | `done` | The MCP report matches the CLI and its URI serves the same RTL. |
-| 6.2.4 | `KNOB-ERGONOMICS-AND-PRESETS.8d` | `pending` | Both implementation routes are ready for combined verification. |
+| 6.2.4 | `KNOB-ERGONOMICS-AND-PRESETS.8d` | `done` | Exact replay, missed and invalid goals, native checkers and pinned CI all verified. |
 | 7 | `KNOB-ERGONOMICS-AND-PRESETS.5` | `pending` | Whether anything can **watch** a published claim nothing re-reads, over **two** measured classes — **(A)** one the binary has since falsified (`.4`), **(B)** a **causal** claim whose experiment does not discriminate (`0122` §(D)). **Widened `2026-08-30` on an owner ruling.** Class B's tractability is that its tell reads the **producer**, not the prose. Default is still **no** (`DOCTRINE_ENFORCEMENT.md` §9; `0075`); beat it with a measurement or record the refusal with one. |
 | 8 | `KNOB-ERGONOMICS-AND-PRESETS.6` | `pending` | A default ruling two decisions pointed at and nobody held. |
 | — | `KNOB-ERGONOMICS-AND-PRESETS.4` | `done` | **`.3` ticked the box on the surface it was looking at.** Its acceptance said the floor's *comment should say so*; its verification said *its header says so* — truthfully, of the header. **5 sites in 4 files** still asserted the pre-repair behaviour 15 days later, two of them inside that same file and one in a Tier-1 mandatory-in-full read. Every floor kept; only the justification rewritten. |
@@ -253,6 +254,7 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `KNOB-ERGONOMICS-AND-PRESETS.8d` | Paired reports and resources via `anvil plan-target` and MCP `plan_target`, ordinary replay, Verilator lint, Yosys `synth -noabc` and `check -assert`, then `scripts/check_artifact_index.sh`, `scripts/check_doctrines.sh`, `scripts/hygiene.sh --with-tests`, and `scripts/book_gate.sh`. | 12 exact replays and clean native verdicts, including two unmet targets. Six invalid requests rejected by both routes and six ordinary seed outputs unchanged. Full pinned local CI passed with 1452 tests and zero failures. |
 | `2026-12-07` | `KNOB-ERGONOMICS-AND-PRESETS.8c` | Live legacy and current stdio, `listed_tools_describe_their_structured_results`, `cargo check --all-targets`, pinned hygiene and mdBook, `mcp_surface_census.py --self-test`. | CLI and MCP reports and RTL match. Bad targets preserve prior artifacts. The census passes after using published flag spellings, and its control catches the initial false `--steering` entry. |
 | `2026-12-07` | `KNOB-ERGONOMICS-AND-PRESETS.8b` | Focused `cli_stdout` integration, `plan-target --help`, runnable book example, `cargo check --all-targets`, pinned hygiene and mdBook. | The planned memory reports three gates and retains the artifact when the zero-gate bound is missed. Ordinary CLI replay is exact and the conflicting motif request exits 1. |
 | `2026-12-07` | `KNOB-ERGONOMICS-AND-PRESETS.8a` | `cargo test --release --lib introspect::target`, `cargo check --all-targets`, pinned `scripts/hygiene.sh` and `scripts/book_gate.sh`. | All three targeted tests pass, with four exact replays, an unmet limit that keeps its artifact, and a rejected motif combination. |
@@ -273,6 +275,7 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `KNOB-ERGONOMICS-AND-PRESETS.8d` | `KNOB-ERGONOMICS-AND-PRESETS.8d — verify structural previews` | Close the structural preview feature after exact replay and pinned local CI. |
 | `KNOB-ERGONOMICS-AND-PRESETS.8c` | `KNOB-ERGONOMICS-AND-PRESETS.8c — expose structural previews over MCP` | Publish the measured report and retain its exact source through the ordinary cache. |
 | `KNOB-ERGONOMICS-AND-PRESETS.8b` | `KNOB-ERGONOMICS-AND-PRESETS.8b — expose structural previews in CLI` | Add one JSON request and response route with exact replay through ordinary CLI generation. |
 | `KNOB-ERGONOMICS-AND-PRESETS.8a` | `KNOB-ERGONOMICS-AND-PRESETS.8a — implement structural previews` | Share one resolver and measured DUT preview across the planned entry points. |

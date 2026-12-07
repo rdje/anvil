@@ -510,6 +510,9 @@ values, and a `met` boolean. A missed bound is a successful preview with
 | `max_gates`, `max_gate_depth` | Measure upper bounds on gate count and combinational gate depth. |
 | `min_fanout` | Measure a lower bound on the largest observed fanout. |
 
+A depth goal can lower the construction depth limit. Gate count and
+fanout thresholds affect the measurements reported for the same circuit.
+
 With no memory, state machine, or hierarchy selected, the preview is a
 combinational leaf. Each memory and state machine form defines its own
 port count. Legacy memories and state machines use data widths of at
@@ -552,6 +555,9 @@ PY
 cargo run --release -- --config "$run_dir/config.json" --seed "$seed" > "$run_dir/replay.sv"
 cmp "$run_dir/preview.sv" "$run_dir/replay.sv"
 ```
+
+The requested memory and XOR logic are present. `checks` reports a gate
+count of three against the zero-gate bound, and the final `cmp` succeeds.
 
 Try `{"seed":7,"fsm_output":"mealy","stateful_logic":true}` for a state
 machine or `{"seed":7,"hierarchy":true}` for a hierarchy. To preview a
