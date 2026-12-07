@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`, `.1u`, `.1v`, `.1w`, `.1x`, `.1y`, `.1z`, `.1aa`, `.1ab`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`, `.1u`, `.1v`, `.1w`, `.1x`, `.1y`, `.1z`, `.1aa`, `.1ab`, `.1ac`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -223,6 +223,13 @@ lookup. Its frontier records the state at the seal.
   Verification: `The decision blob matches baseline 57360955. Fifteen focused tests pass. The guide's seed-one example emits the shown case and chain, with introspection counts zero and one. Paired Icarus agrees on 0, 1, X and Z, including zero on the two default outcomes. At base seed zero the current gate emits 66 chains across twelve modules, with every module contributing at least one chain and every one of the 48 completed downstream checks passing. The original 83 count is historical. The guide and fact card now state the selected tool columns and use the working current command. Census: 1,120 reviewed and 777 remaining.`
   Commit: `NOTHING-LEFT-HANGING-2.1ab — review CaseMux priority chains`
 
+- ID: `NOTHING-LEFT-HANGING-2.1ac`
+  Status: `done`
+  Goal: `Review the wildcard priority-chain decision and restore the current fact card.`
+  Acceptance: `Resolve the ten remaining decision 0029 locators at baseline 57360955. Check the original masked projection and the superseding decoder against the observable CLI and the four-state regression. Repair the active evidence card and clarify the gate's tool selection. Link the original decision to its later supersession without changing the historical prose. Reconcile both review parts.`
+  Verification: `The decision matched baseline 57360955 before the additive 0140 reference. Sixteen focused tests pass. The current CLI book example marks zero chains when disabled and four when enabled. The ordinary Icarus regression passes all 65,536 four-state vectors. The old fact example's masked-pattern check fails on the current decoder; the corrected card recognizes the decoder and ordinal chain and passes Icarus. The current matrix emits 73 chains among twelve modules and completes 48 clean downstream checks. Pinned mdBook, the rendered chapter and 409 links pass. Census: 1,130 reviewed and 767 remaining.`
+  Commit: `NOTHING-LEFT-HANGING-2.1ac — review wildcard priority chains`
+
 - ID: `NOTHING-LEFT-HANGING-2.1s`
   Status: `deferred`
   Goal: `Retain the optional tool-version selection proposal.`
@@ -320,6 +327,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1y` | Compare the additive task changes, review the historical closure and run the focused signoff, cleanup, clock and real-tool checks. | The matrix can pass with zero array projections in one scenario. The signoff tree owns the guidance and gate repair. Registering them there keeps the measured partition factor at 32; the first staged draft in this census part raised it to 34 and was rejected. |
 | `2026-12-07` | `.1aa` | Replay the single-task example and gate, check mismatched multi-output and cone report flags, and re-derive the partition input. | All sixteen input samples agree. The twelve-module gate passes all four enabled downstream checks. The new review node moves the measured factor to 33 and keeps the frozen ceiling. |
 | `2026-12-07` | `.1ab` | Compare the four-state example, run the focused gate, replay the fact and book checks, and measure the guide's already committed reduction. | Both forms agree on four selector values and all 48 tool checks pass. The partition factor is 34. The guide's byte pin moves from 71,983 to the already landed 71,591; the current measurement is 70,567. The ceilings still hold. |
+| `2026-12-07` | `.1ac` | Reproduce the stale fact check, verify the current decoder and four-state regression, and run the complete focused gate. | The current decoder is equivalent across 65,536 paired vectors. The 73-chain gate passes all four enabled tool columns. The fact card and linked decision describe the current behavior. |
 
 ### Direct case-qualifier decision review
 
@@ -561,6 +569,23 @@ Source `docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority
 | 299 | The candidate rule shipped with the constant-selector exclusion. | The current tests distinguish dynamic, constant, wildcard and sibling-marked gates. |
 | 302 | The knob, metric and focused gate shipped. | `58ffa1e4` adds the metric and `348b6e2c` ships the gate. The current 66-chain corpus passes all four requested tool columns. |
 
+### Wildcard priority-chain decision review
+
+Source `docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 28 | The wildcard follow-up shipped separately. | `f266d54f` pins the design details and `61b8c8e2` adds the original projection. |
+| 121 | The historical selection shipped and was superseded. | `1908a0d8` implements decision `0140`, which preserves native matching of selector `Z` before the chain. |
+| 191 | The flag and zero default shipped. | The current seed-zero example reports zero projections with the knob off and four with it on. |
+| 210 | The annotation retains the original gate's identity. | The focused module test preserves canonical identity and node count. The emitted decoder chooses data through the same gate variable. |
+| 327 | The marker set shipped as proposed. | `Module.casez_mux_if_gates` carries the marks that the live metric counts. |
+| 330 | The emitter still branches inside the same procedural block. | The native `casez` decoder and subsequent ordinal `if` chain assign the existing variable. |
+| 336 | The dynamic-selector rule shipped. | The focused tests exclude constants, plain `CaseMux`, parameterized modules and already marked gates. |
+| 339 | The original mask spelling was used and is now historical. | The old fact example looks for masked comparisons. The live example emits a decoder and compares its ordinal. |
+| 343 | The metric and tool gate shipped. | `3d944fd3` adds the metric and `925c1035` ships the gate. Every module contributes a chain in the current 73-chain replay. |
+| 386 | The record retains its original decision and identifies the newer rule. | The existing order amendment remains. The new additive amendment points to `0140` for the maintained four-state contract. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -587,6 +612,7 @@ Source `docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority
 | `.1y` | `NOTHING-LEFT-HANGING-2.1y — review signoff automation records` | Verify focused current behavior, preserve historical corrections and assign the reproduced coverage miss. |
 | `.1aa` | `NOTHING-LEFT-HANGING-2.1aa — review single-output task delivery` | Account for the original decision, refresh the CLI guidance and assign the report classification defect. |
 | `.1ab` | `NOTHING-LEFT-HANGING-2.1ab — review CaseMux priority chains` | Verify four-state behavior and current tool coverage, and explain the selected tool plans. |
+| `.1ac` | `NOTHING-LEFT-HANGING-2.1ac — review wildcard priority chains` | Repair the current fact and preserve both the original selection and the later four-state decision. |
 
 ## Changelog
 

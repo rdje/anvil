@@ -1489,7 +1489,8 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   to reproduce all four checks from `anvil-case-mux-if-gate-r1`.
 - `--casez-mux-if-gate` checks the CasezMux projection across all three
   construction strategies. It requires a retained `num_emitted_casez_mux_if_chains`
-  count and runs Verilator, both Yosys plans, and Icarus when requested.
+  count accepted by Verilator and the selected Yosys plan or plans. Use
+  `--yosys-mode both --iverilog-compile` for both synthesis plans and Icarus.
   The decoder preserves native `casez` matching before the data selection chain.
 - `--case-qualifier-gate` to run the repo-owned **case-qualifier** gate
   (`CAPABILITY-BREADTH-EXPANSION.4b.2b`, decision `0044`) and fail unless the report proves

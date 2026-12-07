@@ -397,6 +397,15 @@ place and told the reader so; an ADR records what was decided **then**, so it is
 census reports it — a record layer whose contradicted count reads **zero** would mean the
 census had been taught to ignore the place amendments live.
 
+## Amendment — Native four-state matching, 2026-12-07
+
+[Decision `0140`](0140-preserve-four-state-casezmux-selection.md) replaces
+the masked-equality predicates above. The current projection uses an
+ordinary `casez` decoder to select the first matching pattern, then an
+`if` chain to choose data from its ordinal. The decoder preserves selector
+`Z` matching and the same zero default. The maintained CLI regression
+compares the two renderings over all 65,536 four-state input vectors.
+
 ## Links
 
 - Owner doctrine: `feedback_pick_and_roll_at_no_frontier` (autonomous surface selection at

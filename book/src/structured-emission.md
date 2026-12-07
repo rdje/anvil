@@ -1103,7 +1103,9 @@ cargo test --test diff_sim casez_if_projection_matches_all_four_state_vectors --
 
 The regression compares all 65,536 four-state vectors over the two
 four-bit inputs. `tool_matrix --casez-mux-if-gate` checks retained
-projections through Verilator, Yosys, and Icarus.
+projections through Verilator and the selected Yosys plan or plans.
+Add `--yosys-mode both --iverilog-compile` to run both synthesis plans
+and the Icarus compile check.
 
 ## The tenth surface: a two-level (nested) `generate for`
 
