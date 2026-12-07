@@ -87,9 +87,31 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.0 — a rule the suite cannot see`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.1`
-  Status: `pending`
+  Status: `active`
   Goal: `Measure the class: how many of src/ir/validate.rs's rules survive deletion with cargo test green, which ones, and which are covered only by a neighbouring positive test.`
+  Children: `.1a` (inventory and baseline), `.1b` (isolated control runner), `.1c` (measure and interpret)
   Acceptance: `THE PRODUCER IS TRACKED AND FLOORED, or the number is a session observation. Sweep the rules mechanically -- each early-return / Err construction in validate() and validate_design() is a candidate -- and for each one assert THE MUTATION LANDED before reading the suite's verdict (0047, NEGATIVE-CONTROL-HARNESS leg 3): a substitution that matched nothing reports `survives` for a rule that is in fact covered, which inverts the finding. FLOOR ON THE DENOMINATOR: the sweep must fail loudly if it enumerates 0 rules or if the unmutated baseline is not green, which is TOOLBOX.md section 8's comfortable-zero failure and the one this measurement is most exposed to. REPORT PER RULE, NOT A TOTAL: `n of m rules survive` is a count, and UNUSED-BITS-OF-SIGNAL.1 established in this repository that a count is not a characterisation -- name each surviving rule and say whether a positive test on a neighbouring path already exercises the code it guards, because those need different remedies. IT MAY NOT: write a test for any rule in this leaf; propose a remedy before the class is sized; or run cargo test per rule without a stated wall-clock budget -- validate() carries dozens of rules and a full suite per mutation is measured in hours, so the leaf must either scope the suite (cargo test --lib) or scope the rule set, and SAY WHICH and why. VERIFY AT THE RESULT: the tracked sweep re-runs from a clean tree, leaves git status clean, and its self-test proves it can report BOTH outcomes on constructed input.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.1a`
+  Status: `done`
+  Goal: `Enumerate the current validation checks and establish a timed native baseline.`
+  Acceptance: `Read the entry points and local validators they call. Mechanically inventory actual Err constructions with stable test labels and source locations. Distinguish returns that can be bypassed in place from branches with a required binding or a different result contract. Prove a matching error is not silently dropped and use the exact library baseline to set the serial execution budget.`
+  Verification: `2026-12-07. The inventory reads both validators and their local functions, ending before the unit test module. It finds 115 unique source sites, including 100 single-statement early returns, 11 else branches, two required-result lookups, one tail return and one tail expression. The casez constant-pattern check is check_gate_shape/GateArity/2, line 1365. Parser controls reject an empty inventory and distinguish nested expressions, string examples, the test module, binding branches, compound blocks and tail forms. The exact release direct-validator baseline is 37 passed. The full library baseline passes 1180 with six ignored in 107.13 seconds. Four socket tests in the first attempt were denied loopback by the sandbox; the unchanged suite passes when those binds are permitted. Verification uses one worker and stores outputs in repository-local scratch. cargo check --all-targets, pinned hygiene, pinned mdBook and both frontier checks pass. The site count is a census and carries no mutation verdicts.`
+  Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.1a — inventory validator checks`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.1b`
+  Status: `pending`
+  Goal: `Implement and verify a bounded test-only mutation runner.`
+  Acceptance: `Use a repository-local scratch snapshot. Verify each selected guard is present and compiled before reading any verdict. Compare the unselected baseline with ordinary native tests and exercise one detected and one undetected mutation. Preserve the source checkout and report non-removable cases explicitly.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.1c`
+  Status: `pending`
+  Goal: `Measure individual rule coverage and characterize the surviving cases.`
+  Acceptance: `Use the timed scope and checked runner. Record each result, the failing tests and whether a covered neighboring positive fixture exists. Keep remaining exclusions explicit and ground the remedy in the measured class.`
   Verification: `pending`
   Commit: `pending`
 
@@ -97,7 +119,10 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1` | `pending` | Measure the class before any remedy is sized. One rule is an instance; the tree's whole acceptance turns on how many others behave the same way, and the sweep's own floor is the part most likely to go wrong. |
+| — | `VALIDATE-RULE-NEGATIVE-CONTROLS.1` | `active` | Measure the class before sizing a remedy. |
+| 1.1 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1a` | `done` | 115 sites inventoried and the unchanged release library baseline passes. |
+| 1.2 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1b` | `pending` | Verify a scratch-only runner and both possible verdicts. |
+| 1.3 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1c` | `pending` | Measure and characterize individual validation checks. |
 | — | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | `done` | **Registered `2026-08-30` on a measured negative control**, not on a reading: 805 lib tests pass with the casez constant-pattern rule disabled, and the mutation was proved to have landed before the verdict was read. |
 
 ## Decisions
@@ -110,6 +135,28 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 - `2026-08-30` (`.0`): **The instance is not repaired here either**, and that is deliberate
   rather than an omission: a test written now would be written against one rule's shape and would
   very likely be the wrong shape for the class `.1` is about to describe.
+
+- `2026-12-07` (`.1a`): The first control cohort is the 100
+  single-statement return guards. Each control can skip the one return
+  and continue at that block boundary. The 15 other sites stay
+  visible in the inventory. They include branches that establish
+  bindings, two lookups using `?`, a required tail value and the
+  hierarchy cycle return where continued traversal can recurse again.
+  The `map_err` conversion that wraps an existing module error carries
+  that verdict through the design API.
+- `2026-12-07` (`.1a`): Use the full release library suite for the
+  baseline, including the native validator tests. At the observed
+  107.13 seconds, 100 full library runs alone would take almost three
+  hours. The runner must record which named tests reach each guard in
+  its unchanged run, first verify that the instrumented baseline
+  passes, and exercise each reached guard against its witness tests.
+  A guard with no observed caller is recorded as unexercised. An
+  independently selected full-suite run checks the historical casez
+  observation. If a branch is reached from an unidentified thread,
+  measure it through the full library suite or report that evidence as
+  incomplete. Allow up to 180 seconds per full run and 45 seconds per
+  selected witness run, and keep timeout and build failures separate
+  from observed test failures.
 
 ## Open Questions
 
@@ -128,12 +175,14 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.1a` | Inventory parser controls, unique site IDs, current casez location, 37 direct validator tests and one full library run with loopback. | 115 visible sites, including 100 first-cohort guards. The unchanged library passes 1180 tests with six ignored in 107.13 seconds. |
 | `2026-08-30` | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | **The negative control itself, with its landing asserted first.** `perl -0777 -pi` gating the `CasezMux` constant-pattern check behind `if false &&`; `git --no-pager diff --stat -- src/ir/validate.rs` (**1 insertion, 1 deletion** — the mutation landed); `cargo test --lib`; restore from a pre-mutation copy; `git status --short` clean; `cargo check --all-targets`. | **The rule is invisible to the suite: 805 passed / 0 failed, identical to the unmutated baseline.** So the equivalence `UNUSED-BITS-OF-SIGNAL.4a3` relies on rests on a rule nothing demonstrates is load-bearing. Tree restored byte-for-byte; `cargo check` green afterwards. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.1a` | `VALIDATE-RULE-NEGATIVE-CONTROLS.1a — inventory validator checks` | Add the source inventory, measure the native baseline and scope the isolated runner. |
 | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | `VALIDATE-RULE-NEGATIVE-CONTROLS.0 — a rule the suite cannot see` | Registers the tree; corrects `UNUSED-BITS-OF-SIGNAL.4a3`'s acceptance, whose constraint was published on the falsified reading. |
 
 ## Changelog

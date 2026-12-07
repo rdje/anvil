@@ -316,6 +316,11 @@ Each falling-edge declaration must name a declared one-bit clock input.
 Each enable must reference an existing one-bit node.
 `validate_design` applies the same checks to each module in a hierarchy.
 
+For contributors, `python3 scripts/validator_rule_coverage.py` lists the
+places where these validators reject a module or a design. The inventory
+includes checks in their local helpers. Each row points to the exact
+source location used by the library test-coverage review.
+
 ### Instances and designs
 
 The hierarchy slice is intentionally narrow, but it is no longer just
