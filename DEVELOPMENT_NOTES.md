@@ -29292,3 +29292,10 @@ The checkout and its scratch directory share a filesystem device. The
 harness's runtime scratch directory on this host uses another device.
 Claude Code provides file paths for Write and Edit and command text for
 Bash. Use a shared device comparison with separate readers for those inputs.
+
+## 2026-12-07 — UNGATED-PRACTICE-AUDIT.10a rollover comparison basis
+
+Use the part's previous revision to measure its ordinary update size. This
+keeps the staged and clean-tip decisions comparable. The capacity check can
+allow a real same-change successor while the existing ceiling and task
+adoption checks still validate the rollover.

@@ -531,6 +531,10 @@ its parent to confirm when it closed.
 A container closes when its own goal is verified and its children's states
 permit closure. An open-ended tree can stay active after its current batch
 of leaves is complete.
+When a task document is approaching its capacity, use
+`python3 scripts/task_part_pressure_probe.py` to see its remaining ordinary
+updates. A rollover closes the predecessor and names its successor in the
+same change.
 
 ## Doctrine enforcement
 
