@@ -551,10 +551,10 @@ In `validate.rs`:
 - Per-gate **output width**: `Eq`-family gates produce 1-bit;
   `Slice` produces `hi - lo + 1`; `Concat` produces the sum of
   operand widths; others match output-width from operand widths.
-- Per-gate **operand widths**: `Mux` sel is 1-bit, arms match output
-  width; comparisons require equal operand widths; `Slice` source
-  width must exceed `hi`; bitwise/arithmetic operands equal output
-  width; etc.
+- Per-gate **operand widths**: `Mux` takes one 1-bit selector and two
+  arms at the output width; comparisons require equal operand widths;
+  `Slice` source width must exceed `hi`; bitwise/arithmetic operands
+  equal output width; etc.
 - Dense instance ids inside each module.
 - Every instance input binding points at a live node.
 - Every `Node::InstanceOutput` points at a real local instance.

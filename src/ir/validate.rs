@@ -2356,12 +2356,56 @@ mod tests {
         assert!(matches!(err, ValidateError::GateOperandWidth { .. }));
     }
 
-    #[test]
-    fn rejects_mux_non_1bit_selector() {
+    fn gate_operands_mut(m: &mut Module, gate: NodeId) -> &mut Vec<NodeId> {
+        let Node::Gate { operands, .. } = &mut m.nodes[gate as usize] else {
+            panic!("the fixture node must be a gate");
+        };
+        operands
+    }
+
+    fn assert_gate_arity_error(
+        m: &Module,
+        gate: NodeId,
+        expected_op: GateOp,
+        expected: &str,
+        count: usize,
+    ) {
+        let error = validate(m).expect_err("invalid operand count must be rejected");
+        assert!(
+            matches!(
+                error,
+                ValidateError::GateArity { node, op, expected: ref requirement, got }
+                    if node == gate && op == expected_op && requirement == expected && got == count
+            ),
+            "unexpected operand-count error for {expected_op:?}: {error:?}"
+        );
+    }
+
+    fn assert_gate_operand_width_error(
+        m: &Module,
+        gate: NodeId,
+        expected_op: GateOp,
+        index: usize,
+        expected_width: u32,
+        actual_width: u32,
+    ) {
+        let error = validate(m).expect_err("invalid operand width must be rejected");
+        assert!(
+            matches!(
+                error,
+                ValidateError::GateOperandWidth { node, op, operand_idx, expected, got }
+                    if node == gate && op == expected_op && operand_idx == index
+                        && expected == expected_width && got == actual_width
+            ),
+            "unexpected width error for {expected_op:?} operand {index}: {error:?}"
+        );
+    }
+
+    fn mux_fixture(selector_width: u32) -> (Module, NodeId, NodeId) {
         let mut m = empty_module();
         let (p_a, n_a) = add_input(&mut m, "a", 4);
         let (p_b, n_b) = add_input(&mut m, "b", 4);
-        let (p_s, n_s) = add_input(&mut m, "s", 4); // wrong: should be 1-bit
+        let (p_s, n_s) = add_input(&mut m, "s", selector_width);
         let deps = DepSet::union(&[
             &DepSet::from_port(p_a),
             &DepSet::from_port(p_b),
@@ -2375,12 +2419,28 @@ mod tests {
             deps,
         });
         add_output(&mut m, "o", 4, mux_id);
+        (m, mux_id, n_s)
+    }
+
+    #[test]
+    fn rejects_mux_non_1bit_selector() {
+        let (m, _, _) = mux_fixture(4);
         let err = validate(&m).expect_err("non-1-bit mux selector must be rejected");
         assert!(matches!(err, ValidateError::GateOperandWidth { .. }));
     }
 
     #[test]
-    fn accepts_case_mux_with_explicit_default_domain() {
+    fn rejects_mux_operand_count_and_data_width() {
+        let (mut m, mux, selector) = mux_fixture(1);
+        validate(&m).expect("valid plain mux must pass");
+        gate_operands_mut(&mut m, mux).truncate(2);
+        assert_gate_arity_error(&m, mux, GateOp::Mux, "3", 2);
+
+        gate_operands_mut(&mut m, mux).push(selector);
+        assert_gate_operand_width_error(&m, mux, GateOp::Mux, 2, 4, 1);
+    }
+
+    fn case_mux_fixture() -> (Module, NodeId, NodeId) {
         let mut m = empty_module();
         let (_p_sel, n_sel) = add_input(&mut m, "sel", 2);
         let (_p_a, n_a) = add_input(&mut m, "a", 8);
@@ -2394,7 +2454,36 @@ mod tests {
             deps: DepSet::from_port(0),
         });
         add_output(&mut m, "o", 8, case);
+        (m, case, n_sel)
+    }
+
+    #[test]
+    fn accepts_case_mux_with_explicit_default_domain() {
+        let (m, _, _) = case_mux_fixture();
         validate(&m).expect("valid case mux must pass");
+    }
+
+    #[test]
+    fn rejects_case_mux_operand_counts_and_widths() {
+        let (mut m, case, selector) = case_mux_fixture();
+        validate(&m).expect("valid case mux must pass");
+        let valid = gate_operands_mut(&mut m, case).clone();
+        gate_operands_mut(&mut m, case).truncate(2);
+        assert_gate_arity_error(&m, case, GateOp::CaseMux, "sel + >= 2 data arms", 2);
+
+        *gate_operands_mut(&mut m, case) = valid.clone();
+        gate_operands_mut(&mut m, case).extend_from_slice(&valid[1..3]);
+        assert_gate_arity_error(&m, case, GateOp::CaseMux, "sel + 2..=4 data arms", 6);
+
+        let (_, zero_width) = add_input(&mut m, "empty", 0);
+        *gate_operands_mut(&mut m, case) = valid;
+        gate_operands_mut(&mut m, case)[0] = zero_width;
+        assert_gate_operand_width_error(&m, case, GateOp::CaseMux, 0, 1, 0);
+
+        let operands = gate_operands_mut(&mut m, case);
+        operands[0] = selector;
+        operands[2] = selector;
+        assert_gate_operand_width_error(&m, case, GateOp::CaseMux, 2, 8, 2);
     }
 
     fn casez_mux_fixture() -> (Module, NodeId, NodeId) {
@@ -2437,6 +2526,36 @@ mod tests {
     fn accepts_casez_mux_with_constant_patterns() {
         let (m, _, _) = casez_mux_fixture();
         validate(&m).expect("valid casez mux must pass");
+    }
+
+    #[test]
+    fn rejects_casez_mux_operand_counts_and_widths() {
+        let (mut m, casez, selector) = casez_mux_fixture();
+        validate(&m).expect("valid casez mux must pass");
+        let valid = gate_operands_mut(&mut m, casez).clone();
+        let requirement = "sel + >= 2 (value, wild, data) arms";
+        gate_operands_mut(&mut m, casez).truncate(4);
+        assert_gate_arity_error(&m, casez, GateOp::CasezMux, requirement, 4);
+
+        *gate_operands_mut(&mut m, casez) = valid.clone();
+        gate_operands_mut(&mut m, casez).push(selector);
+        assert_gate_arity_error(&m, casez, GateOp::CasezMux, requirement, 8);
+
+        let (_, zero_width) = add_input(&mut m, "empty", 0);
+        *gate_operands_mut(&mut m, casez) = valid.clone();
+        gate_operands_mut(&mut m, casez)[0] = zero_width;
+        assert_gate_operand_width_error(&m, casez, GateOp::CasezMux, 0, 1, 0);
+        gate_operands_mut(&mut m, casez)[0] = selector;
+
+        let (narrow, _) = m.intern_constant(2, 0);
+        for index in [1, 2] {
+            gate_operands_mut(&mut m, casez)[index] = narrow;
+            assert_gate_operand_width_error(&m, casez, GateOp::CasezMux, index, 3, 2);
+            gate_operands_mut(&mut m, casez)[index] = valid[index];
+        }
+
+        gate_operands_mut(&mut m, casez)[3] = selector;
+        assert_gate_operand_width_error(&m, casez, GateOp::CasezMux, 3, 8, 3);
     }
 
     fn assert_casez_requires_constant_operand(index: usize) {

@@ -1064,7 +1064,9 @@ selector value against the arm range, using the same lookup as emission.
 
 **Where enforced:** `src/gen/cone.rs` —
 `build_case_mux_recursive`, `build_case_mux_pool_only`,
-`make_case_mux`. Validator: `check_gate_shape`'s `CaseMux` arm.
+`make_case_mux`. `check_gate_shape` requires a positive-width selector,
+at least two data arms within its selector domain, and output-width
+data. For example, a two-bit selector supports two to four arms.
 Emitter: `src/emit/sv.rs` declares the target as `logic` and emits
 either one `always_comb begin ... case (...) ... endcase end` block per
 dynamic case mux or one continuous `assign` for a constant-selector
@@ -1106,10 +1108,11 @@ non-overlapping pattern set as the dynamic `casez` block.
 **Where enforced:** `src/gen/cone.rs` —
 `build_casez_mux_recursive`, `build_casez_mux_pool_only`,
 `make_casez_mux`, `build_casez_patterns`. Validator:
-`check_gate_shape`'s `CasezMux` arm requires both pattern and wildcard
-operands to be constant nodes of the selector width. Separate rejection
-tests replace each with a same-width input while preserving the other
-operands. Emitter:
+`check_gate_shape`'s `CasezMux` arm requires a positive-width selector
+and at least two complete arms. Each arm has constant pattern and
+wildcard nodes at the selector width and a data operand at the output
+width. Separate rejection tests replace the pattern and wildcard with
+same-width inputs to verify the constancy check. Emitter:
 `src/emit/sv.rs` declares the target as `logic` and emits either one
 `always_comb begin ... casez (...) ... endcase end` block per dynamic
 casez mux or one continuous `assign` for a constant-selector casez mux.

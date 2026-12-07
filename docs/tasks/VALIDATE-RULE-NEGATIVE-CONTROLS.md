@@ -130,7 +130,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b`
   Status: `active`
   Goal: `Resolve the remaining unexercised and excluded validation checks by family.`
-  Children: `.2b.1` (scope), `.2b.2` (FSM row size), `.2b.3` (references and drives), `.2b.4` (memory), `.2b.5` (FSM shape), `.2b.6` (hierarchy), `.2b.7` (mux shapes), `.2b.8` (remaining gate shapes), `.2b.9` (excluded sites), `.2b.10` (verification)
+  Children: `.2b.1` (scope), `.2b.2` (FSM row size), `.2b.3` (references and drives), `.2b.4` (memory), `.2b.5` (FSM shape), `.2b.6` (hierarchy), `.2b.7` (mux shapes), `.2b.11` (derived gate widths), `.2b.8` (remaining gate shapes), `.2b.9` (excluded sites), `.2b.10` (verification)
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.1`
   Status: `done`
@@ -175,9 +175,16 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.6 — test hierarchy guards`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7`
-  Status: `pending`
+  Status: `done`
   Goal: `Cover ten unresolved mux shape checks.`
   Acceptance: `Use passing mux, case and casez fixtures to isolate 1268, 1281, 1297, 1301, 1312, 1322, 1338, 1342, 1353 and 1375. Require the expected arity or width error with the intended operand index where present.`
+  Verification: `2026-12-07. Three tests start from passing plain, case and casez muxes and exercise the ten assigned returns. The case mux test exceeds a two-bit selector's domain with five data arms. The casez test distinguishes incomplete triples, a zero-width selector, a wrong-width constant pattern or wildcard, and a wrong-width data arm. The assertions identify the gate, its operation and the exact operand or count. All 60 release validator tests pass. Production validator bytes match dd7db627. cargo check --all-targets, pinned hygiene, pinned mdBook and both frontier checks pass.`
+  Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7 — test mux shapes`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11`
+  Status: `pending`
+  Goal: `Reject caller-built gates whose derived widths do not fit the public IR width type.`
+  Acceptance: `Slice calculates hi-lo+1 and hi+1 as u32, Concat totals the operand widths as u32, and ForFold saturates trip_count*chunk_width. Node and GateOp accept caller-supplied u32 dimensions, so an input at the representational boundary can overflow or make an impossible packed shape appear valid. Exercise those boundary conditions via validate without allocating the represented payload, return a typed diagnostic, preserve the ordinary width errors and confirm neighboring valid shapes. Document the width contract and the disposition of the new validation branches.`
   Verification: `pending`
   Commit: `pending`
 
@@ -217,10 +224,11 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 | 2.2.04 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.4` | `done` | Existing memory fixture verifies slot, dimension and read width rejection. |
 | 2.2.05 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.5` | `done` | Seven passing FSM regressions exercise all 13 assigned guards. |
 | 2.2.06 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.6` | `done` | Six depth-one design tests exercise all ten hierarchy guards. |
-| 2.2.07 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7` | `pending` | Isolate plain and case mux shapes. |
-| 2.2.08 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8` | `pending` | Cover all remaining gate shapes in the measured cohort. |
-| 2.2.09 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9` | `pending` | Verify direct coverage of structural exclusions. |
-| 2.2.10 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.10` | `pending` | Refresh the cohort measurements after implementation. |
+| 2.2.07 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7` | `done` | Three native tests exercise all ten mux shape guards. |
+| 2.2.08 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11` | `pending` | Reject unrepresentable derived slice, concat and for-fold widths. |
+| 2.2.09 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8` | `pending` | Cover all remaining gate shapes in the measured cohort. |
+| 2.2.10 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9` | `pending` | Verify direct coverage of structural exclusions. |
+| 2.2.11 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.10` | `pending` | Refresh the cohort measurements after implementation. |
 | — | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | `done` | **Registered `2026-08-30` on a measured negative control**, not on a reading: 805 lib tests pass with the casez constant-pattern rule disabled, and the mutation was proved to have landed before the verdict was read. |
 
 ## Decisions
@@ -273,6 +281,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.2b.7` | Run release `ir::validate::tests`, compare production source bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | All 60 pass. Three new tests exercise the ten assigned mux shape guards with exact counts and operand positions. |
 | `2026-12-07` | `.2b.6` | Run release `ir::validate::tests`, compare production source bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | All 57 tests pass. Six depth-one design tests isolate the ten assigned design errors with exact fields. |
 | `2026-12-07` | `.2b.5` | Run release `ir::validate::tests::rejects_fsm`, compare production source bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | Seven tests pass. Six new fixtures exercise 12 assigned returns and the existing boundary regression checks the remaining transition row-length return. |
 | `2026-12-07` | `.2b.4` | Run release `ir::compact::tests::memory`, compare production source bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | Five tests pass, exercising all three assigned guards and both zero dimensions independently. Production Rust is unchanged. |
@@ -325,6 +334,7 @@ its helper. The async-read and hierarchy cycle returns at 807 and
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.2b.7` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7 — test mux shapes` | Isolate plain, case and casez width and count checks. Record the adjacent derived-width repair. |
 | `.2b.6` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.6 — test hierarchy guards` | Cover design names, planned widths, portless instances, bindings and exposures. |
 | `.2b.5` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.5 — test FSM tables and widths` | Exercise FSM dimensions, table shapes, values, and node widths. |
 | `.2b.4` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.4 — test memory shapes` | Use the existing memory fixture to verify slot, dimension and read width errors. |
