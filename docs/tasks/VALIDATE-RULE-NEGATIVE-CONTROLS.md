@@ -140,11 +140,11 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.1 — scope validator follow-up`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Return a typed rejection when the FSM transition row size cannot be represented.`
   Acceptance: `A caller-built FSM can declare a selector width equal to usize::BITS and supply a matching selector signal and state-row count. The current row-size shift can overflow at this boundary. Use checked arithmetic and assert BadFsm at the boundary, retain the ordinary row-length verdict for the previous representable width and verify a valid narrow machine. Confirm generated FSMs remain valid through the existing pipeline and record the contract in the book.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. The validator uses checked_shl to compute the row length and reports BadFsm when it cannot be represented. The overflow-checked native test passes with a valid one-bit selector, the row-length error at usize::BITS - 1 and the new typed error at usize::BITS. Both release pipeline FSM tests pass. Seed 3 with --fsm-prob 1 emits the same 1,391 bytes as the c0be49dc baseline and passes Verilator lint. The constant-output fixture also passes, confirming the corrected codebase description of allowed output roots. The inventory gains one binding branch and retains its 100 single-return guards. cargo check --all-targets, pinned hygiene, pinned mdBook and both frontier checks pass.`
+  Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.2 — check FSM row sizes`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.3`
   Status: `pending`
@@ -212,7 +212,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 | 1.3 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1c` | `done` | 41 detected, 58 unexercised, 16 excluded. |
 | 2.1 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2a` | `done` | Two direct tests independently detect the constant-pattern and wildcard guard. |
 | 2.2.01 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.1` | `done` | All remaining checks have a bounded owner. |
-| 2.2.02 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.2` | `pending` | Reject an unrepresentable transition row size for caller-built FSMs. |
+| 2.2.02 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.2` | `done` | The validator returns `BadFsm` when the expected row length exceeds the integer range. |
 | 2.2.03 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.3` | `pending` | Isolate missing references and output drive counts. |
 | 2.2.04 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.4` | `pending` | Cover unresolved memory dimensions and widths. |
 | 2.2.05 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.5` | `pending` | Cover unresolved FSM dimensions and output tables. |
@@ -273,6 +273,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.2b.2` | Run the FSM row-size and constant-output unit tests, release pipeline `fsm_block` tests, seed-3 byte comparison and Verilator lint, validator inventory, cargo check, pinned hygiene and pinned mdBook. | All focused tests pass. The boundary returns the intended typed error, the sampled RTL is identical, and the inventory adds one binding branch. |
 | `2026-12-07` | `.2b.1` | Check ownership against the historical site table, inspect FSM IR and generator dimensions, run both frontier checks. | Six fixture groups cover all 57 remaining returns. The 16 original exclusions and one discovered row-size repair have explicit owners. |
 | `2026-12-07` | `.2a` | Compile the isolated release binary with the new direct validator tests and run the four-test subset with and without the selected casez return. | All four pass with the guard active. Both rejection tests fail and report the selected guard skip with it disabled. Registration and the valid fixture pass in both runs. |
 | `2026-12-07` | `.1c` | Verify snapshot inputs, compare registration records, replay each selected witness and require its guard event and test outcome. | All 41 completed replays are detected. The 58 unexercised and 16 excluded sites are recorded individually by source location. |
@@ -320,6 +321,7 @@ its helper. The async-read and hierarchy cycle returns at 807 and
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.2b.2` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.2 — check FSM row sizes` | Reject unrepresentable transition row lengths through the existing `BadFsm` error. |
 | `.2b.1` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.1 — scope validator follow-up` | Schedule the FSM row-size repair, fixture groups and deferred verification. |
 | `.2a` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2a — cover casez constant operands` | Verify each operand independently and keep the valid casez fixture as a control. |
 | `.1c` | `VALIDATE-RULE-NEGATIVE-CONTROLS.1c — measure validator guard coverage` | Replay named witnesses, record the termination exclusion and schedule direct coverage fixes. |

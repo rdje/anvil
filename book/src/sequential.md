@@ -428,6 +428,12 @@ the two XOR gates.
 
 ## FSM outputs: Moore vs Mealy
 
+A caller-built `Fsm` has one transition row per state and `2^sel_width`
+entries per row. A one-bit selector needs two entries per state and a
+two-bit selector needs four. `ir::validate::validate` returns `BadFsm`
+if the row size cannot be represented as `usize` on the current host.
+It also checks each row's actual length when the expected size fits.
+
 A generated FSM (the Phase-6 `fsm_prob` motif) is a **Moore** machine by
 default: its output is decoded from the current state alone. The opt-in
 `fsm_mealy_prob` knob turns the output **Mealy** — it then depends on the

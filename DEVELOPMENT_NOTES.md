@@ -29225,3 +29225,11 @@ The live surface census initially inferred `--steering` after the catalog
 began including the `steering` field. The census now reads `cli_option`,
 which gives the actual `--steer` flag. Its negative control confirms that
 the inferred spelling fails against CLI help.
+
+## 2026-12-07 — VALIDATE-RULE-NEGATIVE-CONTROLS.2b.2 FSM row length
+
+The caller supplies `Fsm.sel_width` through the public IR. The generator
+chooses one or two selector bits. Validation now uses a checked shift to
+compute the expected row length so every host rejects an unrepresentable
+length with `BadFsm` before comparing row entries. A representable length
+still goes through the ordinary row-length check.

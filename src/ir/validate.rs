@@ -667,7 +667,12 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
                 reason: "transitions table must have one row per state",
             });
         }
-        let fanout = 1usize << fsm.sel_width;
+        let Some(fanout) = 1usize.checked_shl(fsm.sel_width) else {
+            return Err(ValidateError::BadFsm {
+                fsm: fsm.id,
+                reason: "transition row size cannot be represented",
+            });
+        };
         for row in &fsm.transitions {
             if row.len() != fanout {
                 return Err(ValidateError::BadFsm {
@@ -1796,6 +1801,60 @@ mod tests {
         m.clock = Some(clock);
         m.reset = Some(reset);
         m
+    }
+
+    fn fsm_module() -> Module {
+        let mut m = empty_module();
+        let (clock, _) = add_input(&mut m, "clk", 1);
+        let (reset, _) = add_input(&mut m, "rst_n", 1);
+        let (_, sel) = add_input(&mut m, "sel", 1);
+        m.clock = Some(clock);
+        m.reset = Some(reset);
+        m.fsms.push(Fsm {
+            id: 0,
+            num_states: 2,
+            encoding: FsmEncoding::Binary,
+            sel,
+            sel_width: 1,
+            transitions: vec![vec![0, 1], vec![1, 0]],
+            outputs: vec![0, 1],
+            out_width: 1,
+            mealy_outputs: None,
+        });
+        let out = m.nodes.len() as NodeId;
+        m.nodes.push(Node::FsmOut { fsm: 0, width: 1 });
+        add_output(&mut m, "out", 1, out);
+        m
+    }
+
+    #[test]
+    fn rejects_fsm_transition_row_size_outside_host_range() {
+        let mut m = fsm_module();
+        validate(&m).expect("valid FSM with two entries per row must pass");
+        for (width, expected) in [
+            (
+                usize::BITS - 1,
+                "each transition row must have 1<<sel_width entries",
+            ),
+            (usize::BITS, "transition row size cannot be represented"),
+        ] {
+            m.fsms[0].sel_width = width;
+            let Node::PrimaryInput {
+                port,
+                width: input_width,
+            } = &mut m.nodes[m.fsms[0].sel as usize]
+            else {
+                panic!("FSM fixture selector must be a primary input");
+            };
+            *input_width = width;
+            m.inputs[*port as usize].width = width;
+
+            let error = validate(&m).expect_err("oversized transition row must be rejected");
+            assert!(
+                matches!(error, ValidateError::BadFsm { fsm: 0, reason } if reason == expected),
+                "unexpected error for selector width {width}: {error:?}"
+            );
+        }
     }
 
     #[test]

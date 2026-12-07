@@ -3175,7 +3175,9 @@ In `ir::validate::validate`:
   self.width }`.
 - Every `Node::FlopQ` references a real flop, matches the owning
   flop's width, and is that flop's canonical `q` node.
-- Output-cone root has non-empty dep-set.
+- Caller-built output roots may be literals or constant expressions.
+- FSM transition rows have `2^sel_width` entries. The validator rejects
+  a selector width whose row size cannot be represented as `usize`.
 - Per-gate arity: each `GateOp` variant has a fixed or variadic-with-min operand count.
 - Per-gate operand widths: `And/Or/Xor/Add/Sub/Mul` / `Not` require operand width == output width; `Mux` requires sel 1-bit + two data operands at output width; `Eq/Neq/Lt/Gt/Le/Ge` require equal-width operands + 1-bit output; `RedAnd/RedOr/RedXor` require 1-bit output; `Shl/Shr` require value operand at output width (shift amount unconstrained); `Slice{hi,lo}` requires `hi >= lo`, `out_w == hi-lo+1`, source width > `hi`; `Concat` requires sum of operand widths == output width.
 
