@@ -102,11 +102,11 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.1a — inventory validator checks`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.1b`
-  Status: `pending`
+  Status: `done`
   Goal: `Implement and verify a bounded test-only mutation runner.`
   Acceptance: `Use a repository-local scratch snapshot. Verify each selected guard is present and compiled before reading any verdict. Compare the unselected baseline with ordinary native tests and exercise one detected and one undetected mutation. Preserve the source checkout and report non-removable cases explicitly.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. All 100 isolated guard markers are present exactly once in the compiled scratch source. The first instrumented baseline failed the path-isolation assertion because TMPDIR was the whole scratch checkout. The runner now creates a repository-local temporary directory beside ANVIL's sandbox. The same binary passes 1181 tests with six ignored in 95.13 seconds. Its test list matches all 1186 ordinary library test names plus the runner self-check. Forty-two guards are reached by 30 named tests. The known flop-ID guard is selected and skipped, and rejects_flop_id_mismatch fails. The valid casez fixture and the full library casez selection pass, with no casez guard reach event. The latter passes 1181 tests with six ignored in 95.67 seconds. The runner rejects an unregistered ID. Parser and rewrite controls, cargo check --all-targets, pinned hygiene and pinned mdBook pass. The tracked validator source and its tests are unchanged.`
+  Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.1b — calibrate isolated controls`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.1c`
   Status: `pending`
@@ -121,7 +121,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 | --- | --- | --- | --- |
 | — | `VALIDATE-RULE-NEGATIVE-CONTROLS.1` | `active` | Measure the class before sizing a remedy. |
 | 1.1 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1a` | `done` | 115 sites inventoried and the unchanged release library baseline passes. |
-| 1.2 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1b` | `pending` | Verify a scratch-only runner and both possible verdicts. |
+| 1.2 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1b` | `done` | Known detected and undetected controls reproduced in the isolated native runner. |
 | 1.3 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1c` | `pending` | Measure and characterize individual validation checks. |
 | — | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | `done` | **Registered `2026-08-30` on a measured negative control**, not on a reading: 805 lib tests pass with the casez constant-pattern rule disabled, and the mutation was proved to have landed before the verdict was read. |
 
@@ -175,6 +175,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.1b` | Exact guarded source, native test-list parity, full unselected baseline, covered witness, unknown selector, valid casez fixture and full casez selection. | 42 of 100 guards reached. The covered witness fails as expected, the casez run passes, and the unknown selector is rejected. |
 | `2026-12-07` | `.1a` | Inventory parser controls, unique site IDs, current casez location, 37 direct validator tests and one full library run with loopback. | 115 visible sites, including 100 first-cohort guards. The unchanged library passes 1180 tests with six ignored in 107.13 seconds. |
 | `2026-08-30` | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | **The negative control itself, with its landing asserted first.** `perl -0777 -pi` gating the `CasezMux` constant-pattern check behind `if false &&`; `git --no-pager diff --stat -- src/ir/validate.rs` (**1 insertion, 1 deletion** — the mutation landed); `cargo test --lib`; restore from a pre-mutation copy; `git status --short` clean; `cargo check --all-targets`. | **The rule is invisible to the suite: 805 passed / 0 failed, identical to the unmutated baseline.** So the equivalence `UNUSED-BITS-OF-SIGNAL.4a3` relies on rests on a rule nothing demonstrates is load-bearing. Tree restored byte-for-byte; `cargo check` green afterwards. |
 
@@ -182,6 +183,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.1b` | `VALIDATE-RULE-NEGATIVE-CONTROLS.1b — calibrate isolated controls` | Verify runtime selection and test witnesses in scratch without changing the validator in the checkout. |
 | `.1a` | `VALIDATE-RULE-NEGATIVE-CONTROLS.1a — inventory validator checks` | Add the source inventory, measure the native baseline and scope the isolated runner. |
 | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | `VALIDATE-RULE-NEGATIVE-CONTROLS.0 — a rule the suite cannot see` | Registers the tree; corrects `UNUSED-BITS-OF-SIGNAL.4a3`'s acceptance, whose constraint was published on the falsified reading. |
 

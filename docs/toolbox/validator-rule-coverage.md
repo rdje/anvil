@@ -25,3 +25,26 @@ The source inventory counts sites. The library baseline and subsequent
 controls determine which tests depend on their behavior. The
 [validation-coverage task tree](../tasks/VALIDATE-RULE-NEGATIVE-CONTROLS.md)
 records the measurement scope.
+
+## Test runner calibration
+
+`--controls` builds an isolated release library test binary from the
+committed source. It uses the repository-local Cargo cache at
+`.cache/scratch/cargo-home` and runs the existing library tests serially.
+The native HTTP tests need access to loopback sockets.
+
+```bash
+RUSTUP_TOOLCHAIN="$(scripts/hygiene.sh --print-toolchain)" python3 scripts/validator_rule_coverage.py --controls
+```
+
+In the scratch copy, the test-only code logs each reached guard and its
+test name. The calibration verifies a known covered guard with its
+exact witness test, rejects an unknown guard ID, and reruns the full
+library suite with the casez constant-pattern guard selected. The
+valid casez fixture also runs by itself, so the positive control
+remains repeatable as other library tests change. The command prints
+the scratch path for the native logs and the JSON reachability record.
+
+The recorded release baseline reached 42 registered guards in 30 tests.
+The flop-ID control failed its expected witness and the casez control
+passed the library suite without any test reaching that guard.

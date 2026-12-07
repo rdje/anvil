@@ -320,6 +320,11 @@ For contributors, `python3 scripts/validator_rule_coverage.py` lists the
 places where these validators reject a module or a design. The inventory
 includes checks in their local helpers. Each row points to the exact
 source location used by the library test-coverage review.
+The isolated calibration runs those library tests against selected
+single-return guards and records which tests actually reach them.
+In the recorded run, a test detected the disabled flop-ID check. The
+library tests never reached the casez constant-pattern rejection, and
+selecting that guard left all library tests green.
 
 ### Instances and designs
 
