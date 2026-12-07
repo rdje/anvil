@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -120,9 +120,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2j — review priority-chain delivery records`
 
 - ID: `NOTHING-LEFT-HANGING.2k`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the next bounded group from the second containment part.`
   Acceptance: `Start at baseline line 25 with --review-file. Verify each concrete item against current operations, policy or its owner. Preserve sealed sources and reconcile the census.`
+  Verification: `Reviewed 15 blocks through baseline line 256. The current --authority check passes for decisions, knowledge and evidence. --operations reports five reused requirements each for the Knowledge Map root and shard set. The current book describes both generated set checks. Verified the catalogue execution, both generic navigation follow-ups and evidence debt supersession against the successor leaf records. The sealed source matches its baseline Git object. Counts are 216 reviewed and 1,681 remaining, with the largest remaining record at the first containment part, line 582.`
+  Commit: `NOTHING-LEFT-HANGING.2k — review bounded index adoption records`
+
+- ID: `NOTHING-LEFT-HANGING.2l`
+  Status: `pending`
+  Goal: `Review the next bounded group from the first containment part.`
+  Acceptance: `Start at baseline line 582 with --review-file. Trace the transferred and outstanding work to current owners, preserve the sealed source, and reconcile the remaining count.`
   Verification: `pending`
   Commit: `pending`
 
@@ -144,7 +151,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.11 | `NOTHING-LEFT-HANGING.2k` | `pending` | Review the second containment part from baseline line 25. |
+| 2.12 | `NOTHING-LEFT-HANGING.2l` | `pending` | Review the first containment part from baseline line 582. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -176,6 +183,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2h` | Check the 61 explicit owners against declared statuses, run `--binding-axis` and exercise `--review-file` with a range. | 23 tests passed. 76 more reviewed, including the deferred roster. The superseded row remains outside the candidate count. |
 | `2026-12-07` | `.2i` | Verify adopted leaf IDs, primary Git changes, current `--authority` and `part_change_gate.py --basis tip`, and reconcile the review baseline. | 20 more reviewed. The current record counts agree and the sealed source matches its baseline. |
 | `2026-12-07` | `.2j` | Inspect historical delivery and the CasezMux correction, compare the live metric and example versions with the book, verify the sealed blob, and reconcile the review baseline. | 25 more reviewed. The example versions match `1.75`, and the interface/modport deferral has its existing owner. |
+| `2026-12-07` | `.2k` | Reconcile `--review-file`, run `live_doc_inventory.py --authority` and `--operations`, verify the current registry, and trace the successor owners. | 15 more reviewed. The live checks passed. The root and shards each have five reused requirements, and outstanding navigation work retains its deferred owners. |
 
 ### Structured-emission review
 
@@ -308,6 +316,25 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` at `57360955`.
 | 571 | Frontier ambiguity repaired. | `.26` at `c1f68b06` checks the single next-row contract. The current frontier check validates the repository. |
 | 580 | Seal result retained as historical evidence. | `.16b3a` records the measured first seal. Its predecessor and successor links remain resolvable. |
 
+### Second containment part review
+
+Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 25 | Registration headroom restored and priority order retained. | `f2c2617e` and the amendment to decision `0069` keep `Tree` and `Current frontier` after verifying that the word comparison could not account for row order. The current task index agreement check covers the derived frontier. |
+| 136 | Deferred frontier row and adoption completed. | `bcd489c3` performs the first rollover and adoption. `fd875535` records the resulting bound and workflow, and `d481b34b` verifies the window check. |
+| 168-169 | Decision-register migration delivered. Per-part debt retains an owner. | `ade03451` classifies the collection and records the changed checks. The current authority report passes for decisions. The debt passes from `.18` through the intervening parts to deferred `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.7`. |
+| 177 | Whole-index condition resolved. Broader predicate work has an owner. | `084c2864` removes the catalogue and bounds the root file. `593efd4e` completes the collection migration. Decision `0077` has its additive correction at `653f3f4c`. The predicates from `.33` remain deferred under `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.16`. |
+| 190-191 | Knowledge collection migrated and recursive navigation recorded. | `24ed6fe4` measures the trie and `593efd4e` completes the migration. `.37` and decision `0079` settle how to report recursive depth, which the current authority report derives from the files. The per-card debt remains deferred in `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.8`. |
+| 198 | Evidence navigation delivered and historical line debt superseded. | `b32e29fb` adds the rule-based front door. `21cc6c48` replaces the generated digests with authored closure records. `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.9` records the supersession. |
+| 212 | Both bounded-map obligations and catalogue review completed. | `0d446125` removes repeated commands. `1d688f00` implements the shard set and `084c2864` removes the duplicate catalogue. |
+| 227 | Sharding ruling implemented and the catalogue handled separately. | `32c0385c` records the design. `1d688f00` implements it. `084c2864` bounds the complete root file. The earlier model's header exclusion is historical measurement scope. |
+| 234 | Shards are bounded. The wide-index case and count claims retain owners. | The live operations check accounts for both the root and shard set. Part five's `.15` owns the extra-wide index case. Its `.12` owns moving claims; the old authority tally has been replaced by a derived count. |
+| 241-242 | Duplicate catalogue reviewed and removed by rule. | `6a86abf4` identifies the retained source pointer. `01315b15` makes the ruling in decision `0078`. `084c2864` executes it with the gate. |
+| 249 | Catalogue ruling executed and unrelated conditions assigned. | `084c2864` implements exact-file precedence and the execution checks. `d64ff66a` corrects the earlier floor verdict. Part five's `.19` and `.12` still own the predicate and moving-claim follow-ups. |
+| 256 | Catalogue removal completed, and subsequent classification landed. | `084c2864` removes the duplicate and retires its measurement. `593efd4e` completes the classification. Part five's `.16` retains the generic bound and completeness follow-up. |
+
 ### Fifth containment part review
 
 Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.md` at `57360955`.
@@ -346,6 +373,7 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.md` at `57360955`.
 | `.2h` | `NOTHING-LEFT-HANGING.2h — verify the deferred owner roster` | Match the deferred frontier to declared leaves and reconcile the reviewed range. |
 | `.2i` | `NOTHING-LEFT-HANGING.2i — review frontier and rollover records` | Add twenty reviewed entries and preserve existing owners and sealed source. |
 | `.2j` | `NOTHING-LEFT-HANGING.2j — review priority-chain delivery records` | Record 25 dispositions, including the later four-state selection correction. |
+| `.2k` | `NOTHING-LEFT-HANGING.2k — review bounded index adoption records` | Reconcile fifteen records with the current collection checks and successor owners. |
 
 ## Changelog
 
