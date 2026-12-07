@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -155,9 +155,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2o — review command verification repairs`
 
 - ID: `NOTHING-LEFT-HANGING.2p`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the next bounded group from the second containment part.`
   Acceptance: `Resume at baseline line 271. Verify index and registry follow-ups against current policy, gates and owners. Preserve the sealed source and reconcile the census.`
+  Verification: `Reviewed 21 blocks through baseline line 874. Verified the index layout, archive-era ownership transfer, registry checker and lane census against current code and successor records. gen_task_index.py --check reproduced the root and 69 shards. control_task_index_shards.py passed 19/19, including the private fixture's clean parity with the archive pair present. lane_frontier_census.py --self-test passed 16/16. The sealed source matches its baseline Git object. Counts are 287 reviewed and 1,610 remaining, with the largest outstanding source at structured-emission line 1694.`
+  Commit: `NOTHING-LEFT-HANGING.2p — review index and registry follow-ups`
+
+- ID: `NOTHING-LEFT-HANGING.2q`
+  Status: `pending`
+  Goal: `Review the next structured-emission decisions and evidence records.`
+  Acceptance: `Resume at baseline line 1694 from --review-file. Confirm current projection behavior, settled scope and any outstanding owner against the primary implementation and book. Preserve the sealed source.`
   Verification: `pending`
   Commit: `pending`
 
@@ -179,7 +186,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.16 | `NOTHING-LEFT-HANGING.2p` | `pending` | Review the second containment part from baseline line 271. |
+| 2.17 | `NOTHING-LEFT-HANGING.2q` | `pending` | Review the sealed structured-emission record from baseline line 1694. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -216,6 +223,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2m` | Run script syntax, clean enumeration, four archive Markdown probes, archive retrieval, and the pinned book gate. | The clean checks passed. Each missing, extra, repeated or unlinked row fails the catalogue check. Both archive descriptors still retrieve their historical files. |
 | `2026-12-07` | `.2n` | Verify the corresponding delivery revisions, successor owner chain, `gen_dev_notes_index.py --check`, the sealed blob, and `--review-file`. | 14 more reviewed. The current development-notes index and all 29 shards reproduce from the ledger. |
 | `2026-12-07` | `.2o` | Inspect field and policy changes, run runner and census self-tests, verify source identity, and reconcile `--review-file`. | 18 more reviewed. All 39 targeted controls passed. |
+| `2026-12-07` | `.2p` | Check `gen_task_index.py --check`, the private shard controls, the lane census self-test, the sealed blob, and `--review-file`. | 21 more reviewed. All 69 index shards reproduce, and all 35 focused controls passed. |
 
 ### Structured-emission review
 
@@ -384,6 +392,23 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md` at `57360955`.
 | 241-242 | Duplicate catalogue reviewed and removed by rule. | `6a86abf4` identifies the retained source pointer. `01315b15` makes the ruling in decision `0078`. `084c2864` executes it with the gate. |
 | 249 | Catalogue ruling executed and unrelated conditions assigned. | `084c2864` implements exact-file precedence and the execution checks. `d64ff66a` corrects the earlier floor verdict. Part five's `.19` and `.12` still own the predicate and moving-claim follow-ups. |
 | 256 | Catalogue removal completed, and subsequent classification landed. | `084c2864` removes the duplicate and retires its measurement. `593efd4e` completes the classification. Part five's `.16` retains the generic bound and completeness follow-up. |
+| 271 | Task-index design and delivery split completed. | `9ea030d9` settles the layout and `742252e8` delivers it. `8ec2c7fc` corrects the measurements from the registration. The compliance checker landed separately. |
+| 277-278 | Index layout ruling carried through to the delivered trie. | Decision `0080` at `9ea030d9` measures the boundary and records the scope. `742252e8` implements the trie and both index checks. |
+| 285-286 | Index generation and page classification delivered. Route-depth aggregation retains its owner. | `9c44e94b` distinguishes member-bearing pages. `742252e8` delivers the bounded shards and controls. The aggregation from `.38` transfers to deferred `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.20`. |
+| 300 | Bounded identifier shards and their checks delivered. | `742252e8` delivers the generator and parity check. The current generator check reproduces the root and all 69 shards. The book documents the lookup and stale-shard checks. |
+| 315 | Registry control plane and driver delivered. Remaining record-size debt is owned. | `3591653f` supplies the control-plane checker and `c2c8cc81` registers it. The record-size work from `.41` transfers to deferred `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.22`. The scratch migration is recorded as completed in the original verification. |
+| 458 | Historical malformed table rows and the live format check have dispositions. | `ead7c046` repairs the recoverable rows and adds distinct loss controls. The current table check keeps the pinned historical rows and runs in the doctrine driver. |
+| 476 | Live index agreement delivered. The sealed heading issue retains its owner. | `c15bc008` adds `index_frontier_agreement.py`. The duplicate-heading follow-up transfers from `.31` to deferred `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.13`. |
+| 484-486 | Lane census delivered and its follow-up assigned. | `5e15c748` implements the census and `814e1823` corrects the historical report. `db7af1ea` supersedes the old capability candidate. The remaining registration work transfers to deferred `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.14`. |
+| 494 | Registration follow-up retains its deferred owner. | `.32` transfers to `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.14`. The historical scope and the need to remeasure before selecting work are recorded in the predecessor. |
+| 551 | Wide-index treatment remains deferred. | `.5b3` transfers to `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.15`. The registered check still enforces the bound over emitted files. |
+| 594 | Knowledge collection migration and depth treatment delivered. | `593efd4e` executes the migration and decision `0079` settles recursive depth. The current authority report lists the collection. |
+| 600 | Registration headroom repaired and priority order retained. | `f2c2617e` and the amendment to `0069` give the result, as at line 25. |
+| 603 | Map shards delivered and the wide-index case assigned. | `1d688f00` implements the shards, `084c2864` removes the catalogue, and `593efd4e` completes the collection migration. Part five's `.15` retains the open width question. |
+| 634 | Lane census and follow-up accounted for. | The instrument and historical correction are at `5e15c748` and `814e1823`. Part five's `.14` still owns the follow-up. |
+| 648 | Historical frontier snapshot. | `593efd4e` completed `.4b`'s migration after `084c2864` met its condition. The measured depth ruling is recorded separately in `0079`. |
+| 686 | Frontier row moved as part of the rollover. | `bcd489c3` performs the adoption and row move. `d481b34b` verifies the window check. |
+| 874 | Ownership transfer completed. Reconfirmation is part of each adopted task. | `bcd489c3` records the transfer and resulting declared leaves. The open question states the boundary of that transfer, and each adopted acceptance carries its own remeasurement step. |
 
 ### Third containment part review
 
@@ -470,6 +495,7 @@ Source `docs/tasks/REVERIFY-EXECUTABILITY.md` at `57360955`.
 | `.2m` | `NOTHING-LEFT-HANGING.2m — verify the archive catalogue` | Check that every tracked archive descriptor has exactly one link in the catalogue. |
 | `.2n` | `NOTHING-LEFT-HANGING.2n — review ledger and roadmap records` | Add fourteen dispositions and confirm the ledger index still reproduces. |
 | `.2o` | `NOTHING-LEFT-HANGING.2o — review command verification repairs` | Record 18 dispositions and verify the current runner and its two diagnostic censuses. |
+| `.2p` | `NOTHING-LEFT-HANGING.2p — review index and registry follow-ups` | Reconcile 21 entries and verify the current task index and lane inventory checks. |
 
 ## Changelog
 
