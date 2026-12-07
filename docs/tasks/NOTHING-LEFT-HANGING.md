@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -288,9 +288,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2ah — review enumeration parity records`
 
 - ID: `NOTHING-LEFT-HANGING.2ai`
-  Status: `pending`
+  Status: `done`
   Goal: `Continue the trust-hardening review from its earlier checkpoint.`
   Acceptance: `Resume at baseline line 575 of TRUST-HARDENING.md. Trace remaining observations to current generator, tool and documentation behavior. Preserve the baseline evidence and explicit operator holds. Reconcile the census.`
+  Verification: `Reviewed the remaining 28 candidates and confirmed the baseline blob is unchanged. Twenty-one focused Rust tests pass across CLI tool reports, missing-tool handling, simulator status and versioned generation. Current seed-3 CLI output matches byte for byte between the legacy and interleaved spellings. The host reports Verilator 5.054 and Yosys 0.68+post. Existing downstream and operator prerequisites retain their scope. Census reports 698 reviewed, 1,199 remaining and LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.md baseline line 794 next.`
+  Commit: `NOTHING-LEFT-HANGING.2ai — review trust-hardening follow-ups`
+
+- ID: `NOTHING-LEFT-HANGING.2aj`
+  Status: `pending`
+  Goal: `Review the remaining third-part containment records.`
+  Acceptance: `Resume at baseline line 794 of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.md. Verify the disposition of historical collection repairs and trace applicable outstanding owners. Preserve the baseline source and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -312,7 +319,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.35 | `NOTHING-LEFT-HANGING.2ai` | `pending` | Review trust hardening from baseline line 575. |
+| 2.36 | `NOTHING-LEFT-HANGING.2aj` | `pending` | Review the third containment part from baseline line 794. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -368,6 +375,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2af` | Reconcile historical CI records, run the four focused control suites, check live fixture paths and verify the baseline blob. | All 30 cases reviewed, 89 controls pass, and the fixture census finds zero fixed names. |
 | `2026-12-07` | `.2ag` | Verify containment declarations, index reproduction, frontier agreement and the catalogue, bounds, lane and rollover controls. | The second containment part is complete. All live checks and 57 controls pass. |
 | `2026-12-07` | `.2ah` | Read the original decision and implementation commits, run the focused Rust tests and live enumeration parity, and verify the source blob. | All 28 candidates resolved against current behavior or dated decisions. All 19 Rust tests and enumeration checks pass. |
+| `2026-12-07` | `.2ai` | Run focused tool, simulator and version tests, compare the ordinary CLI spellings, and check currently installed tools against the historical evidence. | The 28 candidates are accounted for. Twenty-one tests pass and existing operator prerequisites remain recorded. |
 
 ### Structured-emission review
 
@@ -970,6 +978,37 @@ Source `docs/tasks/SHADOW-ENUMERATION-SWEEP.md` at `57360955`.
 | 631-640 | Documentation parity repaired and covered. | `8f94cf08` records the stale registry copies and removes the duplicated counts. The current full parity check passes. |
 | 667 | Repeated classification verification retained. | `9ffabea2` records the scoped documentation change and decision `0033`. |
 
+### Trust-hardening follow-up review
+
+Source `docs/tasks/TRUST-HARDENING.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 575 | Tool-reported internal faults have their own verdict. | `7511e87f` implements the reporting change. The current diagnostic-classification test passes, and the book explains the exit-status distinction. |
+| 582 | External reporting retains its existing owner and prerequisite. | `.24` retains the filing decision. `.39` records the tested version scope for the separate shift mismatch. |
+| 590 | Simulator initialization aligned on the tested memory model. | `f50a7832` implements the shared defined initial state. The current book explains the setup and the limits of the comparison. |
+| 596-597 | Per-seed and summary simulator status delivered. | `1269ae97` adds the reporting, and `d1d2aa92` extends coverage to the profile set. The current summary and CLI integration checks pass. |
+| 604 | Missing tool reporting delivered. | `ed30fffb` distinguishes tool availability from tool outcomes. The current five CLI integration checks pass. |
+| 611 | Historical shift mismatch and version correction scoped in the record. | `b6b3505c` attributes the RTL mismatch, and `83d27fad` widens the observed condition and checks the newer compiler over the profile set. |
+| 618 | The requested-profile comparison coverage was restored. | `d1d2aa92` records the 55-seed replay and the uncovered book example. Its token and profile counts belong to that run. |
+| 624 | Host version now matches the tested newer build. | The current executable reports Verilator 5.054, as also measured in the task's December 3 validation. `.30` retains its shared-tool decision and full revalidation scope. |
+| 632 | CLI and shared DUT validation use the version-aware emitter. | `c07add75` fixes that path. The current opt-in overlay test still verifies the 2023 mode and the fallback in older modes. |
+| 639 | Simulator execution failures carry their reporting details. | `2f69d63e` implements the distinction and deadline. All 11 current CLI simulator-report controls pass. |
+| 653 | Hierarchical memory controls have the documented port contract. | `05a88f45` changes both binders, and the most recent committed source check passes both generated memory-control regressions. |
+| 709 | Negative control baseline is verified before applying the planned change. | `7c81c795` records the observed false pass and delivers the check. Current containment and enumeration controls also prove restored baselines. |
+| 730 | Inputless generated designs can be compared. | `ba3bdf95` records the seed window and changes the simulator stimulus path. The earlier unexplained disposition is now documented. |
+| 782 | Yosys host update and revalidation remain deferred. | `.50` records the operator prerequisite. The current executable reports 0.68+post at the measured revision. |
+| 1049 | The later downstream verification remains explicitly owned. | `.6` retains the feature-set completion trigger. The focused checks for this review cover the cited local behavior. |
+| 1057-1060 | Existing external and shared-tool owners retained. | `.50`, `.24`, `.30` and `.43` remain deferred with their prerequisites. Current tool observations are scoped above. |
+| 1068 | Supervisor cleanup work remains deferred. | `.77` owns the work under the recorded workflow-maintenance sequencing. |
+| 1176 | Dated diagnostics led to distinct tool verdict handling. | `7511e87f` records the historical examples and changes the inference from tool output. The current synthetic classification control passes. |
+| 1218 | Vendor follow-up remains active as a dependency. | `7db83cd6` records the current disposition and compatibility recheck under `.43`. |
+| 1289 | Paired replay and tool-version comparison were delivered with named limits. | `4aad8403` records the original run and the two-simulator confirmation. The book describes the supported replay outcomes. |
+| 1308 | Initial simulator reporting checks remain reproducible. | `1269ae97` records the original comparison gap. Current CLI and summary checks pass on the maintained interface. |
+| 1326 | The unused Rust builder was retired and the CLI alias retained. | `4fcb177d` records the retirement. The current release CLI emits identical seed-3 RTL through the legacy and interleaved spellings. |
+| 1334 | Compatibility follow-up remains assigned. | `7db83cd6` records the vendor dependency. `.43` keeps the recheck with the downstream compatibility work. |
+| 1395 | The measured 100-case result and later warning owner are tracked. | `98b897b5` records the bounded equivalence census and the outstanding warning separately. The existing operator review hold retains its scope. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1009,6 +1048,7 @@ Source `docs/tasks/SHADOW-ENUMERATION-SWEEP.md` at `57360955`.
 | `.2af` | `NOTHING-LEFT-HANGING.2af — review CI gate follow-ups` | Review 30 records and verify the current pin and scratch controls. |
 | `.2ag` | `NOTHING-LEFT-HANGING.2ag — finish second containment review` | Reconcile 29 historical records with delivered checks and continuing owners. |
 | `.2ah` | `NOTHING-LEFT-HANGING.2ah — review enumeration parity records` | Reconcile 28 records and check the maintained Rust and documentation pairs. |
+| `.2ai` | `NOTHING-LEFT-HANGING.2ai — review trust-hardening follow-ups` | Confirm local tool behavior and trace historical checks and outstanding owners. |
 
 ## Changelog
 
