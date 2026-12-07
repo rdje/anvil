@@ -421,11 +421,11 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `pending`
 
 - ID: `NOTHING-LEFT-HANGING.2ba`
-  Status: `pending`
+  Status: `done`
   Goal: `Correct two knowledge cards describing analysis wire results.`
   Acceptance: `The reach-path card says absent sink serializes as null, and the node-readers card limits readers to gates. Live examples at .2ax show an omitted sink on seed-42 hierarchy node:0 and a continuous memory read among the address's readers. Amend both records with these results and correct their related payload compatibility wording. Run both staged commands after the current analysis compiler slot becomes available.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Both card commands pass from the warm release test binary. Four reader tests, seven path tests and the shared continuous-memory regression pass, with no rebuild. The live seed-7 config gives address node 3 a mem_read reader mem:0 at node 4 and the reverse edge in node_drivers. The seed-42 hierarchy node 0 has depth zero, an empty path, zero reach targets and no sink key. The dated card amendments match the checked examples and the book. All four Markdown field controls and 407 book links pass.`
+  Commit: `NOTHING-LEFT-HANGING.2ba — align analysis knowledge cards`
 
 - ID: `NOTHING-LEFT-HANGING.3`
   Status: `pending`
@@ -445,7 +445,6 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.53 | `NOTHING-LEFT-HANGING.2ba` | `pending` | Reconcile the two stale knowledge cards and re-run their evidence. |
 | 2.54 | `NOTHING-LEFT-HANGING.2bb` | `pending` | Review the overflow records while the instrumentation itself stays deferred. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
@@ -520,6 +519,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2ax` | Match all array keys and anchors to live replies, query an absent memory and an unreachable node, and check continuous-read adjacency and path steps. | The fourteen result rows agree. Empty optional arrays and absent sinks are omitted, and the continuous read appears in both relations. The pinned book checks pass. |
 | `2026-12-07` | `.2az` | Trace the historical dispositions, replay fourteen diagnostic controls and four focused tests, and compare the current defaults and fold counts. | All eighteen records are accounted for. The explicit-off RTL matches and the enabled sample has zero folds. |
 | `2026-12-07` | `.2ay` | Reproduce both old stdio errors, run the focused analysis suite with the two exact message checks, and verify the book and its links. | All 31 analysis tests pass. Both errors keep -32602 and identify the target and query. The book renders the checked message. |
+| `2026-12-07` | `.2ba` | Replay both amended card commands and their local examples. Check Markdown parsing and book links. | The reader edge agrees in both directions, the unreachable node omits sink, and the twelve distinct Rust tests pass. |
 
 ### Structured-emission review
 
@@ -1455,6 +1455,7 @@ Source `docs/tasks/UNUSED-BITS-OF-SIGNAL.md` at `57360955`.
 | `.2ax` | `NOTHING-LEFT-HANGING.2ax — document all analysis result arrays` | Link all fourteen worked examples and clarify the serialized result and path fields. |
 | `.2az` | `NOTHING-LEFT-HANGING.2az — finish unused-signal-bit review` | Reconcile the remaining historical records and verify the current scoped behavior. |
 | `.2ay` | `NOTHING-LEFT-HANGING.2ay — clarify analysis target errors` | Use the same precise error form for every analysis query. |
+| `.2ba` | `NOTHING-LEFT-HANGING.2ba — align analysis knowledge cards` | Document continuous readers and omitted sinks, with focused reproduction commands. |
 
 ## Changelog
 

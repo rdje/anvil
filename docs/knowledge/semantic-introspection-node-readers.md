@@ -18,7 +18,7 @@ date: 2026-06-24
 status: current
 tags: [introspection, mcp, analyze, node, gate, reader, fan-out, adjacency, transpose, derived-relation, schema, structure-first]
 evidence: src/introspect/analyze.rs (QUERY_NODE_READERS, NodeReaders, DerivedAnalysis.node_readers, module_node_readers/design_node_readers, node_readers_with, the transpose proof node_readers_is_the_exact_transpose_of_node_drivers); src/mcp/mod.rs (run_analyze node_readers dispatch + analyze_schema enum + the 2 mcp proofs); src/introspect/mod.rs (SCHEMA_VERSION = 1.22); docs/AGENT_INTROSPECTION_SCHEMA.md (section 6.7 + the 1.21 -> 1.22 changelog); book/src/agent-mcp.md; docs/tasks/SEMANTIC-INTROSPECTION-EXPANSION.md
-reverify: cargo test --lib analyze
+reverify: cargo test --release --lib introspect::analyze::tests::node_readers && cargo test --release --lib introspect::analyze::tests::async_memory_address_is_part_of_combinational_analysis
 ---
 
 # `SEMANTIC-INTROSPECTION-EXPANSION.10` — the `node_readers` derived query
@@ -56,33 +56,40 @@ cannot drift.
   `kind` / `op` / `width` describing the **subject** node (mirroring `NodeDrivers`
   field-for-field; `op` omitted for a leaf), and `readers` — the nodes that read it,
   each a `NodeRef` (the same struct `node_drivers` uses), in **ascending node-id
-  order** (sorted + deduplicated). Readers are always gates (only a gate has
-  operands), so each reader's `NodeRef.kind` is `"gate"` and `name` is `"node:<id>"`.
+  order** (sorted + deduplicated). A gate reader has kind `"gate"` and name
+  `"node:<id>"`. A continuous memory read also consumes its address as an
+  operand and can appear as a `"mem_read"` reader with a `"mem:<id>"` handle.
 - **Derivation — one pass transposing the operand relation:** `node_readers_with`
-  iterates `Module.nodes` once, building a `BTreeMap<u32, BTreeSet<u32>>` reader
-  index (for each `Gate` `r`, for each operand `o`, insert `r` into `readers[o]`),
-  then resolves each reader via the shared `node_ref_of`. The `BTreeSet` keeps readers
-  sorted + deduplicated + deterministic and collapses the `x & x` double-operand case
-  to one reader. Pure: no IR field, no generator change; the design variant operates
-  on the **top** module.
-- **Boundary (deliberate, symmetric with `node_drivers`):** only node-to-node operand
-  fan-out is reported. A node that drives a module output port or a flop `D` — but is
-  no gate's operand — has an **empty `readers`** (those are not operand edges; use
-  `input_reach` for the cone-level fan-out). This is what makes the transpose exact.
+  uses `combinational_reader_index`, which iterates `Module.nodes` once. For
+  each node `r` and each combinational operand `o`, the index records `r` in
+  `readers[o]`. `node_readers_with` resolves those entries through `node_ref_of`.
+  The `BTreeSet` sorts and deduplicates entries, including the two references
+  to `x` in `x & x`. The design variant reads the top module's graph.
+- **Boundary:** the result covers node-to-node operand edges. A node with no
+  operand readers has `readers: []`. Use `node_reach` to find the output ports
+  and flop update inputs that a node reaches.
 - **Schema shape (`1.21 → 1.22`, additive MINOR):** `DerivedAnalysis` gains a **ninth**
   parallel vec `node_readers: Vec<NodeReaders>` with
-  `#[serde(default, skip_serializing_if = "Vec::is_empty")]`, so the eight prior query
-  documents stay **byte-identical** (the key is omitted) and only a `node_readers`
-  document carries it (with `results: []`). Each query populates exactly one vec;
-  `query` is the discriminator.
+  `#[serde(default, skip_serializing_if = "Vec::is_empty")]`. A `node_readers`
+  response with rows carries this array alongside `results: []`. Other queries
+  omit the empty `node_readers` array. The envelope carries the current schema version.
 - **Sorted, not operand order:** `readers` are sorted + deduplicated (a node's readers
   are a *set*), the opposite of `node_drivers`' operand-order `drivers` (an operand
   *list*).
 - **Errors / contract:** an unknown `query`, or an unknown / out-of-range
-  `"node:<id>"` (`id >= nodes.len()`), ⇒ JSON-RPC `-32602`; a node **no gate reads** is
-  a *known-but-empty* entry (empty `readers`), not an error. SCHEMA-DERIVED /
+  `"node:<id>"` (`id >= nodes.len()`), ⇒ JSON-RPC `-32602`. A known node with no
+  readers returns one entry with `readers: []`. SCHEMA-DERIVED /
   default-off: a pure post-hoc projection — the default `anvil` build and
   `--artifact dut` stay byte-identical.
+
+## Amendment of December 7, 2026
+
+Earlier wording described gate operands only. Export the complete configuration
+with `anvil --dump-config --seed 7 --memory-prob 1 --memory-form async-read`, then
+call `analyze` with that configuration, `query: "node_readers"` and `target: "node:3"`.
+The address reports node 4 as a reader of kind `mem_read`. Query `node_drivers`
+for `node:4` to see the same edge from the other direction. The verification
+command now exercises the reader query and continuous-memory regression tests.
 
 See [[semantic-introspection-node-drivers]], [[semantic-introspection-instance-provenance]],
 [[semantic-introspection-analyze-tool]],

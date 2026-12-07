@@ -20,7 +20,7 @@ date: 2026-06-24
 status: current
 tags: [introspection, mcp, analyze, reach-path, fan-out, longest-path, node-reach, witness, derived-relation, schema, structure-first, node-graph, register-boundary]
 evidence: src/introspect/analyze.rs (QUERY_REACH_PATH, ReachPath, DerivedAnalysis.reach_path, module_reach_path/design_reach_path, reach_path_with, build_reach_path, gate_reach_height, drives_sink/pick_sink, reach_path_analysis, the consistency proof reach_path_realizes_node_reach_with_a_forward_chain + the register-boundary proof reach_path_records_the_flop_d_sink_and_stops_at_the_register_boundary + the longest-chain proof reach_path_picks_the_longest_chain_and_depth_equals_path_len + the tie-break proof reach_path_tie_break_is_smallest_reader_id); src/mcp/mod.rs (run_analyze reach_path dispatch + analyze_schema enum + the 2 mcp proofs analyze_returns_reach_path_and_caches_it / analyze_reach_path_unknown_target_is_invalid_params); src/introspect/mod.rs (SCHEMA_VERSION, which read 1.27 when this landed and advances with every later additive bump — read the const, never a number copied here); docs/AGENT_INTROSPECTION_SCHEMA.md (section 6.7 + the 1.26 -> 1.27 changelog); book/src/agent-mcp.md; docs/tasks/SEMANTIC-INTROSPECTION-EXPANSION.md
-reverify: cargo test --lib analyze
+reverify: cargo test --release --lib introspect::analyze::tests::reach_path && cargo test --release --lib introspect::analyze::tests::async_memory_address_is_part_of_combinational_analysis
 ---
 
 # `SEMANTIC-INTROSPECTION-EXPANSION.15` — the `reach_path` derived query
@@ -59,7 +59,7 @@ complement to `longest_path`** and the **path-witness for `node_reach`**.
   `== path.len()`), `path` (the ordered interior-gate chain, each a `PathStep { node, op,
   width }` — **the same step type as `longest_path`**), and `sink` (`Option<String>` — the
   boundary sink in the `output_support`/`longest_path` target namespace: an output port name,
-  or `"flop:<id>"`; `null` iff the node reaches no sink). So `reach_path(n).sink` chains
+  or `"flop:<id>"`; omitted from JSON if the node reaches no sink). So `reach_path(n).sink` chains
   straight into a follow-up `longest_path` / `output_support`.
 - **Derivation — a greedy forward descent over a sink-aware height memo:** build the reader
   index by transposing operands (the **same** pass `node_reach_with` builds); a
@@ -84,13 +84,23 @@ complement to `longest_path`** and the **path-witness for `node_reach`**.
   analysis. Not Design-only like `instance_provenance`.
 - **Schema shape (`1.26 → 1.27`, additive MINOR):** `DerivedAnalysis` gains a **fourteenth**
   parallel vec `reach_path: Vec<ReachPath>` with
-  `#[serde(default, skip_serializing_if = "Vec::is_empty")]`, so the thirteen prior query
-  documents stay **byte-identical** (the key is omitted) and only a `reach_path` document
-  carries it (with `results: []`). No new leaf/step type — it reuses `PathStep`.
+  `#[serde(default, skip_serializing_if = "Vec::is_empty")]`. A `reach_path`
+  response with rows carries this array alongside `results: []`. Other queries
+  omit the empty `reach_path` array. The envelope carries the current schema
+  version. The query reuses `PathStep`.
 - **Errors / contract:** an unknown `query`, or a target that is not `"node:<id>"` / is
-  out-of-range, ⇒ JSON-RPC `-32602`; a node that reaches no sink is a *known-but-empty* entry
-  (empty `path`, `sink: null`), not an error. SCHEMA-DERIVED / default-off: a pure post-hoc
+  out-of-range, ⇒ JSON-RPC `-32602`. A known node that reaches no sink returns
+  an empty `path`, `depth: 0` and no `sink` field. SCHEMA-DERIVED / default-off: a pure post-hoc
   projection — the default `anvil` build and `--artifact dut` stay byte-identical.
+
+## Amendment of December 7, 2026
+
+Earlier wording described an absent sink as a JSON null. Export the complete
+configuration with `anvil --dump-config --seed 42 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 2`.
+Call `analyze` with that configuration, `query: "reach_path"` and `target: "node:0"`.
+The returned entry is `{"depth":0,"node":0,"path":[]}`. `node_reach` reports
+zero targets for the same node. The verification command now targets the
+path checks and the regression for continuous-read path steps.
 
 See [[semantic-introspection-node-reach]] (the forward-transitive *set* this is the
 path-witness for), [[semantic-introspection-longest-path]] (the backward-transitive witness
