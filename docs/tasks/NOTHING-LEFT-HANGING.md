@@ -379,9 +379,30 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2au — repair resume-pointer verification`
 
 - ID: `NOTHING-LEFT-HANGING.2av`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the first semantic introspection records.`
   Acceptance: `Begin at line 70 of SEMANTIC-INTROSPECTION-EXPANSION.md at baseline 57360955. Review an initial bounded range of declarations, trace their implementation or successor owners, confirm current query behavior with focused checks, and reconcile the census.`
+  Verification: `Reviewed all 18 candidates and confirmed baseline blob identity. The current tool advertises fourteen queries. All fourteen return live schema 1.75 results with complete configurations and valid targets. Five book calls supply partial configuration objects and fail. The two instance calls also fail with u0 on a complete configuration, while u_0 succeeds. Four memory forms return the corresponding payloads. Four seed-3 CLI runs verify all five flat motif counters. The current error includes unrelated target forms, and the schema reference omits the route to ten worked examples. Follow-ups .2aw, .2ax and .2ay own these issues. The census reports 870 reviewed, 1,027 remaining and UNUSED-BITS-OF-SIGNAL.md baseline line 271 after these repairs.`
+  Commit: `NOTHING-LEFT-HANGING.2av — review semantic introspection`
+
+- ID: `NOTHING-LEFT-HANGING.2aw`
+  Status: `pending`
+  Goal: `Make the configured analysis examples runnable.`
+  Acceptance: `The module_reachability, flop_dependencies, fsm_provenance, instance_provenance and instance_input_bindings examples in the book send partial Config objects and return invalid config. Both instance examples also name u0, which returns -32602 with a complete seed-42 configuration. Document how to obtain and send complete configurations. Replay the five examples and use the real instance name and exact response excerpts. Correct the instance-input tracing instructions and verify the covered inputs and result shapes through the ordinary local tool. Run the pinned book checks.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING.2ax`
+  Status: `pending`
+  Goal: `Complete the book's analysis schema navigation.`
+  Acceptance: `The schema reference documents four result shapes while the tool exposes fourteen and the tutorial carries examples of all fourteen. Add a table of the live query-to-payload mapping with links to the existing examples, document the serialized empty-array rules, and correct the reach_path missing-sink description. Verify against the live response keys, an empty payload and an unreachable node. Run the pinned book checks.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING.2ay`
+  Status: `pending`
+  Goal: `Make the unknown analysis target error relevant to its query.`
+  Acceptance: `Request instance_input_bindings for u0 using the complete book seed-42 hierarchy configuration. The server correctly returns -32602 but adds output_support and input_reach target guidance unrelated to the requested query. Keep the error code and the rejected target and query. Remove the unrelated guidance and verify the exact error text for an instance query and the established output_support case. Update the book's API reference with a checked error example.`
   Verification: `pending`
   Commit: `pending`
 
@@ -403,7 +424,9 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.48 | `NOTHING-LEFT-HANGING.2av` | `pending` | Review the semantic introspection records from baseline line 70. |
+| 2.49 | `NOTHING-LEFT-HANGING.2aw` | `pending` | Repair the five configured analysis examples. |
+| 2.50 | `NOTHING-LEFT-HANGING.2ax` | `pending` | Complete the analysis result reference and link its worked examples. |
+| 2.51 | `NOTHING-LEFT-HANGING.2ay` | `pending` | Correct the unknown target message for analysis queries. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -472,6 +495,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2as` | Rebuild the library serially, observe the worker argument without rewriting it, compare both stimulus traces and check the pinned book. | Both launches request one worker and all 128 post-reset samples agree. |
 | `2026-12-07` | `.2at` | Run five focused control sets and execute two named evidence cards. Inspect the result text as well as each exit status. | All 19 candidates are accounted for. Sixty-six controls pass. The stale scope check in 0051 has an owner. |
 | `2026-12-07` | `.2au` | Execute 0051, inspect both check outputs, run three failure cases without staging their fixtures, and run the runner's self-tests. | The original passes. All three controls exit 1 with the expected reason. The staged diff is identical and all 14 runner tests pass. |
+| `2026-12-07` | `.2av` | Trace the delivered design and source records, replay fourteen queries with complete inputs, and check four flat motif configurations. | All 18 candidates are accounted for. The replay confirms three open issues with assigned fixes and verifies all five flat counters. |
 
 ### Structured-emission review
 
@@ -1300,6 +1324,31 @@ Source `docs/tasks/REVERIFY-EXECUTABILITY.md` at `57360955`.
 | 1359 | Dated observations and current instrument scope separated. | Decision `0114` records the publishing rule. The current `0099` field reports a measured total and the unchanged budget basis. |
 | 1370 | The original deleted-script and quoting problems were repaired. | `0d3beaca` records the original result. `.2au` owns the new check-list drift reproduced at line 820. |
 
+### Semantic introspection review
+
+Source `docs/tasks/SEMANTIC-INTROSPECTION-EXPANSION.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 70 | Support query delivered. | `63d26229` records the design. `cc2b5bcb` and `e7fa265c` supply the graph traversal and tool. The current seed-7 `o_0` request returns one support cone. |
+| 213 | Flop dependency design and delivery resolved. | `f84af48b`, `21a8ee22` and `fd8aa7c6` record design, core and wire delivery. The current complete seed-7 sequential configuration returns 32 entries. |
+| 249 | Memory provenance delivered for all retained memory forms. | `221d7462`, `305b5a59` and `fd0852ac` close the original scope. The current tool reports simple dual port, asynchronous read, byte write with byte-enable support, and true dual port with `port_b` in separate runs. |
+| 285 | FSM provenance delivered. | `cabe6962`, `54990673` and `ce865605` record design, core and wire delivery. The current complete seed-7 request returns one three-state Gray-encoded FSM and its `sel` support. |
+| 422 | Parent-side instance bindings delivered. | `ef16fbac` and `ea28272a` implement the extension. The seed-42 design returns `u_0` and `u_1`. `u_0` has clock, reset and two data bindings. |
+| 537 | Forward path witness delivered. | `e0e7b8ee`, `03b29a74` and `4bb18223` record the design and both implementation slices. For `node:4` at seed 7, `reach_path` returns one step, `not`, and the same output reached in `node_reach`. |
+| 566 | Corrected field census was a dated diagnostic. | `c6361a44` records the campaign finding. `5dfb3444` corrects the bounded search and adds explicit flat-lane metrics. |
+| 568 | Flat motif metrics are live. | Four seed-3 CLI runs each report schema 1.75 and a single module. The default has five zero counters. Enabling FSM, memory and aggregates separately gives one FSM, one memory and two projected sides respectively. |
+| 569 | Flat motif delivery and regression checks have a record. | `5dfb3444` carries the five added counts and their distinct nonvacuous controls. The four current CLI runs recheck the public fields without needing the historical compiler output. |
+| 694 | Historical frontier resolved. | Both `.12b` children are done in the retained tree. The later `.17` is the recorded frontier. |
+| 794 | Binding decision implemented across the parent boundary. | `1933d2ad` specifies the parent `NodeRef` derivation and child name lookup. The live `u_0` reply uses both primary-input and gate drivers and includes the actual bound control signals. |
+| 915 | Top-module memory scope retained. | `design_memory_provenance` delegates to the top module. The current wire contract keeps the top-level query scope, with per-child query expansion eligible for the existing `.17` design review. |
+| 926 | Fifth relation and its surface landed. | `f84af48b` owns the design, `21a8ee22` the pure graph, and `fd8aa7c6` the tool. A live result for `flop:0` includes its own index among its predecessors. |
+| 1033 | Proposal became active and delivered. | `a31bf94b` and decision `0011` activate the lane and define the first relation. The earlier order of activation is historical. |
+| 1038 | First query choice resolved. | Decision `0011` and `.1` pick `output_support`; the current registry retains it as the default. |
+| 1077 | Initial analysis document and tool landed. | `e7fa265c` records the historical schema 1.3. Current `tools/list` advertises fourteen queries, and the original query returns schema 1.75. |
+| 1124 | Five metric counters remain addressable. | `5dfb3444` lands the counters and shared derivation. The four current flat runs confirm all five keys and the per-module scope. |
+| 1142 | Flat-lane reporting defect fixed. | `5dfb3444` closes `.16`. The current seed-3 FSM and memory examples return nonzero per-module counts directly. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1352,6 +1401,7 @@ Source `docs/tasks/REVERIFY-EXECUTABILITY.md` at `57360955`.
 | `.2as` | `NOTHING-LEFT-HANGING.2as — bound differential simulator workers` | Set a one-worker limit on Verilator model builds in the shared comparison path. |
 | `.2at` | `NOTHING-LEFT-HANGING.2at — finish command verification review` | Account for the remaining command records and register the reproduced evidence-card discrepancy. |
 | `.2au` | `NOTHING-LEFT-HANGING.2au — repair resume-pointer verification` | Replay both direct checks and make incomplete evidence fail. |
+| `.2av` | `NOTHING-LEFT-HANGING.2av — review semantic introspection` | Reconcile the original query records and register the current book and diagnostic repairs. |
 
 ## Changelog
 
