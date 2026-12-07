@@ -463,9 +463,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2bh — recognize annotated code boundaries`
 
 - ID: `NOTHING-LEFT-HANGING.2bi`
-  Status: `pending`
+  Status: `done`
   Goal: `Reconcile the advanced memory and FSM milestone records.`
   Acceptance: `Review the 15 candidates starting at line 33 of PHASE-6-ADVANCED-MOTIFS.md at baseline 57360955. Trace the memory and generated-state encoding scopes to the recorded signoffs, confirm current behavior through the normal entry point with focused checks, and resolve the later CDC and Mealy ownership. Reconcile the census.`
+  Verification: `Twelve focused tests pass. The legacy single-port and simple-dual-port samples each infer one memory, and binary, one-hot and Gray FSM samples have the expected state constants. All five pass Verilator and both current Yosys modes. Explicit zero and default agree for seed 3. Both forced seed-3 hierarchy examples classify their sequential leaf definition as combinational because the definition counter tests only explicit flops. .2bj owns the fix and fsm_prob wording. The two original reports are unavailable. Census: 968 reviewed, 929 remaining, decision 0044 baseline line 54 next after .2bj.`
+  Commit: `NOTHING-LEFT-HANGING.2bi — review advanced motif delivery`
+
+- ID: `NOTHING-LEFT-HANGING.2bj`
+  Status: `pending`
+  Goal: `Count memory and FSM leaf definitions as sequential.`
+  Acceptance: `Use the shared module state predicate for hierarchy leaf metrics. Reproduce seed 3 with --hierarchy-depth 1 --num-leaf-modules 1 and force each motif in isolation. Each design must report one sequential and zero combinational leaf definitions, with its sequential instance count preserved. Cover flop and combinational controls. Explain both definitions and instances in the book and wire guide, and clarify which leaves fsm_prob selects.`
   Verification: `pending`
   Commit: `pending`
 
@@ -494,7 +501,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.61 | `NOTHING-LEFT-HANGING.2bi` | `pending` | Review the advanced memory and FSM milestone records. |
+| 2.62 | `NOTHING-LEFT-HANGING.2bj` | `pending` | Repair the sequential leaf definition counts. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -576,6 +583,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2bf` | Check the current reference and four failure controls, run the three installed client fixtures, replay the preview and verify the book. | All three client trials and both byte comparisons pass. The book uses the returned URI. |
 | `2026-12-07` | `.2bg` | Check the baseline blob and closure commits. Run the boundary, link and citation diagnostics and inspect the book registry and the six flagged passages. | Six report hits are complete paragraphs before code annotations. The unbounded book contract is in place and the diagnostic correction has an owner. |
 | `2026-12-07` | `.2bh` | Replay both scanners on the current book, run eleven boundary fixtures, and verify the pinned book and its links. | Six reports become zero on the same 3,463 boundaries. Both comment controls and the book checks pass. |
+| `2026-12-07` | `.2bi` | Verify five memory and FSM RTL samples and run twelve focused tests. Compare the seed-3 hierarchical definition and instance counts. | All RTL checks and tests pass. Memory and FSM leaf definitions both report the wrong class. `.2bj` owns the metrics and book corrections. |
 
 ### Structured-emission review
 
@@ -1553,6 +1561,28 @@ record. ANVIL's local `book` record uses `maintained_reference` and
 role. `POLICY-SOURCE-SYNC.3` owns checking the local registry mapping when the
 deferred containment obligations resume.
 
+### Advanced motif record review
+
+Source `docs/tasks/PHASE-6-ADVANCED-MOTIFS.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 33 | The optional clock scope received a later owner. | `MULTI-CLOCK-CDC` delivered clock promotion and synchronizers. The Roadmap still defers general handshakes. |
+| 65 | Memory IR and reachability are delivered. | `244cabd0` added the memory leaf. The current round-trip, reachability and opacity tests pass. |
+| 93 | Memory closure has a dated result. | `8836522c` records the 219-scenario result. The inventory classifies the original report as unavailable. |
+| 105 | FSM design and later Mealy scope have owners. | `4dddf0eb` records the Moore design. `CAPABILITY-BREADTH-EXPANSION.2b` delivers the Mealy extension. |
+| 161 | The original single-clock boundary is historical. | `MULTI-CLOCK-CDC` records the subsequent opt-in domain addition and unchanged default. |
+| 213 | All FSM delivery slices landed. | `ef0eef7b`, `9ee52855`, `725e7fc1`, `5db4ac92` and `13faa779` account for the split. |
+| 272 | Both legacy memory ports still infer memory. | Seeds 0 and 1 each produce one `$mem_v2` and pass lint and both current synthesis modes. |
+| 278 | The memory-design rationale remains traceable. | `ab491a8c` owns the original templates and inference probe. The latest CLI confirms both shapes. |
+| 280 | All three FSM encodings still lower. | Seed 4 emits binary, 2 emits one-hot and 0 emits Gray for `--fsm-prob 1`. All pass the current downstream checks. |
+| 304 | The original FSM probe remains historical evidence. | `4dddf0eb` has the design and `725e7fc1` adds the focused structural proof. |
+| 310 | The scope of the historical memory gate is explicit. | `8836522c` records the Phase 4, 5 and 5b checks. The current sample checks scope themselves to the two legacy forms. |
+| 322 | The FSM design change is identifiable. | The exact subject resolves to `4dddf0eb`. The subsequently implemented and verified slices remain in history. |
+| 368 | Memory compaction still preserves its source cones. | The current focused test protects the write data and the other dependency cones. |
+| 442 | The gate and later extension are accounted for. | `13faa779` closes the original Moore milestone. The Mealy decision and implementation live under `CAPABILITY-BREADTH-EXPANSION.2`. |
+| 567 | Both historical milestone promotions landed. | `8836522c` promotes memory and `13faa779` closes Phase 6 with FSM coverage. The reports are unavailable. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1618,6 +1648,7 @@ deferred containment obligations resume.
 | `.2bf` | `NOTHING-LEFT-HANGING.2bf — fix local app replay expectations` | Derive the seed-42 artifact from the CLI that shipped with the server and verify all local clients. |
 | `.2bg` | `NOTHING-LEFT-HANGING.2bg — review book paragraph records` | Account for the original readability work and schedule the reproduced diagnostic correction. |
 | `.2bh` | `NOTHING-LEFT-HANGING.2bh — recognize annotated code boundaries` | Handle the annotation boundary and retain a control for real breaks around prose comments. |
+| `.2bi` | `NOTHING-LEFT-HANGING.2bi — review advanced motif delivery` | Trace the delivered memory and FSM scopes and assign the reproduced hierarchy count defect. |
 
 ## Changelog
 
