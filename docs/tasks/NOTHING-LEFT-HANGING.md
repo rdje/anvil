@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -148,9 +148,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2n — review ledger and roadmap records`
 
 - ID: `NOTHING-LEFT-HANGING.2o`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the first bounded group from the command verification record.`
   Acceptance: `Start at baseline line 63 of REVERIFY-EXECUTABILITY.md with --review-file. Check the concrete issues against the current runner, policy and owning leaves. Record the dispositions against the baseline.`
+  Verification: `Reviewed 18 candidates through baseline line 236. Traced the field reader, comment handling, prerequisite and expectation repairs and verified the current staged-card contract. The reverify-run, inert-leg and expectation census self-tests passed 14/14, 16/16 and 9/9. The source matches the baseline Git object. Counts are 266 reviewed and 1,631 remaining. The next candidate is the second containment part, line 271.`
+  Commit: `NOTHING-LEFT-HANGING.2o — review command verification repairs`
+
+- ID: `NOTHING-LEFT-HANGING.2p`
+  Status: `pending`
+  Goal: `Review the next bounded group from the second containment part.`
+  Acceptance: `Resume at baseline line 271. Verify index and registry follow-ups against current policy, gates and owners. Preserve the sealed source and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -172,7 +179,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.15 | `NOTHING-LEFT-HANGING.2o` | `pending` | Review command verification records from baseline line 63. |
+| 2.16 | `NOTHING-LEFT-HANGING.2p` | `pending` | Review the second containment part from baseline line 271. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -208,6 +215,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2l` | Check the original retirement and resolution commits, remove and restore one archive catalogue row with `scripts/negative_control.sh`, and reconcile `--review-file`. | 18 more reviewed. The doctrine driver returned 0 while the row was absent. The repair is first in sequence at `.2m`. |
 | `2026-12-07` | `.2m` | Run script syntax, clean enumeration, four archive Markdown probes, archive retrieval, and the pinned book gate. | The clean checks passed. Each missing, extra, repeated or unlinked row fails the catalogue check. Both archive descriptors still retrieve their historical files. |
 | `2026-12-07` | `.2n` | Verify the corresponding delivery revisions, successor owner chain, `gen_dev_notes_index.py --check`, the sealed blob, and `--review-file`. | 14 more reviewed. The current development-notes index and all 29 shards reproduce from the ledger. |
+| `2026-12-07` | `.2o` | Inspect field and policy changes, run runner and census self-tests, verify source identity, and reconcile `--review-file`. | 18 more reviewed. All 39 targeted controls passed. |
 
 ### Structured-emission review
 
@@ -418,6 +426,30 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.md` at `57360955`.
 | 636 | Read-path warning treatment recorded. | `.2` records the warning boundary and decision `0103` gives the registration condition. |
 | 637-698 | The 61 deferred frontier candidates retain their owners. | Each candidate names a distinct leaf declared deferred in this part. Line 643 belongs to the superseded `.9` row and is outside the census. |
 
+### Command verification review
+
+Source `docs/tasks/REVERIFY-EXECUTABILITY.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 63 | Command pointer and its control repaired. | `0d3beaca` corrects decision `0051`'s published command and moves the stale census control to constructed inputs. Decision `0117` later settles the execution procedure. |
+| 70 | Moving-value annotations given a durable rule. | `b00199cc` records dated observations and the ruling in decision `0114`. The remaining annotations were handled in `.5a` through `.5c`. |
+| 81 | Both defects found by the historical execution sample repaired. | `3270c551` fixes the quoted-field reader and `4afcf1b5` fixes the tool prerequisite and reproducer. The unrun fields define the scope of the historical measurement. |
+| 87-88 | Whole-corpus gate declined and staged-card verification adopted. | `77b97565` records decision `0117`, implements `--changed`, and adds the commit checklist step. The earlier diagnoses already landed as at line 81. |
+| 95 | Quoted-field parser repaired with documented scope. | `3270c551` fixes outer quote handling and re-runs the affected fields. It preserves the literal shell content and the separate field-format ruling. |
+| 101 | Tool prerequisite and command repaired. | `4afcf1b5` adds the prerequisite and makes the evidence command produce its own required input. The static check remains diagnostic under decision `0117`. |
+| 114 | Escaped and prose cases have separate completed owners. | `882414ac` repairs the escapes. `32cf2da4` and `10edda58` repair the seven prose-field cases. |
+| 121 | Escaped fields and their additional command issues repaired. | `882414ac` records all six re-runs and their distinct fixes. The seven prose cases shipped separately as at line 114. |
+| 170 | Expectation census corrected before editing the remaining cards. | `71dc2a94` fixes the predicate and its controls. `1ed08c47` and `a4b8021e` finish the resulting list. |
+| 177 | Dated annotations corrected and the remaining execution case handled separately. | `1ed08c47` updates the seven records. Its historical test excludes the write leg, and `3b43dcf8` later updates and re-runs the a-clean-residual field. |
+| 184 | Moving-value repairs completed and comment handling fixed separately. | `a4b8021e` removes the last two moving expectations. The later `.6` batches repair the inactive command legs. |
+| 196 | Comment census predicates corrected. | `11b9c891` implements the resolved referent check. `57360955` closes later refinements to detecting first-stage logging. The current census self-test passes. |
+| 202 | Fully inactive command fields repaired. | `b73643c5` moves both runnable programs before their annotations and records their subsidiary command fixes. |
+| 215 | Dedicated runner delivered and remaining failures assigned to repairs. | `9ad65937` adds the testable runner. `3b43dcf8` repairs the quoted backtick case and other first-batch failures. `77b97565` adds the staged-card entry point. |
+| 222 | First command-region batch completed. | `3b43dcf8` records all 13 re-runs, including corrections for additional command failures. The remaining prose references are explained in the record. |
+| 229 | Second command-region batch completed. | `ede62e94` records the 18 re-runs and the corrected rule and expectation claims. The residual prose cases are recorded separately. |
+| 236 | Third command-region batch and later escape review completed. | `25b24014` records the command corrections. `f659c802` and `56cc2c25` handle the later escape review and correction. The concurrent control observation passed in isolation and the current sweep contract uses a quiescent tree. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -437,6 +469,7 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.md` at `57360955`.
 | `.2l` | `NOTHING-LEFT-HANGING.2l — review containment and archive ownership` | Record 18 dispositions and schedule the reproduced archive catalogue omission. |
 | `.2m` | `NOTHING-LEFT-HANGING.2m — verify the archive catalogue` | Check that every tracked archive descriptor has exactly one link in the catalogue. |
 | `.2n` | `NOTHING-LEFT-HANGING.2n — review ledger and roadmap records` | Add fourteen dispositions and confirm the ledger index still reproduces. |
+| `.2o` | `NOTHING-LEFT-HANGING.2o — review command verification repairs` | Record 18 dispositions and verify the current runner and its two diagnostic censuses. |
 
 ## Changelog
 
