@@ -1772,8 +1772,10 @@ other five remain `active` with a design-first `.1` ADR frontier:
    remainder and constant powers are available through the authored IR and
    the opt-in `guarded_arithmetic_prob` setting. Schema `1.38` reports retained
    guarded operations, and `--guarded-arithmetic-gate` checks all four forms
-   within each strategy. The book records the bounded proof costs and the
-   emitted syntax. The extended memory contracts have an authored reference
+   within each strategy. These two gates cover the shipped
+   [operator breadth proposal](docs/tasks/CAPABILITY-PROPOSALS.md).
+   The book records the bounded proof costs and the emitted syntax. The
+   extended memory contracts have an authored reference
    and verified generic inference. Authored asynchronous reads emit through
    the ordered memory IR and account for current addresses in analysis.
    Authored byte-masked writes retain independent lane enables in inference.

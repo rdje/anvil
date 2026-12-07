@@ -310,11 +310,14 @@ cargo run --release --bin tool_matrix -- --signed-operators-gate \
 
 The report records Verilator lint, both Yosys synthesis modes, and Icarus
 elaboration for this command. At seed 42, all six modules passed all
-four columns. The three strategies retained 144, 132 and 165 signed gates
-respectively, with all eight operations in each strategy. The second
-Interleaved module also passed 1,024 comparison samples in both
-simulators and equivalence in both Yosys plans. The authored reference
-covers sign extension and shift behavior across the sign boundary.
+four columns. Sequential, Shuffled and Interleaved retained 142, 129 and
+165 signed gates, with all eight operations in each strategy. In two
+modules, output repair selected direct inputs after its bounded samples
+missed rare changes in the candidate cones. Compaction then removed five
+unused signed gates. The second Interleaved module matched the earlier
+artifact that passed 1,024 comparison samples in both simulators and
+equivalence in both Yosys plans. The authored reference covers sign
+extension and shift behavior across the sign boundary.
 [Signed operand contract](./architecture.md#signed-scalar-expressions-in-the-ir)
 
 ## Guarded arithmetic acceptance

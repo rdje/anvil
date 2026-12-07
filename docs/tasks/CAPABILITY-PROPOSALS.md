@@ -186,11 +186,11 @@ the records on `2026-11-06` found no earlier tree for the ideas marked
   Commit: `pending`
 
 - ID: `CAPABILITY-PROPOSALS.22`
-  Status: `proposed`
+  Status: `done`
   Goal: `Operator breadth with by-construction guards: signed, divide, modulo, power, arithmetic shift.`
   Acceptance: `POWER. GateOp has none of them and 200 default modules contain 0 signed, /, %, ** or >>>. By title, at least 5 of TransFuzz 31 bugs involve an operator ANVIL never emits. Csmith precedent: guard undefined cases by construction, since a division by zero yields X and masks bugs. Costs: Verismith removed division and modulo for most testing because of solver cost, so this pushes against TRUST-HARDENING.8; and / % ** need checking against the synthesizable-only rule per tool. Feeds CAPABILITY-BREADTH-EXPANSION.6, whose rows include them; this leaf holds the IR-level design and evidence.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. The dated inventory predates CAPABILITY-BREADTH-EXPANSION.7b and .7c. Follow 5acc25f7, 60f589a5 and 045a2303 for signed IR and generation, and ea8fe7dd, d0667927 and 96524f0b for guarded division, remainder and bounded powers. At 0b9e24fd rerun --signed-operators-gate and --guarded-arithmetic-gate, each with --base-seed 42 --yosys-mode both --iverilog-compile. Each gate emits six modules and passes Verilator, both Yosys modes and Icarus with zero warnings and gaps. All eight signed operations and all four guarded operations survive per strategy. Raw RTL includes both arithmetic shifts, the guarded / and % operators, and elaboration-time **. Guarded counts reproduce 47, 44 and 62. Signed counts move from historical 144, 132 and 165 to 142, 129 and 165 with the same prior config fields. Disable only the activity fallback added at be5387bc in an isolated copy of 0b9e24fd. It reproduces all six historical RTL files exactly and restores the old totals. Yosys SAT confirms that the replaced historical roots do vary at i_0 = 120 in Sequential and i_2 = 180 in Shuffled, compared with zero. The bounded repair samples missed those values and the direct-input fallback dropped five signed nodes during compaction. Both Interleaved files and two other signed files match the historical bytes. The live book now reports the current gate totals and explains the sampled repair. Generator code is unchanged by this record.`
+  Commit: `CAPABILITY-PROPOSALS.22 — verify shipped arithmetic breadth`
 
 - ID: `CAPABILITY-PROPOSALS.23`
   Status: `proposed`
@@ -268,7 +268,7 @@ the records on `2026-11-06` found no earlier tree for the ideas marked
 | 7 | `CAPABILITY-PROPOSALS.20` | `proposed` | Scaling up without this drowns the results. |
 | 8 | `CAPABILITY-PROPOSALS.19` | `proposed` | Needed before scale. |
 | 9 | `CAPABILITY-PROPOSALS.21` | `proposed` | Establishes whether ANVIL finds real bugs. |
-| 10 | `CAPABILITY-PROPOSALS.22` | `proposed` | Direct evidence, real cost. |
+| 10 | `CAPABILITY-PROPOSALS.22` | `done` | The shipped signed and guarded gates verify the proposed operators in every strategy. |
 | 11 | `CAPABILITY-PROPOSALS.4` | `proposed` | Evidence from today: a real stall found by accident. |
 | 12 | `CAPABILITY-PROPOSALS.5` | `proposed` | Regression across tool versions, which nothing does today. |
 | 13 | `CAPABILITY-PROPOSALS.2` | `proposed` | Would make knob-off bisection valid, which the records say it is not today. |
@@ -317,6 +317,7 @@ the records on `2026-11-06` found no earlier tree for the ideas marked
 | `2026-12-06` | `CAPABILITY-PROPOSALS.1` | Width-preserving conversion, Yosys SAT, exhaustive Icarus stimulus and planted output inversion. | 100 changed pairs, 345 literals, 25,600 matching Icarus comparisons and both controls detected the inversion. |
 | `2026-12-06` | `CAPABILITY-PROPOSALS.16` | CLI motif census, IR validation and compaction, paired Icarus simulation, Verilator lint and both Yosys synthesis paths. | 96 ordinary-gate-free stateful controls, 24 composed modules, 3,840 sample points and six output-mask mutation controls. |
 | `2026-12-07` | `CAPABILITY-PROPOSALS.10` | Two preset and draft cohorts, extra compactness seeds, config replay and live catalog census. | Both stateful drafts and the hierarchy preset met their goals at 24/24. Compactness and fanout varied. The schema catalog omitted 13 declared settings. |
+| `2026-12-07` | `CAPABILITY-PROPOSALS.22` | Current signed and guarded tool gates, raw RTL operator check, isolated activity fallback control and Yosys SAT on paired input witnesses. | All 12 artifacts pass lint, both synthesis plans and Icarus. Disabling the fallback restores the six historical signed files and explains the stale book totals. |
 
 ## Commit Log
 
@@ -325,6 +326,7 @@ the records on `2026-11-06` found no earlier tree for the ideas marked
 | `CAPABILITY-PROPOSALS.1` | `CAPABILITY-PROPOSALS.1 — prove the sized literal spelling pair` | Accepts the first width-preserving literal pair and assigns native implementation. |
 | `CAPABILITY-PROPOSALS.16` | `CAPABILITY-PROPOSALS.16 — prove stateful motif composition` | Accepts default-off logic around memory and FSM blocks. |
 | `CAPABILITY-PROPOSALS.10` | `CAPABILITY-PROPOSALS.10 — measure structural target drafts` | Accepts a measured structural preview and registers catalog repair and implementation. |
+| `CAPABILITY-PROPOSALS.22` | `CAPABILITY-PROPOSALS.22 — verify shipped arithmetic breadth` | Reconcile the proposal and book with emitted signed and guarded operations and verified gate counts. |
 
 ## Changelog
 
