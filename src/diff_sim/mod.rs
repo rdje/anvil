@@ -24,7 +24,7 @@
 //!   streams; identical baked vectors guarantee both sims see the
 //!   same inputs.
 //! - **Dual-simulator orchestration** via `iverilog -g2012 -o
-//!   sim.vvp; vvp` and `verilator --binary -j0 -sv --top-module tb`.
+//!   sim.vvp; vvp` and `verilator --binary -j 1 -sv --top-module tb`.
 //!   Both display the identical fixed-width-hex trace format; the
 //!   harness byte-compares.
 //! - **Tool-gated `#[ignore]` test** keeps the portable `cargo test`
@@ -526,7 +526,7 @@ fn simulate_verilator(dir: &Path) -> Result<String, SimFailure> {
             .args([
                 "--binary",
                 "-j",
-                "0",
+                "1",
                 "-sv",
                 "--x-initial",
                 "0",

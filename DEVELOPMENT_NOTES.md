@@ -29359,3 +29359,11 @@ output repair. The range proof still declines a wrapped addition when
 its possible results span both sides of the wrap. Exact CaseMux bounds
 use the full-width arm lookup so a selector outside the arm table gives
 the default value.
+
+## 2026-12-07 — NOTHING-LEFT-HANGING.2as differential simulator workers
+
+The differential comparison previously let Verilator choose its build
+parallelism under serial callers too. The shared simulator launch supplies `-j 1`
+so each comparison builds one model with one worker. The one-bit clock-domain
+examples provide a fixed input for comparing the results through Icarus and
+Verilator.

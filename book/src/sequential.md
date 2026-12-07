@@ -623,7 +623,8 @@ sweep exercise the default and N-flop paths). The
 `tool_matrix_report.json`.
 
 The differential testbench drives both generated clocks with the same
-period and samples the outputs after reset. In a seed-42 comparison,
+period and samples the outputs after reset. The comparison builds each
+Verilator model with one worker. In a seed-42 comparison,
 Icarus Verilog and Verilator agreed on all 64 samples for each of the
 two- and three-stage variants under that schedule.
 

@@ -23,6 +23,7 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
   The Icarus copy starts memories and resetless flops at the same zero
   values as the Verilator model. The clock-only flop block reader
   recognizes both unconditional assignments and one-line guarded updates.
+  The shared comparison path builds each Verilator model with one worker.
 - **Flop enable:** Authored IR can supply an optional one-bit condition.
   The emitter gives reset priority and writes a guarded capture on the
   declared clock edge. Compaction retains both update inputs, and state

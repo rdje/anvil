@@ -1645,9 +1645,9 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   hierarchy / memory / fsm), capped at K=5, deterministic; the
   chosen names land in the report under `diff_sim_subset` and are
   persisted to `<out>/.diff-sim-subset` for `--resume`. The harness
-  shells `iverilog -g2012 + vvp` and `verilator --binary`, normalizes
-  the fixed-width-hex traces, and compares them **position-preserving and
-  4-state-aware** (`SIGNOFF-AUTOMATION-EXPANSION.3`): iverilog is 4-state and
+  runs `iverilog -g2012` and `vvp`, builds the Verilator binary with one
+  worker, and compares normalized fixed-width hex traces by position.
+  The comparison handles four-state values (`SIGNOFF-AUTOMATION-EXPANSION.3`). Icarus
   prints `x`/`z` for bits Verilator's 2-state `--binary` model cannot
   represent, so a token that is unknown on either side is **masked** rather
   than counted as a disagreement. The comparison starts memories and
