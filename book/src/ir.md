@@ -325,6 +325,9 @@ single-return guards and records which tests actually reach them.
 In the recorded run, a test detected the disabled flop-ID check. The
 library tests never reached the casez constant-pattern rejection, and
 selecting that guard left all library tests green.
+The witness replay detected all 41 guards it exercised. The casez
+comparison illustrates why a valid fixture and a rejection fixture
+serve different purposes.
 
 ### Instances and designs
 

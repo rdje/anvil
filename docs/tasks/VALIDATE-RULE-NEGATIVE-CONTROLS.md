@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Quality / gate quality — IR validation`
 - Created: `2026-08-30`
-- Last updated: `2026-08-30`
+- Last updated: `2026-12-07`
 - Owner: repo-local workflow
 
 ## Goal
@@ -77,7 +77,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS`
   Status: `active`
   Goal: `Know which IR validation rules can be deleted with the test suite still green, and close what that measurement shows is worth closing.`
-  Children: `VALIDATE-RULE-NEGATIVE-CONTROLS.0`, `VALIDATE-RULE-NEGATIVE-CONTROLS.1`
+  Children: `VALIDATE-RULE-NEGATIVE-CONTROLS.0`, `VALIDATE-RULE-NEGATIVE-CONTROLS.1`, `VALIDATE-RULE-NEGATIVE-CONTROLS.2`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.0`
   Status: `done`
@@ -87,12 +87,12 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.0 — a rule the suite cannot see`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.1`
-  Status: `active`
+  Status: `done`
   Goal: `Measure the class: how many of src/ir/validate.rs's rules survive deletion with cargo test green, which ones, and which are covered only by a neighbouring positive test.`
   Children: `.1a` (inventory and baseline), `.1b` (isolated control runner), `.1c` (measure and interpret)
   Acceptance: `THE PRODUCER IS TRACKED AND FLOORED, or the number is a session observation. Sweep the rules mechanically -- each early-return / Err construction in validate() and validate_design() is a candidate -- and for each one assert THE MUTATION LANDED before reading the suite's verdict (0047, NEGATIVE-CONTROL-HARNESS leg 3): a substitution that matched nothing reports `survives` for a rule that is in fact covered, which inverts the finding. FLOOR ON THE DENOMINATOR: the sweep must fail loudly if it enumerates 0 rules or if the unmutated baseline is not green, which is TOOLBOX.md section 8's comfortable-zero failure and the one this measurement is most exposed to. REPORT PER RULE, NOT A TOTAL: `n of m rules survive` is a count, and UNUSED-BITS-OF-SIGNAL.1 established in this repository that a count is not a characterisation -- name each surviving rule and say whether a positive test on a neighbouring path already exercises the code it guards, because those need different remedies. IT MAY NOT: write a test for any rule in this leaf; propose a remedy before the class is sized; or run cargo test per rule without a stated wall-clock budget -- validate() carries dozens of rules and a full suite per mutation is measured in hours, so the leaf must either scope the suite (cargo test --lib) or scope the rule set, and SAY WHICH and why. VERIFY AT THE RESULT: the tracked sweep re-runs from a clean tree, leaves git status clean, and its self-test proves it can report BOTH outcomes on constructed input.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. Measured the 115-site inventory using the full release baseline and isolated witness replays. The final cohort accounting is 41 detected, 58 unexercised and 16 excluded with stated reasons. The casez full-library control confirms the original gap at the current revision. The classified results are recorded below.`
+  Commit: `Closed by VALIDATE-RULE-NEGATIVE-CONTROLS.1c — measure validator guard coverage`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.1a`
   Status: `done`
@@ -109,9 +109,28 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.1b — calibrate isolated controls`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.1c`
-  Status: `pending`
+  Status: `done`
   Goal: `Measure individual rule coverage and characterize the surviving cases.`
   Acceptance: `Use the timed scope and checked runner. Record each result, the failing tests and whether a covered neighboring positive fixture exists. Keep remaining exclusions explicit and ground the remedy in the measured class.`
+  Verification: `2026-12-07. Rechecked the calibrated source against all tracked Rust and Cargo inputs, then ran the exact baseline witness tests for each exercised guard. Every one of the 41 completed replays skips its selected return and causes a test failure. No completed replay survives. The first async-read cycle replay reached its 45-second bound; source inspection confirms the return terminates traversal of an active cycle. The final runner excludes that return and keeps its native witness in the record. Test output streams to on-volume logs. Fifty-eight guards are unexercised by the unmodified library suite and 16 are excluded from replay. The table identifies each unexercised site and the neighboring coverage where known. The source-location table matches all 58 sites. The parser and verdict controls, cargo check --all-targets, pinned hygiene, pinned mdBook and both frontier checks pass.`
+  Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.1c — measure validator guard coverage`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2`
+  Status: `active`
+  Goal: `Add direct rejection coverage where the measured validator results warrant it.`
+  Children: `.2a` (casez fixture), `.2b` (remaining coverage groups)
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2a`
+  Status: `pending`
+  Goal: `Guard the casez requirement for constant pattern and wildcard operands.`
+  Acceptance: `Start from a valid casez module. Exercise a non-constant pattern and a non-constant wildcard independently while preserving the other constraints. Assert the exact rejection path and verify that the isolated control is now detected.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b`
+  Status: `pending`
+  Goal: `Resolve the remaining unexercised and excluded validation checks by family.`
+  Acceptance: `Split the measured set into bounded slices for references, hierarchy, memory and FSM shape, and gate shape. For each unresolved guard, add a focused rejection fixture or identify an independent check that covers the condition. For excluded structural branches, use direct rejection tests that preserve termination and bindings.`
   Verification: `pending`
   Commit: `pending`
 
@@ -119,10 +138,12 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| — | `VALIDATE-RULE-NEGATIVE-CONTROLS.1` | `active` | Measure the class before sizing a remedy. |
+| — | `VALIDATE-RULE-NEGATIVE-CONTROLS.1` | `done` | Visible sites accounted for with an unchanged baseline and exact witness replays. |
 | 1.1 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1a` | `done` | 115 sites inventoried and the unchanged release library baseline passes. |
 | 1.2 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1b` | `done` | Known detected and undetected controls reproduced in the isolated native runner. |
-| 1.3 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1c` | `pending` | Measure and characterize individual validation checks. |
+| 1.3 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1c` | `done` | 41 detected, 58 unexercised, 16 excluded. |
+| 2.1 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2a` | `pending` | Cover the casez constant-pattern and wildcard rejection relied on by the emitter. |
+| 2.2 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b` | `pending` | Close other coverage gaps in bounded validator families. |
 | — | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | `done` | **Registered `2026-08-30` on a measured negative control**, not on a reading: 805 lib tests pass with the casez constant-pattern rule disabled, and the mutation was proved to have landed before the verdict was read. |
 
 ## Decisions
@@ -175,14 +196,51 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.1c` | Verify snapshot inputs, compare registration records, replay each selected witness and require its guard event and test outcome. | All 41 completed replays are detected. The 58 unexercised and 16 excluded sites are recorded individually by source location. |
 | `2026-12-07` | `.1b` | Exact guarded source, native test-list parity, full unselected baseline, covered witness, unknown selector, valid casez fixture and full casez selection. | 42 of 100 guards reached. The covered witness fails as expected, the casez run passes, and the unknown selector is rejected. |
 | `2026-12-07` | `.1a` | Inventory parser controls, unique site IDs, current casez location, 37 direct validator tests and one full library run with loopback. | 115 visible sites, including 100 first-cohort guards. The unchanged library passes 1180 tests with six ignored in 107.13 seconds. |
 | `2026-08-30` | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | **The negative control itself, with its landing asserted first.** `perl -0777 -pi` gating the `CasezMux` constant-pattern check behind `if false &&`; `git --no-pager diff --stat -- src/ir/validate.rs` (**1 insertion, 1 deletion** — the mutation landed); `cargo test --lib`; restore from a pre-mutation copy; `git status --short` clean; `cargo check --all-targets`. | **The rule is invisible to the suite: 805 passed / 0 failed, identical to the unmutated baseline.** So the equivalence `UNUSED-BITS-OF-SIGNAL.4a3` relies on rests on a rule nothing demonstrates is load-bearing. Tree restored byte-for-byte; `cargo check` green afterwards. |
+
+### Unexercised guards by source location
+
+The line numbers refer to `src/ir/validate.rs` at `c93341a9`. Each
+number names one distinct rejection site. The neighboring fixtures
+explain nearby coverage. The library baseline never reaches the
+identified rejection at any of these sites.
+
+| Lines | Rejection conditions | Neighboring fixture |
+| --- | --- | --- |
+| 347, 751 | Undefined gate operand and output drive count | `accepts_minimal_valid_module` validates an AND gate and its one output drive. |
+| 377, 400 | Undefined flop D and Q | `validates_required_implicit_flop_controls` validates a flop with defined D and Q. |
+| 441, 449, 486 | Instance slot and parent reference bounds | `accepts_valid_depth1_design` validates a child input binding and output exposure. |
+| 500, 506, 618 | Memory ID, address/data widths and read width | `memory_leaf_roundtrips_validate_and_emit` validates a concrete memory and its read node. |
+| 633, 639, 645, 657, 665, 673, 679, 686, 697, 707, 714, 720, 737 | FSM identity, dimensions, transition and output tables, and output node width | `fsm_leaf_roundtrips_validate_and_emit` and `build_fsm_block_is_mealy_when_knob_on` validate Moore and Mealy blocks. |
+| 920, 927 | Unique module names and presence of the design top | `accepts_valid_depth1_design` validates two named modules with a defined top. |
+| 948, 957 | Planned data-input and output widths | `instantiated_library_modules_keep_their_planned_flat_ports` validates planned interfaces. |
+| 975 | Required interface of a portless child | `module_directives_cover_every_generated_definition` validates a design with a portless child. |
+| 1009, 1018, 1029, 1060, 1068 | Duplicate or missing child bindings, duplicate exposure and input/output widths | `accepts_valid_depth1_design` and `validates_instance_width_parameter_bindings` exercise matching ports and resolved widths. |
+| 1140, 1148 | Missing selector or data node for encoded flop mux | `assemble_flop_d_encoded_zero_default_top_is_mux` checks the constructor shape. The direct undefined-reference test uses one-hot form. |
+| 1268, 1281 | Mux arity and data arm width | `comb_mux_block_produces_valid_output` validates generated mux cones. |
+| 1297, 1301, 1312, 1322 | Case mux arm count, selector and data widths | `accepts_case_mux_with_explicit_default_domain` validates the matching widths and explicit default. |
+| 1338, 1342, 1353, 1365, 1375 | Casez arity, selector and pattern widths, pattern constancy and data width | `accepts_casez_mux_with_constant_patterns` validates a constant-pattern fixture. |
+| 1391, 1394, 1402, 1411 | For-fold operand count, trip count and source/result widths | `accepts_for_fold_with_packed_source` validates the packed source. |
+| 1460 | Reduction output width | `extended_logic_gate_shapes_check_arity_and_width` accepts a one-bit reduction result and checks a neighboring arity error. |
+| 1473 | Zero-width bit-query input | `bit_query_gates_check_arity_and_natural_result_width` exercises valid input widths and other shape checks. |
+| 1494, 1508 | Shift and signed resize arity | `signed_gate_shapes_check_arity_and_width` passes valid signed shift and resize fixtures. |
+| 1514, 1517, 1526 | Slice arity and bounds/result width | `rejects_slice_out_of_bounds` reaches the separate source-width guard. The slice-and-concat integration test exercises valid generation. |
+| 1546 | Empty concat | `accepts_concat_variadic_replicate` validates a nonempty concat. |
+
+The excluded binding branches are at 374, 385, 464, 568, 605,
+651, 731, 838, 967, 1002 and 1053. Required-result lookups are
+at 861 and 889. The tail expression at 865 supplies the result of
+its helper. The async-read and hierarchy cycle returns at 807 and
+1093 terminate traversal.
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.1c` | `VALIDATE-RULE-NEGATIVE-CONTROLS.1c — measure validator guard coverage` | Replay named witnesses, record the termination exclusion and schedule direct coverage fixes. |
 | `.1b` | `VALIDATE-RULE-NEGATIVE-CONTROLS.1b — calibrate isolated controls` | Verify runtime selection and test witnesses in scratch without changing the validator in the checkout. |
 | `.1a` | `VALIDATE-RULE-NEGATIVE-CONTROLS.1a — inventory validator checks` | Add the source inventory, measure the native baseline and scope the isolated runner. |
 | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | `VALIDATE-RULE-NEGATIVE-CONTROLS.0 — a rule the suite cannot see` | Registers the tree; corrects `UNUSED-BITS-OF-SIGNAL.4a3`'s acceptance, whose constraint was published on the falsified reading. |

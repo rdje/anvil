@@ -48,3 +48,19 @@ the scratch path for the native logs and the JSON reachability record.
 The recorded release baseline reached 42 registered guards in 30 tests.
 The flop-ID control failed its expected witness and the casez control
 passed the library suite without any test reaching that guard.
+
+## Replay the observed witnesses
+
+Pass the repository-relative scratch path printed by `--controls` to
+replay each supported guard against the tests that reached it.
+
+```bash
+python3 scripts/validator_rule_coverage.py --replay .cache/scratch/validator-rule-coverage.RUN
+```
+
+The runner checks that the Rust sources and Cargo inputs still match
+the calibrated snapshot. It requires the selected guard marker and
+the native verdict for each replay. The recorded result is 41
+detected guards, 58 guards the baseline never reaches, and 16 sites
+outside the single-return replay scope. The async-read cycle check
+is one of the held-out sites because it terminates the traversal.

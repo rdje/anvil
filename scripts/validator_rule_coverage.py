@@ -21,7 +21,14 @@ COVERED_SITE = "validate/FlopIdMismatch/1"
 COVERED_TEST = "ir::validate::tests::rejects_flop_id_mismatch"
 CASEZ_SITE = "check_gate_shape/GateArity/2"
 CASEZ_TEST = "ir::validate::tests::accepts_casez_mux_with_constant_patterns"
+REPLAY_EXCLUSIONS = {
+    "validate_async_read_paths/AsyncReadCycle/1": (
+        "continuing past this return revisits the active cycle without reaching its exit frame"
+    ),
+}
 EVENT = re.compile(r"(?m)^ANVIL-VALIDATOR\|(reached|skipped)\|([^|\n]+)\|([^\n]+)$")
+RESULT = re.compile(r"(?m)^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;")
+FAILURE = re.compile(r"(?m)([\w:]+) --- FAILED$")
 TEST_MODULE = re.compile(r"(?m)^#\[cfg\(test\)\]\nmod tests\s*\{")
 FUNCTION = re.compile(r"(?m)^[ \t]*(?:pub )?fn\s+(\w+)\s*\(")
 REJECTION = re.compile(r"(?P<early>\breturn\s+)?\b(?P<call>Err|ok_or|ok_or_else)\s*\(")
@@ -201,11 +208,13 @@ def run_tests(run: Path, binary: Path, env: dict, log_name: str,
     command = [str(binary), "--nocapture", "--format", "terse"]
     if tests:
         command.extend(["--exact", *tests])
-    result = subprocess.run(
-        command, cwd=run, env=settings, text=True, stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT, timeout=45 if tests else 180,
-    )
-    (run / f"{log_name}.txt").write_text(result.stdout, encoding="utf-8")
+    log_path = run / f"{log_name}.txt"
+    with log_path.open("w", encoding="utf-8") as log:
+        result = subprocess.run(
+            command, cwd=run, env=settings, text=True, stdout=log,
+            stderr=subprocess.STDOUT, timeout=45 if tests else 180,
+        )
+    result.stdout = log_path.read_text(encoding="utf-8")
     return result
 
 
@@ -213,6 +222,15 @@ def assert_registered(result: subprocess.CompletedProcess, count: int, selected:
     registered = re.findall(r"(?m)^ANVIL-VALIDATOR\|registered\|(\d+)\|([^\n]+)$", result.stdout)
     if registered != [(str(count), selected)]:
         raise ValueError(f"{selected}: expected one registration record for {count} guards")
+
+
+def reached_by(output: str, guards: set[str]) -> dict[str, list[str]]:
+    seen = defaultdict(set)
+    for event, guard, test in EVENT.findall(output):
+        if event != "reached" or guard not in guards:
+            raise ValueError("unexpected baseline guard event")
+        seen[guard].add(test)
+    return {guard: sorted(tests) for guard, tests in sorted(seen.items())}
 
 
 def control_environment(run: Path) -> dict:
@@ -237,12 +255,8 @@ def check_controls(run: Path, binary: Path, env: dict, guards: set[str]) -> None
     baseline = run_tests(run, binary, env, "baseline")
     baseline.check_returncode()
     assert_registered(baseline, len(guards), "-")
-    seen = defaultdict(set)
-    for event, guard, test in EVENT.findall(baseline.stdout):
-        if event != "reached" or guard not in guards:
-            raise ValueError("unexpected baseline guard event")
-        seen[guard].add(test)
-    if COVERED_TEST not in seen[COVERED_SITE]:
+    seen = reached_by(baseline.stdout, guards)
+    if COVERED_TEST not in seen.get(COVERED_SITE, []):
         raise ValueError("the baseline did not reach the covered calibration guard")
     print(f"Baseline reached {len(seen)} of {len(guards)} registered guards.", flush=True)
 
@@ -276,7 +290,7 @@ def check_controls(run: Path, binary: Path, env: dict, guards: set[str]) -> None
     report = {
         "binary": str(binary.relative_to(run)),
         "guards": sorted(guards),
-        "reached_by": {guard: sorted(tests) for guard, tests in sorted(seen.items())},
+        "reached_by": seen,
         "casez_control": {"result": casez_result, "witnesses": casez_witnesses},
     }
     (run / "controls.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -288,6 +302,102 @@ def calibrate() -> None:
     env = control_environment(run)
     binary, guards = build_controls(run, env)
     check_controls(run, binary, env, guards)
+
+
+def calibrated_controls(run: Path) -> tuple[Path, list[dict], dict[str, list[str]]]:
+    if run.parent != SCRATCH.resolve() or not run.name.startswith("validator-rule-coverage."):
+        raise ValueError("expected an isolated validator run under .cache/scratch/")
+    report = json.loads((run / "controls.json").read_text(encoding="utf-8"))
+    source = VALIDATOR.read_text(encoding="utf-8")
+    sites = inventory(source)
+    guards = [site for site in sites if site["disposition"] == "guard-return"]
+    keys = {site["id"] for site in guards}
+    if keys != set(report["guards"]):
+        raise ValueError("the current guard roster differs from the calibrated run")
+    expected_validator = test_source(source, guards)
+    inputs = subprocess.check_output(
+        ["git", "ls-files", "-z", "--", "src", "Cargo.toml", "Cargo.lock"],
+        cwd=ROOT, text=True,
+    )
+    for relative in inputs.rstrip("\0").split("\0"):
+        original, snapshot = ROOT / relative, run / relative
+        expected = expected_validator.encode("utf-8") if original == VALIDATOR else original.read_bytes()
+        if not snapshot.is_file() or snapshot.read_bytes() != expected:
+            raise ValueError(f"the calibrated source differs at {relative}")
+    baseline = (run / "baseline.txt").read_text(encoding="utf-8")
+    if "test result: ok." not in baseline:
+        raise ValueError("the recorded calibration baseline did not pass")
+    witnesses = reached_by(baseline, keys)
+    if not witnesses or witnesses != report["reached_by"]:
+        raise ValueError("the recorded witness list differs from the calibrated baseline")
+    binary = (run / report["binary"]).resolve()
+    if binary.parent != run / "target/release/deps" or not binary.is_file():
+        raise ValueError("expected the calibrated, isolated release test binary")
+    return binary, sites, witnesses
+
+
+def replay_verdict(result: subprocess.CompletedProcess, key: str, count: int,
+                   witnesses: list[str], names: tuple[str, ...]) -> tuple[str, list[str]]:
+    assert_registered(result, count, key)
+    skipped = [(guard, test) for event, guard, test in EVENT.findall(result.stdout)
+               if event == "skipped"]
+    if any(guard != key for guard, _ in skipped):
+        raise ValueError("the replay skipped a different guard")
+    reached = {test for _, test in skipped}
+    if not set(witnesses) <= reached:
+        raise ValueError("a baseline witness did not reach the selected guard")
+    summaries = list(RESULT.finditer(result.stdout))
+    failures = sorted(set(FAILURE.findall(result.stdout)))
+    if len(summaries) != 1:
+        raise ValueError("expected one native test verdict")
+    status, passed, failed, ignored = summaries[0].groups()
+    if names and (int(passed) + int(failed) != len(names) or ignored != "0"):
+        raise ValueError("the native test runner did not execute every requested witness")
+    if status == "ok" and result.returncode == 0 and not failures and failed == "0":
+        return "survived", []
+    if status == "FAILED" and result.returncode == 101 and len(failures) == int(failed):
+        if failures and set(failures) <= reached:
+            return "detected", failures
+    raise ValueError("the selected guard has an inconclusive native test verdict")
+
+
+def replay(run: Path) -> None:
+    run = (ROOT / run).resolve()
+    binary, sites, reached = calibrated_controls(run)
+    env = control_environment(run)
+    listing = subprocess.check_output([str(binary), "--list"], cwd=run, env=env, text=True, timeout=15)
+    known_tests = set(re.findall(r"(?m)^(.+): test$", listing))
+    count = sum(site["disposition"] == "guard-return" for site in sites)
+    results = []
+    for site in sites:
+        key = site["id"]
+        witnesses = reached.get(key, [])
+        row = {**site, "witnesses": witnesses}
+        if site["disposition"] != "guard-return":
+            row["verdict"] = "excluded"
+        elif key in REPLAY_EXCLUSIONS:
+            row.update(verdict="excluded", reason=REPLAY_EXCLUSIONS[key])
+        elif not witnesses:
+            row["verdict"] = "unexercised"
+        else:
+            names = (REGISTER_TEST, *witnesses) if set(witnesses) <= known_tests else ()
+            try:
+                result = run_tests(run, binary, env, key.replace("/", "."), key, names)
+                row["verdict"], row["failing_tests"] = replay_verdict(
+                    result, key, count, witnesses, names,
+                )
+            except (subprocess.TimeoutExpired, ValueError) as exc:
+                row.update(verdict="inconclusive", reason=str(exc))
+            print(f'{row["verdict"]}: {key}', flush=True)
+        results.append(row)
+    path = run / "replay.json"
+    path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    print(f"Results: {path.relative_to(ROOT)}")
+    counts = Counter(row["verdict"] for row in results)
+    for verdict, total in sorted(counts.items()):
+        print(f"  {total:>3}  {verdict}")
+    if counts["inconclusive"]:
+        raise SystemExit(1)
 
 
 def self_test() -> None:
@@ -333,6 +443,28 @@ mod tests {
     assert instrumented.count('validator_coverage_control::skip("validate/Shape/1")') == 1
     assert instrumented.count("return Err(ValidateError::Shape { size: measure(x) })") == 2
     assert "return Err(ValidateError::Missing);" in instrumented
+    selected = "validate/Shape/1"
+    witness = "ir::validate::tests::rejects_shape"
+    trace = f"ANVIL-VALIDATOR|registered|1|{selected}\nANVIL-VALIDATOR|skipped|{selected}|{witness}\n"
+    green = subprocess.CompletedProcess(
+        [], 0, trace + "test result: ok. 2 passed; 0 failed; 0 ignored;\n",
+    )
+    red = subprocess.CompletedProcess(
+        [], 101, trace + f"{witness} --- FAILED\n"
+        "test result: FAILED. 1 passed; 1 failed; 0 ignored;\n",
+    )
+    assert replay_verdict(green, selected, 1, [witness], (REGISTER_TEST, witness)) == (
+        "survived", [],
+    )
+    assert replay_verdict(red, selected, 1, [witness], (REGISTER_TEST, witness)) == (
+        "detected", [witness],
+    )
+    try:
+        replay_verdict(green, selected, 1, ["absent_witness"], (REGISTER_TEST, witness))
+    except ValueError as exc:
+        assert "did not reach" in str(exc)
+    else:
+        raise AssertionError("a replay without its witness passed")
     try:
         inventory(re.sub(r"\b(?:Err|ok_or_else)\(", "Other(", source))
     except ValueError as exc:
@@ -348,12 +480,16 @@ def main() -> None:
     mode.add_argument("--json", action="store_true", help="print the per-site inventory")
     mode.add_argument("--self-test", action="store_true", help="check the source parser")
     mode.add_argument("--controls", action="store_true", help="calibrate the isolated library test runner")
+    mode.add_argument("--replay", type=Path, help="replay guards from a calibrated scratch run")
     args = parser.parse_args()
     if args.self_test:
         self_test()
         return
     if args.controls:
         calibrate()
+        return
+    if args.replay:
+        replay(args.replay)
         return
     sites = inventory(VALIDATOR.read_text(encoding="utf-8"))
     if args.json:

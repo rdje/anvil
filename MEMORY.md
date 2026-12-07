@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `VALIDATE-RULE-NEGATIVE-CONTROLS`
-- next_action: `VALIDATE-RULE-NEGATIVE-CONTROLS.1c` — replay the 42 reached guards and characterize the coverage.
+- next_action: `VALIDATE-RULE-NEGATIVE-CONTROLS.2a` — verify the casez constant-pattern and wildcard rejection with direct fixtures.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.
