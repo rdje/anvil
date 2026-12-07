@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks), `.2am` (finish the fourth containment part), `.2an` (review coverage steering), `.2ao` (correct steering guidance), `.2ap` (finish the first containment part), `.2aq` (review multi-clock and CDC records)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks), `.2am` (finish the fourth containment part), `.2an` (review coverage steering), `.2ao` (correct steering guidance), `.2ap` (finish the first containment part), `.2aq` (review multi-clock and CDC records), `.2ar` (correct the clock-domain crossing guidance)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -344,9 +344,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2ap — finish first-part containment review`
 
 - ID: `NOTHING-LEFT-HANGING.2aq`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the multi-clock and clock-domain crossing records.`
   Acceptance: `Resume at baseline line 30 of MULTI-CLOCK-CDC.md. Trace the delivered clock-domain, synchronizer and documentation behavior through focused current checks. Preserve the baseline source, keep the remaining conditions owned, and reconcile the census.`
+  Verification: `Reviewed all 19 candidates and confirmed the baseline blob matches. Twenty-four focused generator, emitter and matrix coverage tests pass. Current release CLI produces the implicit single-clock case with promotion off and one chain in two explicit domains when enabled. Both two- and three-stage artifacts pass Verilator lint and Yosys synthesis. The emitted first B stage samples an A-domain flop, each subsequent B stage samples its predecessor, and the final B stage drives the synchronized output. .2ar owns current book and Roadmap corrections and the focused digital trace check. The census reports 833 reviewed, 1,064 remaining and REVERIFY-EXECUTABILITY.md baseline line 820 after the correction.`
+  Commit: `NOTHING-LEFT-HANGING.2aq — review multi-clock generation`
+
+- ID: `NOTHING-LEFT-HANGING.2ar`
+  Status: `pending`
+  Goal: `Correct the book on the clock-domain crossing path and current scope.`
+  Acceptance: `Correct the statement in book/src/sequential.md that the generator never emits a B-domain flop directly sampling an A-domain flop. Explain the first destination stage and final output, and order the documented promotion steps to match the implementation. Align the Phase 6 Roadmap wording with the shipped single-bit synchronizer and retain the broader handshake deferral. Exercise the normal differential driver for the focused two- and three-stage examples with named clock stimulus and coverage limits. Run the pinned book gate and resume the census at REVERIFY-EXECUTABILITY.md baseline line 820.`
   Verification: `pending`
   Commit: `pending`
 
@@ -368,7 +375,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.43 | `NOTHING-LEFT-HANGING.2aq` | `pending` | Review multi-clock and CDC records from baseline line 30. |
+| 2.44 | `NOTHING-LEFT-HANGING.2ar` | `pending` | Correct the book on the clock-domain crossing path. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -432,6 +439,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2an` | Run focused Rust tests and compare CLI introspection and neutral emission. Check the steering taxonomy against its table. | All 22 candidates are accounted for. Twenty-nine focused tests pass, and the steering documentation correction has an owner. |
 | `2026-12-07` | `.2ao` | Run the exact documented commands, compare the emitted error and neutral RTL, and build and test the pinned book. | All checks pass. The guide and book describe the current keys, eligible rolls, and pooled telemetry. |
 | `2026-12-07` | `.2ap` | Verify archive retrieval, index regeneration and the current policy body. Run focused collection and frontier controls. | All 19 candidates are accounted for. Fifty-three controls pass and both archive descriptors reproduce. |
+| `2026-12-07` | `.2aq` | Run focused Rust tests, generate two- and three-stage examples, inspect the crossing, and verify through Verilator and Yosys. | All 19 candidates are accounted for. Twenty-four tests pass and both emitted variants pass the two downstream checks. |
 
 ### Structured-emission review
 
@@ -1210,6 +1218,30 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` at `57360955`.
 | 1355 | Index proof and transition remain traceable. | `3191ca76` records the proof before `70c75b03` executes the move. The current archive descriptor passes. |
 | 1502 | Change ledger retired with explicit custody. | `e0a71bd3` records the retirement. Current retrieval reproduces the declared 2,691,675 B and validates the archive digest. |
 
+### Multi-clock and CDC review
+
+Source `docs/tasks/MULTI-CLOCK-CDC.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 30 | The original single-clock deferral was followed by the shipped one-bit crossing. | `717a801c` adds promotion and `42a93c66` wires coverage. `.2ar` owns the stale Phase 6 wording about single-clock generation. |
+| 80 | Documentation replaced the original general deferral. | `0d772b1c` describes the shipped two-stage path. Current versions cover configurable chain length and clock/reset controls. `.2ar` owns the remaining path-description correction. |
+| 93-95 | Design inventory and first implementation complete. | `11ec811d` records the selected first-cut primitive and scope. `6d27a4b5` extends it to N stages. `SIGNOFF-SURFACE-EXPANSION` retains the general CDC fabric deferral. |
+| 138 | Original book work delivered. | `0d772b1c` documents both the implicit single-clock case and explicit domains. The current example is reproducible with the release CLI. |
+| 140 | Two-stage example and later stages verified. | The seed-42 comparison reports zero explicit domains with promotion disabled, two domains and one chain when enabled. The focused run confirms two and three stages. |
+| 147 | All original implementation leaves have recorded deliverables. | `616b5c7b`, `5a141f90`, `717a801c`, `42a93c66` and `0d772b1c` cover the IR, primitive, promotion, matrix and documentation. Current focused controls pass. |
+| 151 | Historical sequencing served its stated purpose. | `11ec811d` starts the research slice. The implementation and book closure followed. The original follow-up count belongs to that session. |
+| 155 | Hierarchy binding and delivered crossing behavior resolved for the lane. | The current generator tests confirm instantiated children retain single-domain bindings. The separate handshake and cross-domain state choices remain in the broader CDC scope boundary. |
+| 160 | Generated reset scope is explicit for the implemented primitive. | Each destination stage uses its B-domain reset. Promotion requires a declared primary clock and reset. Reset synchronizers remain deferred in `SIGNOFF-SURFACE-EXPANSION`. |
+| 166 | Knob shape implemented and extended. | `717a801c` introduces `multi_clock_prob`. `6d27a4b5` adds `cdc_synchronizer_stages` with the two-stage default. The current CLI sample exercises both fields. |
+| 170 | Delivered downstream path confirmed through the normal tool checks. | `42a93c66` wires the default matrix scenarios. Current two- and three-stage artifacts pass ordinary Verilator lint and Yosys synthesis. The differential driver recognizes both clocks. `.2ar` owns the focused trace comparison for these examples. |
+| 190 | Design note is historical evidence for the selected lane. | `11ec811d` records the initial proposal. The shipped scopes are the matrix and generator commits at line 147, plus the N-stage extension. |
+| 200 | Original research matches the released feature boundary. | The tier catalogue is retained in the development notes. The chosen first tier and its N-stage extension are implemented. |
+| 205 | Original book update was delivered. | `0d772b1c` replaces the broad deferral in the then-current book. `.2ar` owns the stale claim about the synchronizer's first-stage D input. |
+| 209 | Opening record reconciled with closure. | The closure record delivers the first-cut scope. Remaining primitive families retain the recorded deferral. |
+| 218 | Current RTL and prose scope were checked. | Both variants place the first bridge flop in domain B with its D input driven by the A-domain Q. The output uses the final B-domain stage. `.2ar` owns the book correction. |
+| 223 | Cross-domain scope expanded through a separate owned leaf. | `6d27a4b5` and its task record keep the single-bit interface while making destination chain length configurable. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1257,6 +1289,7 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` at `57360955`.
 | `.2an` | `NOTHING-LEFT-HANGING.2an — review coverage-steered generation` | Verify steering behavior and trace the original design, delivered scopes, and deferred schedule. |
 | `.2ao` | `NOTHING-LEFT-HANGING.2ao — document current coverage steering` | Correct steering examples and explain the scope of observed coverage rates. |
 | `.2ap` | `NOTHING-LEFT-HANGING.2ap — finish first-part containment review` | Account for the remaining registry, frontier and archive records. |
+| `.2aq` | `NOTHING-LEFT-HANGING.2aq — review multi-clock generation` | Verify promotion, synchronizer shape and the delivered tool interfaces. |
 
 ## Changelog
 
