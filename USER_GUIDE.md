@@ -259,9 +259,11 @@ shift. Examples:
 - `fsm_prob=1.0` → `num_fsms > 0`; `memory_prob=1.0` → `num_memories > 0`;
   `aggregate_prob=1.0` → `num_packed_aggregate_groups > 0`. All three work on
   a **flat** `--count 1` run, which is the point of them.
-- `aggregate_array_prob=1.0` raises `num_array_packed_aggregate_groups` only
-  when the group is **uniform-width** — set `min_width == max_width`, or the
-  array projection has nothing to pack.
+- `aggregate_array_prob=1.0` can raise `num_array_packed_aggregate_groups`
+  when every projected group has equal **emitted** widths within that group.
+  Equal `min_width` and `max_width` start the ordinary ports at one width.
+  Cleanup can narrow a port that only uses its low bits, and a mixed-width
+  group selects the packed-struct projection.
 - `memory_prob` rolls **before** `fsm_prob` and returns early on a hit, so
   `memory_prob=1.0` together with `fsm_prob=1.0` yields `num_fsms == 0`. Use a
   fractional `memory_prob` to observe both in one run.
@@ -1342,9 +1344,14 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   helper allocation, stateful helper child-input mixed-support routing,
   and real parent-side
   composition above instance outputs.
-- `--signoff-knob-sweep-gate` checks `Add`/`Mul` operand duplication,
-  equal mux arms, packed arrays, and memory with FSM per strategy.
-  Requires Verilator and both Yosys plans.
+- `--signoff-knob-sweep-gate` runs four scenarios per construction strategy.
+  The combined report requires all three strategies and coverage of
+  repeated add or multiply operands, equal mux arms, packed arrays, and
+  memory and FSM modules in the same design. Inspect `scenarios[].coverage`
+  for the result of each recipe. Run with Verilator and `--yosys-mode both`
+  to check all three downstream verdicts. The gate accepts the ordinary
+  tool-selection flags, so read `tool_summary.acceptance` for completed
+  and skipped checks.
 - `--flop-forms-gate` checks reset, clock edge and enable forms.
 - `--signed-operators-gate` checks all signed operators per strategy.
 - `--guarded-arithmetic-gate` checks all guarded forms per strategy.

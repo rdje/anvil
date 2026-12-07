@@ -224,11 +224,11 @@ lanes; it is opened `proposed` and promoted to `active` after
   Commit: `SIGNOFF-AUTOMATION-EXPANSION.4l — fold proven post-reset shifts`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.5`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain how to read a signoff knob-sweep report.`
   Acceptance: `Reconcile the guide, book and fact card with the current matrix. Explain the three-strategy scenario layout, combined coverage check, completed tool columns and actual emitted port widths. Update the source locators and runnable fact check. Retain the dated bank result as historical evidence. Keep the scenario gap visible until .6 resolves it.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `The updated card runs the release CLI with both downstream tools skipped and checks its JSON: twelve scenarios, forty-eight units, four combined facts, empty gaps and forty-eight skipped Verilator checks. The recipe documents the live interleaved miss and the separate command for Verilator and both Yosys plans. Pinned mdBook build and doctests, the rendered recipe and all 409 book links pass. Confirmatory real-tool replay is in flight. The card's initial plain command exposed a separate quote-handling error in the fact reader, assigned to REVERIFY-EXECUTABILITY.17.`
+  Commit: `SIGNOFF-AUTOMATION-EXPANSION.5 — explain knob sweep reports`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.6`
   Status: `deferred`
@@ -241,7 +241,6 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 0 | `SIGNOFF-AUTOMATION-EXPANSION.5` | `pending` | Explain current coverage facts and tool results in the user-facing report. |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.6` | `deferred` | Restore coverage in the interleaved aggregate case when the shared Rust build window opens. |
 | 1 | `SIGNOFF-AUTOMATION-EXPANSION.4k` | `done` | The cleanup pass preserves both wide shifts and their known nonzero outputs. |
 | 2 | `SIGNOFF-AUTOMATION-EXPANSION.4f` | `done` | The cover folds two proven-zero shifts in the historical corpus and preserves the 200 default outputs. |
@@ -320,6 +319,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `SIGNOFF-AUTOMATION-EXPANSION.5` | Re-run the current fact card and verify the book and guide against the matrix report. | The coverage-only run accounts for 48 units. The book explains the per-scenario facts and the independent tool verdict counts. |
 | `2026-12-07` | `SIGNOFF-AUTOMATION-EXPANSION.4l` | Run the exact hunt pair, two directed Rust regressions, SAT of the two removed shifts, paired Icarus, pinned Rust hygiene, canonical exports and mdBook. | Clean seed 20, zero defined differences over 96,000 paired output words, and both affected artifacts catch inversions. Five of six canonical files match exactly. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `cargo test --release --test yosys_shiftadd_hint -- --ignored`, downstream unit tests, pinned format and focused Clippy. | Both plans logged one accepted hint at offset five and a warning-free rewrite at offset four. The neighbouring real-warning control still fails acceptance as expected. |
 | `2026-12-06` | `SIGNOFF-AUTOMATION-EXPANSION.4h` | Replayed 200 seed pairs, exact reference byte check, independent input-declaration census, deliberate reference mismatch, pinned mdBook. | 26 changed files, 9 changed input counts, 62 more emitted comparisons, equal repair counts for every seed. |
@@ -343,6 +343,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `SIGNOFF-AUTOMATION-EXPANSION.5` | `SIGNOFF-AUTOMATION-EXPANSION.5 — explain knob sweep reports` | Put the live report and independently selected tool checks in the guide, book and fact card. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4l` | `SIGNOFF-AUTOMATION-EXPANSION.4l — fold proven post-reset shifts` | Use inductive register facts for the generated shift proof and handle the full case selector in the shared bounds walker. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `SIGNOFF-AUTOMATION-EXPANSION.4i — verify the live Yosys hint` | Exercises the actual two synthesis plans and records the directed check in the book. |
 | `SIGNOFF-AUTOMATION-EXPANSION.4h` | `SIGNOFF-AUTOMATION-EXPANSION.4h — retain the split OR bound` | Reproducible census supports the current construction and cleanup policies. |

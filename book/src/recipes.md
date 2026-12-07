@@ -102,6 +102,34 @@ cargo run --bin tool_matrix -- --out ./tool-matrix --iverilog-compile
 cargo run --bin tool_matrix -- --out ./tool-matrix --yosys-mode both --iverilog-compile
 ```
 
+### Check the four focused knob settings
+
+<!-- book-test: skip — the signoff sweep invokes external Verilator and Yosys -->
+```bash
+cargo run --release --bin tool_matrix -- --signoff-knob-sweep-gate \
+  --yosys-mode both --out .cache/scratch/signoff-knob-sweep
+```
+
+The gate runs four recipes for each of the sequential, shuffled, and
+interleaved strategies, with a minimum of four units per recipe. The
+combined report checks that all three strategies ran and that these four
+facts appeared somewhere in the sweep.
+
+| Report field in `coverage` | What it shows |
+| --- | --- |
+| `saw_operand_duplication` | An add or multiply has a repeated operand. |
+| `saw_mux_arm_duplication` | A two-arm mux has equal arms. |
+| `saw_array_packed_aggregate_design` | A design has a packed-array port group. |
+| `saw_memory_fsm_interplay_design` | One design contains both a memory module and an FSM module. |
+
+Use `scenarios[].coverage` to check a particular recipe. With the default
+base seed, the interleaved array recipe currently emits four packed structs
+because its emitted input groups contain mixed widths. The sequential and
+shuffled recipes still supply the combined packed-array fact. Read
+`tool_summary.acceptance` for the Verilator and two Yosys results. A run
+with `--skip-verilator --skip-yosys` reports coverage and records both tools
+as `not_run`.
+
 ## "I want a real hierarchy, not just one leaf module"
 
 Generate a depth-1 parent with a library of three leaf module

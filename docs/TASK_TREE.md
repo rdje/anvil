@@ -81,14 +81,14 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `CI-GATE-HEALTH` | **None active** — `.27` owns the newer Rust pin. The published checks passed on `1.98.0`. |
 | `MCP-ARTIFACT-URI-RESOLUTION` | **None active** — `.1` closed: five mint sites became one the resolver's constants come from, `schema_version` unmoved ([`0121`](decisions/0121-a-published-pointer-is-proved-by-following-it.md)), and a test now **follows** a published URI. |
 | `CLAIM-SHAPE-SHADOW-RUN` | **`.2` in progress** — rounds 1–3 captured, **0 adjudicated**, and the owner's trigger **arrived `2026-08-31`**, so they are now scoreable. `.2b1a` corrected 3 of 21 published claims on that same challenge; `.2b2` still needs a fresh executor. |
-| `REVERIFY-EXECUTABILITY` | **None active** — `.3b` ruled a gate *structurally* impossible and answered with a change-scoped `COMMIT.md` step ([`0117`](decisions/0117-a-published-command-is-re-run-when-its-card-is-staged.md)). **Not sealed:** its accepted limit is a live risk. |
+| `REVERIFY-EXECUTABILITY` | **`.17` next** — preserve trailing shell quotes in plain fact-check commands. |
 | `OVERFLOW-DESTINATION-INSTRUMENTATION` | **None active** — the owner paused the tree. `.4` remains pending for when the owner resumes it. |
 | `MCP-COMPLETENESS` | **None active** — `.9` verified the shipped MCP surface. `.10` preserved generator validation findings and ordinary artifact resources. |
 | `AGENT-APP-INTEGRATION` | **None active** — both local milestones passed. Hosted and directory work is deferred. |
 | `TRUST-HARDENING` | **None active** — the scheduled stdout and Rule 9 repairs are complete. |
 | `NOTHING-LEFT-HANGING-2` | **`.3` next** — carry the preventive check after the current product queue. |
 | `CAPABILITY-PROPOSALS` | **`.29` next** — structural config drafts are adopted under knob ergonomics. |
-| `SIGNOFF-AUTOMATION-EXPANSION` | **`.5` next** — explain the knob-sweep report and its tool checks. |
+| `SIGNOFF-AUTOMATION-EXPANSION` | **None active** — `.6` awaits the shared Rust build window. |
 | `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |
 | `STRUCTURED-EMISSION-EXPANSION-2` | **`.4f` next** — a pre-commit doctrine costed on its cheap cases only; `.4d` observed a **97.56 s** rebuild against a **21.48 s** driver. `.4e1a` closed: on an owner challenge, two `.4e` findings hold and the third's **reason** was false — the sweep is blind by its own **ordering**, not structurally, which makes it fixable. |
 | `SEMANTIC-INTROSPECTION-EXPANSION` | **`.17` next** — all 14 query kinds are structural. What can an agent still not learn, and where does the ceiling sit? The owner rules on the ceiling. |

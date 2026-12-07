@@ -1,6 +1,6 @@
 ---
 id: signoff-knob-sweep-gate
-title: tool_matrix --signoff-knob-sweep-gate promotes four previously-unswept knobs into explicit axes with provable coverage facts
+title: The signoff knob-sweep gate checks four realized coverage facts across twelve scenarios
 answers:
   - "what does tool_matrix --signoff-knob-sweep-gate do"
   - "which generator knobs does the signoff knob-sweep gate cover"
@@ -15,37 +15,39 @@ answers:
 date: 2026-06-15
 status: current
 tags: [signoff, tool-matrix, coverage, adversarial, sweep, duplication, aggregate, memory, fsm]
-evidence: src/bin/tool_matrix.rs (ScenarioSet::SignoffKnobSweep, build_signoff_knob_sweep_scenarios, compute_coverage_gaps); src/metrics.rs (num_operator_gates_with_duplicate_operands); DEVELOPMENT_NOTES.md (SIGNOFF-AUTOMATION-EXPANSION.2b); anvil-signoff-knob-sweep-r1/tool_matrix_report.json
-reverify: cargo run --release --bin tool_matrix -- --signoff-knob-sweep-gate --yosys-mode both --out .cache/anvil-sandbox/anvil-signoff-knob-sweep-check
+evidence: src/matrix_scenarios.rs (build_signoff_knob_sweep_scenarios); src/matrix_plan.rs (GATES, plan_units); src/matrix_runner.rs (configure_gate_tools, merge_coverage, compute_coverage_gaps); src/metrics.rs (num_operator_gates_with_duplicate_operands); docs/tasks/SIGNOFF-AUTOMATION-EXPANSION.md (.2b, .5, .6); book/src/recipes.md (Check the four focused knob settings)
+reverify: 'mkdir -p .cache/scratch && out=$(mktemp -d .cache/scratch/signoff-knob-sweep.XXXXXX) && TMPDIR="$PWD/$out" ./target/release/tool_matrix --signoff-knob-sweep-gate --skip-verilator --skip-yosys --out "$out" && python3 -c ''import json,sys; r=json.load(open(sys.argv[1])); assert r["scenario_count"] == 12 and r["total_modules"] == 48 and r["coverage_gaps"] == []; assert all(r["coverage"]["saw_" + name] for name in ("operand_duplication", "mux_arm_duplication", "array_packed_aggregate_design", "memory_fsm_interplay_design")); assert r["tool_summary"]["acceptance"]["verilator"]["not_run"] == 48'' "$out/tool_matrix_report.json"'
 ---
 
 # `tool_matrix --signoff-knob-sweep-gate` (SIGNOFF-AUTOMATION-EXPANSION.2b)
 
-The first richer-knob-sweep increment of the signoff-automation lane.
-It promotes four generator knobs that previously fired only by chance
-inside motif-heavy profiles into explicit first-class `tool_matrix`
-scenario axes, so each fires **by construction** and is proved from one
-realized metric (ROADMAP steering gap 3 — remove hidden bias). Opt-in,
-mutually exclusive with the phase gates, auto-enables coverage-gap
-failure. Scenario set `ScenarioSet::SignoffKnobSweep`: four focused
-scenarios across all three construction strategies (12 total).
+The opt-in `ScenarioSet::SignoffKnobSweep` selects four recipes for each
+construction strategy, twelve in all, and runs at least four units per
+recipe. This gate is mutually exclusive with the other matrix gates.
+It enables coverage-gap failure and requires all three construction
+strategies and the four facts in the combined report. Per-scenario
+observations appear in `scenarios[].coverage`.
 
 | Knob | Scenario shape | Coverage fact | Proving metric |
 |---|---|---|---|
-| `operand_duplication_rate` | single-module DUT, arith-only tiny pool | `saw_operand_duplication` | `num_operator_gates_with_duplicate_operands` (new; counts `Add`/`Mul` gates with a repeated operand slot; RTL byte-identical) |
+| `operand_duplication_rate` | single-module DUT, arithmetic-only tiny pool | `saw_operand_duplication` | `num_operator_gates_with_duplicate_operands` counts signed and unsigned adds and multiplies with a repeated operand slot |
 | `mux_arm_duplication_rate` | single-module DUT, 2-arm comb-mux tiny pool, **default `flop_prob`** | `saw_mux_arm_duplication` | `num_muxes_degenerate` |
-| `aggregate_array_prob` | depth-1 wrapper, `aggregate_prob=1.0`+`aggregate_array_prob=1.0`, **uniform width** | `saw_array_packed_aggregate_design` | `num_array_packed_aggregate_modules` |
+| `aggregate_array_prob` | depth-1 wrapper, `aggregate_prob=1.0` and `aggregate_array_prob=1.0`, starting widths fixed at 8 bits | `saw_array_packed_aggregate_design` | `num_array_packed_aggregate_modules` |
 | memory×fsm interplay | depth-1 wrapper, `memory_prob=0.5`+`fsm_prob=1.0`, 6 leaves | `saw_memory_fsm_interplay_design` | `num_memory_modules > 0 && num_fsm_modules > 0` |
 
-Gotchas (empirically established, see `DEVELOPMENT_NOTES.md` `.2b`):
-the two duplication scenarios are **single-module DUTs**, not wrapper
-designs — the wrapper-lane leaf builder does not hit the degenerate-mux
-path; the mux-dup scenario keeps the **default `flop_prob`** because
-forcing it to `0.0` collapses `num_muxes_degenerate` to ~0; memory×fsm
-needs `memory_prob` strictly in `(0,1)` because per-leaf memory-vs-FSM
-selection is mutually exclusive (`memory_prob` is rolled first and
-returns early, `src/gen/module.rs`). Banked downstream-clean at
-`anvil-signoff-knob-sweep-r1` (12 scenarios, 48 modules,
-`coverage_gaps = []`, `48/0` Verilator + both Yosys). Default-off /
-byte-identical; nothing retired. See [[signoff-automation-first-increment]]
-(decision `0006`).
+The two duplication recipes use single-module DUTs. The mux recipe keeps
+the default `flop_prob` so the builder reaches equal-arm muxes. Memory
+selection precedes FSM selection for each leaf. A fractional `memory_prob`
+and `fsm_prob=1.0` let both kinds coexist in one design.
+
+For `aggregate_array_prob`, each emitted group must be uniform. At base
+seed zero, live-input cleanup leaves mixed-width ports in all four
+interleaved wrappers. The other strategies supply the combined array
+fact. The repair is tracked under `SIGNOFF-AUTOMATION-EXPANSION.6`.
+
+Build the release `tool_matrix` from the current revision before running
+the coverage check above. The June 15 `.2b` record preserves the original
+48 completed clean checks in each column at `anvil-signoff-knob-sweep-r1`.
+For a current downstream run, install Verilator and Yosys, add
+`--yosys-mode both`, and check `tool_summary.acceptance` for completion.
+See [[signoff-automation-first-increment]] (decision `0006`).
