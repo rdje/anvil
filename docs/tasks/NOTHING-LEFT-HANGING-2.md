@@ -46,12 +46,26 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`
+  Children: `.1a`, `.1b`, `.1c`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the recorded direct case-qualifier decisions.`
   Acceptance: `Review the fourteen remaining candidates in decision 0044 at baseline 57360955, starting at line 54. Trace the delivered behavior and subsequent rulings, verify the live entry point with focused checks, and reconcile dispositions across both parts.`
+  Verification: `The baseline decision blob matches. All 16 qualifier tests pass. With both knobs forced on, the book's seed-7 single run emits four unique and three priority statements, matching the corresponding attempt and fire counts. The eight-design corpus emits 88 unique and 47 priority statements. Across the unique-only, priority-only and both-enabled runs, the 24 RTL files match the disabled baselines after prefix removal. The first both-enabled artifact passes Verilator. The book and fact card wrongly claim zero priority attempts. The original decision's command exits zero while its first fixed source span prints unrelated emitter code. .1b owns the corrections. Both review files reconcile to 982 reviewed and 915 remaining. Decision 0015 baseline line 26 is next after .1b.`
+  Commit: `NOTHING-LEFT-HANGING-2.1a — review direct case qualifiers`
+
+- ID: `NOTHING-LEFT-HANGING-2.1b`
+  Status: `pending`
+  Goal: `Describe direct case-qualifier eligibility and precedence accurately.`
+  Acceptance: `Correct the book and case-qualifier fact card using the live seed-7 example. Explain why priority remains eligible after an ineligible or unsuccessful unique attempt. Preserve the historical observations in decision 0044, link the four-state refinement, and replace the stale evidence command with focused current tests. Verify the changed cards and pinned book.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING-2.1c`
+  Status: `deferred`
+  Goal: `Preserve the historical direct qualifier proposals for unique0 and FSM decodes.`
+  Acceptance: `Decision 0044 records no current value for unique0 on statements that already have a default arm. Revisit only when scoped work adds a distinct product use. Before extending the FSM emitter, recheck its state and input decode contracts under the current four-state rules and record the value of the proposed surface. Leave both behind the agreed product lanes.`
   Verification: `pending`
   Commit: `pending`
 
@@ -80,10 +94,11 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `NOTHING-LEFT-HANGING-2.1a` | `pending` | Review decision 0044 at baseline line 54. |
+| 1.1 | `NOTHING-LEFT-HANGING-2.1b` | `pending` | Correct the qualifier guidance and evidence. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
+| — | `NOTHING-LEFT-HANGING-2.1c` | `deferred` | Preserve the remaining direct qualifier proposals behind the product lanes. |
 
 ## Decisions
 
@@ -104,12 +119,35 @@ lookup. Its frontier records the state at the seal.
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
 | `2026-12-07` | `.0` | Measure the next table, compare the predecessor, and reconcile the census and frontier. | The recorded locators and dispositions are intact. The successor owns the next review. |
+| `2026-12-07` | `.1a` | Trace the historical decisions, run sixteen qualifier tests, verify normal CLI counts and corpus equivalence, and replay the old decision command. | Both probabilities at 1 emit both qualifiers. The book and fact-card claims and the stale source command have a repair owner. |
+
+### Direct case-qualifier decision review
+
+Source `docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 54 | The original breadth strand was additive. | `832a482f` records the scope. `CAPABILITY-BREADTH-EXPANSION.6d` later resolves the separate version-specific proposal. |
+| 89 | The two proposal histories retain their own decisions. | `0044` and `.6d` record the distinct direct-qualifier and version-targeting outcomes. |
+| 269 | Projected forms use a separate qualifier path. | The current chain exclusion test passes. `0140` and `533acfbc` describe the plain selection decoder and the independently qualified data chain. |
+| 285 | The default-off and separate knob contracts are delivered. | `18e75ad9` adds the two controls. The current zero-probability test passes and the disabled eight-design corpus emits neither prefix. |
+| 293 | The qualifier annotates emitted statements. | `18e75ad9` uses a per-gate map. The current identity test and prefix-removal comparisons confirm this scope. |
+| 312 | The historical evidence and later limit have named records. | The original gate is summarized in `docs/evidence/anvil-case-qualifier-gate-r1.md`. `0141` narrows the uniqueness proof for four-state selectors. `.1c` retains the separate distinct-use question for `unique0`. |
+| 322 | The original scope choice was settled. | `0044` records the owner's August 1 confirmation of the additive strand. |
+| 369 | Each successor branch has a disposition. | `.6d` supersedes the version-specific leaf, `.7k` delivers procedural if qualifiers, and `.1c` owns the remaining direct proposals. |
+| 375 | The carrier question is resolved. | `c38024b1` and `18e75ad9` select `Module.case_qualifiers` and its enum. |
+| 377 | The two classification interfaces are distinguishable. | The `qualifiers` steering category lives in `src/ir/knob_id.rs`; the `case_qualifier` catalogue group lives in `src/config.rs`. |
+| 381 | Counts were implemented and still agree with emitted statements. | `c1cc6a1f` adds both fields. The current normal CLI reports four unique and three priority statements for the checked seed. |
+| 383 | Precedence is implemented and the old unconditional wording needs repair. | `b88911a3` checks the uniqueness proof before the roll. Seed 7 produces three priority attempts even when both base probabilities are 1. `.1b` owns the book, fact card, and replay correction. |
+| 386 | The co-occurrence proof has its own gate. | `955e387f` adds the dedicated 13-scenario gate with an explicit co-occurrence case. |
+| 393 | The planned design, implementation and trajectory are traceable. | `.6d` supersedes `.1`, `18e75ad9` through `f0eb8fbb` deliver the direct qualifiers, and `.7k` delivers procedural if qualifiers. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
 | `.0` | `NOTHING-LEFT-HANGING-2.0 — continue the review in a new part` | Register the successor and carry open and deferred work across. |
+| `.1a` | `NOTHING-LEFT-HANGING-2.1a — review direct case qualifiers` | Account for the fourteen decisions and assign the reproduced guidance and evidence corrections. |
 
 ## Changelog
 
