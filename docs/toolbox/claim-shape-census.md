@@ -26,18 +26,23 @@ resolution); ordering claims, already joined by `PASS-ORDER-CLAIMS`; runs; and f
 derivable from source text; its treatment is an assertion. A fire that is neither is a **third
 bucket, reported and never forced**, its reason named.
 
-**EVERY COUNT STATES WHAT IT IS A FRACTION OF, PER CORPUS AS WELL AS IN TOTAL**, since a
-percentage over doc-comment and prose sentences is a fact about the prose. Measured **at the
-immutable basis `6e87bd8`**, never *"at HEAD"*: **6,021 fires** from **9,176** marker-carrying
-sentences of **141,566**, 3,155 naming no referent — `src/` **559** (163 · 310 · 86), `*.md`
-**5,462**. *(`.1b`: `.1` published 6,014 / 9,165 / 141,422 / 3,151 / 5,455, taken **before**
-the commit whose own prose it counts — the `TOOLBOX.md` §10 fixpoint. `src/` was the one
-figure that held, because no `src/` file changed.)*
+The census counts doc comments and tracked Markdown. Its reporting basis includes
+which files the revision tracks. `CLAIM-SHAPE-SHADOW-RUN.1b` corrected the initial
+6,014 count to 6,021 at original revision `2b14f74`, preserved locally. The
+published replay `6e87bd8` drops 408 generated Markdown paths and counts 6,018.
+Both revisions report 559 source-comment hits, split 163 cardinality, 310
+behavioural and 86 unclassified. Run `python3 scripts/claim_shape_census.py --show 0`
+from a checkout of the corresponding revision to reproduce the total.
 
-**BOTH SWEPT DEFAULTS FAVOUR THE MISS** — the tree reads its matrix miss-column first, and a
-nuisance is a cost where a miss is a false assurance. At `6e87bd8`, `--referent-scope` defaults
-to the wider `block` window (**6,021** fires against `sentence`'s **1,792**), and the referent
-admits single-word type names (`Config`, `Slice`, `Node`) at **+82 fires, +1.4 %**.
+| Basis | Sentences | With markers | Marker with no referent | Markdown hits | Total hits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original `2b14f74` | 141,566 | 9,176 | 3,155 | 5,462 | 6,021 |
+| Published replay `6e87bd8` | 133,227 | 8,963 | 2,945 | 5,459 | 6,018 |
+
+The default block scope counts 6,018 hits at the replay revision, and
+`--referent-scope sentence` counts 1,791. Including single-word type names
+adds 81 block-scope hits there. At the original revision the sentence scope
+counts 1,792 and the type-name widening adds 82.
 
 **THE MEMBERSHIP FLOOR IS THE PART TO STEAL** — `prose_interval_census.py`'s lesson re-used,
 since a count floor stays green over a predicate whose membership is wrong. Two exemplars are

@@ -531,6 +531,13 @@ in the clean history. The candidate was published by fast-forward
 from the audited base. The pinned local suite and hosted CI, Action
 self-test and mdBook deployment all passed for the published commit.
 
+Measurements over tracked files also depend on the files included in a
+revision. The claim-shape census found 6,021 hits in the preserved local
+revision `2b14f74` and 6,018 in the published replay `6e87bd8`. The replay
+removed 408 generated Markdown files from the census, accounting for three
+hits. The toolbox records both bases so readers can reproduce the published
+count and trace the original observation.
+
 Routine artifact cleanup works from the current repository. It skips nested
 Git checkouts, linked worktrees and bare repositories. It also retains cited
 logs and live process fixtures, and holds the Cargo profile lock while

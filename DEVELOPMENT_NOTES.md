@@ -29374,3 +29374,11 @@ Yosys parses the script passed to `-p` and splits an unquoted filename
 containing spaces. Both parity harnesses set the child's working directory
 to the fixture directory and pass simple local filenames in the script.
 Each harness checks this invocation in a directory with spaces in its path.
+
+## 2026-12-07 — NOTHING-LEFT-HANGING-2.1x census bases after clean replay
+
+Keep the original tree as the basis for measurements that included tracked
+generated files. Compute a separate publication value from the replay. The
+claim-shape census reproduced 6,021 at `2b14f74` and 6,018 at `6e87bd8`.
+Only three hits disappeared, one from each of the knowledge index, the task
+index, and a generated evidence digest. The source-comment corpus is identical.

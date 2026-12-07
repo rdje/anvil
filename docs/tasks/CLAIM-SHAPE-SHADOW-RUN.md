@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Workflow / doctrine adoption — claim verification`
 - Created: `2026-08-31`
-- Last updated: `2026-08-31`
+- Last updated: `2026-12-07`
 - Owner: repo-local workflow (owner-directed protocol, `2026-08-31`)
 
 ## Goal
@@ -191,15 +191,15 @@ sentence.** The detector's job is only to find the convertible ones.
 | 1 | `CLAIM-SHAPE-SHADOW-RUN.2` | `in_progress` | **Ledger declared; rounds 1–3 captured and UNSCORED.** 20 rows, adjudication *pending* on every one — `.1` defines a round as an **owner-triggered** re-audit, so a met denominator is not a met criterion. Next: the owner's trigger, then score. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.2a` | `done` | **The adjudicator becomes a process.** Owner directive `2026-08-31`: convert each captured claim into an executable assertion, run it later, in another process, in **seeded**-random order. Independence is engineered, not social — and it dissolves the caveat `.2`'s re-audit was recorded under. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.2b` | `active` | **SPLIT `2026-08-31`, before implementation.** The stated goal, recorded: remove the director from the loop and still get the same outcome.** **Corrected before landing:** the questioner has **no model of the agent's internals** — so the target is the **trigger and the obligation**, not the judgement. Three properties, no intelligence: after the fact · content-free · **enumerates the population itself**, which closes the selection gap. |
-| — | `CLAIM-SHAPE-SHADOW-RUN.2b1b` | `done` | **Withdrawn `2026-08-31` on an owner challenge — *fired wrong* was wrong.** Nothing fired: the predicate ran and answered its own question correctly; the **label** beside it outran the operation. The `§6` citation named a class this is not a member of — the same defect one level up — and the item did not belong beside three **published** failures. |
+| — | `CLAIM-SHAPE-SHADOW-RUN.2b1b` | `done` | The regex matched `date` inside `updated`. The correction withdrew the label that claimed an ISO-date requirement and the inapplicable `TOOLBOX.md` classification. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.2b1a` | `done` | **Corrected `2026-08-31` on an owner challenge.** Of **21** published claims, **18 held and 3 did not**: a test breakdown read from a log **still being written** (1,142 passed over 16 targets, not 956), a parity arrow pairing **two denominators**, and the `C18` illustration, which is a **triple** — the alternative *as phrased* also FAILS, and the discriminator is a **named exemption**. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.2b1` | `done` | **Landed `2026-08-31`.** The population is **enumerated**, not accepted: **20** `(round, claim)` pairs over **19** distinct identities, **19 answered** (16 assertions · 3 recorded refusals), **0 unanswered · 0 orphaned** — from **12 of 19** (`.2b1a`: the baseline was published in *pairs* beside a total in *distinct*). The `20`/`19` arithmetic `.1b2` found by hand now falls out of the join. |
 | 2 | `CLAIM-SHAPE-SHADOW-RUN.2b2` | `pending` | **The authorship gap, and it turns on WHO RUNS IT.** An assertion authored from the published sentence **alone**, by a context that has not read the author-written body — so reading `scripts/claim_assertions.py` disqualifies the reader. `C18` is the measured live case: same sentence, two honest tests, opposite verdicts, one author. |
 | 3 | `CLAIM-SHAPE-SHADOW-RUN.3` | `pending` | Score and rule. Reads the **miss** column first. |
 | 4 | `CLAIM-SHAPE-SHADOW-RUN.4` | `pending` | Deploy with a control, or record the refusal. |
-| — | `CLAIM-SHAPE-SHADOW-RUN.1b` | `done` | **Corrected `2026-08-31` on an owner challenge.** `.1`'s **6,014** was wrong **at its own commit** — `6e87bd8` measures **6,021** — and every markdown-derived figure with it. `src/` **559** held, because no `src/` file changed: the fixpoint, proved by the one corpus it cannot touch. Live surfaces now name an **immutable basis**, not *"at HEAD"*. |
+| — | `CLAIM-SHAPE-SHADOW-RUN.1b` | `done` | Re-derived the census on original revision `2b14f74`, which reports 6,021. The published replay `6e87bd8` reports 6,018 after omitting 408 generated Markdown paths. The original source-comment count of 559 reproduces at both revisions. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.1a` | `done` | **Repaired `2026-08-31`, by USING the instrument.** The first real `--range` run exited 2 on a docs-only commit: a floor calibrated for the whole-tree scan, where an empty corpus can only be a broken extractor. The range's own floor is the **conjunction**. |
-| — | `CLAIM-SHAPE-SHADOW-RUN.1` | `done` | **Landed `2026-08-31`.** `scripts/claim_shape_census.py` — 6,014 fires at HEAD over a stated ladder, two populations separated, both swept defaults favouring the miss, and the deployment criterion fixed before any data. |
+| — | `CLAIM-SHAPE-SHADOW-RUN.1` | `done` | Delivered `scripts/claim_shape_census.py` and fixed the deployment criterion before the data. The corrected census bases are recorded in `.1b` and the toolbox. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.0a` | `done` | **Corrected `2026-08-31`.** The acceptance asked for a *runner* where the requirement is *re-runnability* — owner labour the property does not need, specified inside the tree registered to catch exactly that overstatement. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.0` | `done` | **Registered `2026-08-31`** on an owner directive, with the three floors that separate a measured matrix from a comfortable one. |
 
@@ -412,6 +412,8 @@ unmeasured, and it is the cell `.0` said must be read first. `.3` cannot rule wi
 | `CLAIM-SHAPE-SHADOW-RUN.0` | `CLAIM-SHAPE-SHADOW-RUN.0 — shadow-run the claim detector against an adjudicator that does not share its priors` | Registers the owner-directed protocol. **No `src/` change.** |
 
 ## Changelog
+
+- `2026-12-07`: Replayed the corrected census on its original and published bases. The original `2b14f74` reports 6,021 hits. The published `6e87bd8` reports 6,018 after removing generated Markdown. The live frontier and toolbox now identify both bases.
 
 - `2026-08-31` (`.2b1b`, **nothing fired wrong, and the label was the defect**): the owner asked *why this "fired wrong"? really? what?* — and the honest answer is that **there is no cause, because it did not happen**. `re.search(r'date', s, re.I)` ran, finished, and returned the right answer to its own question. What was false was the **label** printed beside it, which claimed an *ISO-date requirement* from a four-character substring test. **Three errors in one line**: *fired wrong* moved an authoring error onto a blameless instrument; the `TOOLBOX.md` §6 citation named a class about checks that **never ran**, which this is not — the same label-outruns-evidence defect one level up; and the item was weighted beside three **published** failures when no number ever left it. **The rule that survives**: name a predicate for what it **computes**, not for what you hope to **conclude** — and where the two differ, the difference is the bug.
 

@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`, `.1u`, `.1v`, `.1w`, `.1x`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`, `.1u`, `.1v`, `.1w`, `.1x`, `.1y`, `.1z`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -189,9 +189,23 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1w — review claim measurement records`
 
 - ID: `NOTHING-LEFT-HANGING-2.1x`
-  Status: `pending`
+  Status: `done`
   Goal: `Correct the live claim-census frontier summary.`
-  Acceptance: `Reconcile the historical working-tree measurement in the .1 frontier row with its corrected immutable basis in .1b. Read the actual .2b1b correction before repairing the adjacent shorthand about the regex result. Keep the historical verification and ledger entries intact, and preserve the independent-review and scoring gates.`
+  Acceptance: `Reconcile the .1 frontier row with the .1b correction. Reproduce the different original and replay numbers, account for the difference and publish separate immutable bases in the live handbook, toolbox and task frontier. Correct the neighboring shorthand about the regex result. Preserve the historical verification and ledger entries and the independent review gates. Assign the remaining reference migration review separately.`
+  Verification: `Historical file snapshots with isolated Git indexes independently reproduce 6,021 hits at original 2b14f74 and 6,018 at published 6e87bd8. The only Markdown differences are 408 removed generated paths. Comparing complete hit records identifies precisely three removals, from the knowledge index, the task index and a generated evidence digest. The source corpus remains 559. Both sentence scopes and both strict referent controls reproduce the documented totals. The original ledger and verification prose are byte-identical. Pinned mdBook, the rendered chapter and 409 links pass. .1z retains a follow-up for similarly scoped remapped claims.`
+  Commit: `NOTHING-LEFT-HANGING-2.1x — fix historical census bases`
+
+- ID: `NOTHING-LEFT-HANGING-2.1y`
+  Status: `pending`
+  Goal: `Review the signoff automation closure records.`
+  Acceptance: `Review the eleven outstanding candidates in SIGNOFF-AUTOMATION-EXPANSION.md at baseline 57360955, starting at line 81. Trace the delivered signoff commands and bounded evidence, verify normal entry points with focused checks, and reconcile both review parts.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING-2.1z`
+  Status: `deferred`
+  Goal: `Review remapped measurement references for changed input populations.`
+  Acceptance: `After the active delivery lanes, find migrated revision references used for measurements over tracked paths or Git history. Re-derive each material count against its actual original and replay inputs. Correct confirmed mismatches in live records, cite both bases where needed, and preserve the original evidence and published history.`
   Verification: `pending`
   Commit: `pending`
 
@@ -241,7 +255,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.17 | `NOTHING-LEFT-HANGING-2.1x` | `pending` | Correct the current claim measurement summary. |
+| 1.18 | `NOTHING-LEFT-HANGING-2.1y` | `pending` | Review the signoff automation closure records. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -251,6 +265,7 @@ lookup. Its frontier records the state at the seal.
 | — | `NOTHING-LEFT-HANGING-2.1p` | `deferred` | Reject the reproduced steering typo when the shared Rust build window is available. |
 | — | `NOTHING-LEFT-HANGING-2.1s` | `deferred` | Retain the optional tool-version registry proposal. |
 | — | `NOTHING-LEFT-HANGING-2.1u` | `deferred` | Correct the live prompt and book examples when the Rust build window is available. |
+| — | `NOTHING-LEFT-HANGING-2.1z` | `deferred` | Review other migrated measurement bases after the product lanes. |
 
 ## Decisions
 
@@ -288,6 +303,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1t` | Compare the book and original records with CLI, MCP stdio, cached artifacts, prompts and controlled tool outputs. | Schema and byte equality hold. The reproduced prompt-field and CLI-scope documentation issues have separate owners. |
 | `2026-12-07` | `.1v` | Check DUT CLI and MCP equality, reject the two unsupported DUT output combinations, and compare the non-DUT manifests and RTL across the two entry points. | All three lanes agree with the documented entry-point scope. The pinned book checks and rendered guidance pass. |
 | `2026-12-07` | `.1w` | Trace the historical corrections, run the census controls and check the recorded-round registry join. | All 19 identities carry recorded answers. The independent authorship and scoring gates stay in place. `.1x` owns the stale summary. |
+| `2026-12-07` | `.1x` | Re-derive counts on both revisions, compare the complete hit records, and verify the frontier and book. | Restored the original and replay bases. Exactly three hits differ, all from omitted generated Markdown. |
 
 ### Direct case-qualifier decision review
 
@@ -499,6 +515,7 @@ Source `docs/tasks/CLAIM-SHAPE-SHADOW-RUN.md` at `57360955`.
 | `.1t` | `NOTHING-LEFT-HANGING-2.1t — review MCP introspection closure` | Review the original API stages and assign the prompt and CLI scope repairs. |
 | `.1v` | `NOTHING-LEFT-HANGING-2.1v — clarify one-shot introspection scope` | Explain where each artifact lane exposes its introspection document. |
 | `.1w` | `NOTHING-LEFT-HANGING-2.1w — review claim measurement records` | Confirm the recorded registry join, preserve independent authorship and assign the summary corrections. |
+| `.1x` | `NOTHING-LEFT-HANGING-2.1x — fix historical census bases` | Publish verified original and replay counts side by side and assign the broader migration review. |
 
 ## Changelog
 
