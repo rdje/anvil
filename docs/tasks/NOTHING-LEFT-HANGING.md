@@ -456,9 +456,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2bg — review book paragraph records`
 
 - ID: `NOTHING-LEFT-HANGING.2bh`
-  Status: `pending`
+  Status: `done`
   Goal: `Correct false detections of sentence splits before annotated code examples.`
   Acceptance: `Reproduce six false positives with reverify_paragraph_split.py. Recognize a single-line HTML comment followed immediately by a code fence as a block start. Prove ordinary comments cannot hide a suspicious prose break, preserve the existing controls, and rerun the current book scan. Record the correction in the fact card and explain the diagnostic scope with the book's authoring checks.`
+  Verification: `Both scanner versions examine the same 3,463 boundaries across 31 chapters. The previous version flags the six annotated examples and the corrected version flags zero. All 11 self-tests pass, including the paired controls that keep the ordinary-comment finding visible and keep all fixture boundaries in the denominator. The fact card and book document the scoped diagnosis. Pinned mdBook build and tests, 407 book links and the citation check pass.`
+  Commit: `NOTHING-LEFT-HANGING.2bh — recognize annotated code boundaries`
+
+- ID: `NOTHING-LEFT-HANGING.2bi`
+  Status: `pending`
+  Goal: `Reconcile the advanced memory and FSM milestone records.`
+  Acceptance: `Review the 15 candidates starting at line 33 of PHASE-6-ADVANCED-MOTIFS.md at baseline 57360955. Trace the memory and generated-state encoding scopes to the recorded signoffs, confirm current behavior through the normal entry point with focused checks, and resolve the later CDC and Mealy ownership. Reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -487,7 +494,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.60 | `NOTHING-LEFT-HANGING.2bh` | `pending` | Repair the sentence-boundary diagnostic at annotated examples. |
+| 2.61 | `NOTHING-LEFT-HANGING.2bi` | `pending` | Review the advanced memory and FSM milestone records. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -568,6 +575,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2be` | Trace sixteen records and compare current ordinary and preview stdio responses with the CLI. Run the existing host verifier against the ordinary result. | Both local server paths agree with the CLI. The replay verifier and the preview walkthrough use old IDs and have a repair owner. |
 | `2026-12-07` | `.2bf` | Check the current reference and four failure controls, run the three installed client fixtures, replay the preview and verify the book. | All three client trials and both byte comparisons pass. The book uses the returned URI. |
 | `2026-12-07` | `.2bg` | Check the baseline blob and closure commits. Run the boundary, link and citation diagnostics and inspect the book registry and the six flagged passages. | Six report hits are complete paragraphs before code annotations. The unbounded book contract is in place and the diagnostic correction has an owner. |
+| `2026-12-07` | `.2bh` | Replay both scanners on the current book, run eleven boundary fixtures, and verify the pinned book and its links. | Six reports become zero on the same 3,463 boundaries. Both comment controls and the book checks pass. |
 
 ### Structured-emission review
 
@@ -1609,6 +1617,7 @@ deferred containment obligations resume.
 | `.2be` | `NOTHING-LEFT-HANGING.2be — review local app integration` | Verify both current local routes and own the reproduced replay expectation drift. |
 | `.2bf` | `NOTHING-LEFT-HANGING.2bf — fix local app replay expectations` | Derive the seed-42 artifact from the CLI that shipped with the server and verify all local clients. |
 | `.2bg` | `NOTHING-LEFT-HANGING.2bg — review book paragraph records` | Account for the original readability work and schedule the reproduced diagnostic correction. |
+| `.2bh` | `NOTHING-LEFT-HANGING.2bh — recognize annotated code boundaries` | Handle the annotation boundary and retain a control for real breaks around prose comments. |
 
 ## Changelog
 

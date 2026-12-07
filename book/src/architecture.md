@@ -896,6 +896,12 @@ fixes it, because the property it needs is not in the text.
 `scripts/prose_interval_census.py` remains a diagnostic. Use its results
 to locate claims for review and verify each measurement at its stated basis.
 
+Run `python3 scripts/reverify_paragraph_split.py` to find possible sentence
+splits before publishing book edits. It counts paragraph boundaries outside
+code fences and recognizes a standalone annotation immediately before a
+fence as the start of an example. Check flagged passages in the rendered
+chapter to confirm whether the surrounding sentence was split.
+
 ## Testing strategy
 
 `cargo llvm-cov --release` measures Rust source coverage. The historical

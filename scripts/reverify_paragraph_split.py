@@ -42,6 +42,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+from tempfile import TemporaryDirectory
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -105,8 +106,14 @@ def scan(root: str = ROOT) -> dict:
             if not before or not after:
                 continue
             breaks += 1
-            if not _ends_block(before) and not BEGINS_SENTENCE.match(after):
-                hits.append((os.path.relpath(path, root), i + 1, before[-48:], after[:48]))
+            if _ends_block(before) or BEGINS_SENTENCE.match(after):
+                continue
+            if i + 2 < len(lines) and FENCE.match(lines[i + 2]):
+                # A standalone annotation directly before a fence starts a code example.
+                comment, end, trailing = after.lstrip().partition("-->")
+                if comment.startswith("<!--") and end and not trailing.strip():
+                    continue
+            hits.append((os.path.relpath(path, root), i + 1, before[-48:], after[:48]))
     return {"files": len(paths), "breaks": breaks, "hits": hits}
 
 
@@ -195,6 +202,28 @@ def self_test() -> int:
     row("S6 a corpus with no chapters yields a zero denominator, which main() floors",
         empty["files"] == 0 and empty["breaks"] == 0,
         "main() returns EXIT_FLOOR on breaks == 0")
+
+    scratch = os.path.join(ROOT, ".cache", "scratch")
+    os.makedirs(scratch, exist_ok=True)
+    with TemporaryDirectory(dir=scratch, prefix="paragraph-split-selftest.") as root:
+        src = os.path.join(root, "book", "src")
+        os.makedirs(src)
+        with open(os.path.join(src, "example.md"), "w", encoding="utf-8") as fh:
+            fh.write(
+                "See [the reference](reference.md)\n\n"
+                "<!-- book-test: skip -->\n"
+                "```text\nexample\n```\n\n"
+                "this continues a sentence\n\n"
+                "<!-- editorial note -->\n"
+                "with more prose\n"
+            )
+        example = scan(root)
+    hit_lines = [hit[1] for hit in example["hits"]]
+    row("S10 an annotated code example clears a paragraph boundary",
+        example["breaks"] == 3 and 2 not in hit_lines,
+        f"breaks={example['breaks']}, hit lines={hit_lines}")
+    row("S11 a comment before prose leaves the boundary flagged",
+        9 in hit_lines, f"hit lines={hit_lines}")
 
     print(f"reverify-paragraph-split --self-test: {passed} passed, {failed} failed")
     return EXIT_OK if failed == 0 else EXIT_FLOOR

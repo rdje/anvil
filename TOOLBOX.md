@@ -210,7 +210,8 @@ removes an `and`/`plus`/`or`**, measured rather than assumed (`BOOK-PARAGRAPH-BL
 property the default mode exists to have — so it is opt-in and must never be the only proof cited.
 Neither sees a **paragraph break inserted inside a sentence**, and the census *rewards* one by
 reporting a smaller block — see [[paragraph-split-can-cut-a-sentence-in-half]] for the source-level
-predicate that does catch it.
+predicate that does catch it. Run `python3 scripts/reverify_paragraph_split.py` to locate suspicious
+boundaries. It recognizes standalone comments immediately before fenced examples as block starts.
 
 **A lift takes two proofs, not one, because content and remainder are separate questions.**
 `--allow-move` is the cheap re-runnable summary; on its own it cannot tell a lift from a shuffle. Pair

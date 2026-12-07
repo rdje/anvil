@@ -52,6 +52,13 @@ list marker) or the text after must *begin* one (capital, digit, code span, mark
 the whole book it gives a denominator — **4 of 2,181 breaks**, all four in one chapter — which is what
 turns "the splitter has a bug" into a bounded, closable finding.
 
+**2026-12-07 diagnostic correction.** On the same book, the previous scanner flagged six of
+3,463 boundaries and the corrected scanner flagged zero. Every old hit was followed by a
+standalone HTML comment that annotated the immediately following code fence. The scanner now
+recognizes that form as a block start. Its paired fixture confirms that a comment followed by
+prose leaves the boundary flagged. This remains an on-demand diagnostic and its findings call
+for review of the rendered paragraph.
+
 **The repair is not to delete the break.** Rejoining the sentence puts the wall of text back. Move the
 break to the true sentence boundary — `…downstream tool bank.` ⟶ blank ⟶ `It also proves…` — which
 preserves the word sequence (so the word proof still passes) *and* the paragraph split.
