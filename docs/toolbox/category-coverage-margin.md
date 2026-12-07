@@ -90,6 +90,8 @@ repository's compliance. The property itself is asserted by the `cargo test` ora
 is the right place for a lost op to be caught. What that oracle *cannot* do is tell a lost
 op apart from a spent margin — it reports both as the same set difference — and that
 distinction is this instrument's whole subject.
+After a coverage failure, increase `--seeds` to check whether the first hit moved past the test window.
+For native-only predicates, use the [native replay](native-seed-window-margin.md).
 
 ## Invocation
 

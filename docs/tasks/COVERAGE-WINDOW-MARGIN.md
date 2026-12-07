@@ -189,11 +189,11 @@ subset picked before the criterion is written is the criterion fitted to the ans
   Commit: `COVERAGE-WINDOW-MARGIN.1b.2b.2b — measure native seed sweeps`
 
 - ID: `COVERAGE-WINDOW-MARGIN.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Rule the treatment on .1's margins, with the refusals recorded.`
   Acceptance: `AT LEAST FOUR OPTIONS, and the leaf owes the enumeration: (i) derive every existence window from its measurement and carry the table in the test, as POOL-INDEX-STALENESS.3 did for one; (ii) derive only those whose measured margin is below a stated threshold, which needs the threshold derived rather than picked; (iii) leave the windows and add an instrument at a named step, the 0109 shape, accepting that nothing runs it between invocations; (iv) widen uniformly, which is the cheapest edit and the one that hides which windows were actually thin. THE COST ARGUMENT MUST BE MEASURED, NOT ASSERTED: a widened window is free on the PASSING path only where the sweep breaks out early, and a sweep that runs to completion pays every extra seed on every run -- so the ruling states, per option, what it costs the cargo test wall-clock that COMMIT.md step 1 pays. WHETHER ANYTHING WATCHES A MARGIN IS PART OF THE RULING, and if the answer is nothing, the accepted risk is stated beside the decision rather than left implied.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. Measured four window options against the same 23 historically registered tests in a scratch release build. All 12 timed runs pass. The declared median is 10.608 seconds and uniform doubling is 17.672 seconds. Both focused FSM changes add samples and their wall-clock ranges overlap the declared range. Retain the native test windows and use the coverage probe at COMMIT.md step 1 when a coverage assertion fails. Accept that the remaining slack can shift during passing changes between probe runs. The decision below records the other options, timings and test work. The category, motif, counter and hierarchy CLI probes pass at bound 256 and take 0.298, 0.200, 0.294 and 1.173 seconds on this host. Pinned hygiene and mdBook pass.`
+  Commit: `COVERAGE-WINDOW-MARGIN.2 — keep measured seed windows`
 
 - ID: `COVERAGE-WINDOW-MARGIN.3`
   Status: `done`
@@ -233,7 +233,7 @@ subset picked before the criterion is written is the criterion fitted to the ans
 | 1.2.2.2.1 | `COVERAGE-WINDOW-MARGIN.1b.2b.2a` | `done` | All 20 test and strategy pairs reach their target at seed zero. |
 | 1.2.2.2.2 | `COVERAGE-WINDOW-MARGIN.1b.2b.2b` | `done` | Ten native tests pass at both bounds and all 23 historical entries are accounted for. |
 | 1.2.3 | `COVERAGE-WINDOW-MARGIN.4` | `done` | Same 61 sweep identities and bounds, with 18 corrected classifications. |
-| 2 | `COVERAGE-WINDOW-MARGIN.2` | `pending` | Rule the treatment on `.1`'s numbers, with the wall-clock cost of a widened window measured per option rather than asserted. |
+| 2 | `COVERAGE-WINDOW-MARGIN.2` | `done` | Retain declared bounds and use the probes during coverage failure diagnosis. |
 | 3 | `COVERAGE-WINDOW-MARGIN.5` | `pending` | Measure eight newly recognized first-hit components outside the original cohort. |
 | — | `COVERAGE-WINDOW-MARGIN.0` | `done` | **Registered `2026-08-31`.** 50 fixed windows, 46 test functions, 11 sizes, one derivation — and it is the window that already failed. |
 
@@ -255,6 +255,42 @@ subset picked before the criterion is written is the criterion fitted to the ans
   than to 39, on the reasoning [`0036`](../decisions/0036-readme-growth-cap-derivation.md)
   §(c) and [`0040`](../decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md)
   §(c) use to refuse fitting a cap to current size. Any treatment `.2` rules inherits that.
+
+### Treatment of the historical windows
+
+The timed cohort is the 21 integration tests and two library tests
+identified in the historical registration. Run the exact test filters
+serially in a release scratch build. Change only the selected seed
+bounds between profiles. The timing excludes compilation and includes
+both test executables. A declared-bound warm-up precedes three
+measured runs per profile in rotated order. All 12 measured runs pass.
+
+| Option | Bounds used in the timing run | Median and observed range |
+| --- | --- | --- |
+| Derive every existence bound | Use the larger of the declared bound and twice the first-hit prefix length. Only the two FSM fixtures expand, from six to ten seeds. | 10.303 s (9.868–10.471 s) |
+| Enlarge only the thinnest bounds | Require one spare seed after a one-seed shift, so margins below two qualify. The two FSM fixtures expand from six to twelve. | 10.632 s (10.175–10.960 s) |
+| Keep the bounds and use the probe in diagnosis | All declared bounds. A failing coverage check triggers the matching probe at commit workflow step 1. | 10.608 s (9.726–10.856 s) |
+| Widen the original cohort uniformly | Double the bounds of all 23 originally registered sweeps. | 17.672 s (17.349–17.988 s) |
+
+The two FSM-only profiles add 80 and 120 seed cases, respectively.
+Their timing ranges overlap the declared case. In the uniformly doubled
+profile, ten loops exit at the same first-hit seed. The other 13 loops
+run their full bounds and add 572 seed cases. The median rises by
+7.064 seconds for the selected tests.
+
+Keep the declared bounds. A first-hit-derived rule ties the test to a
+specific set of observed draws. The thin-window option would change two
+fixtures that share the same encoding selection and still has no bound
+on future seed drift. Uniform widening adds work to passing suites,
+including the full-window parts of tests that also have a first-hit
+condition. The existing derived 128-seed category window keeps
+its rationale and measured coverage.
+
+The ordinary tests still check their declared properties. The probes
+run during diagnosis when a coverage assertion fails, as documented
+in [commit workflow](../../COMMIT.md#when-to-run-this-workflow).
+The remaining risk is that slack can narrow during a passing change
+before the next probe invocation.
 
 ## Open Questions
 
@@ -299,6 +335,7 @@ and requires projection on every forced sample.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `COVERAGE-WINDOW-MARGIN.2` | Warmed serial release timings, 23 exact test filters, four profiles run three times, diagnostic CLI modes and pinned mdBook. | All profiles pass. Uniform doubling adds 7.064 seconds to the selected-test median. Retained the original bounds and documented when to run diagnostics. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.4` | 20 positive and negative probe controls, before/after identity and bound comparison, and source review of 18 changed labels. | The packed-struct count is recognized as full-sample, and paired comparisons retain their independent non-vacuity floors. The census remains 61 and now reports four populated buckets. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.2b.2b` | Ten checkout tests, 20 native result streams reproduced in isolated replays, CLI cross-checks, two observation-anchor controls, pinned lint and book. | All ten tests pass at both bounds. FSM encoding coverage has a one-seed margin in both tests. The full-sample packed struct count and paired reductions are reported by their actual conditions. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.2b.2a` | Five native tests, 20 probe controls, both hierarchy bounds, exact config echoes, JSON result and regression runs of the three older probe modes. | Seed zero satisfies all 20 hierarchy metric conditions. The probe reads the actual design-and-module metrics stream. Thirteen of 23 historical existence sweeps have been measured. |
@@ -313,6 +350,7 @@ and requires projection on every forced sample.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `COVERAGE-WINDOW-MARGIN.2` | `COVERAGE-WINDOW-MARGIN.2 — keep measured seed windows` | Record the four measured choices and name coverage-failure diagnosis as the probe step. |
 | `COVERAGE-WINDOW-MARGIN.4` | `COVERAGE-WINDOW-MARGIN.4 — classify actual Rust sweep assertions` | Repair the scope and assertion parser, document corrected counts and own the newly recognized components. |
 | `COVERAGE-WINDOW-MARGIN.1b.2b.2b` | `COVERAGE-WINDOW-MARGIN.1b.2b.2b — measure native seed sweeps` | Add an isolated native replay, record the remaining ten sweeps, and schedule the partition probe repair. |
 | `COVERAGE-WINDOW-MARGIN.1b.2b.2a` | `COVERAGE-WINDOW-MARGIN.1b.2b.2a — measure hierarchy seed margins` | Measure five hierarchy tests and handle the ordered CLI metrics stream. |

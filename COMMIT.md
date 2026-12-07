@@ -10,6 +10,8 @@ This file defines the exact commit workflow that must be followed after completi
 - Run after each completed task/activity (typically once per accepted implementation batch).
 - Do not delay documentation sync until much later; update docs as part of the same workflow.
 - If multiple tiny edits are part of one logical task, commit them together as one coherent change.
+- During step 1, use the [coverage-window probe](docs/toolbox/category-coverage-margin.md)
+  to diagnose a missing construct before changing a seed test's window.
 
 ## Mandatory pre-commit doc updates
 

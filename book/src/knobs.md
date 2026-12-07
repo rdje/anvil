@@ -2315,6 +2315,12 @@ and reports the first seed for each operation. In the 128-seed window,
 the last required comparison appears at seed 14 and the last reduction
 at seed 38. Those categories have 113 and 89 seeds of margin, respectively.
 
+When a coverage test reports a missing operation or structure, run the
+corresponding probe during diagnosis. Give it a larger scan bound to see
+whether the required construct still appears after the test's last seed.
+The test windows stay fixed, and the probe measures their remaining
+margin on demand.
+
 <!-- book-test: skip — runs a repository probe using the prebuilt release binary -->
 ```bash
 python3 scripts/category_coverage_margin.py --seeds 256
