@@ -94,9 +94,9 @@ they still emit exactly as before, just inline:
 - **`Slice`** (a bit-select like `a[3:0]`) reads only a *sub-range* of
   its operand. Passing the full-width operand into a function parameter
   would leave the upper bits unused, which a strict Verilator lint
-  (`-Wall UNUSEDSIGNAL`) correctly flags. A slice-aware projection that
-  passes only `src[hi:lo]` is a recorded follow-up; until then a slice
-  stays inline.
+  (`-Wall UNUSEDSIGNAL`) correctly flags. Slices stay inline.
+  A proposed function projection would pass only `src[hi:lo]`. Its
+  equivalence and downstream acceptance still need to be verified.
 
 Because the body is a re-expression over **positional** parameters
 (`a0`, `a1`, …) rather than a name-to-node mapping, a gate whose operands

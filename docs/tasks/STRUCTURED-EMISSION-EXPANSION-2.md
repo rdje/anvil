@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Capability / breadth — richer structured emission (ROADMAP steering gap 1)`
 - Created: `2026-08-13`
-- Last updated: `2026-08-30`
+- Last updated: `2026-12-07`
 - Owner: repo-local workflow
 - Continues: `STRUCTURED-EMISSION-EXPANSION` — sealed `2026-08-13` at its no-frontier boundary
   by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a` under the rollover rule of
@@ -53,7 +53,7 @@ That pattern is the contract this tree inherits, not a fresh design question.
 - ID: `STRUCTURED-EMISSION-EXPANSION-2`
   Status: `active`
   Goal: `Continue the structured-emission breadth lane past the sealed predecessor's nine delivered surfaces. Recorded candidates, each to be picked on its own merits with its own decision: nested / multi-level generate, and interface / modport. A candidate becomes a node when it is PICKED, which is what feedback_pick_and_roll_at_no_frontier means, and registering placeholders is what docs/TASK_TREE.md Splitting Rules forbid. .1 is the first pick, decided on a fresh empirical probe at 2026-08-15. THE CHILDREN LIST GAINED .2 AT .1b.5: that node was registered at .1a and this field was not updated with it, so the container understated its own membership for four commits. A container's Children is a live structural field, not a landed record, so it is corrected rather than left.`
-  Children: `STRUCTURED-EMISSION-EXPANSION-2.1`, `STRUCTURED-EMISSION-EXPANSION-2.2`, `STRUCTURED-EMISSION-EXPANSION-2.3`, `STRUCTURED-EMISSION-EXPANSION-2.3a`, `STRUCTURED-EMISSION-EXPANSION-2.4`, `STRUCTURED-EMISSION-EXPANSION-2.4a`, `STRUCTURED-EMISSION-EXPANSION-2.4b`, `STRUCTURED-EMISSION-EXPANSION-2.4c`, `STRUCTURED-EMISSION-EXPANSION-2.4d`, `STRUCTURED-EMISSION-EXPANSION-2.4e`, `STRUCTURED-EMISSION-EXPANSION-2.4f`
+  Children: `STRUCTURED-EMISSION-EXPANSION-2.1`, `STRUCTURED-EMISSION-EXPANSION-2.2`, `STRUCTURED-EMISSION-EXPANSION-2.3`, `STRUCTURED-EMISSION-EXPANSION-2.3a`, `STRUCTURED-EMISSION-EXPANSION-2.4`, `STRUCTURED-EMISSION-EXPANSION-2.4a`, `STRUCTURED-EMISSION-EXPANSION-2.4b`, `STRUCTURED-EMISSION-EXPANSION-2.4c`, `STRUCTURED-EMISSION-EXPANSION-2.4d`, `STRUCTURED-EMISSION-EXPANSION-2.4e`, `STRUCTURED-EMISSION-EXPANSION-2.4f`, `STRUCTURED-EMISSION-EXPANSION-2.5`
 
 - ID: `STRUCTURED-EMISSION-EXPANSION-2.1`
   Status: `done`
@@ -214,13 +214,22 @@ That pattern is the contract this tree inherits, not a fresh design question.
   Verification: `pending`
   Commit: `pending`
 
+- ID: `STRUCTURED-EMISSION-EXPANSION-2.5`
+  Status: `proposed`
+  Goal: `Evaluate a function projection for a bit slice that passes only the selected bits.`
+  Acceptance: `Use a deterministic Slice with a nonzero offset and a wider input, plus full-width and single-bit controls. Compare inline output with a prototype whose function formal consumes the exact selected width. Check equivalence and accepted warning-clean output through the agreed downstream tools. Document whether it fits function_emit_prob and preserves default output before accepting the feature.`
+  Verification: `Registered by NOTHING-LEFT-HANGING.2b from predecessor lines 731 and 802 at 57360955. src/ir/function_emit.rs excludes Slice and the first-surface mdBook section describes inline emission and the unused-formal warning. The prototype remains proposed.`
+  Commit: `pending`
+
 ## Current Frontier
 
 **The frontier re-opened on the owner's challenge, `2026-08-30`.** `.4`'s family closed and the owner asked whether its findings are stood behind — the **fourth** time on this tree. `.4d` owns the re-audit and closed it; `.4e` owns the call on finding (1) and **split** on `2026-08-30` into `.4e1` (measure the class, rule who owns it) and `.4e2` (the repair), because a leaf carrying a new tracked instrument *and* a rewiring of an existing control is two independently reviewable subjects — the *Splitting Rules*' second clause. The lane stays **open-ended** for surfaces
 exactly as the sealed predecessor ended — a further surface is picked on its own evidence,
 with its own decision, and registering a placeholder is what the *Splitting Rules* forbid. The
-one recorded candidate, `interface` / `modport`, is `.2` — **deferred-not-retired** with a
-testable unblock condition, not a queued leaf.
+`interface` / `modport` candidate is `.2`, deferred with a testable unblock condition.
+The slice-aware function candidate is recorded as proposal `.5`. Decision
+[`0132`](../decisions/0132-nothing-is-left-hanging.md) allows a concrete proposal
+to have an owner before a surface is picked for implementation.
 
 **The numbering said otherwise until `2026-08-29` and the sentence is corrected rather than
 worked around.** It read *"a further surface becomes `.3`, `.4`, …"*, which reserved this

@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -57,9 +57,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2a — review the first structured-emission records`
 
 - ID: `NOTHING-LEFT-HANGING.2b`
-  Status: `pending`
+  Status: `done`
   Goal: `Continue the structured-emission record review from the next baseline block.`
-  Acceptance: `Resume after .2a's last source line. Pick a bounded group small enough to verify all statements within each selected block, and record durable outcomes. Reconcile this record's reviewed and remaining counts.`
+  Acceptance: `Review the twelve blocks from lines 462 through 861 after .2a's last source line. Reconcile the reviewed and remaining counts. Register the still-inline slice-aware function follow-up as a proposal in the current structured-emission task part, with a way to decide it.`
+  Verification: `Reviewed all twelve listed baseline blocks. The cone-function, multi-output task, first combinational function, first generate loop, wider lane and nested generate references have matching completion records. The bit-slice variant still emits inline and now has proposed owner STRUCTURED-EMISSION-EXPANSION-2.5. The sealed source retained its baseline blob. Review counts are 17 of 133 in that source and 17 of 1,897 overall. The next unreviewed line is 867.`
+  Commit: `NOTHING-LEFT-HANGING.2b — review function and loop follow-ups`
+
+- ID: `NOTHING-LEFT-HANGING.2c`
+  Status: `pending`
+  Goal: `Count reviewed blocks against the selected baseline through the census entry point.`
+  Acceptance: `Use the authored source and line locators already recorded. Report valid distinct reviews and remaining candidates, with the highest-count unfinished record and its next line. Reject duplicate reviews, wrong revisions and unknown source lines. Check the real baseline against the 17 recorded reviews and keep the census diagnostic.`
   Verification: `pending`
   Commit: `pending`
 
@@ -81,7 +88,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.2 | `NOTHING-LEFT-HANGING.2b` | `pending` | Continue from the next baseline block in the same record. |
+| 2.3 | `NOTHING-LEFT-HANGING.2c` | `pending` | Reconcile the authored reviews and remaining candidates through the census. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -104,6 +111,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | --- | --- | --- | --- |
 | `2026-12-07` | `.1` | `python3 -B scripts/hanging_item_census.py --self-test` and `--revision 57360955 --json`. | 13 controls passed. 1,897 candidates in 263 records. Eight of 24 sampled blocks identify a concrete action or question. |
 | `2026-12-07` | `.2a` | Verify five baseline locators, the corresponding Git changes, current book versions, and the sealed source object. | Five reviewed. All 18 example versions match `1.75`. The next baseline block starts at line 462. |
+| `2026-12-07` | `.2b` | Verify twelve baseline locators, the cited feature commits, the Slice predicate and the successor task record. | Twelve more reviewed. One proposal gained an owning leaf. The next baseline block starts at line 867. |
 
 ### Structured-emission review
 
@@ -116,6 +124,18 @@ Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md` at `57360955`.
 | 163 | Both deferred example refreshes and the recorded CasezMux follow-up resolved. | `.17b.3` and `.15b.3` at `470699ef` updated the two chapters. `.19b.3` documented the masked chain. |
 | 261 | Seventh-surface examples and CaseMux chain resolved. Later feature choices have owners. | `.15b.3` updated the examples, `.17b.3` documented the priority chain, and the successor's `.1b.3` and `.2` carry the other two choices. |
 | 354 | Sixth-surface examples and wider task documentation resolved. | `.12b.3` at `ca2ffb79` updated the examples. `.13c` at `f6c9c1a0` documented wider groups. |
+| 462 | Cone function, multi-output task and nested generate resolved. | `.10b.3` at `6125ea51` closed the cone-function documentation. `.12b.3` and the successor's `.1b.3` cover the two later surfaces. |
+| 543 | Wider-lane loop resolved. | `.8b` at `afb57186` implemented the part-select projection, documented as the fourth surface. |
+| 731 | Slice-aware function projection proposed. | The Slice exclusion remains in `src/ir/function_emit.rs`. `STRUCTURED-EMISSION-EXPANSION-2.5` owns the prototype and its checks. |
+| 774 | First combinational function delivered. | `15844d98` implemented the projection. `.2b.2c` at `d6a8517e` closed its book documentation. The snapshot note describes the off setting. |
+| 788 | Multi-gate function follow-up resolved. | `.10b.3` documents the separately controlled cone function as the fifth surface. |
+| 795 | First combinational function implementation and documentation resolved. | `.2b.1` and `.2b.2c` contain the implementation and documentation. The identity and snapshot text records the intended behavior. |
+| 801 | First combinational function implementation resolved. | `.2b.1` landed the opt-in rule with the default-off behavior described in the first-surface chapter. |
+| 802 | Slice-aware function projection proposed. | Same proposal as line 731. The current book describes inline Slice emission. |
+| 815 | Metric delivered. | `.2b.2a` at `503ce60f` added `num_emitted_combinational_functions`. The remaining snapshot note describes the off setting. |
+| 840 | First loop and nested-loop follow-up resolved. | `.4b.3` at `909c82a9` closed the first loop documentation. `STRUCTURED-EMISSION-EXPANSION-2.1b.3` at `26bfdb3e` documented the nested form. |
+| 854 | Wider-lane part-select resolved. | `.8b` implements the wider-lane projection. The original loop remains documented under `.4b.3`. |
+| 861 | Original loop surface, metric and documentation resolved. | The user documentation closes `.4b.3`. The loop metric and check are recorded in `.4b.2`. |
 
 ## Commit Log
 
@@ -123,6 +143,7 @@ Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md` at `57360955`.
 | --- | --- | --- |
 | `.1` | `NOTHING-LEFT-HANGING.1 — measure unfinished-record candidates` | Add a repeatable census and bounded manual measurement as the input to triage. |
 | `.2a` | `NOTHING-LEFT-HANGING.2a — review the first structured-emission records` | Record five dispositions against the pinned source and preserve the sealed record. |
+| `.2b` | `NOTHING-LEFT-HANGING.2b — review function and loop follow-ups` | Review twelve more blocks and assign the slice-aware function proposal. |
 
 ## Changelog
 
