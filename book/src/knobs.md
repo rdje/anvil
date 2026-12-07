@@ -2362,6 +2362,15 @@ counter goes from 159 with the knob at `0.0` to zero at `1.0` at the
 declared eight-seed bound. At the doubled bound the counts are 335 and
 zero.
 
+The known-bit proof tests also require enough cases to exercise their
+assertions. The recorded exhaustive gate test reaches all four
+coverage floors by seed 17 in its 24-seed window. The flop test reaches
+its three floors by seed 26 in 64 seeds. The hierarchical proof meets
+its bit-level floors by seed 3 and uses all five seeds across three
+configs to reach its required 15 designs. The wide-port driver and
+memory-control tests likewise check coverage counts alongside their
+per-sample properties.
+
 ## Provenance
 
 <!--provenance-->

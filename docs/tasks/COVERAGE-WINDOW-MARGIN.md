@@ -3,18 +3,18 @@
 ## Metadata
 
 - Tree ID: `COVERAGE-WINDOW-MARGIN`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: `Quality / signoff-grade emission — test-suite integrity`
 - Created: `2026-08-31`
-- Last updated: `2026-08-31`
+- Last updated: `2026-12-07`
 - Owner: repo-local workflow (opened on a measured near-miss found while landing `POOL-INDEX-STALENESS.3`)
 
 ## Goal
 
 `tests/pipeline.rs` samples **existence** properties over fixed windows of seeds — *"every
 op in this category shows up somewhere in `0..N`"*. Each such window is a **margin**: the
-distance between `N` and the worst seed at which the property actually first holds. None of
-those margins is measured, declared, or watched, so a change that merely perturbs the RNG
+distance between `N` and the worst seed at which the property actually first holds. The
+original tests left those margins unmeasured, so a change that merely perturbs the RNG
 stream can spend one and surface as a failure that **names the wrong cause**.
 
 This tree owns the class: size it, decide which windows deserve a derivation, and decide
@@ -95,9 +95,9 @@ subset picked before the criterion is written is the criterion fitted to the ans
 ## Task Tree
 
 - ID: `COVERAGE-WINDOW-MARGIN`
-  Status: `active`
+  Status: `done`
   Goal: `Every fixed seed window in the test suite either has a measured margin or is known not to need one.`
-  Children: `COVERAGE-WINDOW-MARGIN.0`, `COVERAGE-WINDOW-MARGIN.1`, `COVERAGE-WINDOW-MARGIN.2`, `COVERAGE-WINDOW-MARGIN.3`
+  Children: `COVERAGE-WINDOW-MARGIN.0`, `COVERAGE-WINDOW-MARGIN.1`, `COVERAGE-WINDOW-MARGIN.2`, `COVERAGE-WINDOW-MARGIN.3`, `COVERAGE-WINDOW-MARGIN.4`, `COVERAGE-WINDOW-MARGIN.5`
 
 - ID: `COVERAGE-WINDOW-MARGIN.0`
   Status: `done`
@@ -210,12 +210,12 @@ subset picked before the criterion is written is the criterion fitted to the ans
   Commit: `COVERAGE-WINDOW-MARGIN.4 — classify actual Rust sweep assertions`
 
 - ID: `COVERAGE-WINDOW-MARGIN.5`
-  Status: `active`
+  Status: `done`
   Goal: `Account for first-hit components outside the historical measurement cohort.`
   Acceptance: `Read the three known-bit proofs, the wide-port IR test and the memory-control route test before measuring their fixed coverage floors. For the state, hierarchy and emission steering comparisons, measure only independent non-vacuity conditions and retain the whole-window rate checks. Use exact native inputs or report an unavailable measurement dependency. Do not change the existing windows.`
   Children: `.5a` (three steering floors), `.5b` (five native coverage floors)
   Verification: `2026-12-07. The repaired partition identifies five existence sweeps that were previously unclassified and three steering comparison sweeps with independent coverage floors. This follow-up owns those eight recognized components outside the 23-entry historical cohort.`
-  Commit: `pending`
+  Commit: `Closed by COVERAGE-WINDOW-MARGIN.5b — measure native proof coverage floors`
 
 - ID: `COVERAGE-WINDOW-MARGIN.5a`
   Status: `done`
@@ -225,11 +225,11 @@ subset picked before the criterion is written is the criterion fitted to the ans
   Commit: `COVERAGE-WINDOW-MARGIN.5a — measure steering coverage floors`
 
 - ID: `COVERAGE-WINDOW-MARGIN.5b`
-  Status: `pending`
+  Status: `done`
   Goal: `Measure five native proof and integration coverage floors.`
   Acceptance: `Use the three known-bit tests and the wide-port and memory-control tests directly. Read the actual fixed counts and preserve each per-sample assertion. Report the first prefix reaching all relevant floors and the measured bounds.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. Measured each seed's contribution in the exact native tests from an isolated committed snapshot. Retained all proof and integration assertions and paired each declared bound with twice that bound. The first prefixes coincide in every replay. The exhaustive known-bit floors reach seed 17 of 24 and the sequential flop proof reaches seed 26 of 64. Hierarchy proof bit-level floors reach seed 3 of 5; the fixed requirement of 15 sampled designs uses all five. Both variants of the wide-port IR driver reach their two-design floor at seeds 2 and 1 of 16. The memory-control sweep reaches all four floors at seed 1 of 48. All six native entry points pass in the unchanged checkout and at both replay bounds. The build used locked dependencies. cargo check --all-targets, pinned hygiene, pinned mdBook and both task frontier checks pass. No native test or product behavior changed.`
+  Commit: `COVERAGE-WINDOW-MARGIN.5b — measure native proof coverage floors`
 
 ## Current Frontier
 
@@ -249,9 +249,9 @@ subset picked before the criterion is written is the criterion fitted to the ans
 | 1.2.2.2.2 | `COVERAGE-WINDOW-MARGIN.1b.2b.2b` | `done` | Ten native tests pass at both bounds and all 23 historical entries are accounted for. |
 | 1.2.3 | `COVERAGE-WINDOW-MARGIN.4` | `done` | Same 61 sweep identities and bounds, with 18 corrected classifications. |
 | 2 | `COVERAGE-WINDOW-MARGIN.2` | `done` | Retain declared bounds and use the probes during coverage failure diagnosis. |
-| — | `COVERAGE-WINDOW-MARGIN.5` | `active` | Measure eight newly recognized first-hit components outside the original cohort. |
+| — | `COVERAGE-WINDOW-MARGIN.5` | `done` | All eight newly recognized first-hit components accounted for. |
 | 3.1 | `COVERAGE-WINDOW-MARGIN.5a` | `done` | All three steering coverage floors reached at seed zero and all rate comparisons pass. |
-| 3.2 | `COVERAGE-WINDOW-MARGIN.5b` | `pending` | Measure five proof and integration coverage floors. |
+| 3.2 | `COVERAGE-WINDOW-MARGIN.5b` | `done` | Five native sweeps and both wide-port driver variants pass at both bounds. |
 | — | `COVERAGE-WINDOW-MARGIN.0` | `done` | **Registered `2026-08-31`.** 50 fixed windows, 46 test functions, 11 sizes, one derivation — and it is the window that already failed. |
 
 ## Decisions
@@ -311,6 +311,10 @@ before the next probe invocation.
 
 ## Open Questions
 
+Resolved on `2026-12-07`. The treatment keeps margins beside the tests
+and uses the probes on demand. The current census covers 61 sweeps over
+seven Rust files.
+
 - **Does a margin belong in the test, or beside it?** `SEED_WINDOW` carries its derivation as
   a comment, which cannot go stale silently only because a breach fails the test that holds
   it. A per-sweep table in one place would be easier to re-measure and easier to leave
@@ -350,8 +354,26 @@ addition to a positive control. Their control margins describe the
 non-vacuity condition. The packed struct count scales with sample count
 and requires projection on every forced sample.
 
+### Current proof and integration floors
+
+The replay sums each configuration's contributions up to the same seed
+index and unions the gate-operation labels in the exhaustive proof.
+The first prefixes below agree at both bounds. The specialized
+wide-port sweep is one helper used by two test entry points.
+
+| Floor | Declared and replay bounds | Last first hit | Declared margin |
+| --- | --- | ---: | ---: |
+| Exhaustive known bits, gate, known-gate, checked-bit and operation counts | 24 and 48 | 17 | 6 |
+| Flop facts, touched flops, wholly fixed flops and checked bits | 64 and 128 | 26 | 37 |
+| Hierarchical known bits, checked, gained and instance-output bits | 5 and 10 | 3 | 1 |
+| Hierarchical proof, 15 tested designs across three configs | 5 and 10 | 4 | 0 |
+| Wide-port stimulus, clocked IR path, two qualifying modules | 16 and 32 | 2 | 13 |
+| Wide-port stimulus, combinational IR path, two qualifying modules | 16 and 32 | 1 | 14 |
+| Hierarchical memory, children, direct controls, helper controls and routed write data | 48 and 96 | 1 | 46 |
+
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `COVERAGE-WINDOW-MARGIN.5b` | Per-seed native observations in all six test entry points at declared and doubled bounds. | All assertions pass and all first prefixes agree. The hierarchy proof's design count occupies the whole original window. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.5a` | Exact config echoes for eight steering arms, CLI metrics at declared and doubled bounds, emission category totals, three native tests and the book's seed-42 example. | State, hierarchy and emission first reach their floors at seed zero. The measured margins are 39, 11 and 7. Both window sizes preserve all tested rate inequalities. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.2` | Warmed serial release timings, 23 exact test filters, four profiles run three times, diagnostic CLI modes and pinned mdBook. | All profiles pass. Uniform doubling adds 7.064 seconds to the selected-test median. Retained the original bounds and documented when to run diagnostics. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.4` | 20 positive and negative probe controls, before/after identity and bound comparison, and source review of 18 changed labels. | The packed-struct count is recognized as full-sample, and paired comparisons retain their independent non-vacuity floors. The census remains 61 and now reports four populated buckets. |
@@ -368,6 +390,7 @@ and requires projection on every forced sample.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `COVERAGE-WINDOW-MARGIN.5b` | `COVERAGE-WINDOW-MARGIN.5b — measure native proof coverage floors` | Verify five proof and integration sweeps at both bounds and close the tree. |
 | `COVERAGE-WINDOW-MARGIN.5a` | `COVERAGE-WINDOW-MARGIN.5a — measure steering coverage floors` | Read the exact state, hierarchy and emission coverage floors alongside their native rate comparisons. |
 | `COVERAGE-WINDOW-MARGIN.2` | `COVERAGE-WINDOW-MARGIN.2 — keep measured seed windows` | Record the four measured choices and name coverage-failure diagnosis as the probe step. |
 | `COVERAGE-WINDOW-MARGIN.4` | `COVERAGE-WINDOW-MARGIN.4 — classify actual Rust sweep assertions` | Repair the scope and assertion parser, document corrected counts and own the newly recognized components. |
