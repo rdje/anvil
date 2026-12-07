@@ -7152,6 +7152,35 @@ fn const_shift_amount_appears_in_output() {
     // pick_gate emits `value << const` / `value >> const`. Verify at
     // least one seed produces such a pattern. We bias gate_shift_weight
     // so shifts are frequently picked.
+    let has_literal_shift_amount = |line: &str| {
+        [" << ", " >> "].into_iter().any(|op| {
+            let Some((_, rhs)) = line.split_once(op) else {
+                return false;
+            };
+            let rhs = rhs.trim().trim_end_matches(';').trim_end();
+            let Some((width, literal)) = rhs.split_once('\'') else {
+                return false;
+            };
+            let Some((&radix, digits)) = literal.as_bytes().split_first() else {
+                return false;
+            };
+            !width.is_empty()
+                && width.bytes().all(|byte| byte.is_ascii_digit())
+                && !digits.is_empty()
+                && match radix {
+                    b'h' => digits.iter().all(u8::is_ascii_hexdigit),
+                    b'b' => digits.iter().all(|digit| matches!(*digit, b'0' | b'1')),
+                    _ => false,
+                }
+        })
+    };
+    assert!(!has_literal_shift_amount("assign shl_0 = 4'h1 << i_0;"));
+    assert!(!has_literal_shift_amount(
+        "assign shl_0 = i_0 << 2'h1 + i_1;"
+    ));
+    assert!(has_literal_shift_amount("assign shr_0 = i_0 >> 2'h1;"));
+    assert!(has_literal_shift_amount("assign shl_0 = i_0 << 2'b01;"));
+
     let mut saw_shift_const = false;
     for seed in 0..32u64 {
         let cfg = Config {
@@ -7168,18 +7197,8 @@ fn const_shift_amount_appears_in_output() {
         };
         let m = Generator::new(cfg).generate_module();
         let sv = anvil::emit::to_sv(&m);
-        for line in sv.lines() {
-            // "<< N'hX" or ">> N'hX" immediately after the shift operator
-            if line.contains(" << ") && line.contains("'h") {
-                saw_shift_const = true;
-                break;
-            }
-            if line.contains(" >> ") && line.contains("'h") {
-                saw_shift_const = true;
-                break;
-            }
-        }
-        if saw_shift_const {
+        if sv.lines().any(has_literal_shift_amount) {
+            saw_shift_const = true;
             break;
         }
     }

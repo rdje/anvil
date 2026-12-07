@@ -100,7 +100,7 @@ python3 scripts/category_coverage_margin.py --seeds 256
 python3 scripts/category_coverage_margin.py --only reduce
 python3 scripts/category_coverage_margin.py --motifs --seeds 64
 python3 scripts/category_coverage_margin.py --json
-python3 scripts/category_coverage_margin.py --self-test # 13 rows, no binary
+python3 scripts/category_coverage_margin.py --self-test # 14 rows, no binary
 ```
 
 ## Coefficients and shift amounts
@@ -108,9 +108,10 @@ python3 scripts/category_coverage_margin.py --self-test # 13 rows, no binary
 `--motifs` reads the coefficient and shift test configs and their declared
 seed windows. It checks them through the same CLI config echo. The
 variable-shift check uses the IR's variable-shift count and looks for a
-variable amount in the emitted RTL. The constant-shift measurement follows
-the native test's current text check. A separate check at seed zero
-confirmed that an actual constant amount is present on the right of a shift.
+variable amount in the emitted RTL. The constant-shift test and its
+measurement require a complete sized hexadecimal or binary literal on the
+right of the shift. Both checks reject a signal or a computed expression
+as the amount.
 
 | Test | Declared window | First hit | Margin |
 | --- | ---: | ---: | ---: |
@@ -119,5 +120,4 @@ confirmed that an actual constant amount is present on the right of a shift.
 | Variable shift | 32 | 0 | 31 |
 
 The probe now accounts for four of the historically recorded 23 sweeps.
-The remaining 19 and the constant-shift predicate repair are tracked in
-the [coverage window task tree](../tasks/COVERAGE-WINDOW-MARGIN.md).
+The remaining 19 are tracked in the [coverage window task tree](../tasks/COVERAGE-WINDOW-MARGIN.md).

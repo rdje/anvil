@@ -292,7 +292,13 @@ def motif_present(name: str, rtl: str, metrics: dict) -> bool:
         return False
     shifts = (" << ", " >> ")
     if name == "constant-shift":
-        return any("'h" in line and any(op in line for op in shifts) for line in lines)
+        return any(
+            re.fullmatch(
+                r"[0-9]+'(?:h[0-9a-fA-F]+|b[01]+)",
+                line.split(op, 1)[1].strip().rstrip(";").strip(),
+            )
+            for line in lines for op in shifts if op in line
+        )
     if metrics["gates_by_kind"].keys() & {"ashl", "ashr"}:
         raise ProbeError("variable-shift: metrics include signed shifts outside the test predicate")
     return metrics["num_variable_shift_gates"] > 0 and any(
@@ -418,6 +424,12 @@ def self_test() -> int:
         motif_present("variable-shift", variable, metrics)
         and not motif_present("variable-shift", constant, metrics)
         and not motif_present("variable-shift", variable, {**metrics, "num_variable_shift_gates": 0}))
+
+    row("T14 constant shifts require a complete literal RHS",
+        motif_present("constant-shift", constant, {})
+        and motif_present("constant-shift", "assign shr_0 = i_0 >> 2'b01;", {})
+        and not motif_present("constant-shift", "assign shl_0 = 4'h1 << i_0;", {})
+        and not motif_present("constant-shift", "assign shl_0 = i_0 << 2'h1 + i_1;", {}))
 
     failed = sum(1 for _, ok, _ in rows if not ok)
     for name, ok, note in rows:

@@ -2749,6 +2749,9 @@ src/
 │   │                 fires, build_shift_const_amount emits
 │   │                 `value OP const` with a pick_shift_amount
 │   │                 literal clamped to [0, W-1].
+│   │                 The pipeline test and seed-margin probe require
+│   │                 a complete sized hexadecimal or binary shift amount.
+│   │                 Controls cover a literal value with a variable amount.
 │   │                 Shl/Shr added to pick_gate's new shifts bucket
 │   │                 (weight gate_shift_weight, default 1);
 │   │                 disabled at target_width == 1.
