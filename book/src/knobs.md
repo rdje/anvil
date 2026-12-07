@@ -1881,24 +1881,17 @@ Config {
 
 ## CLI coverage
 
-Every motif knob that affects the generator output has a dedicated
-CLI flag, so all combinations are reachable without writing a config file.
+The *Knobs* section of `USER_GUIDE.md` is the flag reference. Its table covers
+direct options such as `--max-depth 4` and convenience options such as
+`--profile arithmetic-heavy` and `--full-factorization`. A direct option sets
+a configuration field. A convenience option can set several fields. For example,
+`--full-factorization` selects `node-id` identity and the `e-graph` factorization
+level. Mode options such as `--count` and `--out` have their own sections in the
+guide.
 
-**The flag reference is `USER_GUIDE.md` §*Knobs*, not this chapter.** (A
-repo-root file: read it beside this book, not through it — mdBook rewrites
-`.md` links to `.html`, so a link from here would render dead.) Its table is
-*exhaustive over the knobs* by a recorded contract — a
-flag belongs iff its value is a `Config` field, equivalently iff it is settable
-in `--config knobs.json` — and that completeness is **mechanically gated**
-(`ENUMERATION-PARITY` pair 5) against the `cli_overrides` projection in
-`src/main.rs`. A knob added without a row fails a check rather than going
-quietly undocumented. Flags that select a *mode* rather than a knob *value* —
-run size and destination, artifact lane, tracing, the introspection dumps —
-have their own sections in the same document.
-
-Check option spellings against the `anvil --help` output for your build.
-The repository compares the guide's documented flags with those declared
-by the CLI. This chapter explains the knobs and their effects.
+`ENUMERATION-PARITY` pair 5 checks that the guide covers the options mapped by
+`cli_overrides` in `src/main.rs`. The config resolver applies `--profile`
+separately. Run `anvil --help` to see the options your build accepts.
 
 ### `tool_matrix` auxiliary binary
 

@@ -21,8 +21,8 @@ answers:
 date: 2026-08-01
 status: current
 tags: [live-docs, shadow-enumeration, extractor, gotcha, cli, clap, audit, gate-quality]
-reverify: "./target/release/anvil --help | grep -c -- '--diff-sim'; echo root-exit=$?; ./target/release/anvil hunt --help | grep -c -- '--divergence'; echo hunt-exit=$?   # BOTH LEGS BEFORE THE COMMENT (.6c2); both need a release build. Each counts 1 -- yet anvil --diff-sim is an ERROR, the match sitting in hunt one-line description inside the ROOT help; leg 2 finds the flag USER-GUIDE-CLI-TABLE-SHADOW.1 called gone by auditing the wrong command."
-evidence: docs/tasks/USER-GUIDE-CLI-TABLE-SHADOW.md (the `.1` measurement; `.2`'s Correction block re-measuring it at `f2d282e` — 107 not 108, 0 stale rows not 2; and the region-scope pairs `.2`/`.4` = 11 vs 14 and `.4`/`.5` = 22 vs 21); src/main.rs (`Cli` and `HuntCommand` — two `#[derive(Parser)]` structs, two disjoint namespaces); src/bin/tool_matrix.rs (a third registry, with no `Overrides` projection at all); src/config.rs (`Overrides` — the derivable knob authority); USER_GUIDE.md "Knobs" (the contract paragraph `.2` wrote) and "Tool matrix sweeps" → "Options" (the one `.5` wrote)
+reverify: "set -o pipefail; ./target/release/anvil --help | awk '/^Commands:/{commands=1} /^Options:/{options=1;commands=0} commands && /--diff-sim/{hint=1} options && /^[[:space:]]+--diff-sim([[:space:]]|$)/{bad=1} END{exit !(hint && options && !bad)}' && ./target/release/anvil hunt --help | awk '/^Options:/{options=1} options && /^[[:space:]]+--divergence([[:space:]]|$)/{seen=1} END{exit !seen}'"
+evidence: docs/tasks/USER-GUIDE-CLI-TABLE-SHADOW.md (the `.1` measurement, `.2`'s correction at `f2d282e`, and the scoped counts in `.4` and `.5`); src/main.rs (`Cli`, `HuntCommand` and `cli_overrides`); src/matrix_plan.rs (`tool_matrix`'s `Cli` registry); src/config.rs (`Overrides` and `resolve_config`); USER_GUIDE.md "Knobs" and "Tool matrix sweeps" → "Options"
 ---
 
 An audit that asks *"which documented flags no longer exist?"* needs an authoritative set `S`.
@@ -35,8 +35,9 @@ findings**, because every document row is then measured against it.
    *and* a flag table for `anvil hunt`. They are **disjoint namespaces** — two
    `#[derive(Parser)]` structs. Pooling the document's flag rows and comparing them to `anvil
    --help` reported `--divergence` and `--no-minimize` as *"rows naming a flag that no longer
-   exists"*. Both are live `anvil hunt` options, in the right table, and that table is **10/10
-   complete** against `anvil hunt --help`.
+   exists"*. Both appeared under `Options:` in `anvil hunt --help`. The correction at `f2d282e`
+   found all ten declared options in the table. The current guide table is checked against
+   `HuntCommand` by `ENUMERATION-PARITY` pair 7.
 2. **`--help` output is not a flag list.** It is *prose that contains flags*. The `Commands:`
    block prints each subcommand's one-line description, and ANVIL's `hunt` description quotes
    `` `--diff-sim` ``. A `grep -o -- '--[a-z-]*'` over `anvil --help` therefore yields **108**
@@ -76,7 +77,8 @@ rather than to a gate script.
 The `USER_GUIDE.md` knob table is exhaustive over a **derived** set: every flag that sets a knob —
 directly (its value is a `Config` field, so it is equally settable in `--config knobs.json`) or as
 a convenience flag setting several at once. The authority is the CLI projection of
-`config.rs::Overrides`, plus `--profile` / `--full-factorization` / `--no-full-factorization`.
+`config.rs::Overrides` in `cli_overrides`, including both factorization aliases.
+`resolve_config` applies `--profile` separately.
 Flags that select a **mode** rather than a knob **value** — run size and destination, artifact
 lane, tracing, the introspection dumps, `--help`, `--version` — belong to their own sections.
 

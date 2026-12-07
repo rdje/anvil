@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -112,9 +112,16 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1j — review CLI reference closure`
 
 - ID: `NOTHING-LEFT-HANGING-2.1k`
-  Status: `pending`
+  Status: `done`
   Goal: `Correct the book's CLI flag table description and the related fact card.`
   Acceptance: `Describe direct knob options and convenience options using current examples. State exactly what the parity gate derives, repair the moved registry locator, and keep historical option counts dated. Check the book against the live guide, command help and configuration resolution.`
+  Verification: `Anvil's dumped config confirms that arithmetic-heavy changes five fields, --max-depth 4 changes only the depth after the preset, and --full-factorization selects node-id plus e-graph. The fact card checks the actual CLI help sections, passes reverify_run.py and distinguishes five positive and negative input controls. Pinned mdBook build and doctests, the rendered chapter, 407 book links, and book citations pass.`
+  Commit: `NOTHING-LEFT-HANGING-2.1k — explain CLI convenience flags`
+
+- ID: `NOTHING-LEFT-HANGING-2.1l`
+  Status: `pending`
+  Goal: `Review the bounded workload closeout records.`
+  Acceptance: `Review the twelve outstanding candidates in WORKLOAD-MEMORY-SAFETY.md at baseline 57360955, starting at line 35. Trace current generation limits and record ownership of any remaining proposals. Verify the current CLI and book limits with bounded examples and reconcile both review parts.`
   Verification: `pending`
   Commit: `pending`
 
@@ -150,7 +157,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.8 | `NOTHING-LEFT-HANGING-2.1k` | `pending` | Correct the current book rule and fact card. |
+| 1.9 | `NOTHING-LEFT-HANGING-2.1l` | `pending` | Review the bounded workload closeout records. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -184,6 +191,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1g` | Run the sixteen parity tests, compare the book's seed-7 output and manifest, and try the harness commands with spaces in the fixture path. | The original scoped behavior passes. Reproduction in both lanes assigns the path defect to `.1h`. |
 | `2026-12-07` | `.1h` | Compare the old and new Yosys invocations and run both parity targets, pinned Rust hygiene and the book checks. | Both real-tool gates match every supported fact across five seeds each from fixture directories containing spaces. Thirty ordinary tests pass. |
 | `2026-12-07` | `.1j` | Re-derive both historical book counts, compare live command help with canonical guide heads, and run enumeration parity. | The three current option sets agree. The reproduced documentation drift is assigned to `.1k`. |
+| `2026-12-07` | `.1k` | Dump config with a preset, an explicit override and the factorization alias. Run the card and five help-section controls. Build and test the book. | All displayed config values and help scopes agree with the live CLI, and the chapter renders the corrected explanation. |
 
 ### Direct case-qualifier decision review
 
@@ -316,6 +324,7 @@ Source `docs/tasks/USER-GUIDE-CLI-TABLE-SHADOW.md` at `57360955`.
 | `.1g` | `NOTHING-LEFT-HANGING-2.1g — review microdesign parity delivery` | Review the historical closure and assign the reproduced fixture path issue. |
 | `.1h` | `NOTHING-LEFT-HANGING-2.1h — repair parity fixture paths` | Keep both real-tool checks working when their fixture path contains a space. |
 | `.1j` | `NOTHING-LEFT-HANGING-2.1j — review CLI reference closure` | Account for the historical choices and assign two current documentation corrections. |
+| `.1k` | `NOTHING-LEFT-HANGING-2.1k — explain CLI convenience flags` | Explain preset and alias coverage and keep the evidence tied to current CLI sections. |
 
 ## Changelog
 
