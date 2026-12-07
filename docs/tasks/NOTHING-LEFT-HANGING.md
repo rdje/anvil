@@ -428,9 +428,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2bc — honor tree pauses in the task index`
 
 - ID: `NOTHING-LEFT-HANGING.2bd`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the fifth structured emission surface decision.`
   Acceptance: `Review the 16 candidates starting at line 27 of decision 0016 at baseline 57360955. Trace the delivered cone function and successor work, verify the current user entry point and focused contracts, and reconcile the census.`
+  Verification: `Reviewed all 16 candidates and confirmed baseline blob identity. Twelve focused cone tests pass. The current book seed produces exactly its two excerpts and the schema 1.75 counter rises from zero to one. Explicit zero and default agree for the sample. Both RTL variants pass Verilator lint and Icarus elaboration, and Icarus compares all 4,096 input patterns with the expected expression. The dedicated matrix gate remains discoverable. Census reports 921 reviewed, 976 remaining and AGENT-APP-INTEGRATION.md baseline line 73 next.`
+  Commit: `NOTHING-LEFT-HANGING.2bd — review cone function delivery`
+
+- ID: `NOTHING-LEFT-HANGING.2be`
+  Status: `pending`
+  Goal: `Reconcile the historical app-integration records.`
+  Acceptance: `Review the 16 candidates beginning at line 73 of AGENT-APP-INTEGRATION.md at baseline 57360955. Trace the delivered local routes and explicit rollout deferrals against their current owners and the book. Verify a bounded local path while preserving hosted and directory holds, and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -459,7 +466,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.56 | `NOTHING-LEFT-HANGING.2bd` | `pending` | Review the cone function decision and its delivered behavior. |
+| 2.57 | `NOTHING-LEFT-HANGING.2be` | `pending` | Review the local app delivery records and the remaining rollout owners. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -536,6 +543,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2ba` | Replay both amended card commands and their local examples. Check Markdown parsing and book links. | The reader edge agrees in both directions, the unreachable node omits sink, and the twelve distinct Rust tests pass. |
 | `2026-12-07` | `.2bb` | Reconcile seventeen records and check the memory, table and task status. Try both versions of the overflow row against the current checker. | Historical work and the pause have durable owners. The row check ignores the tree status and .2bc owns the correction. |
 | `2026-12-07` | `.2bc` | Run the frontier self-tests, the live check, a stale-row control, memory verification and the pinned book. | All twenty controls and the live rows pass. The stale row fails and the deferred task file is byte-identical. |
+| `2026-12-07` | `.2bd` | Verify sixteen dispositions, run twelve focused tests, compare book RTL and exercise the live tool paths. | Both variants elaborate, the enabled variant emits one cone function, and all 4,096 input combinations agree. |
 
 ### Structured-emission review
 
@@ -1438,6 +1446,29 @@ Source `docs/tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md` at `57360955`.
 | 480 | Historical directive trace is durable. | `4f3d5082` and decision `0041` carry the full reference and verbatim owner text. The memory pointer samples only current resume state. |
 | 491 | Commit locator and retained-token evidence resolve. | `6c0c9537` resolves within the current append-only history. The shortened pointer and separate fact cards remain. |
 
+### Cone function decision review
+
+Source `docs/decisions/0016-structured-emission-fifth-surface-cone-function.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 27 | Fifth surface activated and delivered. | `46a377e2` chooses the surface after the wide-lane loop. The `.10a` design and three `.10b` commits close the work. |
+| 57 | The richer-cone follow-up is delivered. | Decision `0012` supplies the original narrow function design. `081583d7` emits the longer cone. |
+| 132 | Tool-clean claim has a dated sample scope. | Decision `0016` records the original probe's versions and cases. The current book seed passes Verilator and Icarus in both modes, and all 4,096 input patterns agree in Icarus. |
+| 137 | The live source was an existing graph cone. | `081583d7` projects roots and their single-use interiors. The current output shows the same XOR and subtract inline and in a function. |
+| 155 | Separate default-off control delivered. | `2d3a0ca9` fixes `cone_function_emit_prob`. The current `--introspect` result switches from zero to one at the book example, and explicit zero matches the default output. |
+| 210 | Multi-output task delivered in a later surface. | Decision `0025` and `cae38ceb`, `ca2ffb79` own the sixth surface. `68aeea24` and `f6c9c1a0` deliver and document wider groups. |
+| 217 | Nested generation later acquired a qualified carrier. | `STRUCTURED-EMISSION-EXPANSION-2.1a` picks its own source. `9bc3ed15`, `f9e9b59b` and `26bfdb3e` implement and document the separate tenth surface. |
+| 222 | Interface and modport remain deferred. | `STRUCTURED-EMISSION-EXPANSION-2.2` records the later ruling and downstream unblock condition. The original observation is historical. |
+| 244 | Default behavior and optional projection are both observable. | With the book settings, explicit zero and the omitted knob emit the same 319 bytes. Setting the knob to one emits the documented function, resulting in 493 bytes. |
+| 247 | Multi-statement function closes the original proposal. | The current file matches the documented declarations and assignments. All 4,096 input combinations match the inline expression. |
+| 260 | Knob name and selection unit pinned. | `2d3a0ca9` records the name and selects qualifying roots. `081583d7` implements the default-off behavior. |
+| 263 | Interior admissibility and shared fan-out resolved. | The live tests cover single use, shared use, sibling marks, memory and FSM readers, and a root with no eligible interior. |
+| 267 | Function-local order and naming delivered. | `081583d7` implements the pure cone walk and emits the ordered locals. On seed 4 the local `xor_0` precedes its consumer. |
+| 269 | Sibling interaction has a maintained order and tests. | The book's pass-order section and current source define the sibling sequence. The cone test rejects a marked sibling gate. |
+| 271 | Dedicated gate and telemetry delivered. | `015a09b7` adds `--cone-function-gate` and `num_emitted_cone_functions`. The switch and live schema 1.75 counter still reproduce. |
+| 302 | Precedents and follow-up scope remain navigable. | The current book connects the two function surfaces and describes the retained single-use, shared-use, and sibling boundary rules. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1498,6 +1529,7 @@ Source `docs/tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md` at `57360955`.
 | `.2ba` | `NOTHING-LEFT-HANGING.2ba — align analysis knowledge cards` | Document continuous readers and omitted sinks, with focused reproduction commands. |
 | `.2bb` | `NOTHING-LEFT-HANGING.2bb — review overflow records` | Reconcile the historical records and schedule the reproduced pause-status mismatch. |
 | `.2bc` | `NOTHING-LEFT-HANGING.2bc — honor tree pauses in the task index` | Resolve frontier claims against both the tree pause and its leaf records. |
+| `.2bd` | `NOTHING-LEFT-HANGING.2bd — review cone function delivery` | Trace the historical proposal to the shipped cone, its controls and the later surfaces. |
 
 ## Changelog
 
