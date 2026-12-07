@@ -2,6 +2,7 @@
 """Find shell pipeline segments in simple command lines and here-documents."""
 
 import re
+import shlex
 import sys
 from collections.abc import Iterator
 from pathlib import Path
@@ -31,20 +32,50 @@ def shell_line(line: str, open_quote: str) -> tuple[str, str, str]:
     return line[prefix_size:], "".join(masked[prefix_size:]), remaining_quote
 
 
-def pipeline_segments(line: str, masked: str) -> Iterator[str]:
+def pipeline_heads(line: str, masked: str) -> Iterator[str]:
     start = 0
-    contains_pipe = False
+    first_pipe = None
     for operator in OPERATORS.finditer(masked):
         token = operator.group()
         if token in {"|", "|&"}:
-            contains_pipe = True
+            if first_pipe is None:
+                first_pipe = operator.start()
         elif token in {";", "&&", "||"}:
-            if contains_pipe:
-                yield line[start:operator.start()]
+            if first_pipe is not None:
+                yield line[start:first_pipe]
             start = operator.end()
-            contains_pipe = False
-    if contains_pipe:
-        yield line[start:]
+            first_pipe = None
+    if first_pipe is not None:
+        yield line[start:first_pipe]
+
+
+def logged_ram_guard(head: str) -> bool:
+    """Recognize the wrapper's --log FILE before its -- COMMAND boundary."""
+    lexer = shlex.shlex(head, posix=True, punctuation_chars="<>")
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    try:
+        words = list(lexer)
+    except ValueError:
+        return False
+    if words and words[0] in {"bash", "sh"}:
+        words = words[1:]
+    if not words or words[0] not in {"scripts/ram_guard.sh", "./scripts/ram_guard.sh"}:
+        return False
+
+    options = iter(words[1:])
+    logged = False
+    for option in options:
+        if option == "--":
+            return logged and next(options, None) is not None
+        if option not in {"--log", "--threshold", "--interval", "--tail"}:
+            return False
+        value = next(options, "")
+        if not value or value[0] in "<>":
+            return False
+        if option == "--log":
+            logged = True
+    return False
 
 
 def after_heredocs(lines: list[str], start: int, line: str, masked: str) -> int:
@@ -77,12 +108,13 @@ def command_pipelines(command: str) -> Iterator[str]:
     while index < len(lines):
         previous_quote = open_quote
         line, masked, open_quote = shell_line(lines[index], previous_quote)
-        yield from pipeline_segments(line, masked)
+        yield from pipeline_heads(line, masked)
         index += 1
         if not (previous_quote or open_quote):
             index = after_heredocs(lines, index, line, masked)
 
 
 if __name__ == "__main__":
-    for segment in command_pipelines(sys.stdin.read()):
-        print(segment)
+    for head in command_pipelines(sys.stdin.read()):
+        if not logged_ram_guard(head):
+            print(head)

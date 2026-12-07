@@ -149,6 +149,16 @@ probe BLOCK "$(printf 'cat <<EOF\ncargo test | tail -1\n')"
 probe BLOCK "$(printf 'cat <<EOF\n$(\ncargo test | tail -1\n)\nEOF\n')"
 probe BLOCK "$(printf "printf 'start\n<<EOF\nend'\ncargo test | tail -1\nEOF\n")"
 
+echo "=== THE WRAPPER'S ACTUAL LOG OPTION ==="
+probe allow 'bash scripts/ram_guard.sh "--log" ".cache/run file.log" -- cargo test | tail -1'
+probe BLOCK 'scripts/ram_guard.sh -- printf "%s" --log | tail -1'
+probe BLOCK 'scripts/ram_guard.sh --log=.cache/run.log -- cargo test | tail -1'
+probe BLOCK 'scripts/ram_guard.sh --log "" -- cargo test | tail -1'
+probe BLOCK 'scripts/ram_guard.sh --log >.cache/run.log -- cargo test | tail -1'
+probe BLOCK 'scripts/ram_guard.sh --log | tail -1'
+probe BLOCK 'scripts/ram_guard.sh -- cargo test | echo --log .cache/run.log'
+probe BLOCK 'scripts/ram_guard.sh --tail --log -- cargo test | tail -1'
+
 echo "=== FAIL-OPEN ==="
 printf '' | bash "$H" >/dev/null 2>&1; echo "  empty stdin -> exit $? (want 0)"
 printf 'not json' | bash "$H" >/dev/null 2>&1; echo "  garbage     -> exit $? (want 0)"

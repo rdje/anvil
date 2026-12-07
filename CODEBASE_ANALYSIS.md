@@ -3567,7 +3567,8 @@ In `ir::validate::validate_design`:
 - The verification pipeline hook uses `scripts/hooks/pipeline_segments.py`
   for operator detection with the shared shell quote scanner and skips
   complete here-documents with supported literal contents.
-  The hook applies its existing command-head rules to the resulting segments.
+  The hook checks each pipeline's first command. It accepts a logged wrapper
+  through the wrapper's explicit `--log FILE` option before `-- COMMAND`.
 - `scripts/check_doctrines.sh` — the doctrine-enforcement registry+driver
   (`DOCTRINE-ENFORCEMENT-ADOPTION`, decision `0026`) — clean: every registered
   doctrine `PASS` (<!--enum:doctrine-ids-->`MEMORY-ARCH` → `scripts/check_memory_architecture.sh`;

@@ -95,22 +95,17 @@ cmd="$(printf '%s' "${input}" | jq -r '.tool_input.command // empty' 2>/dev/null
 #     visible act.
 VERIFY_HEAD='^[[:space:]]*(cargo[[:space:]]+(test|check|clippy|build|fmt|insta|run)|mdbook[[:space:]]+build|git[[:space:]]+(--no-pager[[:space:]]+)?(commit|push)([[:space:]]|$)|(bash[[:space:]]+|sh[[:space:]]+|\./)?scripts/(check_[a-z_]+|control_[a-z_]+|measure_[a-z_]+|verify_[a-z_]+|negative_control|ram_guard|book_gate|ci_verdict|hygiene|pin_freshness)\.sh|(bash[[:space:]]+|sh[[:space:]]+|\./)?knowledge-map/scripts/check_[a-z_]+\.sh)'
 
-# The segment finder returns only segments containing a shell pipe.
+# The helper returns each pipeline's first command, excluding recognized
+# ram_guard runs that record a log and print their own verdict.
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 0
-segments="$(printf '%s' "${cmd}" | python3 -B "${script_dir}/pipeline_segments.py" 2>/dev/null)" || exit 0
+heads="$(printf '%s' "${cmd}" | python3 -B "${script_dir}/pipeline_segments.py" 2>/dev/null)" || exit 0
 
 found=0
-while IFS= read -r seg; do
-  [[ "${seg}" =~ ${VERIFY_HEAD} ]] || continue
-  # With --log, ram_guard keeps the full transcript and prints its own
-  # verdict. Keep checking later commands after a logged pipeline.
-  if [[ "${seg}" =~ ^[[:space:]]*(bash[[:space:]]+|sh[[:space:]]+|\./)?scripts/ram_guard\.sh ]] &&
-     [[ "${seg}" =~ (^|[[:space:]])--log([[:space:]]|=) ]]; then
-    continue
-  fi
+while IFS= read -r head; do
+  [[ "${head}" =~ ${VERIFY_HEAD} ]] || continue
   found=1
   break
-done <<< "${segments}"
+done <<< "${heads}"
 
 [ "${found}" -eq 1 ] || exit 0
 

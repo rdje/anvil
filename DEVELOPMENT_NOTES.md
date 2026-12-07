@@ -29328,3 +29328,9 @@ The verification hook skips a complete literal here-document only after it
 recognizes the opener and corresponding terminator. It continues checking
 command lines outside the body. An unquoted body with expansion or continuation
 markers retains the normal checks because it can affect command evaluation.
+
+## 2026-12-07 — UNGATED-PRACTICE-AUDIT.14c wrapper log option
+
+The logged-pipeline exception now uses the first stage's ram_guard options
+before the wrapped command boundary. This keeps argument text from the wrapped
+command and later pipeline stages out of the decision.

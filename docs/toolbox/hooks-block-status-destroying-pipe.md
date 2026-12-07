@@ -25,6 +25,10 @@ its `EXIT <n>` line fixes the status half and the log fixes the transcript half,
 reversed** at `.13` — because the message-destruction fault is structurally impossible through
 it and its transcript is the doctrine driver's, which is cheap and idempotent.
 
+The exception reads `--log FILE` from the first command's wrapper options
+before `-- COMMAND`. A path with spaces can be quoted. The next pipeline stage
+and the wrapped command's own arguments cannot establish the exception.
+
 Each line is divided into command segments using actual shell operators. Quoted
 or escaped bars and separators, output redirections and comments have no effect
 on the split. Both `|` and `|&` count as pipes. A logged pipeline leaves later
@@ -38,7 +42,7 @@ are checked. Expanding, incomplete, or ambiguous forms keep line-based checks.
 
 exit `2` + the safe forms. Narrow by construction: only this project's verification heads,
 so `git log | tail` and `git diff | tail` never fire. The control is
-`scripts/hooks/probe_block_status_destroying_pipe.sh` — **78 rows**, and the section to read
+`scripts/hooks/probe_block_status_destroying_pipe.sh` — **86 rows**, and the section to read
 is **THE DERIVATION**: it greps every `scripts/*.sh` for the verdict-line convention and
 requires each member to be a head or one of the two named exemptions, floored at 6 carriers so
 a broken grep is loud rather than comfortable. That join had **no subject** before `.13`,

@@ -1002,6 +1002,8 @@ status. A quoted argument such as `'left|right'` is accepted. A shell pipeline
 such as `cargo test | tail -25` is declined. Send the command output to a
 local log when you need to inspect it separately. The hook checks each command
 segment, including segments after a logged `ram_guard.sh` run.
+For a logged run, use `--log .cache/scratch/check.log` before the wrapper's
+`-- COMMAND` delimiter.
 It also skips data in a complete here-document such as `<<'EOF'`. The opener
 and commands after the closing delimiter are still checked. Unquoted bodies
 with shell expansions and ambiguous syntax receive line-based checks.
