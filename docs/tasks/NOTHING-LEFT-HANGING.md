@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -176,9 +176,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2r — describe multi-output task groups`
 
 - ID: `NOTHING-LEFT-HANGING.2s`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the first bounded group from the CI gate record.`
   Acceptance: `Resume at baseline line 54 of CI-GATE-HEALTH.md. Check each concrete item against current workflow facts and its owner, preserve published evidence, and reconcile --review-file.`
+  Verification: `Reviewed 19 candidates through baseline line 195. Verified the full-history checkout, 30-minute CI timeout, tracked lockfile, test-profile optimization, workflow parse and post-push reader. The current workflow parser passed all five files, and the local tool wrappers report Rust 1.98.0 and mdBook 0.4.40 from the workflow. The historical hosted results retain their recorded scope. The next toolchain upgrade remains deferred under CI-GATE-HEALTH.27. The source matches the baseline Git object. Counts are 356 reviewed and 1,541 remaining, with the largest outstanding source at the third containment part, line 365.`
+  Commit: `NOTHING-LEFT-HANGING.2s — review CI and scratch repair records`
+
+- ID: `NOTHING-LEFT-HANGING.2t`
+  Status: `pending`
+  Goal: `Review the next bounded group from the third containment part.`
+  Acceptance: `Resume at baseline line 365. Reconcile the remaining historical priority, claim and control records with their current owner or resolution. Preserve the sealed source and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -200,7 +207,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.19 | `NOTHING-LEFT-HANGING.2s` | `pending` | Review CI gate records from baseline line 54. |
+| 2.20 | `NOTHING-LEFT-HANGING.2t` | `pending` | Review the third containment part from baseline line 365. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -240,6 +247,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2p` | Check `gen_task_index.py --check`, the private shard controls, the lane census self-test, the sealed blob, and `--review-file`. | 21 more reviewed. All 69 index shards reproduce, and all 35 focused controls passed. |
 | `2026-12-07` | `.2q` | Confirm the structured-emission delivery changes, current book versions, projection limits, CLI help and sealed source, then reconcile `--review-file`. | The final 50 blocks finish the 133 in that source. The CLI's pair wording needs correction and is owned by `.2r`. |
 | `2026-12-07` | `.2r` | Pinned release build, CLI help and matrix scenario listing, nine forced seed samples, seed-3 default comparison, 22 Rust checks, all-target check, pinned hygiene and pinned book gate. | The CLI and scenario descriptions report two to eight gates. Seven observed groups include two triples, explicit zero matches default bytes for the checked seed, and all 22 focused tests passed. |
+| `2026-12-07` | `.2s` | Check the current workflow parser and tool pins, the original CI repairs and hosted confirmations, scratch ownership, source identity, and `--review-file`. | 19 more reviewed. Five workflow files parse and both pins match the current workflow. The upcoming Rust upgrade retains its deferred owner. |
 
 ### Structured-emission review
 
@@ -526,6 +534,27 @@ Source `docs/tasks/REVERIFY-EXECUTABILITY.md` at `57360955`.
 | 229 | Second command-region batch completed. | `ede62e94` records the 18 re-runs and the corrected rule and expectation claims. The residual prose cases are recorded separately. |
 | 236 | Third command-region batch and later escape review completed. | `25b24014` records the command corrections. `f659c802` and `56cc2c25` handle the later escape review and correction. The concurrent control observation passed in isolation and the current sweep contract uses a quiescent tree. |
 
+### CI gate review
+
+Source `docs/tasks/CI-GATE-HEALTH.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 54 | Workflow parse repair delivered. | `0bfe6bbd` quotes the command and `816e25c5` adds parser coverage. The current workflow check passes for all five files, and the Action self-test still has scoped triggers. |
+| 90 | Test-profile and timeout repairs delivered. | `8928e055` changes the test optimization profile and records the runtime comparison. `Cargo.toml` still sets optimization in the test profile and CI uses a 30-minute timeout. |
+| 96-97 | First live verification routed through the later hosted runs. | `4539ad85` records the visibility limit and the shallow checkout cause. `e960ce47` verifies the history-dependent step, and `4b93b397` records the subsequent successful CI run. |
+| 104 | Full-history checkout and its hosted confirmation delivered. | `d51a282f` sets checkout depth zero and `e960ce47` records the next run. The current CI workflow uses that depth. |
+| 123-124 | Post-push history and lockfile confirmation delivered. | `e960ce47` records the check and the downstream lint result. `de0bef73` provides the tracked lockfile. `4b93b397` records the later successful CI run. |
+| 131 | Workflow parser check delivered and installed. | `816e25c5` registers the check. The current five-file parse passes. |
+| 145 | Push follow-through is part of the current commit workflow. | `9c1fb5ae` and `9806c5b2` establish the step. `cfeea099` provides `scripts/ci_verdict.sh`, which `COMMIT.md` now calls after a push. |
+| 153 | Known process fixture collisions addressed in their delivery revisions. | `fd9bdec7` and `b3274b74` isolate fixtures. The current process scratch resolver takes a label and stays under the workspace sandbox root. |
+| 160 | Shared-path policy and diagnostic disposition recorded. | `43a532f5` documents the current resolver contract and retains the census as a diagnostic. Its decision covers the intentional shared paths. |
+| 167 | Process-scoped dump naming delivered and followed through. | `db7b7759` introduces process-scoped names while preserving content-addressed IDs. `834d2804` later resolves the dump-hook directory parity. |
+| 174 | Scratch sweep behavior and its scope settled. | `ca155eae` delivers the cleanup treatment, and `763f77fc` executes the recoverability checks for older scratch. |
+| 179-181 | Limited cleanup completed and retained evidence kept under current ownership rules. | `763f77fc` records deletion only after proof and retains the ambiguous corpora. `ARTIFACT-CLEANUP.1` owns recurring cleanup and `2351651c` enforces protected scratch and evidence boundaries. No new deletion is inferred from the historic figures. |
+| 188 | Pinned-toolchain repairs and hosted review completed. | `42843170` and `603f7b31` address the reported issues. `4b93b397` verifies the next run, and `8e807497` makes the local lint check read the CI pin. The next toolchain upgrade remains deferred under `.27`. |
+| 194-195 | Hosted CI confirmation completed for its named run. | `4b93b397` records the success and identifies which separate workflows were outside that run. The current post-push reader is documented in `COMMIT.md`. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -549,6 +578,7 @@ Source `docs/tasks/REVERIFY-EXECUTABILITY.md` at `57360955`.
 | `.2p` | `NOTHING-LEFT-HANGING.2p — review index and registry follow-ups` | Reconcile 21 entries and verify the current task index and lane inventory checks. |
 | `.2q` | `NOTHING-LEFT-HANGING.2q — finish the sealed emission review` | Complete the original structured-emission record and assign the current multi-output wording correction. |
 | `.2r` | `NOTHING-LEFT-HANGING.2r — describe multi-output task groups` | Correct the stale pair wording in help, reports, source descriptions and documentation. |
+| `.2s` | `NOTHING-LEFT-HANGING.2s — review CI and scratch repair records` | Add nineteen dispositions and verify the current workflow parser and tool pins. |
 
 ## Changelog
 
