@@ -136,6 +136,23 @@ Two reading notes worth carrying:
   independently optional, so `2` means both halves of the interface were
   projected and `1` means one was.
 
+### Sequential leaf definitions and instances
+
+`design_metrics.num_sequential_leaf_modules` counts library leaf definitions
+with flops, memories, or FSMs. `num_combinational_leaf_modules` counts the
+other leaf definitions. Each definition contributes once, even if it is
+unused. `num_sequential_instances` and `num_combinational_instances` count
+occurrences in the instantiated hierarchy. An occurrence is sequential if
+its module or a descendant carries state.
+
+```bash
+anvil --seed 3 --hierarchy-depth 1 --num-leaf-modules 1 \
+  --num-child-instances 2 --fsm-prob 1 --introspect
+```
+
+This example reports one sequential leaf definition and two sequential
+instances. Both combinational counts are zero.
+
 ### Retained memory forms (schema `1.40`)
 
 `num_async_read_memories`, `num_byte_write_memories` and

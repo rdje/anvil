@@ -481,7 +481,7 @@ separate flag namespace; its flags are tabled under
 | `--output-assignment-include` | off | Bundle output assignment macro definitions in a header under `--out` |
 | `--module-compilation-directives` | off | Wrap each DUT definition in compilation directives |
 | `--keep-gate-signal` | off | Mark an eligible gate declaration with `(* keep *)` |
-| `--fsm-prob`            | 0.0      | Per-module probability of a generated-encoding FSM block (Phase 6) |
+| `--fsm-prob`            | 0.0      | Probability a free-standing leaf becomes a generated-encoding FSM, including library leaves in a hierarchy |
 | `--fsm-mealy-prob`      | 0.0      | Per-FSM probability the FSM output is Mealy (depends on the current input too), not Moore; only effective with `--fsm-prob > 0` (decision `0024`) |
 | `--fsm-state-enum` | off | Declare the state and next-state variables of generated FSMs with a typed enum |
 | `--multi-clock-prob`    | 0.0      | Per-module probability of multi-clock CDC promotion |

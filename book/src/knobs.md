@@ -2031,14 +2031,14 @@ that set is exactly the drift this section just paid for.
   number of driven outputs. See [the emitter contract](ir.md#elaboration-of-output-assignments).
 - `unbased_output_select` (`--unbased-output-select`, default `false`) changes
   the one-bit selector's literal spelling. See [Unbased output selectors](#unbased-output-selectors).
-- `fsm_prob` (Phase 6, default `0.0`) — per-module probability that
-  the single-module lane builds a rules-first **generated-encoding
-  Moore FSM** block (encoding-derived `localparam` state constants
-  + an async-reset state register + `always_comb` next-state /
-  Moore-output `case`s) whose output is the opaque `Node::FsmOut`
-  leaf. Encoding (binary / one-hot / gray) is rolled per module;
-  mutually exclusive with the param/memory lanes; default-off is
-  byte-identical. **Delivered (Phase 6, 2026-05-20)**, proven
+- `fsm_prob` (default `0.0`) selects a generated-encoding FSM on a
+  free-standing leaf, including a hierarchy's library leaves. ANVIL rolls
+  it after width parameterization and memory selection. The default
+  **Moore FSM** block uses encoding-derived `localparam` state constants,
+  an async-reset state register, and `always_comb` case statements for
+  next-state and output logic. Its output is the opaque `Node::FsmOut` leaf.
+  ANVIL chooses binary, one-hot, or Gray encoding per module.
+  **Delivered (Phase 6, 2026-05-20)**, proven
   downstream-clean against the banked `Phase4Hierarchy` gate
   (closing artifact `anvil-tool-matrix-phase6-fsm-p1`: 222
   scenarios / 888 designs, `coverage_gaps = []`, 888/0 Verilator +

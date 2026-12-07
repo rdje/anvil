@@ -2177,7 +2177,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         .copied()
         .filter(|module| module.instances.is_empty())
     {
-        if module.has_local_flops() {
+        if module.carries_sequential_state_in(None) {
             out.num_sequential_leaf_modules += 1;
         } else {
             out.num_combinational_leaf_modules += 1;
@@ -5105,6 +5105,51 @@ mod tests {
             5,
             "histogram should account for every instantiated child"
         );
+    }
+
+    #[test]
+    fn design_metrics_classify_sequential_leaf_definitions_and_instances() {
+        for (kind, memory_prob, fsm_prob, flop_prob, sequential) in [
+            ("memory", 1.0, 0.0, 0.0, true),
+            ("FSM", 0.0, 1.0, 0.0, true),
+            ("flop", 0.0, 0.0, 1.0, true),
+            ("combinational", 0.0, 0.0, 0.0, false),
+        ] {
+            let config = Config {
+                seed: 3,
+                hierarchy_depth: 1,
+                num_leaf_modules: 1,
+                num_child_instances: 2,
+                memory_prob,
+                fsm_prob,
+                flop_prob,
+                ..Config::default()
+            };
+            config.validate().expect("depth-one config should be valid");
+            let design = Generator::new(config).generate_design();
+            let metrics = compute_design(&design);
+            let expected_definitions = usize::from(sequential);
+
+            assert_eq!(
+                metrics.num_sequential_leaf_modules, expected_definitions,
+                "{kind}"
+            );
+            assert_eq!(
+                metrics.num_combinational_leaf_modules,
+                1 - expected_definitions,
+                "{kind}"
+            );
+            assert_eq!(
+                metrics.num_sequential_instances,
+                2 * expected_definitions,
+                "{kind}"
+            );
+            assert_eq!(
+                metrics.num_combinational_instances,
+                2 * (1 - expected_definitions),
+                "{kind}"
+            );
+        }
     }
 
     #[test]

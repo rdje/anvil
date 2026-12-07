@@ -470,9 +470,23 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2bi — review advanced motif delivery`
 
 - ID: `NOTHING-LEFT-HANGING.2bj`
-  Status: `pending`
+  Status: `done`
   Goal: `Count memory and FSM leaf definitions as sequential.`
   Acceptance: `Use the shared module state predicate for hierarchy leaf metrics. Reproduce seed 3 with --hierarchy-depth 1 --num-leaf-modules 1 and force each motif in isolation. Each design must report one sequential and zero combinational leaf definitions, with its sequential instance count preserved. Cover flop and combinational controls. Explain both definitions and instances in the book and wire guide, and clarify which leaves fsm_prob selects.`
+  Verification: `All 19 metrics tests, pinned book, format, lint and type checks pass. Seed 3 counts each memory, FSM and flop definition as sequential, with two reused occurrences. The plain leaf reports one combinational definition and two combinational instances. All four RTL files match baseline bytes.`
+  Commit: `NOTHING-LEFT-HANGING.2bj — count sequential leaf definitions`
+
+- ID: `NOTHING-LEFT-HANGING.2bk`
+  Status: `pending`
+  Goal: `Keep the census review within the task read path.`
+  Acceptance: `Measure the next decision 0044 review against the read reference. Use the declared continuation if it cannot fit, and retain all 968 dispositions.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING.2bl`
+  Status: `deferred`
+  Goal: `Correct the Rustdoc for carries_sequential_state_in.`
+  Acceptance: `The None branch includes flops, memories and FSMs. Update its comment during the next IR source slice or after publication.`
   Verification: `pending`
   Commit: `pending`
 
@@ -501,7 +515,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.62 | `NOTHING-LEFT-HANGING.2bj` | `pending` | Repair the sequential leaf definition counts. |
+| 2.63 | `NOTHING-LEFT-HANGING.2bk` | `pending` | Keep the next census review within the read path. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -584,6 +598,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2bg` | Check the baseline blob and closure commits. Run the boundary, link and citation diagnostics and inspect the book registry and the six flagged passages. | Six report hits are complete paragraphs before code annotations. The unbounded book contract is in place and the diagnostic correction has an owner. |
 | `2026-12-07` | `.2bh` | Replay both scanners on the current book, run eleven boundary fixtures, and verify the pinned book and its links. | Six reports become zero on the same 3,463 boundaries. Both comment controls and the book checks pass. |
 | `2026-12-07` | `.2bi` | Verify five memory and FSM RTL samples and run twelve focused tests. Compare the seed-3 hierarchical definition and instance counts. | All RTL checks and tests pass. Memory and FSM leaf definitions both report the wrong class. `.2bj` owns the metrics and book corrections. |
+| `2026-12-07` | `.2bj` | Run metrics tests and compare four CLI cases. | All counts and RTL comparisons pass. |
 
 ### Structured-emission review
 
@@ -1649,6 +1664,7 @@ Source `docs/tasks/PHASE-6-ADVANCED-MOTIFS.md` at `57360955`.
 | `.2bg` | `NOTHING-LEFT-HANGING.2bg — review book paragraph records` | Account for the original readability work and schedule the reproduced diagnostic correction. |
 | `.2bh` | `NOTHING-LEFT-HANGING.2bh — recognize annotated code boundaries` | Handle the annotation boundary and retain a control for real breaks around prose comments. |
 | `.2bi` | `NOTHING-LEFT-HANGING.2bi — review advanced motif delivery` | Trace the delivered memory and FSM scopes and assign the reproduced hierarchy count defect. |
+| `.2bj` | `NOTHING-LEFT-HANGING.2bj — count sequential leaf definitions` | Count retained state in leaf definitions. |
 
 ## Changelog
 

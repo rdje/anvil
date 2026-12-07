@@ -505,6 +505,13 @@ hierarchy (the `hierarchy_*` family); child-interface load (the
 mix; weighted child complexity; reuse histogram
 (`instantiated_module_histogram`).
 
+`num_sequential_leaf_modules` counts leaf definitions that contain flops,
+memories, or FSMs. `num_combinational_leaf_modules` counts the other leaf
+definitions. Each definition contributes once, including unused library
+leaves. The instance counts instead classify occurrences in the reachable
+hierarchy. An occurrence is sequential if its module or any of its
+descendants carries state.
+
 `canonical_module_signatures` includes the memory input bindings and the FSM
 transition and output tables for modules that contain those blocks. The
 signature describes local structure. Structural dedup also compares the
