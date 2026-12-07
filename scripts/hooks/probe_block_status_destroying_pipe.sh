@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Probe matrix for scripts/hooks/block_status_destroying_pipe.sh
+set -o pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)" || exit 1
 
 # BLOCK_HOOK lets the baseline control point this probe at a PREVIOUS version of
@@ -17,7 +18,11 @@ probe() {
   cmdtext="$1"
   printf '%s' "$cmdtext" | jq -Rs '{tool_input:{command:.}}' | bash "$H" >/dev/null 2>&1
   r=$?
-  got="allow"; [ "$r" -eq 2 ] && got="BLOCK"
+  case "$r" in
+    0) got="allow" ;;
+    2) got="BLOCK" ;;
+    *) got="unexpected exit $r" ;;
+  esac
   if [ "$got" = "$want" ]; then
     pass=$((pass+1)); printf '  ok   %-5s %s\n' "$got" "$(printf '%s' "$cmdtext" | head -1 | cut -c1-92)"
   else
@@ -34,7 +39,7 @@ probe BLOCK 'cargo test | grep FAILED'
 probe BLOCK 'bash scripts/check_doctrines.sh 2>&1 | tail -13'
 probe BLOCK 'mdbook build book 2>&1 | tail -5'
 probe BLOCK 'bash scripts/verify_changes_archive.sh | tail -2'
-probe BLOCK 'cd /Volumes/SSD/Documents/github/anvil && cargo test | tail -4'
+probe BLOCK 'cd . && cargo test | tail -4'
 probe BLOCK 'git status --short; cargo test 2>&1 | tail -10'
 
 echo "=== MUST BLOCK — the git heads added at UNGATED-PRACTICE-AUDIT.4 ==="
@@ -117,6 +122,18 @@ fi
 
 echo "=== THE REGRESSION THAT PROMPTED THE REPAIR (heredoc pipes + safe redirect) ==="
 probe allow "$(printf 'python3 - <<PYEOF\nrow=("| 2026-08-08 | .3 | ran scripts/ram_guard.sh and cargo test | ok |")\nprint(row)\nPYEOF\nbash scripts/check_markdown_tables.sh > .cache/m.log 2>&1; echo "EXIT=$?"')"
+
+echo "=== QUOTED AND ESCAPED TEXT, WITH AND WITHOUT A REAL PIPE ==="
+probe allow "scripts/negative_control.sh probe subject 'alt|other'"
+probe allow 'cargo test "a|b; c&&d||e"'
+probe allow 'cargo test a\|b'
+probe allow 'cargo test # retained comment | tail -3'
+probe allow 'cargo test >| .cache/run.log'
+probe BLOCK "cargo test 'case;other' | tail -1"
+probe BLOCK "cargo test 'case|other' | tail -1"
+probe BLOCK 'cargo test "case&&other||more" | tail -1'
+probe BLOCK 'cargo test |& tail -1'
+probe BLOCK 'scripts/ram_guard.sh --log .cache/test.log -- cargo test | tail -1; cargo test | tail -1'
 
 echo "=== FAIL-OPEN ==="
 printf '' | bash "$H" >/dev/null 2>&1; echo "  empty stdin -> exit $? (want 0)"

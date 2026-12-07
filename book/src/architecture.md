@@ -997,6 +997,12 @@ of the live checkers. Each requires an error for an empty inventory and
 verifies that malformed files outside that inventory are ignored. The
 workflow control also checks that a missing YAML parser is reported.
 
+Claude Code checks for pipelines that can hide a verification command's exit
+status. A quoted argument such as `'left|right'` is accepted. A shell pipeline
+such as `cargo test | tail -25` is declined. Send the command output to a
+local log when you need to inspect it separately. The hook checks each command
+segment, including segments after a logged `ram_guard.sh` run.
+
 Run `bash scripts/probe_commit_slice.sh` to check the commit wrapper's
 message handling. It runs the shell commands with private Git and Cargo
 stand-ins. A rejected commit preserves the exact message bytes. An accepted

@@ -29314,3 +29314,10 @@ The shell scratch check reads indexed shell scripts for the two observed
 single-line mktemp substitutions that omit a destination. The wider census
 continues to surface candidates with computed or otherwise ambiguous paths.
 Its candidates do not drive commit verdicts.
+
+## 2026-12-07 — UNGATED-PRACTICE-AUDIT.14a pipeline arguments
+
+The verification hook now separates shell operators after checking the
+quote and escape context. Tests cover literal bars and separators, real
+single-stream and combined-stream pipelines, and a checked command after
+an earlier logged pipeline. The existing command-head rules still apply.

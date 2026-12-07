@@ -52,30 +52,9 @@ command -v jq >/dev/null 2>&1 || exit 0            # fail-open: no jq, no opinio
 cmd="$(printf '%s' "${input}" | jq -r '.tool_input.command // empty' 2>/dev/null || true)"
 [ -n "${cmd}" ] || exit 0
 
-# ── SEGMENT FIRST, THEN MATCH — and this is a REPAIR, not a refinement ────────
-# The first draft asked two independent questions of the whole command string:
-# "is there a pipe anywhere?" and "is there a verification head anywhere?" That
-# fires when the two are unrelated, and it did so within minutes of going live:
-# a `python3 - <<'PY' … PY` heredoc whose body was a MARKDOWN TABLE ROW supplied
-# the pipes, while a correctly-redirected `check_markdown_tables.sh > log 2>&1`
-# elsewhere in the same command supplied the head. Nothing was wrong with that
-# command. A gate that cries wolf gets argued with and then deleted, taking its
-# real coverage with it (DOCTRINE_ENFORCEMENT.md §9), so the predicate must
-# require the head and the pipe to be in the SAME pipeline.
-#
-# Two steps: drop heredoc bodies (they are data, not commands), then split into
-# segments on `;`, `&&`, `||` and newlines. A segment is a pipeline; the head
-# must START one and the pipe must be IN that same one.
-
-# Heredoc bodies are NOT stripped, deliberately. A stripper needs a tag-matching
-# state machine, which is more fragile than the thing it protects — and this hook
-# must never be the reason a session breaks. Segmentation already handles the
-# observed case: the head must START a segment, and a heredoc line carrying table
-# pipes starts with `|`, not with `cargo`. Residual limit, stated rather than
-# hidden: a heredoc body line that both begins with a verification head and
-# contains a pipe would be a false positive. Nothing in this repository does that,
-# and the remedy if it ever happens is to redirect rather than pipe anyway.
-#
+# Analyze each pipeline separately so a pipe elsewhere in the tool input
+# cannot attach to a verification command. The lexer respects ordinary
+# shell quoting and comments within each line.
 # The verification heads. Deliberately a short, explicit allowlist.
 #
 # `git commit` / `git push` were added at UNGATED-PRACTICE-AUDIT.4, and they are
@@ -115,36 +94,24 @@ cmd="$(printf '%s' "${input}" | jq -r '.tool_input.command // empty' 2>/dev/null
 #     visible act.
 VERIFY_HEAD='^[[:space:]]*(cargo[[:space:]]+(test|check|clippy|build|fmt|insta|run)|mdbook[[:space:]]+build|git[[:space:]]+(--no-pager[[:space:]]+)?(commit|push)([[:space:]]|$)|(bash[[:space:]]+|sh[[:space:]]+|\./)?scripts/(check_[a-z_]+|control_[a-z_]+|measure_[a-z_]+|verify_[a-z_]+|negative_control|ram_guard|book_gate|ci_verdict|hygiene|pin_freshness)\.sh|(bash[[:space:]]+|sh[[:space:]]+|\./)?knowledge-map/scripts/check_[a-z_]+\.sh)'
 
-# Split into pipeline segments on ; && || and newlines, then test each one.
-offender=""
+# The segment finder returns only segments containing a shell pipe.
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 0
+segments="$(printf '%s' "${cmd}" | python3 -B "${script_dir}/pipeline_segments.py" 2>/dev/null)" || exit 0
+
+found=0
 while IFS= read -r seg; do
-  [ -n "${seg}" ] || continue
-  # A pipe into a further stage within THIS segment. `|&` is not one for us.
-  printf '%s' "${seg}" | grep -Eq '\|[^|&]' || continue
-  # Strip a leading `cd …` that the split left attached to nothing.
-  seg="$(printf '%s' "${seg}" | sed -E 's/^[[:space:]]*cd[[:space:]]+[^|]+$//')"
-  printf '%s' "${seg}" | grep -Eq "${VERIFY_HEAD}" || continue
-  offender="${seg}"
+  [[ "${seg}" =~ ${VERIFY_HEAD} ]] || continue
+  # With --log, ram_guard keeps the full transcript and prints its own
+  # verdict. Keep checking later commands after a logged pipeline.
+  if [[ "${seg}" =~ ^[[:space:]]*(bash[[:space:]]+|sh[[:space:]]+|\./)?scripts/ram_guard\.sh ]] &&
+     [[ "${seg}" =~ (^|[[:space:]])--log([[:space:]]|=) ]]; then
+    continue
+  fi
+  found=1
   break
-done <<EOF
-$(printf '%s\n' "${cmd}" | awk '{ gsub(/&&|\|\||;/, "\n"); print }')
-EOF
+done <<< "${segments}"
 
-[ -n "${offender}" ] || exit 0
-head_cmd="${offender}"
-
-# ram_guard is exempt ONLY WITH --log, and the narrowness is measured rather
-# than cautious. Its `EXIT <n>` last line means the STATUS survives a pipe — but
-# the fault has two halves, and that fixes one. At
-# LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b the same `| tail -25` also
-# truncated 90,956 B of log to 1,216 B, keeping 3 of 17 `test result:` lines and
-# dropping the byte-identical snapshot guard among the 14 it lost. A correct
-# verdict with no transcript is still not evidence. `--log` keeps the full
-# output on disk and prints a deliberate bounded summary, so it answers both
-# halves; bare ram_guard answers only the first and is therefore still blocked.
-if printf '%s' "${head_cmd}" | grep -Eq '^[[:space:]]*(bash[[:space:]]+|sh[[:space:]]+|\./)?scripts/ram_guard\.sh'; then
-  printf '%s' "${head_cmd}" | grep -Eq '(^|[[:space:]])--log([[:space:]]|=)' && exit 0
-fi
+[ "${found}" -eq 1 ] || exit 0
 
 cat >&2 <<'MSG'
 BLOCKED: piping this command destroys its exit status.
