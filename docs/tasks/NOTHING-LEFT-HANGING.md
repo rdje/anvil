@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -190,9 +190,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2t — review containment claim records`
 
 - ID: `NOTHING-LEFT-HANGING.2u`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the next bounded group of historical containment verification records.`
   Acceptance: `Resume at baseline line 941 of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md. Read the referenced checks, confirm their dispositions and preserve the sealed source. Reconcile --review-file.`
+  Verification: `Reviewed 25 baseline candidates through line 999. Verified the date-field measure and enforcement, archive retention, original lookup dependency, live partition declaration, and successor owners. Current part-change, partition, task-index reproduction, frontier agreement and both archive retrieval checks passed. The source matches the baseline Git object. Counts are 400 reviewed and 1,497 remaining, with the largest outstanding source at the fourth containment part, line 86.`
+  Commit: `NOTHING-LEFT-HANGING.2u — review containment verification`
+
+- ID: `NOTHING-LEFT-HANGING.2v`
+  Status: `pending`
+  Goal: `Review the next bounded group in the fourth containment record.`
+  Acceptance: `Resume at baseline line 86 of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.md. Classify each concrete item by evidence or named owner. Preserve the sealed source and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -214,7 +221,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.21 | `NOTHING-LEFT-HANGING.2u` | `pending` | Review the first containment part from baseline line 941. |
+| 2.22 | `NOTHING-LEFT-HANGING.2v` | `pending` | Review the fourth containment part from baseline line 86. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -256,6 +263,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2r` | Pinned release build, CLI help and matrix scenario listing, nine forced seed samples, seed-3 default comparison, 22 Rust checks, all-target check, pinned hygiene and pinned book gate. | The CLI and scenario descriptions report two to eight gates. Seven observed groups include two triples, explicit zero matches default bytes for the checked seed, and all 22 focused tests passed. |
 | `2026-12-07` | `.2s` | Check the current workflow parser and tool pins, the original CI repairs and hosted confirmations, scratch ownership, source identity, and `--review-file`. | 19 more reviewed. Five workflow files parse and both pins match the current workflow. The upcoming Rust upgrade retains its deferred owner. |
 | `2026-12-07` | `.2t` | Trace the delivered corrections and deferrals, run the claim checker self-test, README growth check, `--authority`, and `--review-file`. | 19 more reviewed. All seven claim controls and both live checks passed. |
+| `2026-12-07` | `.2u` | Run tip part-change, frontier and index agreement, index reproduction, `--partitions`, archive retrieval and `--review-file`. Compare the sealed object. | 25 more reviewed. All live checks passed, and both archive descriptors still retrieve. |
 
 ### Structured-emission review
 
@@ -440,6 +448,21 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` at `57360955`.
 | 903 | Projection claim holds after later collection reclassification. | The map is regenerated from canonical cards and decisions. `593efd4e` reclassifies the knowledge collection as a maintained reference. |
 | 908 | Archive catalogue check delivered at `.2m`. | Removing only the `task-tree-index-closed-rows.md` row previously left all 15 checks green. The new parity pair names the missing filename for the same change, and the retrieval check still recovers both descriptors. |
 | 921 | Ledger role and treatment settled, with execution owned. | Decision `0090` rules on containment for the rolling ledger. The registry still records that class, and the deferred execution remains with part five's `.39`. |
+| 941-945 | Date-field change delivered and enforced. | `16b3ab50` preserves the motivating measurements and `2763e617` adds the change-scoped check. The current tip check passed. The counts describe their original corpus. |
+| 952-953 | Frontier conflicts and duplicate ordered rows repaired. | `c1f68b06` records the affected rows and keeps their richer completion records. The current frontier and index agreement checks pass. |
+| 958-959 | Duplicate link labels removed with the corrected counts. | `4e534266` records the before-and-after values and keeps the original targets. |
+| 963 | Historical index overage repaired. | `b15d2425` records the shortened citation and the measured result under the same ceiling. |
+| 971 | Aggregate declaration delivered. | `950eba3a` separates the aggregate from per-part debt. The successor's `.2` records the per-part ruling. |
+| 976-977 | Lookup prerequisite and both limits resolved. | `dd341e89` introduces the identifier front door. Current lookup generation checks the root plus 69 shards. `950eba3a` and `b15d2425` settle the declaration and execute the seal. |
+| 978 | Authority tally repair delivered. | `8947f36c` replaces the stale tallies with a direct resolution check, as in line 659. |
+| 979 | Transition debt and claim correction have dispositions. | `5d92644e` establishes the coverage. Part three's `.11b` executes the roadmap change. Part five's `.7`, `.8` and `.10` retain the deferred decisions, knowledge and claim work, and `.9` records the evidence supersession. |
+| 980 | Operations and their follow-ups have owners. | `3b629e1c` records the operations and archive contract checks. The map followed in part two's `.5c2`, and part five's `.39` retains the deferred ledger work. |
+| 981-982 | Declarations delivered and later classification recorded. | `25b6ef12` and `b86a14d5` deliver the two inventory modes. The current partition report passed. The successor's `.4a`, `.4b2` and `.4c` settle the collection classifications. Part five's `.5`, `.6` and `.42` retain the outstanding navigation and filename cases. |
+| 983 | Readability premise resolved and proposal superseded. | `66c03446` records the scoped read. `db7af1ea` supersedes the earlier candidate `CAPABILITY-BREADTH-EXPANSION.1` with the evaluated scope. |
+| 989-991 | Closed-row comparison, parser repair and seal delivered. | `3191ca76`, `57560d99` and `70c75b03` supply the source records. Both archive descriptors retrieve successfully, and `.2m` covers the catalogue gap. |
+| 993 | Update quantum adopted with its correction. | `b543ad5a` adds derivation and `5c118887` corrects the ceiling record, as in line 162. |
+| 995-996 | Read-axis distinction and classification delivered. | `345263c7` distinguishes the read measures and `f91fcf97` classifies the two extensionless bootstrap files along with the Markdown inventory. |
+| 998-999 | Corrected measurement and ledger retirement delivered. | `9fa93691` redoes the measurement and `e0a71bd3` retires the live ledger. The archive identity check still retrieves the original. |
 
 ### Second containment part review
 
@@ -605,6 +628,7 @@ Source `docs/tasks/CI-GATE-HEALTH.md` at `57360955`.
 | `.2r` | `NOTHING-LEFT-HANGING.2r — describe multi-output task groups` | Correct the stale pair wording in help, reports, source descriptions and documentation. |
 | `.2s` | `NOTHING-LEFT-HANGING.2s — review CI and scratch repair records` | Add nineteen dispositions and verify the current workflow parser and tool pins. |
 | `.2t` | `NOTHING-LEFT-HANGING.2t — review containment claim records` | Reconcile nineteen records with current diagnostic behavior and deferred owners. |
+| `.2u` | `NOTHING-LEFT-HANGING.2u — review containment verification` | Reconcile 25 verification records and confirm current checks and archive identity. |
 
 ## Changelog
 
