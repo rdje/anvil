@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -295,9 +295,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2ai — review trust-hardening follow-ups`
 
 - ID: `NOTHING-LEFT-HANGING.2aj`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the remaining third-part containment records.`
   Acceptance: `Resume at baseline line 794 of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.md. Verify the disposition of historical collection repairs and trace applicable outstanding owners. Preserve the baseline source and reconcile the census.`
+  Verification: `Reviewed all 27 remaining candidates and confirmed the baseline blob matches. Fifty-five controls pass across the ledger, Roadmap and README probes and isolated index checks. Ledger parity accounts for 574 sections and its 33 file links resolve. The bootstrap check reports ok on all three axes. Authority, operations, debt and partitions declarations pass. The census reports 725 reviewed, 1,172 remaining and CLAIM-VERIFICATION-ADOPTION.md baseline line 11 next.`
+  Commit: `NOTHING-LEFT-HANGING.2aj — finish third-part containment review`
+
+- ID: `NOTHING-LEFT-HANGING.2ak`
+  Status: `pending`
+  Goal: `Review the claim-verification adoption records.`
+  Acceptance: `Resume at baseline line 11 of CLAIM-VERIFICATION-ADOPTION.md. Trace historical claim-evidence changes against the maintained verifier and the owners of the outstanding work. Preserve the baseline source and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -319,7 +326,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.36 | `NOTHING-LEFT-HANGING.2aj` | `pending` | Review the third containment part from baseline line 794. |
+| 2.37 | `NOTHING-LEFT-HANGING.2ak` | `pending` | Review claim-verification adoption from baseline line 11. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -376,6 +383,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2ag` | Verify containment declarations, index reproduction, frontier agreement and the catalogue, bounds, lane and rollover controls. | The second containment part is complete. All live checks and 57 controls pass. |
 | `2026-12-07` | `.2ah` | Read the original decision and implementation commits, run the focused Rust tests and live enumeration parity, and verify the source blob. | All 28 candidates resolved against current behavior or dated decisions. All 19 Rust tests and enumeration checks pass. |
 | `2026-12-07` | `.2ai` | Run focused tool, simulator and version tests, compare the ordinary CLI spellings, and check currently installed tools against the historical evidence. | The 28 candidates are accounted for. Twenty-one tests pass and existing operator prerequisites remain recorded. |
+| `2026-12-07` | `.2aj` | Reproduce ledger indexes, check relative links, run the focused probe controls and compare current containment declarations. | All 27 candidates are accounted for. Fifty-five controls pass and the 33 file links resolve. |
 
 ### Structured-emission review
 
@@ -1009,6 +1017,40 @@ Source `docs/tasks/TRUST-HARDENING.md` at `57360955`.
 | 1334 | Compatibility follow-up remains assigned. | `7db83cd6` records the vendor dependency. `.43` keeps the recheck with the downstream compatibility work. |
 | 1395 | The measured 100-case result and later warning owner are tracked. | `98b897b5` records the bounded equivalence census and the outstanding warning separately. The existing operator review hold retains its scope. |
 
+### Third containment part follow-up review
+
+Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 794 | Ruling on ledger classes delivered. | Decision `0090` records the destination test and date seam. Part five's `.39` owns the remaining execution. |
+| 799 | Ledger section index delivered. | `79ae5fc7` adds the index and `ae225a17` makes it an ignored view. Current parity accounts for all 574 sections. |
+| 811 | Closed-phase content decision delivered. | Decision `0082` specifies the retained verdict and the per-section evidence route. `8f4a1b3b` applies it. |
+| 817 | Forward-looking ownership repaired. | `0c82c721` resolves the original owner fields. Current authority and debt declarations pass their owner checks. |
+| 857 | Task-tree navigation rules retained. | `7cd96b47` routes the measured duplicates and preserves the rules named by the portable guide. |
+| 892 | Containment workload measurement remains deferred. | Part five's `.23` retains the denominator and scope requirements. |
+| 894 | Initial compliance sequencing decision resolved. | `97bb4702` records the failure-first choice and the four findings. `c2c8cc81` registers the check after the fixes. |
+| 915 | Index controls and relative links verified. | `c9b90097` runs the controls against private inputs. The current generator reproduces 29 shards and all 33 file links resolve. Part five's `.38` owns the separate task-index case. |
+| 917 | Shared planner delivered and bound ownership clarified. | `fadc9e93` shares the planner and fixes the published reader claims. The current two index generators reproduce their views. |
+| 918 | Existing ledger substructure identified. | Decision `0091` sets the rule and preserves the dated-entry boundary. Current operations show four remaining requirements owned by part five's `.39`. |
+| 919 | Earlier claim corrections delivered. | `0a4fa1e2` records the 12-revision comparison and corrects the dispatcher claim and growth basis. Its comparison is scoped to the named span. |
+| 920 | Ledger class evidence and its measurement floor delivered. | `75c3f449` and decision `0090` record the corrected count and independent heading floor. The six current probe controls pass. |
+| 921 | Ledger decision split was executed in stages. | `0a4fa1e2` corrects the historical growth figure. The index is delivered and remaining execution belongs to part five's `.39`. |
+| 926 | Bootstrap width and quantum corrections jointly clear the current verdict. | `f947dda8` and `369701a6` deliver the two repairs. Current width is 337 B and all three axes read `ok`. The separate re-pin procedure question stays with `.35`. |
+| 929 | Bootstrap read guidance reduced and retained. | `0f00f9a3` records the routing under decision `0087`. The later debt treatment and current measurement are covered at line 926. |
+| 930 | Target spacing settled and structural application owned. | Decision `0086` records the rule. Part five's `.31` retains the reviewed structural-term update. |
+| 933 | Rule routing and probe link resolution delivered. | `7cd96b47` records the two routed duplicates and the shared resolver. The current README residue controls pass. |
+| 935 | README inventory routing delivered. | `962ca61c` records the transfer and verifies link custody. The eleven current probe controls pass. |
+| 941 | Containment check runs through the registered driver. | `c2c8cc81` delivers direct dispatch. The `.37` correction in `a2f2456a` establishes how the hook invokes the driver. |
+| 947 | Owner repair and follow-ups accounted for. | `0c82c721` repairs the forward-looking fields. The subsequent debt and ratchet work is covered at line 1047. |
+| 948 | Roadmap reduction and status correction delivered. | `8f4a1b3b` reduces the section and corrects the contradiction. Current numbered phase headings are all `done`. Part five's `.24` and `.25` retain the open questions. |
+| 949 | Closed-phase partition and evidence route tested. | `7a60e563` delivers the probe and decision `0082`. All eight current roadmap controls pass, including the lossy splitter case. |
+| 950 | Roadmap analysis and implementation split complete. | `7a60e563` establishes the content rule and `8f4a1b3b` applies the resulting links and reduction. |
+| 1009 | Ledger partition ruling complete. | Decision `0090` rules on each class and records why routing would lose content. The remaining execution is owned as at line 794. |
+| 1021 | Separate contracts for current entries and sampling provenance recorded. | Part five's `.33` owns estimator refresh. The existing navigation declarations continue to pass `--partitions`. |
+| 1046 | Roadmap reduction and separate remaining target question accounted for. | `8f4a1b3b` delivers the reduction. Part five's `.25` retains the target question. |
+| 1047 | Debt owners and ratchet ruling accounted for. | `.32` records each of its four debt dispositions. Decision `0083` and `9ec050cb` settle the checker interpretation. Current `--debt` passes. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1049,6 +1091,7 @@ Source `docs/tasks/TRUST-HARDENING.md` at `57360955`.
 | `.2ag` | `NOTHING-LEFT-HANGING.2ag — finish second containment review` | Reconcile 29 historical records with delivered checks and continuing owners. |
 | `.2ah` | `NOTHING-LEFT-HANGING.2ah — review enumeration parity records` | Reconcile 28 records and check the maintained Rust and documentation pairs. |
 | `.2ai` | `NOTHING-LEFT-HANGING.2ai — review trust-hardening follow-ups` | Confirm local tool behavior and trace historical checks and outstanding owners. |
+| `.2aj` | `NOTHING-LEFT-HANGING.2aj — finish third-part containment review` | Account for the remaining ledger, Roadmap, bootstrap and ownership records. |
 
 ## Changelog
 
