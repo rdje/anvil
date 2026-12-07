@@ -1121,8 +1121,8 @@ terms and fixed so that one `(seed, knobs)` renders exactly one canonical text.
 
 It uses its **own** knob, [`nested_generate_loop_emit_prob`](knobs.md#structured-emission)
 (default `0.0`), separate from `generate_loop_emit_prob`. A new
-[`num_emitted_nested_generate_loops`](agent-mcp.md) metric counts the blocks it emits, bumping the
-introspection schema to `1.30`.
+[`num_emitted_nested_generate_loops`](agent-mcp.md) counts the blocks it emits. The metric was
+introduced in introspection schema `1.30`.
 
 ### Before and after
 
@@ -1180,12 +1180,11 @@ widths up if you want to see one.
   `K·LW`), whose `K` factors as `A·B` with `A, B ≥ 2`. The replication test is literally the
   second surface's `gate_qualifies`, reused rather than re-implemented, so the two surfaces cannot
   drift apart on what a replication *is*.
-- **This is the one sibling exclusion in the emission lane that is load-bearing.** Everywhere else
-  the passes want different gate *kinds* and the exclusion is a formality. Here the two `generate`
-  surfaces compete for **one pool**, and only the ordering keeps a gate from being claimed twice:
-  this pass runs **last** of the ten, so a replication `generate_loop_emit_prob` already claimed is
-  not also nested. Turn both knobs on and the single-level pass, which rolls first, takes most of
-  the pool.
+- **Earlier passes can claim the same gate.** Both `generate` surfaces accept composite
+  replications. The single-level pass runs first and takes its choices out of the nested
+  pass's pool. Function and task projections can also claim a replication. With default
+  steering and both loop probabilities at `1.0`, the single-level pass claims the available
+  replications before the nested pass. Raise the nested knob on its own to see two-level loops.
 - **The body reads the lane, so no wire is stranded.** An earlier design read the *innermost* lane
   of a replication-of-a-replication, which made the outer gate stop referencing the inner wire
   altogether — leaving a driven-but-unread net that `verilator -Wall` flags. The factorisation
@@ -1199,9 +1198,8 @@ widths up if you want to see one.
 
 ### How anvil proves it
 
-- The [`num_emitted_nested_generate_loops`](agent-mcp.md) metric (a post-hoc count of
-  `Module.nested_generate_loop_gates`) is surfaced in `--introspect` at schema `1.30`, so a sweep
-  can confirm the surface fired.
+- The [`num_emitted_nested_generate_loops`](agent-mcp.md) metric counts
+  `Module.nested_generate_loop_gates` in `--introspect`, so a sweep can confirm the surface fired.
 - The repo-owned `tool_matrix --nested-generate-loop-gate` forces
   `nested_generate_loop_emit_prob = 1.0` over comb-only DUTs across all three construction
   strategies and requires the `saw_nested_generate_loop_emit` fact. It leaves
@@ -1319,12 +1317,10 @@ Set all nine non-version-gated knobs to `1.0` and `function_emit`, second in the
 chain, claims **every** admissible gate. That set is a superset of
 `generate_loop`'s `{N{x}}` replications, `task_emit`'s candidates,
 `multi_output_task`'s members, `cone_function`'s roots and interiors, and
-`mux_if`'s 2:1 muxes. Each later pass then correctly finds nothing left, and the
-emitted module carries **three** shapes, not nine — only `case_mux_if` and
-`casez_mux_if` survive alongside, because `CaseMux` and `CasezMux` are outside
-`function_emit`'s admissible set in the first place. The nine-form retest
-found three on each of its five canonical seeds. The nested loop pass
-shares the replication candidates already claimed by `function_emit`.
+`mux_if`'s 2:1 muxes. The nested loop pass shares those replication candidates
+too. `CaseMux` and `CasezMux` remain available for their own projections. The
+nine-form retest emitted three forms on each of five seeds, one for functions
+and one for each case-mux chain.
 
 This changes which setting to use. Set one probability high to exercise
 that form in isolation. Use intermediate probabilities when you want
@@ -1493,18 +1489,14 @@ driven by an addition, which excludes Z from its result. The previous
 anchor's qualifying selector became constant under the sliced-input
 cleanup proof and its case folded to an assignment.
 
-### The one exclusion in this lane that actually bites
+### Case qualifiers on direct statements
 
-Sibling exclusions in this lane are mostly vacuous — the passes want different gate *kinds*, so
-no two want the same gate. **Two are real.** One is the tenth surface's, where both `generate`
-projections compete for a single pool of replications and only the pass order separates them
-(see [the tenth surface](#the-tenth-surface-a-two-level-nested-generate-for)). The other is this
-pass's: a gate claimed by the
-[eighth](#the-eighth-surface-a-procedural-ifelse-if-priority-chain) or
-[ninth](#the-ninth-surface-casezmux-if-chains) surface renders as an
-`if`/`else if` chain for data selection. The CasezMux projection uses plain
-`casez` for ordinal decoding. The case qualifier pass runs after both
-projections and skips their gates.
+The case qualifier pass runs after the
+[eighth](#the-eighth-surface-a-procedural-ifelse-if-priority-chain) and
+[ninth](#the-ninth-surface-casezmux-if-chains) projections. It annotates
+eligible gates that still use direct `case` or `casez` for data selection.
+Projected gates select data through an `if`/`else if` chain. The projected
+CasezMux uses plain `casez` to compute the ordinal that drives the chain.
 
 The case qualifier matrix includes a co-occurrence scenario. It sees direct
 qualified statements and projected chains together in the emitted design,

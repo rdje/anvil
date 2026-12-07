@@ -162,12 +162,10 @@ pub enum ScenarioSet {
     /// **13 scenarios.** `{unique, priority}` × `{case_mux-biased,
     /// casez_mux-biased}` × three construction strategies (12), plus **one
     /// co-occurrence scenario** where `case_mux_if_emit_prob` /
-    /// `casez_mux_if_emit_prob` are also live at `0.25`. That thirteenth is not
-    /// decoration: the annotation pass excludes gates the eighth/ninth surfaces
-    /// already claimed (a chain has no `case` keyword to prefix), and it is the
-    /// lane's **only non-vacuous** sibling exclusion. Without a scenario in which
-    /// both fire, that predicate would be written, unit-tested and **never
-    /// exercised end-to-end** — the exact hole decision `0032` was opened to close.
+    /// `casez_mux_if_emit_prob` are also live at `0.25`. It exercises both the
+    /// direct case statement that receives the qualifier and the projected
+    /// case-mux chain. A projected CasezMux uses
+    /// a plain `casez` decoder before its chain selects data.
     ///
     /// **Per-qualifier tool plans.** `priority` and the co-occurrence scenario run
     /// the full Verilator + both Yosys modes (+ Icarus) plan. `unique` scenarios
@@ -197,9 +195,9 @@ pub enum ScenarioSet {
     ///   non-version-gated surfaces at `STRUCTURED_EMISSION_MAX_PROB`, so each pass
     ///   claims some gates and leaves others — several surfaces co-occur in one
     ///   module (measured: all nine, on every strategy);
-    /// - one **saturation** scenario with all nine at `1.0`, where every later
-    ///   pass sees a *full* sibling set and must skip — the exact inverse of the
-    ///   always-empty case, and the reason "all knobs on" emits *fewer* shapes;
+    /// - one **saturation** scenario with all nine at `1.0`, where functions
+    ///   claim every gate they can use and competing passes skip those gates.
+    ///   CaseMux and CasezMux retain their own candidates;
     /// - one Verilator-only IEEE 1800-2023 scenario adding the tenth surface
     ///   (`soft_union`), kept separate because Yosys/Icarus reject that syntax
     ///   (decision `0010`) and it adds no exclusion pressure of its own.
@@ -4358,7 +4356,11 @@ fn build_case_qualifier_sweep_scenarios(base_seed: u64) -> Result<Vec<Scenario>>
     // The thirteenth: the qualifier beside the chain projections it excludes.
     scenarios.push(make_scenario(
         "interleaved_nodeid_egraph_case_qualifier_beside_if_chain",
-        "Interleaved strategy, node-id + e-graph, comb-only DUT with BOTH selector kinds live, priority_case_prob = 1.0 and case_mux_if_emit_prob = casez_mux_if_emit_prob = 0.25 — the eighth/ninth surfaces re-express a quarter of the selector gates as `if`/`else if` chains, which have no `case` keyword to prefix, so the qualifier pass must skip exactly those and claim the rest. The lane's only NON-VACUOUS sibling exclusion, exercised end-to-end (decision 0044; lights saw_case_qualifier_beside_if_chain).",
+        "Interleaved strategy, node-id + e-graph, comb-only DUT with both selector kinds live, \
+         priority_case_prob = 1.0 and case_mux_if_emit_prob = casez_mux_if_emit_prob = 0.25. \
+         The qualifier pass uses eligible direct statements. Projected gates use an if/else-if \
+         data chain, with a plain casez decoder for CasezMux. Checks that qualifying direct \
+         statements and projected chains co-occur (decision 0044; saw_case_qualifier_beside_if_chain).",
         case_qualifier_co_occurrence_config(base_seed + index),
     )?);
 
@@ -4480,10 +4482,9 @@ pub fn case_qualifier_co_occurrence_config(seed: u64) -> Config {
 ///    module and every later pass evaluates its exclusion predicate against a
 ///    **non-empty** sibling set for the first time.
 /// 2. `all_emit_surfaces_saturated` — the same shape with all nine at `1.0`.
-///    Here `function_emit` (second in the chain) claims every admissible gate
-///    and the later passes must skip *everything*: the opposite extreme of the
-///    same invariant, and the configuration that proves "all knobs on" emits
-///    fewer shapes, not more.
+///    Here `function_emit` claims every gate eligible for that projection.
+///    Later passes skip those gates, while the two case-mux forms still have
+///    their own candidates.
 /// 3. `all_emit_surfaces_with_version_gated_sv2023` — the nine plus the version-gated tenth
 ///    (`soft_union_slice_prob = 1.0` at `--sv-version 2023`). Verilator-only:
 ///    `scenario_emits_soft_union_overlay` drives the existing `verilator_only`
@@ -4516,13 +4517,15 @@ fn build_emit_surface_interaction_scenarios(base_seed: u64) -> Result<Vec<Scenar
         )?);
     }
 
-    // The saturation extreme: every surface at 1.0, so every pass after
-    // `function_emit` sees a FULL sibling set and skips. Interleaved matches the
-    // rest of the sweep; the three strategies above own strategy breadth.
+    // At saturation, earlier functions claim all their eligible gates.
+    // The two case-mux projections still have separate candidates.
     scenarios.push(make_scenario(
         "all_emit_surfaces_saturated",
         &format!(
-            "Interleaved strategy, comb-only DUT with all {ALL_EMIT_SURFACES} *_emit_prob at 1.0 — the saturation extreme: `function_emit` claims every admissible gate and every later pass must skip against a FULL sibling set. Proves the exclusion predicates hold under maximum contention, and is the measured reason all-knobs-on emits fewer distinct shapes than an intermediate probability (decision 0032)."
+            "Interleaved strategy, comb-only DUT with all {ALL_EMIT_SURFACES} *_emit_prob at 1.0. \
+             Functions claim every gate eligible for that projection, so later passes skip those \
+             gates. CaseMux and CasezMux can still emit chains. Exercises exclusions under maximum \
+             contention (decision 0032)."
         ),
         all_emit_surfaces_focus_config(ConstructionStrategy::Interleaved, base_seed + 3, 1.0),
     )?);

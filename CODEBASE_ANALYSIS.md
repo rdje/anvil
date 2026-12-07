@@ -1187,11 +1187,10 @@ src/
 │                     following `generate_loop`'s own decision-0015 convention —
 │                     and suppresses the inline `assign <wire> = {K{x}};`. Group
 │                     `ngi*B + ngj` enumerates `[0,K)` exactly once ⇒
-│                     byte-equivalent. THE SIBLING EXCLUSION HERE IS
-│                     LOAD-BEARING, not defensive: this surface's candidate set
-│                     is exactly `generate_loop`'s ∩ "composite K", so the two
-│                     compete for one pool and only the ordering prevents a
-│                     double claim. Its own `nested_generate_loop_emit_prob` knob
+│                     byte-equivalent. Both loop passes can use composite
+│                     replications, and the nested pass skips marks from the
+│                     earlier single-level loop. Function and task projections
+│                     can also claim these replications. The `nested_generate_loop_emit_prob` knob
 │                     (default 0.0) + `--nested-generate-loop-emit-prob` flag +
 │                     `KnobId::NestedGenerateLoopEmitProb` (category `emission`,
 │                     which becomes TEN) + membership of `structured-emission-max`

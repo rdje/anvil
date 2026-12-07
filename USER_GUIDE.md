@@ -867,14 +867,12 @@ with a matching `--kebab-case` CLI flag since
   `<wire>[ngi*B + ngj]` for a 1-bit lane, `<wire>[ngi*(B·LW) + ngj*LW +: LW]` for `LW > 1` — and
   the doubly-unrolled loop tiles `[0, K·LW)` exactly once, so it is behaviour-preserving by
   construction.
-  **It shares one candidate pool with `--generate-loop-emit-prob`, and that is the lane's only
-  sibling exclusion that actually bites.** Every other exclusion is between passes that want
-  different gate *kinds*; these two want the same replications, and only the ordering separates
-  them — this pass runs **last** of the ten, so a replication the single-level pass already
-  claimed is not also nested. With both at `1.0` the single-level pass rolls first and takes most
-  of the pool, so **raise this one alone** if you want to see the nested form. Combinational only;
+  **Both loop knobs can claim a composite replication.** The single-level pass runs first.
+  Earlier function and task projections can also claim replications. With default steering and
+  both loop probabilities at `1.0`, the single-level pass claims the available replications
+  first. **Raise the nested knob on its own** to see two-level loops. Combinational only;
   `param_env` modules are out of scope. `default = 0.0` is byte-identical; the emitted count is
-  surfaced as `num_emitted_nested_generate_loops` in `--introspect` (schema `1.30`), deliberately a
+  surfaced as `num_emitted_nested_generate_loops` in `--introspect`, deliberately a
   **separate** key from `num_emitted_generate_loops` because the two passes mark disjoint gates and
   one count could not say which surface fired. Set it via `--nested-generate-loop-emit-prob` or a
   `--config` JSON. Proven downstream-clean by `tool_matrix --nested-generate-loop-gate`
@@ -1520,12 +1518,10 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
     `case_mux_if_emit_prob` / `casez_mux_if_emit_prob` also live at `0.25`. One qualifier per
     scenario, never both — the pass rolls `unique` first and *skips* the `priority` roll on a
     hit, so a both-on scenario would give `priority` a `0/0` rate and light nothing.
-  - **The thirteenth is the load-bearing one.** The annotation pass excludes gates the
-    eighth/ninth surfaces already claimed (a chain has no `case` keyword to prefix) — the
-    lane's only **non-vacuous** sibling exclusion. Without a scenario in which both fire, that
-    predicate would be written, unit-tested and never exercised end-to-end. Its knobs sit at
-    `0.25`, not `1.0`: at `1.0` every selector gate becomes a chain and the qualifier claims
-    *nothing*, which proves the exclusion but loses the co-occurrence.
+  - **The thirteenth scenario exercises the qualifier beside the chains.** The qualifier
+    pass annotates eligible direct `case` and `casez` statements. A CasezMux projected to a
+    chain uses plain `casez` to compute the ordinal that drives the data selection.
+    The `0.25` settings leave eligible gates available for both forms.
   - **Per-qualifier tool plans.** `priority` and the co-occurrence run the full Verilator +
     both Yosys modes (+ Icarus when `--iverilog-compile` is set) plan. `unique` scenarios drop
     **only** the Icarus column, a recorded accepting no-op: `iverilog`/`vvp` exits `0` but

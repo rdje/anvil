@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -239,9 +239,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2aa — review structured emission follow-ups`
 
 - ID: `NOTHING-LEFT-HANGING.2ab`
-  Status: `pending`
+  Status: `done`
   Goal: `Correct the published description of competing structured emissions.`
   Acceptance: `Use the release CLI to compare a seed with a nested replication against earlier function, task and single-level loop claimants. Check the qualifier co-occurrence path and its plain CasezMux decoder. Correct the affected book sections, guide, live fact card, source explanations and scenario descriptions without changing eligibility, pass order or RTL. Add the source's measured recount to the original question and keep the original historical observation identifiable.`
+  Verification: `Rebuilt anvil and tool_matrix, checked the corrected qualifier and saturation scenario descriptions, and reproduced the .2aa seed-4 and seed-15 outcomes. Five captured RTL samples are byte-identical across the edit. The five saturation seeds each emit functions and both case-mux chains, with zero retained marks in the six competing projections. The canonical Knowledge Map command now reads live metric fields in a unique repository-local directory and passed with Verilator, ten nested loops and zero single-level loops. Pinned mdBook build/test and link checks, current containment, release rebuild, all-target check and pinned format/Clippy passed. The existing diagnostic test checks the revised co-occurrence message; the mandatory source checks run before this commit lands. The next audit source is UNGATED-PRACTICE-AUDIT.md, line 108.`
+  Commit: `NOTHING-LEFT-HANGING.2ab — describe emission pass overlap`
+
+- ID: `NOTHING-LEFT-HANGING.2ac`
+  Status: `pending`
+  Goal: `Review the next bounded group in the workflow audit record.`
+  Acceptance: `Resume at baseline line 108 of UNGATED-PRACTICE-AUDIT.md. Trace each concrete work item to an existing owner, a verified repair or a recorded scope ruling. Preserve historical evidence and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -263,7 +270,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.28 | `NOTHING-LEFT-HANGING.2ab` | `pending` | Correct the structured-emission overlap descriptions. |
+| 2.29 | `NOTHING-LEFT-HANGING.2ac` | `pending` | Review the workflow audit from baseline line 108. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -312,6 +319,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2y` | Run the three focused command censuses, verify the source and render two private Markdown fixture pages. | 19 more reviewed and 30 checks pass. The heading loss is reproduced, and `.2z` is first to act. |
 | `2026-12-07` | `.2z` | Compare the joined and separated heading through the table check and pinned renderer, run the focused controls, live Markdown check and pinned book gate. | The joined extra cell is now rejected, all 21 controls pass, and the live scan retains the same four exceptions by digest. |
 | `2026-12-07` | `.2aa` | Review the successor history, compare generation variants with the release CLI, check qualifier co-occurrence and reconcile the census. | All 37 candidates in the source reviewed. Both loop competition and the plain CasezMux decoder contradict descriptions still printed by the CLI. `.2ab` owns the repair. |
+| `2026-12-07` | `.2ab` | Compare the rebuilt release output, list both matrix scenarios, inspect five saturated runs, run the card command, and check book, containment and pinned source hygiene. | The text matches the live overlap and decoder behavior. Five pre-edit RTL samples match byte for byte, and both case-mux chains appear in each saturation run. |
 
 ### Structured-emission review
 
@@ -445,7 +453,7 @@ Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION-2.md` at `57360955`.
 | 73-79 | Implementation, metrics, docs and interaction work delivered. | `9bc3ed15` implements the surface, `f9e9b59b` adds the metric and gate, `26bfdb3e` documents it, and `124cd7a8` enrols it for the shared gate following `dd1ad82b`'s calibration. |
 | 87 | Initial shape measurement corrected. | `512d0b41` distinguishes within-module nested replications from name collisions across modules. Decision `0105` preserves the old and corrected scoped figures. |
 | 94 | Shared text sentinel replaced with exact metrics. | `f9e9b59b` separates the single- and two-level metrics. Containment part five's `.66b` frees space for the gate guidance and records the scoped measurements. |
-| 101 | Documentation shipped, with the overlap explanation now needing correction. | `26bfdb3e` introduces the nested loop chapter and guidance. The current function and task selectors also accept replication `Concat` gates. `.2ab` owns the stale exclusivity wording. |
+| 101 | Documentation shipped and the overlap explanation was later corrected. | `26bfdb3e` introduces the nested loop chapter and guidance. The current function and task selectors also accept replication `Concat` gates. `.2ab` corrects the stale exclusivity wording. |
 | 122 | Rechecked quantities corrected and concurrent test fixture repaired. | `a196d7a7` narrows the sample claims and their figures. `CI-GATE-HEALTH.10` fixes the independently observed fixture collision. |
 | 127-129 | Interface and modport remain deferred. | `.2` preserves the ruling for both lanes and states what downstream acceptance would reopen it. The review uses the historical test result at its recorded scope. |
 | 135-136 | Hand-kept count repair and its correction delivered. | `91c59016` derives the supported set from configuration. `a0ddb199` corrects the propagation account and preserves the measured outcomes. |
@@ -457,10 +465,10 @@ Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION-2.md` at `57360955`.
 | 219-225 | Split follow-up and numbered scope reconciled. | `f36ffef4` splits the restore work and `6b8cd73f`, `f16bf0e7` and `0fd182e7` close its leaves. The active source's `.5` keeps the separate proposed slice projection. |
 | 234 | Source-edit rebuild measurement retains its owner. | `b17521b0` lands the replay instrument. `STRUCTURED-EMISSION-EXPANSION-2.4f` still owns the measurement and the hook placement decision. |
 | 252-265 | Tenth-surface choice and deferred alternative recorded. | `ed19fb5c` and the `.2` ruling preserve the distinct scope of the historical interface fixtures. |
-| 269 | Module-scoped recount delivered. | `512d0b41` and decision `0105` correct 2 of 3,789 to 0 of 3,789. `.2ab` will attach that correction to the original question where the earlier count still appears. |
+| 269 | Module-scoped recount delivered. | `512d0b41` and decision `0105` correct 2 of 3,789 to 0 of 3,789. `.2ab` attaches that correction to the original question while dating the earlier count. |
 | 278 | Cross-lighting fixed at both readers. | `f9e9b59b` replaces the broad token check with the separate metric fields for each loop surface. |
 | 289 | Third nested level remains a possible later pick. | `.1b` ships two levels. Decision `0134` supplies the criteria for selecting a further surface if measured value warrants it. |
-| 293 | The shared replication pool is documented. | `26bfdb3e` documents the two controls together and `124cd7a8` adds co-occurrence evidence. `.2ab` owns the overstatement about other overlaps. |
+| 293 | The shared replication pool is documented. | `26bfdb3e` documents the two controls together and `124cd7a8` adds co-occurrence evidence. `.2ab` corrects the overstatement about other overlaps. |
 | 310-334 | Detailed evidence and corrections landed as recorded above. | `ae427e79` and `91c59016` cover the record and count changes. `a196d7a7`, `512d0b41` and `ed19fb5c` preserve the calibration, initial measurement and selection evidence at its own scope. |
 | 516 | Record-layer correction completed. | `ae427e79` closes the original scoped repair. The later rebuild-cost question remains with `.4f`, as in line 234. |
 | 635 | Count residuals assigned and repaired. | `91c59016` delivers the handed-off repair and `a0ddb199` corrects its explanation, as in line 136. |
@@ -797,6 +805,7 @@ Source `docs/tasks/UNUSED-BITS-OF-SIGNAL.md` at `57360955`.
 | `.2y` | `NOTHING-LEFT-HANGING.2y — review command verification follow-ups` | Add 19 dispositions and schedule the reproduced table-rendering issue. |
 | `.2z` | `NOTHING-LEFT-HANGING.2z — count Markdown table cells correctly` | Check the complete cell list, correct the diagnostics and document where the heading belongs. |
 | `.2aa` | `NOTHING-LEFT-HANGING.2aa — review structured emission follow-ups` | Finish the successor review and register the reproduced guidance defect. |
+| `.2ab` | `NOTHING-LEFT-HANGING.2ab — describe emission pass overlap` | Sync the guide, book, fact card and matrix descriptions with the existing pass order. |
 
 ## Changelog
 

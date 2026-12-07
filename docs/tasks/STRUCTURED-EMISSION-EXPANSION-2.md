@@ -277,7 +277,8 @@ is amendable, and a leaf is not renamed to protect a numbering convention.
   than a DUT-lane surface, and it unblocks if Icarus gains modport-port support.
 - **Answered at `.1b.1` (`2026-08-26`), and it re-opened one `.1a` had closed.** The candidate
   rule is the **factorisation of a replication count**, not a replication-of-a-replication IR
-  shape: the pinned shape is 2 of 3,789 emitted replications and its rendering is a
+  shape. The initial reading was 2 of 3,789 emitted replications. The `.1b.1a` module-scoped
+  recount found 0 of 3,789 after resolving name collisions across modules. The prototype was a
   `verilator -Wall` rejection, while the factorisation emits the same text from 44 % of
   flat-lane replications with no hazard
   ([`0105`](../decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md)).

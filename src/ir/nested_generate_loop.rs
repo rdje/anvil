@@ -98,12 +98,9 @@
 //!
 //! **Mutually exclusive with all nine sibling projections.** This pass runs
 //! **last** of the ten, so every sibling mark is visible and excluded here (the
-//! established "later pass excludes earlier marks" ordering). The exclusion is
-//! emphatically **not** vacuous, and one arm of it is load-bearing rather than
-//! defensive: this surface's candidate set is exactly
-//! `crate::ir::generate_loop`'s **intersected with** "composite `K`", so the
-//! two surfaces compete for one pool and only the ordering keeps a gate from
-//! being claimed twice.
+//! established "later pass excludes earlier marks" ordering). Both loop
+//! projections accept composite replications. Earlier function and task
+//! projections can also claim those gates.
 
 use crate::ir::{Module, Node, NodeId};
 use rand::Rng;
@@ -148,9 +145,9 @@ fn balanced_factors(k: usize) -> Option<(usize, usize)> {
 /// (`feedback_full_factorization`) — so the two surfaces cannot drift apart on
 /// what a replication *is*; this one adds only the factorability rule.
 ///
-/// Structure only: the sibling-mark exclusions live in [`gate_qualifies`],
-/// because the emitter re-checks *this* function defensively and must not
-/// depend on marks.
+/// Shares the replication predicate's function and soft-union exclusions.
+/// [`gate_qualifies`] checks the additional marks before annotation. The
+/// emitter then uses the factors for a marked two-level loop.
 pub(crate) fn nested_factors(
     m: &Module,
     id: NodeId,
@@ -173,11 +170,8 @@ fn gate_qualifies(m: &Module, id: NodeId, node: &Node) -> bool {
     if nested_factors(m, id, node).is_none() {
         return false;
     }
-    // Sibling-projection exclusion. `function_emit` and `soft_union` are already
-    // excluded by `generate_loop::gate_qualifies`; the rest are named here. None
-    // is vacuous — a replication `Concat` is an admissible candidate for every
-    // single-gate projection — and `generate_loop_gates` is the load-bearing
-    // one, since that surface shares this one's whole candidate pool.
+    // The shared predicate checks the function and soft-union marks. Check the
+    // single-level loop and other sibling marks before claiming the replication.
     if m.generate_loop_gates.contains(&id)
         || m.task_emit_gates.contains(&id)
         || m.mux_if_gates.contains(&id)

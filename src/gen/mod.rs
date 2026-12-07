@@ -366,11 +366,9 @@ impl Generator {
         // `STRUCTURED-EMISSION-EXPANSION-2.1b.1` — mark `{K{x}}` replication
         // gates with a COMPOSITE count for the TWO-LEVEL `generate for`
         // projection (the tenth surface, decision `0105`). Runs LAST of the ten
-        // projections, so every sibling mark is visible and excluded — and here,
-        // unlike the ninth surface's, that exclusion is NON-VACUOUS and one arm
-        // of it is load-bearing: this surface's candidates are exactly
-        // `generate_loop`'s intersected with "composite K", so only the ordering
-        // keeps a gate from being claimed twice. Default
+        // projections and skips their marks. Both loop passes can claim a
+        // composite replication, as can earlier function and task projections.
+        // Default
         // `nested_generate_loop_emit_prob = 0.0` ⇒ no roll ⇒ byte-identical
         // stream + output. Mirrors the generate_loop call-site roll.
         if self.cfg.nested_generate_loop_emit_prob > 0.0 {
@@ -806,9 +804,8 @@ impl Generator {
         }
 
         // `CAPABILITY-BREADTH-EXPANSION.4b.1` — the design-path mirror of the
-        // single-module roll in `generate_module`. Runs LAST so both chain sets
-        // are populated and their gates excluded (this pass's exclusion is the
-        // lane's first non-vacuous one). Both knobs default `0.0` ⇒ no roll ⇒
+        // single-module roll in `generate_module`. Runs after the chains so
+        // their gates are excluded. Both knobs default `0.0` ⇒ no roll ⇒
         // every module byte-identical.
         if self.cfg.unique_case_prob > 0.0 || self.cfg.priority_case_prob > 0.0 {
             let (u, p) = (self.cfg.unique_case_prob, self.cfg.priority_case_prob);

@@ -17,8 +17,8 @@ answers:
 date: 2026-08-27
 status: current
 tags: [structured-emission, generate, genvar, nested, emission, knob, downstream, valid-by-construction, rules-first, matrix-gate, introspection, metric-keyed]
-evidence: src/ir/nested_generate_loop.rs (balanced_factors, nested_factors, annotate_nested_generate_loop_gates); src/config.rs (nested_generate_loop_emit_prob); src/gen/mod.rs (generate_module + generate_design rolls, run LAST of the ten); src/emit/sv.rs (nested_generate_loop_gate, render_nested_generate_loop_block, the two-level block + assign suppression); src/metrics.rs (num_emitted_nested_generate_loops); src/introspect/mod.rs (SCHEMA_VERSION 1.30); src/bin/tool_matrix.rs (--nested-generate-loop-gate, ScenarioSet::NestedGenerateLoopSweep, ModuleReport.emitted_nested_generate_loop, saw_nested_generate_loop_emit); book/src/structured-emission.md; docs/decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md; docs/evidence/anvil-nested-generate-loop-gate-r1.md
-reverify: 'mkdir -p .cache/anvil-sandbox && cargo run --quiet -- --seed 4 --nested-generate-loop-emit-prob 1.0 > .cache/anvil-sandbox/mod_4_0000.sv && test "$(grep -c __ngen_inner .cache/anvil-sandbox/mod_4_0000.sv)" -gt 0 && verilator --lint-only .cache/anvil-sandbox/mod_4_0000.sv && cargo run --quiet -- --seed 4 --nested-generate-loop-emit-prob 1.0 --introspect > .cache/anvil-sandbox/ngl.json && python3 -c "import json;d=json.load(open(\".cache/anvil-sandbox/ngl.json\"));assert d[\"schema_version\"]==\"1.30\";m=d[\"introspection\"][\"module_metrics\"];n=m[\"num_emitted_nested_generate_loops\"];g=m[\"num_emitted_generate_loops\"];assert n>0 and g==0,(n,g);print(\"nested\",n,\"single\",g)"'
+evidence: src/ir/nested_generate_loop.rs (balanced_factors, nested_factors, annotate_nested_generate_loop_gates); src/config.rs (nested_generate_loop_emit_prob); src/gen/mod.rs (generate_module + generate_design rolls, run LAST of the ten); src/emit/sv.rs (nested_generate_loop_gate, render_nested_generate_loop_block, the two-level block + assign suppression); src/metrics.rs (num_emitted_nested_generate_loops); src/introspect/mod.rs (the current schema and module_metrics payload); src/matrix_plan.rs (--nested-generate-loop-gate, ScenarioSet::NestedGenerateLoopSweep); src/matrix_runner.rs (ModuleReport.emitted_nested_generate_loop, saw_nested_generate_loop_emit); book/src/structured-emission.md; docs/decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md; docs/evidence/anvil-nested-generate-loop-gate-r1.md
+reverify: 'mkdir -p .cache/scratch && run=$(mktemp -d .cache/scratch/nested-loop.XXXXXXXX) && cargo run --quiet -- --seed 4 --nested-generate-loop-emit-prob 1.0 > "$run/mod_4_0000.sv" && grep -q __ngen_inner "$run/mod_4_0000.sv" && verilator --lint-only "$run/mod_4_0000.sv" && cargo run --quiet -- --seed 4 --nested-generate-loop-emit-prob 1.0 --introspect > "$run/metrics.json" && python3 -c "import json,sys; m=json.load(open(sys.argv[1]))[\"introspection\"][\"module_metrics\"]; n=m[\"num_emitted_nested_generate_loops\"]; g=m[\"num_emitted_generate_loops\"]; assert n>0 and g==0,(n,g); print(\"nested\",n,\"single\",g)" "$run/metrics.json"'
 ---
 
 # `STRUCTURED-EMISSION-EXPANSION-2.1b` — the two-level (nested) `generate for` emit-projection
@@ -67,16 +67,15 @@ generate scope inside a generate scope.
   factorable `K < 64` and `LW < 6`; Yosys cell counts are identical ON vs OFF for
   12/12 modules and Icarus agrees 12/12 at 20,000 vectors with a firing negative
   control.
-- **THE ONE SIBLING EXCLUSION IN THIS LANE THAT IS LOAD-BEARING.** This surface's
-  candidate set is [[generate-loop-emit]]'s **intersected with** composite `K`,
-  so the two `generate` surfaces compete for **one pool** and only the ordering
-  keeps a gate from being claimed twice: this pass runs **last of the ten**. With
-  both knobs at `1.0` the single-level pass rolls first and takes most of the
-  pool — **raise this one alone** to see the nested form. Every other sibling
-  exclusion in the lane is between passes that want different gate *kinds*.
+- **Earlier passes can claim the same replication.** This surface's candidate
+  set is [[generate-loop-emit]]'s intersected with composite `K`. The single-level
+  loop pass comes first. Function and task projections can also claim these
+  gates. With default steering and both loop probabilities at `1.0`, the
+  single-level pass claims the available replications first. Raise the nested
+  knob on its own to see two-level loops.
 - **Introspection:** `Metrics::num_emitted_nested_generate_loops`
   (`= m.nested_generate_loop_gates.len()`) surfaces in `--introspect`
-  `module_metrics` at schema **`1.30`**; default-off reads `0`. It is a
+  `module_metrics`. The field was introduced in schema `1.30`, and default-off reads `0`. It is a
   **separate key** from `num_emitted_generate_loops` on purpose — the two passes
   mark disjoint gate sets, so one count could not say *which* surface fired.
 - **Downstream gate:** `tool_matrix --nested-generate-loop-gate`
@@ -104,3 +103,8 @@ generate scope inside a generate scope.
 See [[generate-loop-emit]] for the single-level sibling this one shares a pool
 with, [[combinational-function-emit]] for the first surface, and
 `book/src/structured-emission.md` for the user-facing walk-through.
+
+Correction dated 2026-12-07. The former description called the two loops the
+only overlapping projections and pinned its check to the schema that introduced
+the metric. A seed-4 comparison confirmed that functions and tasks can claim
+the same replication. The command now reads the maintained metric fields.

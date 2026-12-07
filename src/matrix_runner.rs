@@ -261,8 +261,7 @@ struct ModuleReport {
     /// rendering: the statement is byte-for-byte what it would have been plus a
     /// keyword. Detection is **metric-keyed**:
     /// `module_metrics.num_emitted_unique_cases > 0` (exact — the annotation pass
-    /// excludes constant-selector gates, which the emitter statically collapses,
-    /// and chain-projected gates, which emit no `case` keyword). A text scan for
+    /// excludes constant-selector and chain-projected gates). A text scan for
     /// `unique ` was available and rejected — decision `0028`'s metric-keyed rule
     /// exists precisely so a gate's evidence does not depend on an emitter's
     /// spelling.
@@ -774,13 +773,10 @@ struct CoverageSummary {
     /// module carried **both** a case qualifier and an eighth/ninth-surface
     /// `if`/`else if` chain.
     ///
-    /// Every other sibling exclusion in the lane is vacuous by target type (no two
-    /// passes want the same gate kind). This one bites: a gate the chain surfaces
-    /// claimed renders as an `if`/`else if` chain and has **no `case` keyword to
-    /// prefix**, so the qualifier pass must skip exactly those and claim the rest.
-    /// Without a module in which both populations are non-empty, that predicate is
-    /// written, unit-tested, and never exercised end-to-end — the hole decision
-    /// `0032` was opened to close, reproduced one construct later.
+    /// The qualifier applies to direct case data selection. A projected gate
+    /// selects data through a chain, using a plain decoder for CasezMux. Both
+    /// populations in one module exercise their interaction through the full
+    /// generator and tool checks.
     saw_case_qualifier_beside_if_chain: bool,
     /// `EMIT-SURFACE-INTERACTION-GATE.3` (decision `0032`) — at least one
     /// **downstream-accepted** module carried `>= 2` distinct structured-emission
@@ -6790,7 +6786,9 @@ fn compute_coverage_gaps(
         }
         if !coverage.saw_case_qualifier_beside_if_chain {
             gaps.push(
-                "matrix never proved a case qualifier BESIDE an if/else-if chain, so the qualifier pass's only non-vacuous exclusion (a chain-projected gate has no `case` keyword to prefix) was never exercised end-to-end".to_string(),
+                "matrix found no accepted module containing both a qualified direct case \
+                 statement and a case-mux if/else-if chain"
+                    .to_string(),
             );
         }
         return gaps;
@@ -10980,10 +10978,11 @@ mod tests {
             coverage.construction_strategies.insert(s.to_string());
         }
         let gaps = compute_coverage_gaps(ScenarioSet::CaseQualifierSweep, &coverage, None);
+        let co_occurrence_gap = "qualified direct case statement and a case-mux if/else-if chain";
         assert_eq!(gaps.len(), 3, "unexpected gaps: {gaps:?}");
         assert!(gaps.iter().any(|g| g.contains("unique_case_prob")));
         assert!(gaps.iter().any(|g| g.contains("priority_case_prob")));
-        assert!(gaps.iter().any(|g| g.contains("non-vacuous exclusion")));
+        assert!(gaps.iter().any(|g| g.contains(co_occurrence_gap)));
 
         // Each fact is INDEPENDENTLY required: lighting two still leaves the
         // third as a gap. Without this the gate could pass on partial evidence.
@@ -10991,7 +10990,7 @@ mod tests {
         coverage.saw_priority_case_qualifier = true;
         let gaps = compute_coverage_gaps(ScenarioSet::CaseQualifierSweep, &coverage, None);
         assert_eq!(gaps.len(), 1, "unexpected gaps: {gaps:?}");
-        assert!(gaps[0].contains("non-vacuous exclusion"));
+        assert!(gaps[0].contains(co_occurrence_gap));
 
         // All three lit → no gaps.
         coverage.saw_case_qualifier_beside_if_chain = true;
@@ -11369,8 +11368,7 @@ mod tests {
             BTreeSet::from(["sequential", "shuffled", "interleaved"])
         );
 
-        // The saturation extreme is present and really is at 1.0 — the config where
-        // every later pass must skip against a FULL sibling set.
+        // The saturation extreme leaves no unclaimed function-eligible gates.
         let saturated = scenarios
             .iter()
             .find(|s| s.name.ends_with("all_emit_surfaces_saturated"))

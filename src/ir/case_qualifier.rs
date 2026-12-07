@@ -39,11 +39,9 @@
 //!   selector proven to exclude Z. In native `casez`, selector Z acts as a
 //!   wildcard and can make two otherwise disjoint patterns match.
 //!
-//! # The exclusion that actually bites
+//! # Case qualifiers on direct statements
 //!
-//! Every sibling projection carries a sibling-mark exclusion that is *vacuous*
-//! in practice — no other pass targets its gate kind. This one is real: a gate
-//! claimed by `case_mux_if` / `casez_mux_if` renders data selection as an
+//! A gate claimed by `case_mux_if` / `casez_mux_if` renders data selection as an
 //! `if`/`else if` chain. The CasezMux decoder keeps its plain `casez`
 //! matching rule. This pass runs after both projections so it will qualify
 //! only direct `case` and `casez` data selection statements.

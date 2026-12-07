@@ -1356,8 +1356,8 @@ with the corresponding field in a JSON config file.
   The final `else` supplies the original default value.
 
   A **constant-selector** `CaseMux` (statically
-  collapsed to a continuous `assign`) and a `CasezMux` (masked `casez` wildcards — the
-  recorded follow-up) are **not** candidates. It has its **own** knob so the shipped
+  collapsed to a continuous `assign`) cannot use this projection. A `CasezMux`
+  has its own projection below. This surface has its **own** knob so the shipped
   surfaces stay byte-identical (reusing `mux_if_emit_prob` was rejected). The
   emit-projections are mutually exclusive on
   a gate — this pass runs **after** `mux_if`, and `casez_mux_if` and
@@ -1403,10 +1403,11 @@ with the corresponding field in a JSON config file.
   and the emitted text is the same construct either way. The body has the second surface's two
   forms: `<wire>[ngi*B + ngj]` for a 1-bit lane, `<wire>[ngi*(B·LW) + ngj*LW +: LW]` for `LW > 1`.
 
-  **This knob and `generate_loop_emit_prob` share one candidate pool**, which is the only
-  load-bearing sibling exclusion in the lane: this pass runs **last** of the ten, so a replication
-  the single-level pass already claimed is not also nested. With both at `1.0` the single-level
-  pass, rolling first, takes most of the pool — raise this one alone to see the nested form.
+  **Both loop knobs can claim a composite replication.** The single-level pass
+  runs before the nested pass. Earlier function and task projections can also
+  claim replications. With default steering and both loop knobs at `1.0`, the
+  single-level pass claims the available replications first. Raise the nested
+  knob on its own to see the two-level form.
 
   Combinational only; Phase-5 `param_env` modules are out of scope. `default = 0.0` ⇒
   byte-identical. Surfaced via the `num_emitted_nested_generate_loops` metric in `--introspect`
