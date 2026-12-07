@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -204,9 +204,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2v — review fourth-part containment records`
 
 - ID: `NOTHING-LEFT-HANGING.2w`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the next bounded group in the trust-hardening record.`
   Acceptance: `Resume at baseline line 39 of TRUST-HARDENING.md. Check delivered user-facing behavior and verification, resolve concrete owners, and preserve explicit operator prerequisites. Reconcile the census.`
+  Verification: `Reviewed 15 candidates through baseline line 434. The five release trace settings generated identical seed-1 RTL; trace line counts were 0, 35, 138, 3931 and 10363. The installed version comparison correctly exits 1 for case-qualifier drift. The Action integration tests passed 10/10 and the existing soak verdict is readable for UTC December 6. Verified the book, packaging scope, existing owners and baseline source identity. Counts are 434 reviewed and 1,463 remaining, with the largest outstanding source at UNUSED-BITS-OF-SIGNAL.md line 86.`
+  Commit: `NOTHING-LEFT-HANGING.2w — review release and RTL checks`
+
+- ID: `NOTHING-LEFT-HANGING.2x`
+  Status: `pending`
+  Goal: `Review the next bounded group in the unused-signal-bits record.`
+  Acceptance: `Resume at baseline line 86 of UNUSED-BITS-OF-SIGNAL.md. Check each concrete item against the delivered generation behavior, verification and declared scope. Preserve the source and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -228,7 +235,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.23 | `NOTHING-LEFT-HANGING.2w` | `pending` | Review the trust-hardening record from baseline line 39. |
+| 2.24 | `NOTHING-LEFT-HANGING.2x` | `pending` | Review the unused-signal-bits record from baseline line 86. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -272,6 +279,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2t` | Trace the delivered corrections and deferrals, run the claim checker self-test, README growth check, `--authority`, and `--review-file`. | 19 more reviewed. All seven claim controls and both live checks passed. |
 | `2026-12-07` | `.2u` | Run tip part-change, frontier and index agreement, index reproduction, `--partitions`, archive retrieval and `--review-file`. Compare the sealed object. | 25 more reviewed. All live checks passed, and both archive descriptors still retrieve. |
 | `2026-12-07` | `.2v` | Verify fourth-part source identity and owners, then run memory architecture, containment, selector, inapplicable-part and quantum checks and `--review-file`. | 19 more reviewed. Both live checks and all 49 focused controls passed. |
+| `2026-12-07` | `.2w` | Compare release trace output at five settings, query installed tool versions, run the 10 Action tests, read saved soak status and reconcile the baseline. | 15 more reviewed. Trace settings leave the RTL bytes identical, the expected version drift is reported and the Action tests pass. |
 
 ### Structured-emission review
 
@@ -633,6 +641,26 @@ Source `docs/tasks/CI-GATE-HEALTH.md` at `57360955`.
 | 188 | Pinned-toolchain repairs and hosted review completed. | `42843170` and `603f7b31` address the reported issues. `4b93b397` verifies the next run, and `8e807497` makes the local lint check read the CI pin. The next toolchain upgrade remains deferred under `.27`. |
 | 194-195 | Hosted CI confirmation completed for its named run. | `4b93b397` records the success and identifies which separate workflows were outside that run. The current post-push reader is documented in `COMMIT.md`. |
 
+### Trust-hardening review
+
+Source `docs/tasks/TRUST-HARDENING.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 39 | Release tracing restored. | `b151bd16` restores tracing at every level. The current release binary produced the same seed-1 RTL across five settings and emitted successively more trace lines from low through debug. The book documents the levels in Knobs and Architecture. |
+| 111 | Version drift check delivered. | `e2c95c8c` adds the version-only check. The current case-qualifier command exits 1 and identifies the recorded and installed versions as expected for drift. The book explains the scope. |
+| 117 | Broader downstream verification remains owned. | `TRUST-HARDENING.6` explicitly defers the revalidation to the planned downstream gate run. The focused version comparison leaves that evidence pending. |
+| 169 | Opt-in netlist comparison delivered. | `a20d1ed3` introduces the column and shared verifier. The release build help and the book describe the cycle bound from reset, both synthesis plans and the opt-in behavior. |
+| 257 | Settled-pass IR checks delivered. | `bf695842` adds the test-build boundary instrumentation. The recorded scope is 40 boundaries across the sampled flat and hierarchical builds. |
+| 288-295 | Compaction checks and touching-boundary regression delivered. | `1f8546bd` records the scoped campaign, and `4f547a88` adds the actual comparison regression. Both changes point to their committed tests. |
+| 301 | External tool selector discrepancy remains owned. | `TRUST-HARDENING.12c` defers the retest until a future version is considered. The original campaign uses exact candidate names. |
+| 366 | Matrix acceptance coverage delivered. | `457d0f47` adds counts for completed, incomplete and absent tool observations. Its historical one-seed scope is explicit. |
+| 372 | Prior standalone census preservation remains owned. | `TRUST-HARDENING.13c4` records the fixed-directory issue and the requirements for preserving existing reports. The audit used read-only evidence. |
+| 380 | Bounded local campaign and saved-verdict reader delivered. | `bd71b3a8` adds both entry points. The existing saved verdict for UTC December 6 reads `clean` through `--status`. |
+| 399 | Both macOS packaging configurations are committed. | `5309f451` changes the runner labels and archive options. The local package and digest checks are recorded, and the claim is scoped to the local replay. |
+| 426-427 | Action profile input wired to the CLI. | `460aa1ff` fixes the action and adds the argument check. All 10 current Action tests pass with their contained fixtures. |
+| 434 | The synthesizability and structural-rules descriptions were corrected. | `94bb0072` updates the relevant book chapters for procedural blocks, memory declarations and sequential shapes. The current book describes procedural muxes and tasks, including the later group-size clarification in `.2r`. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -660,6 +688,7 @@ Source `docs/tasks/CI-GATE-HEALTH.md` at `57360955`.
 | `.2t` | `NOTHING-LEFT-HANGING.2t — review containment claim records` | Reconcile nineteen records with current diagnostic behavior and deferred owners. |
 | `.2u` | `NOTHING-LEFT-HANGING.2u — review containment verification` | Reconcile 25 verification records and confirm current checks and archive identity. |
 | `.2v` | `NOTHING-LEFT-HANGING.2v — review fourth-part containment records` | Add 19 dispositions and verify the current containment and measurement checks. |
+| `.2w` | `NOTHING-LEFT-HANGING.2w — review release and RTL checks` | Record 15 dispositions and verify release tracing and Action inputs. |
 
 ## Changelog
 
