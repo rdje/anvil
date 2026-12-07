@@ -29348,3 +29348,14 @@ A review identifies a block by file and starting line in a specific commit.
 The census now compares the authored tables with the baseline candidates,
 so duplicate locators, stale baselines and lines without candidates cannot
 inflate the number reviewed.
+
+## 2026-12-07 — SIGNOFF-AUTOMATION-EXPANSION.4l post-reset shift bounds
+
+The duplication profile seed-20 warning depends on a register bit that
+resets to zero and stays zero. The same shift can be nonzero if the
+register is assigned an arbitrary value. Generated right shifts use the
+existing flop invariants to seed the amount's interval proof before
+output repair. The range proof still declines a wrapped addition when
+its possible results span both sides of the wrap. Exact CaseMux bounds
+use the full-width arm lookup so a selector outside the arm table gives
+the default value.

@@ -73,6 +73,15 @@ pub(crate) fn prove_node_exact_value_from_bounds(m: &Module, id: NodeId) -> Opti
     ))
 }
 
+/// A covering lower bound with any caller-supplied leaf ranges already in `memo`.
+pub(crate) fn shift_amount_lower_bound(
+    m: &Module,
+    amount: NodeId,
+    memo: &mut HashMap<NodeId, (u128, u128)>,
+) -> u128 {
+    bounds_with_policy(m, amount, memo, BitwiseBound::Covering).0
+}
+
 pub(crate) fn obvious_unsigned_compare_from_bounds(
     op: GateOp,
     lhs: (u128, u128),
@@ -272,8 +281,7 @@ fn exact_gate_value(
         }
         GateOp::CaseMux if operands.len() >= 3 => {
             let sel = exact_operand(memo, operands[0])?;
-            let arm_idx = usize::try_from(sel).ok();
-            match arm_idx.and_then(|idx| operands.get(idx + 1)) {
+            match crate::ir::case_mux_arm(sel, &operands[1..]) {
                 Some(&branch) => exact_operand(memo, branch),
                 None => Some(0),
             }
@@ -1251,9 +1259,8 @@ fn bounds_with_policy(
                         let sel_bounds = bounds_with_policy(m, operands[0], memo, bitwise_bound);
                         let data_arms = operands.len() - 1;
                         if let Some(sel) = exact_bound(sel_bounds) {
-                            let arm_idx = usize::try_from(sel).ok();
-                            match arm_idx.and_then(|idx| operands.get(idx + 1).copied()) {
-                                Some(data) => bounds_with_policy(m, data, memo, bitwise_bound),
+                            match crate::ir::case_mux_arm(sel, &operands[1..]) {
+                                Some(&data) => bounds_with_policy(m, data, memo, bitwise_bound),
                                 None => (0, 0),
                             }
                         } else {

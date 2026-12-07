@@ -791,6 +791,14 @@ pub(super) fn finalize_generated_module(
         crate::ir::compact::fold_mixed_associative_constants(m);
     }
 
+    let mut flop_facts = crate::ir::known_bits::flop_facts(m);
+    if crate::ir::compact::fold_post_reset_overshifts(m, &flop_facts) > 0 {
+        // A newly literal shift can expose another constant cone. Refresh the
+        // invariants before checking the final output roots.
+        crate::ir::compact::fold_proven_gates(m);
+        flop_facts = crate::ir::known_bits::flop_facts(m);
+    }
+
     // One-hop orphans about to reach the sweep. Construction does not hand
     // over a module free of them: the rewrite layers run on operands already
     // built and account for most (decision `0129`). This is measurement, so
@@ -800,7 +808,7 @@ pub(super) fn finalize_generated_module(
     // Output roots must remain functions of primary inputs and/or leaf
     // endpoints rather than collapsing to trivial constants after the
     // late proof-cleanup passes.
-    let repaired_constant_drives = repair_constant_output_roots(g, m, pool);
+    let repaired_constant_drives = repair_constant_output_roots(g, m, pool, &flop_facts);
 
     // Structured-gate decision operands must likewise remain non-constant after
     // the same late proof-cleanup passes, or the emitter statically folds the
@@ -916,15 +924,17 @@ fn summarize_flop_mux_metadata(m: &mut Module) {
 /// the sibling *precondition* — and it is the stance `README.md`'s second principle
 /// takes on the class: an artifact that violates a by-construction guarantee is a
 /// generator bug, not an output.
-fn repair_constant_output_roots(g: &mut Generator, m: &mut Module, pool: &mut SignalPool) -> u32 {
-    // What each flop must hold on every cycle, since `o_1 = flop_0` with `flop_0` stuck at its
-    // reset value is as constant as a literal, and was most of what default knobs left.
-    let facts = crate::ir::known_bits::flop_facts(m);
+fn repair_constant_output_roots(
+    g: &mut Generator,
+    m: &mut Module,
+    pool: &mut SignalPool,
+    facts: &crate::ir::known_bits::FlopFacts,
+) -> u32 {
     let repairs: Vec<(usize, u32)> = m
         .drives
         .iter()
         .enumerate()
-        .filter(|(_, (_, root))| output_root_has_empty_deps(m, *root, &facts))
+        .filter(|(_, (_, root))| output_root_has_empty_deps(m, *root, facts))
         .map(|(idx, (port, _root))| {
             let width = m
                 .outputs
@@ -957,9 +967,9 @@ fn repair_constant_output_roots(g: &mut Generator, m: &mut Module, pool: &mut Si
         // hands back gets the same question as the root it replaces. The first pick stands
         // when it is fine, which leaves every other module's random stream where it was.
         let mut replacement = cone::pick_terminal_dep_bearing(g, m, pool, *width, None);
-        if crate::ir::known_bits::is_constant(m, replacement, &facts) {
+        if crate::ir::known_bits::is_constant(m, replacement, facts) {
             let live = |module: &Module, node: NodeId| {
-                !crate::ir::known_bits::is_constant(module, node, &facts)
+                !crate::ir::known_bits::is_constant(module, node, facts)
             };
             if let Some(found) = cone::pick_terminal_dep_bearing_where(g, m, pool, *width, live) {
                 replacement = found;

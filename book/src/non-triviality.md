@@ -191,6 +191,22 @@ constant"*. ANVIL's cleanup pass, which runs after construction, proves
 this shape too and replaces the shift with a literal, and the gates that
 only fed it are then swept away.
 
+Some right shifts need a fact about the register driving the amount.
+The original duplication-profile seed 20 shifted a 2-bit value right by
+the 8-bit sum `flop_31 + 79`. The register resets to zero and its update
+keeps bit 7 clear. That bounds the sum to 79 through 206 after reset, so
+the shift yields zero. Generation uses this bound before output repair
+and compaction. With a free register, a value of 177 would make the sum
+wrap to zero and the shift could return its input. The post-reset proof
+covers defined data after reset. The free-state proof has a separate scope.
+
+Run the same seed and historical profile settings to see the cleaned RTL.
+
+```bash
+cargo run --release -- --seed 20 --operand-duplication-rate 0.5 \
+      --mux-arm-duplication-rate 0.5 --comb-mux-prob 0.3 --share-prob 0.5
+```
+
 The proof also accounts for arithmetic that can wrap. For example, two
 unsigned 128-bit operands equal to `128'h80000000000000000000000000000000`
 produce zero under either addition or multiplication at that width. A
@@ -457,10 +473,11 @@ The constant-output census can measure the repair's initial pick. Its
 node. The generator then applies its value and activity checks before
 choosing the final replacement.
 
-This only ever replaces roots. Logic inside a design that folds to a constant stays, because
-that is exactly what exercises a tool's optimizer, and the
-[Verilator shift bug](synthesizability.md#a-real-mismatch-worked-through) was found in logic
-like it.
+Rule 9 repairs output roots. The unsigned right-shift cleanup also uses
+the proven register ranges to prevent an always-zero overshift warning.
+Other retained constant logic exercises tool optimizers. The
+[Verilator shift bug](synthesizability.md#a-real-mismatch-worked-through)
+was found in such logic.
 
 **A child can be read under what its parent feeds it.** A repair of one module at a time
 sees a child's output as free, but a parent's binding can fix most of what the child reads:

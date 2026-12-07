@@ -2179,6 +2179,57 @@ pub fn fold_proven_gates(m: &mut Module) -> u32 {
     simplified
 }
 
+/// Fold generated unsigned right shifts whose amount always exceeds the operand
+/// after reset. The caller supplies inductive facts from the completed register
+/// logic. Free-state cleanup continues to use its own unconstrained proof.
+pub(crate) fn fold_post_reset_overshifts(
+    m: &mut Module,
+    facts: &super::known_bits::FlopFacts,
+) -> u32 {
+    let mut bounds: HashMap<_, _> = m
+        .flops
+        .iter()
+        .filter_map(|flop| {
+            let bits = facts.get(&flop.id)?;
+            (bits.zero | bits.one != 0)
+                .then_some((flop.q, (bits.one, bitmask(flop.width) & !bits.zero)))
+        })
+        .collect();
+    if bounds.is_empty() {
+        return 0;
+    }
+
+    let mut folded = 0;
+    for id in 0..m.nodes.len() {
+        let Node::Gate {
+            op: GateOp::Shr,
+            operands,
+            width,
+            ..
+        } = &m.nodes[id]
+        else {
+            continue;
+        };
+        let [_, amount] = operands.as_slice() else {
+            continue;
+        };
+        if m.nodes[*amount as usize].width() <= u128::BITS
+            && crate::gen::cone::shift_amount_lower_bound(m, *amount, &mut bounds)
+                >= u128::from(*width)
+        {
+            m.nodes[id] = Node::Constant {
+                width: *width,
+                value: 0,
+            };
+            folded += 1;
+        }
+    }
+    if folded > 0 {
+        rebuild_instance_tables(m);
+    }
+    folded
+}
+
 /// Fold a settled mux with equal known literal branches at the default rate.
 /// An unknown selector also produces the common value bit for bit.
 pub(crate) fn fold_equal_literal_muxes(m: &mut Module) -> u32 {
@@ -6808,6 +6859,86 @@ mod tests {
         assert!(matches!(
             &m.nodes[shr as usize],
             Node::Constant { width: 2, value: 0 }
+        ));
+    }
+
+    #[test]
+    fn post_reset_overshift_proof_checks_the_register_update() {
+        let mut m = Module {
+            factorization_level: FactorizationLevel::None,
+            ..Module::default()
+        };
+        let value = push_primary(&mut m, 0, 2);
+        let input = push_primary(&mut m, 1, 8);
+        let mask = push_constant(&mut m, 8, 127);
+        let bounded_update = push_gate(&mut m, GateOp::And, vec![input, mask], 8);
+        let q = m.nodes.len() as NodeId;
+        m.nodes.push(Node::FlopQ { flop: 0, width: 8 });
+        m.flops.push(Flop {
+            id: 0,
+            width: 8,
+            d: Some(bounded_update),
+            q,
+            reset_val: 0,
+            reset_kind: ResetKind::Async,
+            enable: None,
+            kind: FlopKind::QFeedback,
+            mux: FlopMux::None,
+        });
+        let addend = push_constant(&mut m, 8, 79);
+        let amount = push_gate(&mut m, GateOp::Add, vec![q, addend], 8);
+        let shift = push_gate(&mut m, GateOp::Shr, vec![value, amount], 2);
+
+        assert_eq!(fold_proven_gates(&mut m), 0);
+
+        let mut wrapping_update = m.clone();
+        wrapping_update.flops[0].d = Some(input);
+        let facts = super::super::known_bits::flop_facts(&wrapping_update);
+        assert_eq!(fold_post_reset_overshifts(&mut wrapping_update, &facts), 0);
+
+        let mut resetless = m.clone();
+        resetless.flops[0].reset_kind = ResetKind::None;
+        let facts = super::super::known_bits::flop_facts(&resetless);
+        assert_eq!(fold_post_reset_overshifts(&mut resetless, &facts), 0);
+
+        let facts = super::super::known_bits::flop_facts(&m);
+        assert_eq!(fold_post_reset_overshifts(&mut m, &facts), 1);
+        assert!(matches!(
+            m.nodes[shift as usize],
+            Node::Constant { width: 2, value: 0 }
+        ));
+    }
+
+    #[test]
+    fn shift_bounds_use_the_default_for_an_out_of_range_case_selector() {
+        let mut m = Module {
+            factorization_level: FactorizationLevel::None,
+            ..Module::default()
+        };
+        let on_first = push_primary(&mut m, 0, 32);
+        let on_second = push_primary(&mut m, 1, 32);
+        let selector = push_constant(&mut m, usize::BITS, usize::MAX as u128);
+        let amount = push_gate(
+            &mut m,
+            GateOp::CaseMux,
+            vec![selector, on_first, on_second],
+            32,
+        );
+        let shift = push_gate(&mut m, GateOp::Shr, vec![on_first, amount], 32);
+
+        validate(&m).expect("an out-of-range selector takes the default arm");
+        let mut bounds = HashMap::new();
+        assert_eq!(
+            crate::gen::cone::shift_amount_lower_bound(&m, amount, &mut bounds),
+            0
+        );
+        fold_proven_gates(&mut m);
+        assert!(matches!(
+            m.nodes[shift as usize],
+            Node::Gate {
+                op: GateOp::Shr,
+                ..
+            }
         ));
     }
 

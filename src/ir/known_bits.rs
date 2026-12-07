@@ -23,10 +23,10 @@
 //! a [`Hierarchy`] a child's flops are reasoned about under its parent's facts, and the
 //! parent's pass that changes nothing used one set throughout, so the induction is joint.
 //!
-//! **It is asked only about output roots**, in `gen::module::repair_constant_output_roots`,
-//! because Rule 9 is about outputs. An interior net that folds is left alone on purpose:
-//! logic a tool can fold is what exercises that tool's optimizer, and the Verilator shift
-//! bug in `TRUST-HARDENING.28` was found in exactly such logic.
+//! Rule 9 uses these facts to repair constant output roots. Generated unsigned right-shift
+//! cleanup uses the same register facts to bound shift amounts after reset. Other interior
+//! constants can exercise tool optimizers. The Verilator shift bug in `TRUST-HARDENING.28`
+//! was found in such logic.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
