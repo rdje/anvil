@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -154,9 +154,16 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1q — review tool acceptance comparison`
 
 - ID: `NOTHING-LEFT-HANGING-2.1r`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain what a tool-acceptance disagreement establishes.`
-  Acceptance: `Correct the book API, acceptance narrative and fact card so a report describes differing tool results and the reader checks the configured language mode and supported subset before assigning a cause. Describe the three disagreement classes and the treatment of incomplete operations. Reverify against current classified fixtures and ordinary completed tool runs.`
+  Acceptance: `Correct the book API, acceptance narrative and fact card so a report describes differing tool results and the reader checks the configured language mode and supported subset before assigning a cause. Replace the contradictory blanket attribution in the README first-run guidance with the facts needed for a report. Describe the three disagreement classes and incomplete operations. Reverify against current classified fixtures and ordinary completed tool runs.`
+  Verification: `The current classifier fixtures cover all three disagreement classes, separately recorded crashes, timeouts and interruptions, and the absence of a disagreement when a compared run did not start. The fact card checks a completed three-seed CLI run with Verilator and both Yosys synthesis plans and exits nonzero on missing tools. The README growth check, pinned mdBook build and doctests, 408 book links, citations and rendered text pass.`
+  Commit: `NOTHING-LEFT-HANGING-2.1r — explain tool disagreement reports`
+
+- ID: `NOTHING-LEFT-HANGING-2.1t`
+  Status: `pending`
+  Goal: `Review the first agent introspection and MCP closure records.`
+  Acceptance: `Review the eleven outstanding candidates in AGENT-INTROSPECTION-MCP.md at baseline 57360955, starting at line 89. Trace the delivered introspection entry points, schema and resource boundaries. Compare current help and read-only outputs with the book and reconcile both review parts.`
   Verification: `pending`
   Commit: `pending`
 
@@ -206,7 +213,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.13 | `NOTHING-LEFT-HANGING-2.1r` | `pending` | Explain how to interpret reported tool disagreements. |
+| 1.14 | `NOTHING-LEFT-HANGING-2.1t` | `pending` | Review the first agent introspection and MCP closure records. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -248,6 +255,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1m` | Exercise both manifest shapes at the first and second checkpoints. Try an unavailable manifest destination and build the book. | All four sampled stops return valid manifests and exit 99. Manifest creation failures report the I/O error. Both chapters render the verified behavior. |
 | `2026-12-07` | `.1o` | Compare guide heads and Config fields, then generate seed 42 through CLI overrides and equivalent JSON. | Both settings and RTL match. A top-level misspelling is rejected. The reproduced nested steering omission moves to `.1p`. |
 | `2026-12-07` | `.1q` | Trace the historical closure and run focused classifier, matrix, MCP and end-to-end checks on the cached build. | The ordinary tool calls and fixture classifications agree with current code. `.1r` owns corrections to how the documentation describes the result. |
+| `2026-12-07` | `.1r` | Check classifier fixtures and a completed three-seed reference run, run the updated fact card, and verify the README and book. | Current report fields, comparison classes and first-run guidance agree with the intended interpretation. |
 
 ### Direct case-qualifier decision review
 
@@ -419,6 +427,7 @@ Source `docs/tasks/ACCEPTANCE-DIVERGENCE-HUNTING.md` at `57360955`.
 | `.1m` | `NOTHING-LEFT-HANGING-2.1m — document checkpoint manifests` | Document valid JSON for completed DUT records when a memory checkpoint stops a run. |
 | `.1o` | `NOTHING-LEFT-HANGING-2.1o — explain JSON knob keys` | Teach verified flag mappings and assign the nested steering validation defect. |
 | `.1q` | `NOTHING-LEFT-HANGING-2.1q — review tool acceptance comparison` | Trace the three delivered surfaces, check current reports, and assign documentation corrections. |
+| `.1r` | `NOTHING-LEFT-HANGING-2.1r — explain tool disagreement reports` | Bring the first-run guidance, API description and fact evidence into agreement with tool results. |
 
 ## Changelog
 

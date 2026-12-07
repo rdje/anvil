@@ -1567,22 +1567,17 @@ from every one, and it separates these cleanly:
 `--diff-sim` asks *do two simulators compute the same values?* — a
 question about **behaviour**, and only after both tools already
 **accept** the artifact. The complementary, earlier-in-the-pipeline
-question is *do two tools even agree the artifact is legal?* When one
-tool accepts an artifact and another **warns or rejects** it, that is
-an **acceptance divergence**. Establish the language mode and supported
-subset before attributing a disagreement. A mode mismatch or an
-unsupported construct can explain a rejection. A disagreement within the
-shared subset is a finding to investigate.
+question is *how do the tools respond to the same artifact?* The comparison
+classifies disagreements between clean acceptance, acceptance with warnings,
+and rejection. Establish the language mode and supported subset before
+attributing a disagreement. A mode mismatch or an unsupported construct can
+explain a rejection. A disagreement within the shared subset is a finding to
+investigate.
 
-The acceptance-divergence detector lives in `divergence::run`. It is
-off by default and changes no
-emitted RTL. It does not run a generator or a behavioural oracle of
-its own: it **composes** the same hardened `validate` orchestration the
-parse/synth columns already use, projects each tool's run into an
-`accept` / `warn` / `reject` **verdict**, and classifies any
-disagreement. The unit of comparison is a *labelled tool*, so
-`--yosys-mode both` contributes two labelled verdicts and a
-without-abc-vs-with-abc disagreement is itself a divergence.
+The opt-in acceptance comparison in `divergence::run` uses the same DUT
+generation and downstream validation as the parse and synthesis checks.
+It compares verdicts by tool label. With `--yosys-mode both`, the two Yosys
+synthesis plans contribute separate verdicts and can disagree.
 
 Each tool run records one of these verdicts.
 

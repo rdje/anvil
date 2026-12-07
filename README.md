@@ -56,8 +56,8 @@ tool_matrix -- …`.
 Use `anvil plan-target <REQUEST_JSON>` to preview a circuit from a structural
 goal and save the config needed to reproduce it. See the [worked example](book/src/api-introspection.md#structural-target-previews).
 
-A downstream tool rejecting a generated file is a **generator bug**:
-file it with the seed and the effective knobs from `manifest.json`.
+If a downstream tool rejects generated RTL, include the tool version,
+diagnostic, seed, and effective settings from `manifest.json` in the report.
 
 Everything past this first run — every flag, knob, preset, steering
 category, artifact lane, `tool_matrix` gate invocation, and

@@ -738,12 +738,10 @@ This is the same sweep with `iverilog` missing:
 
 ### `divergence`
 
-The **acceptance-divergence detector**: generate the `(seed, config)` DUT
-artifact, run the selected vetted tools on it, and classify whether they
-**disagree** on its legality — one accepts while another warns/rejects. On
-legal-by-construction RTL a disagreement is a real downstream-tool bug. The
-complement of `diff_sim`'s cross-*simulator* trace axis (this is the cross-*tool*
-acceptance axis). Each divergent `run_id` is cached. To sweep many seeds, call
+The acceptance comparison generates the `(seed, config)` DUT, runs the
+selected tools, and reports differences among their verdicts. Check the
+tools' language modes and supported subsets before attributing a disagreement.
+Each divergent `run_id` is cached. To compare several seeds in a sweep, call
 [`hunt`](#hunt) with `divergence: true`.
 
 **Parameters:** `seed`, `config`, `tools` (default `["verilator","yosys"]`;
@@ -761,8 +759,9 @@ itself a divergence).
 **Result** — a `DivergenceReport`: `run_id`, `lane`, `kind`, `top`, `sandbox`, a
 `verdicts` array of per-tool decisions, `diverged`, the classified `divergences`
 (each `{ kind, tools }` with `kind` = `accept_reject` / `accept_warn` / `warn_reject`),
-and `declined`. A timeout stays in the corresponding tool decision and contributes
-to no disagreement group. Here the no-ABC Yosys run reached its deadline.
+and optional `declined`. Crashes count on the rejecting side and keep the
+`crash` verdict. Timeouts, interruptions, and failed starts stay in the
+individual tool results. Here the no-ABC Yosys run reached its deadline.
 
 ```json
 { "name": "divergence", "arguments": { "seed": 42, "tools": ["verilator","yosys"], "yosys_mode": "both" } }
