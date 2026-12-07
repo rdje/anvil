@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `NOTHING-LEFT-HANGING`
-- next_action: `NOTHING-LEFT-HANGING.2ac` — review the workflow audit from baseline line 108.
+- next_action: `NOTHING-LEFT-HANGING.2ad` — review capability breadth from baseline line 57.
 - in_flight_uncommitted: none.
 - blockers: `TRUST-HARDENING.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `TRUST-HARDENING.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.

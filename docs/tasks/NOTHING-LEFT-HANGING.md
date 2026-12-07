@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -246,9 +246,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2ab — describe emission pass overlap`
 
 - ID: `NOTHING-LEFT-HANGING.2ac`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the next bounded group in the workflow audit record.`
   Acceptance: `Resume at baseline line 108 of UNGATED-PRACTICE-AUDIT.md. Trace each concrete work item to an existing owner, a verified repair or a recorded scope ruling. Preserve historical evidence and reconcile the census.`
+  Verification: `Reviewed all 36 candidates in the source against committed workflow, claim and scratch controls. The command-shape, commit-wrapper, scratch-census and part-change checks passed 86, 22, 23 and 29 controls respectively. The boot-volume checks also passed. The baseline source is unchanged. The census reports 551 reviewed, 1,346 remaining, and CAPABILITY-BREADTH-EXPANSION.md line 57 next.`
+  Commit: `NOTHING-LEFT-HANGING.2ac — review workflow audit repairs`
+
+- ID: `NOTHING-LEFT-HANGING.2ad`
+  Status: `pending`
+  Goal: `Review the capability breadth history and remaining owners.`
+  Acceptance: `Resume at baseline line 57 of CAPABILITY-BREADTH-EXPANSION.md. Trace dated observations and open items to current generation, tool checks and documented scope. Preserve the baseline source and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -270,7 +277,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.29 | `NOTHING-LEFT-HANGING.2ac` | `pending` | Review the workflow audit from baseline line 108. |
+| 2.30 | `NOTHING-LEFT-HANGING.2ad` | `pending` | Review capability breadth from baseline line 57. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -320,6 +327,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2z` | Compare the joined and separated heading through the table check and pinned renderer, run the focused controls, live Markdown check and pinned book gate. | The joined extra cell is now rejected, all 21 controls pass, and the live scan retains the same four exceptions by digest. |
 | `2026-12-07` | `.2aa` | Review the successor history, compare generation variants with the release CLI, check qualifier co-occurrence and reconcile the census. | All 37 candidates in the source reviewed. Both loop competition and the plain CasezMux decoder contradict descriptions still printed by the CLI. `.2ab` owns the repair. |
 | `2026-12-07` | `.2ab` | Compare the rebuilt release output, list both matrix scenarios, inspect five saturated runs, run the card command, and check book, containment and pinned source hygiene. | The text matches the live overlap and decoder behavior. Five pre-edit RTL samples match byte for byte, and both case-mux chains appear in each saturation run. |
+| `2026-12-07` | `.2ac` | Review workflow history and rerun the four focused control suites and boot-volume checks. | All 36 candidates reconciled. The current controls pass and existing custody and check boundaries hold. |
 
 ### Structured-emission review
 
@@ -773,6 +781,36 @@ Source `docs/tasks/UNUSED-BITS-OF-SIGNAL.md` at `57360955`.
 | 228 | Unread flop attribution completed. | `ee82e6bb` records 16 of 16 whose reader is folded away. The current attribution self-test passes 31 rows, including the flop-to-declaration join. |
 | 249 | Original comparison retains its corpus scope. | `723a4b50` records the 40-module treatment before the repair. `c8205434` gives the third cause in a different, combinational-only configuration. |
 
+### Workflow audit review
+
+Source `docs/tasks/UNGATED-PRACTICE-AUDIT.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 108-110 | Command exit preservation and the guard verdict reader delivered. | `c0764a34` records the pipeline failures, hook and verdict check. The current command-shape probe passes all 86 controls. |
+| 281-282 | The commit message now survives a rejected commit. | `a079309d` adds the wrapper and synthetic commit controls. The current wrapper probe passes all 22 cases, including rejection. |
+| 288-289 | Citation coverage measured and its scope recorded. | `19f84801` measures the evidence paths. Decision `0055` defines the eligible population and `9e532458` records the resulting citation classes. |
+| 296 | Twelve retained evidence pointers migrated. | Decision `0056` scopes the classes and `9e532458` delivers the migration. |
+| 303 | Staged-source checks reconciled with the commit specification. | `7abbd229` corrects the checklist to match the changed-source checks and recorded rules. |
+| 310 | Repository-local default for transient paths delivered. | `9ffe163c` records the bootstrap change. The current boot-volume and shell scratch checks pass. |
+| 317 | Host tool scratch investigation and scoped controls delivered. | `73341f88`, `51b4f564`, `49dc5420` and `4be067c3` complete `.9a` through `.9d`. The historical protocol and offline harness checked 18 cases and six controls. The current census self-test passes 23 cases. |
+| 371 | Historical registration observation reconciled. | `d170c371` withdraws it as a new finding and `f2b21a20` records the sole treatment under `VOLUME-DATA-LOCALITY.12`. Decisions `0041` and `0118` record owner custody. |
+| 396 | Duplicate of the historical registration observation. | `d170c371` and `f2b21a20` give its disposition. `31f9fe3e` removes stale local registrations. |
+| 408 | Project path ownership and host scratch scope documented. | Decisions `0041` and `0118` record custody. `.9` owns the host-tool transaction evidence, and `.12` closes the registration record. |
+| 434 | Historical scratch class delivered under its scoped owner. | `36088d96` records the historical class label and `.9d` completes its planned treatment. |
+| 562 | Duplicate registration account retained as history. | `d170c371` withdraws the separate finding. `.12` records the custody boundary and `31f9fe3e` clears the stale local metadata. |
+| 598 | Later parser repair and focused fixtures delivered. | `57360955` recognizes the explicit wrapper log option only in the first pipeline stage. Its fixtures cover the real option and seven lookalikes. |
+| 639-642 | Repeated closure entries for commit checklist, citations and command status. | `.6`, `.3` and `.2` point to `7abbd229`, `19f84801` and `c0764a34` respectively. The current controls confirm the command status scope. |
+| 647 | Rollover handling delivered at both check entry points. | `d5f05c3e`, `73407860` and `6038427b` record the staged and tip checks and their policy. |
+| 776-784 | Authority classification and commit-control follow-up settled. | `0e4654fe`, decision `0054` and `7abbd229` record the rulings. The field checks assert required shape. Any future authority re-hosting remains conditional on a specific change. |
+| 799 | Residual checklist coverage bounded by a recorded decision. | Decision `0054` retains the gap and names the conditions that would justify revisiting it. |
+| 807 | Claim wording and false predicates handled under their declared class. | `.5` and decisions `0130` and `0056` record the manual measured-basis rule and the reasons for declining prose heuristics. |
+| 816 | Tracked-path check scope recorded. | Decision `0054` documents the check boundary. `.9d` records the runtime exception and local destination controls. |
+| 853-859 | Repeated delivery references resolved. | The citation migration is in `9e532458`, the host scratch work in `.9`, the checklist update in `7abbd229`, the scope decision in `0054` and the command-status repair in `c0764a34`. |
+| 889 | Durable command evidence recorded. | `3dda8da4` adds the scoped record alongside the owning work. |
+| 907 | Historical registration repeat resolved through the existing owner. | `f2b21a20` closes `.12`, and `31f9fe3e` removes the stale local registrations. The separate owner-held clone is outside this audit. |
+| 1030 | The commit specification reconciliation was completed. | `7abbd229` closes `.6` and records the applicable check scope. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -806,6 +844,7 @@ Source `docs/tasks/UNUSED-BITS-OF-SIGNAL.md` at `57360955`.
 | `.2z` | `NOTHING-LEFT-HANGING.2z — count Markdown table cells correctly` | Check the complete cell list, correct the diagnostics and document where the heading belongs. |
 | `.2aa` | `NOTHING-LEFT-HANGING.2aa — review structured emission follow-ups` | Finish the successor review and register the reproduced guidance defect. |
 | `.2ab` | `NOTHING-LEFT-HANGING.2ab — describe emission pass overlap` | Sync the guide, book, fact card and matrix descriptions with the existing pass order. |
+| `.2ac` | `NOTHING-LEFT-HANGING.2ac — review workflow audit repairs` | Reconcile 36 entries against their owning changes and confirmed check scope. |
 
 ## Changelog
 
