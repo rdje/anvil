@@ -29307,3 +29307,10 @@ Pausing a check during regeneration and letting a second one run removed the
 first check's fact IDs. Each check now owns a private directory and removes it
 on exit. The memory control also uses one private directory per invocation.
 The evidence check streams the frozen entries into the same digest algorithm.
+
+## 2026-12-07 — UNGATED-PRACTICE-AUDIT.11c shell scratch check
+
+The shell scratch check reads indexed shell scripts for the two observed
+single-line mktemp substitutions that omit a destination. The wider census
+continues to surface candidates with computed or otherwise ambiguous paths.
+Its candidates do not drive commit verdicts.

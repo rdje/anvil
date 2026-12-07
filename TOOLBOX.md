@@ -298,7 +298,7 @@ TRACKED SOURCE creates**, which is the half a pre-commit check *can* see and whi
 
 | Instrument | Pinpoints | Invocation |
 |---|---|---|
-| [`scripts/offvolume_scratch_census.py`](docs/toolbox/offvolume-scratch-census.md) | **a tracked script that creates scratch off the repository volume** — `0031` §1 at runtime, under a green driver. | `python3 scripts/offvolume_scratch_census.py` · `--json` · `--self-test` |
+| [`scripts/offvolume_scratch_census.py`](docs/toolbox/offvolume-scratch-census.md) | Locate scratch destinations for review and check implicit shell destinations in the Git index. | `python3 -B scripts/offvolume_scratch_census.py` · `--json` · `--check-shell` · `--self-test` |
 | [`scripts/artifact_cleanup.py`](docs/toolbox/artifact-cleanup.md) | Plans or removes owned scratch. It protects cited files, active fixtures and nested repositories, and holds the Cargo lock through incremental cleanup. Dry run by default. | `python3 scripts/artifact_cleanup.py` · `--apply` · `--record` · `--self-test` |
 
 ---

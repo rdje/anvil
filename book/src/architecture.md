@@ -572,6 +572,10 @@ Knowledge Map. The live registry:
 - **`NO-BOOT-VOLUME-REFS`** — checks tracked files for absolute paths to
   the operating system's scratch directories. The runtime path resolver
   is the only code allowed to call `std::env::temp_dir()`.
+  Indexed shell scripts must give single-line `$(mktemp)` and
+  `$(mktemp -d)` calls an explicit template. For example, create
+  `.cache/scratch/` in the checkout and use
+  `mktemp -d .cache/scratch/check.XXXXXXXX` from its root.
   Keep agent-created scratch under `.cache/scratch/`. The project's Claude Code
   hook checks `Write` and `Edit` destinations and absolute literal output paths
   in a single Bash command line. It declines a destination on another filesystem

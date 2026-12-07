@@ -3556,6 +3556,9 @@ In `ir::validate::validate_design`:
 - `MEMORY-ARCH` uses the same staged or clean-tip comparison for task-part
   date fields and rollover capacity. The capacity check reads the earlier
   registry and update history, and checks reciprocal same-change successors.
+- `NO-BOOT-VOLUME-REFS` checks indexed shell scripts for one-line `mktemp`
+  substitutions without a template. The wider scratch census reports
+  ambiguous destinations for review.
 - Claude Code routes `Write`, `Edit`, and literal single-line Bash output
   destinations through the scratch device check. The protocol probe exercises
   the callback against the checkout and another device using only metadata.
@@ -3576,9 +3579,9 @@ In `ir::validate::validate_design`:
   `ARCHIVE-RETRIEVAL` → `scripts/verify_changes_archive.sh`;
   `LIVE-DOC-CONTAINMENT` → `scripts/check_live_doc_containment.py` — **the first non-shell
   check**, which is why the driver now *executes* a registered check rather than running it
-  under `bash`, with a shebang meta-check beside the existing `-x` one, and since
-  `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.60` the **only** check that runs other
-  executables: its leg `D` spawns the six `scripts/live_doc_inventory.py` declaration modes
+  under `bash`, with a shebang meta-check beside the existing `-x` one. Since
+  `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.60`, its leg `D` runs the six
+  `scripts/live_doc_inventory.py` declaration modes
   its own class-subtraction table routes to and adopts each exit code, which is what turned
   four routed doctrine bullets from unenforced into gated;
   `WORKFLOW-PARSE` → `scripts/check_workflow_parse.sh`;

@@ -141,7 +141,11 @@ if [[ ${#temp_dir_users[@]} -gt 0 ]]; then
   note "     src/paths.rs is the ONLY place allowed to name the OS temp dir."
 fi
 
+if ! python3 -B scripts/offvolume_scratch_census.py --check-shell; then
+  fail=1
+fi
+
 if [[ "${fail}" -eq 0 ]]; then
-  echo "[boot-volume-refs] ok: no tracked file points at the boot volume; temp_dir() confined to src/paths.rs"
+  echo "[boot-volume-refs] ok: tracked paths, runtime resolver, and shell scratch checks passed"
 fi
 exit "${fail}"

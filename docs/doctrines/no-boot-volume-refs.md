@@ -17,3 +17,8 @@ pressure authors into the history rewrite the project forbids. **Its leading anc
 equally load-bearing:** the bare substring `/tmp/` also sits inside repo-*relative* paths
 that are on-volume by construction — above all `target/tmp/…`, Cargo's `CARGO_TARGET_TMPDIR`
 — so a banned shape counts only where a path can start (`CARGO-TMPDIR-SWEEP-REGRESSION.1`)
+
+The check also rejects single-line `$(mktemp)` and `$(mktemp -d)` substitutions in
+indexed `.sh` files. Give the call an explicit checkout-local template. This is a
+lexical check of those forms. Computed locations and multiline shell syntax need
+separate review.

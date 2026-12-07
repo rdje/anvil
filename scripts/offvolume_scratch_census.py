@@ -5,17 +5,10 @@
 `UNGATED-PRACTICE-AUDIT.11` reported **four** bare-`mktemp` call sites *"censused over every
 tracked .sh/.py rather than a curated list"*, and its own `VERIFY WITH` clause asks for
 **"the census re-runnable and floored"** — which it was not: the producer was ad-hoc shell,
-so the number rested on an instrument no reader could run. That is `CLAIM_VERIFICATION.md`
-§7 item 3's breach class, and `TOOLBOX.md` §9 already carried its local form (*promote
-anything that outlives the slice*). This file is the promotion. **It does not complete `.11`,
-which owns the repairs, the gate decision and its own control.**
-
-WHY A CENSUS AND NOT A DOCTRINE LEG. `NO-BOOT-VOLUME-REFS` matches literal absolute-path
-SHAPES in tracked files. `mktemp` names no path — its target exists only at runtime, resolved
-from `$TMPDIR` — so the breach walks past a gate that is doing exactly what it was scoped to
-do. Whether the doctrine should gain a leg is `.11`'s ruling, and it turns on whether such a
-leg can stay silent on the two already-compliant call sites. This instrument measures; it
-does not decide.
+so the number rested on an instrument no reader could run. This file makes that census
+re-runnable. `NO-BOOT-VOLUME-REFS` uses `--check-shell` to check one-line `$(mktemp)` and
+`$(mktemp -d)` substitutions in indexed shell scripts. The diagnostic census also reports
+ambiguous explicit locations for review and cannot prove locality.
 
 THE UNIVERSE IS DERIVED, NEVER LISTED (`0033`): `git ls-files` over `*.sh` and `*.py`, which
 is the published claim's own denominator. **Honest limit, stated rather than discovered:** a
@@ -45,8 +38,8 @@ check parsed out of the driver, or an empty ON-VOLUME class — the last because
 repository's two compliant sites are `.11`'s own named repair pattern, so a classifier that
 can no longer see them is broken rather than reporting news.
 
-NOT A GATE. The exit code is instrument health: a repository with ten off-volume sites prints
-at exit 0, because the disposition is `UNGATED-PRACTICE-AUDIT.11`'s and not a commit's.
+The diagnostic census exits according to instrument health. The separate `--check-shell`
+mode exits 1 on an implicit destination and 2 when the index cannot be checked.
 
 Deterministic: no clock, no randomness, no network. Reads the repository and git; mutates
 nothing. Paths are repository-root-relative.
@@ -59,6 +52,8 @@ import os
 import re
 import subprocess
 import sys
+
+from reverify_field import comment_start, scan
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -83,6 +78,7 @@ ON_VOLUME_TOKENS = ("ROOT", ".cache", "BACKUP_DIR")
 
 # One registry line is `ID|what-it-proves|path/to/check.sh`; the path is the third field.
 REGISTRY_LINE = re.compile(r'^\s*"[A-Z][A-Z0-9-]*\|.*\|([^"|]+)"\s*$')
+IMPLICIT_SHELL_DESTINATION = re.compile(r"\$\([ \t]*mktemp(?:[ \t]+-d)?[ \t]*\)")
 
 
 class Floor(Exception):
@@ -101,6 +97,43 @@ def scripts() -> list[str]:
 def read_text(path: str) -> str:
     with open(os.path.join(ROOT, path), encoding="utf-8", errors="replace") as fh:
         return fh.read()
+
+
+def implicit_shell_lines(source: str) -> list[int]:
+    """Find the single-line substitutions with no template, respecting quotes and comments."""
+    findings = []
+    for lineno, line in enumerate(source.splitlines(), 1):
+        starts = {match.start() for match in IMPLICIT_SHELL_DESTINATION.finditer(line)}
+        if not starts:
+            continue
+        comment = comment_start(line)
+        if any(index in starts and (comment is None or index < comment)
+               and state in {"bare", "double"} and not escaped
+               for index, _, state, escaped in scan(line)):
+            findings.append(lineno)
+    return findings
+
+
+def check_shell_index() -> int:
+    if not sh("git", "ls-files", "-z", "--", "*.sh"):
+        raise Floor("no shell scripts in the index")
+    candidates = subprocess.run(
+        ["git", "grep", "--cached", "-l", "-z", "-F", "-e", "mktemp", "--", "*.sh"],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    if candidates.returncode != 1:
+        candidates.check_returncode()
+    paths = candidates.stdout.strip("\0").split("\0") if candidates.stdout else []
+    failed = False
+    for path in paths:
+        source = sh("git", "show", f":{path}")
+        for lineno in implicit_shell_lines(source):
+            print(f"offvolume-scratch: {path}:{lineno}: mktemp needs an explicit "
+                  "checkout-local template", file=sys.stderr)
+            failed = True
+    if not failed:
+        print("offvolume-scratch: no implicit mktemp destinations in indexed shell scripts")
+    return int(failed)
 
 
 def registered_checks(driver_text: str) -> set[str]:
@@ -185,8 +218,7 @@ def report(res: dict) -> None:
           f"call(s) at {res['off_volume_sites']} site(s), on-volume "
           f"{len(res['on_volume'])} at {res['on_volume_sites']}, against "
           f"{res['registered_checks']} registered check(s) parsed from the driver")
-    print("  TWO UNITS, NEVER CONFLATED: a SITE is one (file, line); one live line carries "
-          "two calls. `UNGATED-PRACTICE-AUDIT.11` published four SITES.")
+    print("  A site is one (file, line) and can contain multiple calls.")
     print()
     print(f"== OFF-VOLUME == ({len(res['off_volume'])} call(s) at "
           f"{res['off_volume_sites']} site(s) — `0031` §1's class at RUNTIME. "
@@ -207,8 +239,8 @@ def report(res: dict) -> None:
           f"{len(res['off_volume'])} off-volume call(s), at {gated_sites} of "
           f"{res['off_volume_sites']} site(s), sit inside a check the driver runs — so they "
           "execute in the pre-commit hook AND in CI on every commit.")
-    print("NOT A GATE: the exit code is instrument health, never the repository's "
-          "compliance — the disposition is UNGATED-PRACTICE-AUDIT.11's.")
+    print("Diagnostic exit status reports instrument health. Run --check-shell to check "
+          "the indexed shell substitutions.")
 
 
 # --------------------------------------------------------------------------- the control
@@ -230,7 +262,7 @@ def self_test() -> int:
     # S0 — THE REAL REPOSITORY FIRST (`TOOLBOX.md` §7's saturated-instrument trap).
     try:
         live = census(scripts(), read_text, read_text("scripts/check_doctrines.sh"))
-        row("S0", live["off_volume"] and live["on_volume"],
+        row("S0", bool(live["sites"]) and bool(live["on_volume"]),
             f"the live repository clears every floor "
             f"({len(live['off_volume'])} off / {len(live['on_volume'])} on)")
     except Floor as exc:
@@ -304,6 +336,20 @@ def self_test() -> int:
         and r["gated_off_volume"][0]["path"].endswith("check_knowledge_map.sh"),
         "an off-volume call inside a REGISTERED check is flagged as reaching E3+E4")
 
+    for rid, source, expected, desc in (
+        ("G1", 'log="$(mktemp)"', [1], "an implicit file destination"),
+        ("G2", 'dir=$( mktemp -d )', [1], "an implicit directory destination with blanks"),
+        ("G3", 'log="$(mktemp "$ROOT/.cache/scratch/log.XXXXXXXX")"', [],
+         "a checkout-local file template"),
+        ("G4", 'dir=$(mktemp -d "$BACKUP_DIR.x.XXXXXX")', [], "a named directory template"),
+        ("G5", "printf '%s' '$(mktemp)'", [], "a single-quoted literal"),
+        ("G6", r'printf "%s" "\$(mktemp)"', [], "an escaped expansion"),
+        ("G7", 'echo ok # log="$(mktemp)"', [], "an inline comment"),
+        ("G8", '# x=$(mktemp)\n\nx=$(mktemp -d); y=$(mktemp)\n', [3],
+         "line numbers and multiple calls"),
+    ):
+        row(rid, implicit_shell_lines(source) == expected, desc)
+
     # F1..F4 — every floor by name, at exit 2 rather than a verdict.
     for rid, args, why in (
         ("F1", ([], FIX.get, DRIVER), "no tracked script"),
@@ -329,16 +375,20 @@ def self_test() -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--json", action="store_true")
-    ap.add_argument("--self-test", action="store_true")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--json", action="store_true")
+    mode.add_argument("--self-test", action="store_true")
+    mode.add_argument("--check-shell", action="store_true")
     args = ap.parse_args()
 
     if args.self_test:
         return self_test()
 
     try:
+        if args.check_shell:
+            return check_shell_index()
         res = census(scripts(), read_text, read_text("scripts/check_doctrines.sh"))
-    except Floor as exc:
+    except (Floor, OSError, subprocess.CalledProcessError) as exc:
         print(f"offvolume-scratch: FLOOR: {exc}", file=sys.stderr)
         return 2
 
