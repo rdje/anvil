@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -113,9 +113,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2i — review frontier and rollover records`
 
 - ID: `NOTHING-LEFT-HANGING.2j`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the next structured-emission frontier and verification records.`
   Acceptance: `Use --review-file to locate the next candidate at baseline line 1248. Verify a bounded group against landed behavior and present-day ownership, preserve the sealed source, and reconcile the next position.`
+  Verification: `Reviewed 25 baseline blocks through line 1653. Verified the eighth- and ninth-surface docs and metrics, four historical example changes in 715209f1 and all 18 current example versions. The current book and source implement the four-state CasezMux correction from 1908a0d8. The successor records nested generate as delivered and interface/modport as deferred. The sealed source matches its baseline Git object. Counts are 201 reviewed and 1,696 remaining, with the largest remaining record at LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md line 25.`
+  Commit: `NOTHING-LEFT-HANGING.2j — review priority-chain delivery records`
+
+- ID: `NOTHING-LEFT-HANGING.2k`
+  Status: `pending`
+  Goal: `Review the next bounded group from the second containment part.`
+  Acceptance: `Start at baseline line 25 with --review-file. Verify each concrete item against current operations, policy or its owner. Preserve sealed sources and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -137,7 +144,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.10 | `NOTHING-LEFT-HANGING.2j` | `pending` | Resume the sealed structured-emission record from baseline line 1248. |
+| 2.11 | `NOTHING-LEFT-HANGING.2k` | `pending` | Review the second containment part from baseline line 25. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -168,6 +175,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2g` | Run `python3 -B scripts/live_doc_inventory.py --operations`, `--debt` and `scripts/verify_changes_archive.sh`, then reconcile the baseline. | 14 reviewed. Both archive descriptors retrieve their content. The zero-drift issue has its deferred owner. |
 | `2026-12-07` | `.2h` | Check the 61 explicit owners against declared statuses, run `--binding-axis` and exercise `--review-file` with a range. | 23 tests passed. 76 more reviewed, including the deferred roster. The superseded row remains outside the candidate count. |
 | `2026-12-07` | `.2i` | Verify adopted leaf IDs, primary Git changes, current `--authority` and `part_change_gate.py --basis tip`, and reconcile the review baseline. | 20 more reviewed. The current record counts agree and the sealed source matches its baseline. |
+| `2026-12-07` | `.2j` | Inspect historical delivery and the CasezMux correction, compare the live metric and example versions with the book, verify the sealed blob, and reconcile the review baseline. | 25 more reviewed. The example versions match `1.75`, and the interface/modport deferral has its existing owner. |
 
 ### Structured-emission review
 
@@ -233,6 +241,27 @@ Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md` at `57360955`.
 | 1225 | CaseMux implementation delivered. | `.17b.1` contains the live path and its tests. The identity and exclusion clauses report implementation scope. |
 | 1232 | Metric and deferred examples completed. | `.17b.2a` at `58ffa1e4` adds `num_emitted_case_mux_if_chains`. `.17b.3` refreshes the examples. |
 | 1233 | Examples and matrix check completed. | `.17b.2b` records the matrix check. `.17b.3` at `ee34e4c6` updates the example chapters. |
+| 1248-1249 | Eighth-surface documentation and example refresh completed. | `ee34e4c6` updates both example chapters. The CasezMux follow-up shipped separately and its four-state selection was repaired at `1908a0d8`. |
+| 1282 | Ninth-surface delivery closed. | `61b8c8e2`, `3d944fd3`, `925c1035` and `715209f1` deliver the projection, metric, check and docs. `1908a0d8` updates emission and the book for four-state selection. |
+| 1287 | Ninth-surface projection delivered and later corrected. | `61b8c8e2` adds the original opt-in projection. `1908a0d8` replaces masked comparisons with an ordinal decoder that preserves first-match `casez` behavior. The untouched-IR clause describes the scope of the projection. |
+| 1300 | Metric delivered. Snapshot language records scope. | `3d944fd3` adds the metric. Its current value is the number of retained `casez_mux_if_gates`. |
+| 1301 | Metric and later example refresh completed. | The `3d944fd3` diff adds the metric and `715209f1` updates one agent-mcp and three api-tools examples, regardless of the older estimate. The two chapters now match schema `1.75` throughout. |
+| 1316-1317 | Ninth-surface documentation delivered and updated for the later repair. | `715209f1` adds the original example and knob documentation. The current ninth-surface section shows and explains the decoder from `1908a0d8`. |
+| 1330 | Ninth-surface work closed. The historical continuation has current dispositions. | The four delivery commits at line 1282 close this group. `26bfdb3e` closes nested generate. `STRUCTURED-EMISSION-EXPANSION-2.2` owns deferred interface/modport. `fd8aa7c6` refreshes the old analyze examples. |
+| 1403 | Eighth-surface follow-ups have landed or have an owner. | The eighth-surface docs landed at `ee34e4c6`. The subsequent CasezMux and nested-generate work, interface/modport deferral and analyze updates are accounted for at line 1330. |
+| 1452 | Next-surface candidates have current dispositions. | CaseMux closed at `ee34e4c6`, CasezMux at `715209f1`, and nested generate at `26bfdb3e`. Interface/modport stays deferred under `STRUCTURED-EMISSION-EXPANSION-2.2`. |
+| 1459 | Wider-group follow-up delivered. | `68aeea24` implements the extension to eight members and `f6c9c1a0` documents the current sixth-surface behavior. |
+| 1493-1494 | Seventh-surface metric, check, and example refresh delivered. | `2fc1a16b` adds the metric and matrix check. `470699ef` updates the examples and chapter. |
+| 1498 | Wider-group docs closed. | `f6c9c1a0` adds the wider-group section with an example. The decision already recorded the follow-up. |
+| 1500 | Wider-group design carried through to delivery. | `.13a` records the design. `68aeea24` implements the grouping rule and `f6c9c1a0` documents it. |
+| 1501-1503 | Sixth-surface metric and example refresh delivered. | `21bc84c5` adds `num_emitted_multi_output_tasks`. `ca2ffb79` updates the examples and closes sixth-surface docs. |
+| 1506 | Multi-output task graduated from candidate to a delivered projection. | `cae38ceb` implements the opt-in task. `ca2ffb79` closes its docs and `68aeea24` widens the groups. |
+| 1511 | Cone function and original runner-up delivered. | `6125ea51` closes the cone function. `ca2ffb79` closes multi-output tasks. The later nested-generate design and docs close at `26bfdb3e`. |
+| 1514 | Wider-lane follow-up delivered. The other candidates have dispositions. | `.8b` at `afb57186` implements the part-select and the fourth-surface chapter documents it. Nested generate shipped at `26bfdb3e`. Interface/modport stays owned by the deferred successor leaf. |
+| 1566 | Seventh-surface design and CaseMux follow-up delivered. | `5d2fdaa7` adds the Mux projection. `45645334` adds the CaseMux follow-up. Both have dedicated book sections. |
+| 1604 | Multi-output task delivered. Default language records scope. | `cae38ceb` adds the separate opt-in probability and `ca2ffb79` documents it. |
+| 1629 | Previously deferred multi-output task candidate delivered. | `cae38ceb` implements the supported pair. The sixth-surface chapter explains its independent operands and input deduplication. |
+| 1653 | Cone-function follow-up and related candidates have dispositions. | `6125ea51`, `ca2ffb79` and `26bfdb3e` close the cone function, multi-output task and nested-generate work. Interface/modport stays deferred. Separate knobs and existing IR are recorded scope decisions. |
 
 ### Live-document adoption review
 
@@ -316,6 +345,7 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.md` at `57360955`.
 | `.2g` | `NOTHING-LEFT-HANGING.2g — review containment and archive follow-ups` | Add fourteen reviewed containment and archive records. |
 | `.2h` | `NOTHING-LEFT-HANGING.2h — verify the deferred owner roster` | Match the deferred frontier to declared leaves and reconcile the reviewed range. |
 | `.2i` | `NOTHING-LEFT-HANGING.2i — review frontier and rollover records` | Add twenty reviewed entries and preserve existing owners and sealed source. |
+| `.2j` | `NOTHING-LEFT-HANGING.2j — review priority-chain delivery records` | Record 25 dispositions, including the later four-state selection correction. |
 
 ## Changelog
 
