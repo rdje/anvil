@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -63,9 +63,16 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1b — explain direct qualifier precedence`
 
 - ID: `NOTHING-LEFT-HANGING-2.1d`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the fourth structured-emission surface decision.`
   Acceptance: `Review the thirteen outstanding candidates in decision 0015 at baseline 57360955, starting at line 26. Trace the wide-lane render rules and gate evidence, verify the live settings and book example, and reconcile both review parts.`
+  Verification: `The baseline blob matches. All twelve generate-loop tests pass. Seed 74 matches both book excerpts and reports zero loops with the knob off and one with it on. Explicit zero and default agree. Both variants pass Verilator and the current Yosys modes. Icarus matches both renderings with the expected replication for all sixteen four-state values of the two-bit input. The original matrix and downstream sweep are recorded in .8b, with the original reports classified as unavailable. Both review files reconcile to 995 reviewed and 902 remaining, with SV-VERSION-TARGETING.md baseline line 32 next.`
+  Commit: `NOTHING-LEFT-HANGING-2.1d — review wider generate loops`
+
+- ID: `NOTHING-LEFT-HANGING-2.1e`
+  Status: `pending`
+  Goal: `Review the SystemVerilog version-targeting closure records.`
+  Acceptance: `Review the thirteen outstanding candidates in SV-VERSION-TARGETING.md at baseline 57360955, starting at line 32. Trace the initial feature gates and later version-specific surface owners. Verify the current CLI and book contract with focused checks and reconcile both review parts.`
   Verification: `pending`
   Commit: `pending`
 
@@ -101,7 +108,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.2 | `NOTHING-LEFT-HANGING-2.1d` | `pending` | Review the wide-lane surface decision. |
+| 1.3 | `NOTHING-LEFT-HANGING-2.1e` | `pending` | Review the SystemVerilog version-targeting records. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -128,6 +135,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.0` | Measure the next table, compare the predecessor, and reconcile the census and frontier. | The recorded locators and dispositions are intact. The successor owns the next review. |
 | `2026-12-07` | `.1a` | Trace the historical decisions, run sixteen qualifier tests, verify normal CLI counts and corpus equivalence, and replay the old decision command. | Both probabilities at 1 emit both qualifiers. The book and fact-card claims and the stale source command have a repair owner. |
 | `2026-12-07` | `.1b` | Execute both card commands, replay the book example and priority-off control, and run the pinned book checks. | Both cards pass. The book renders the verified counts and precedence. |
+| `2026-12-07` | `.1d` | Trace the historical signoff, replay seed 74 and the focused loop tests, and compare both outputs in downstream tools. | Both renderings pass. Icarus reports the expected value for all sixteen inputs. |
 
 ### Direct case-qualifier decision review
 
@@ -150,6 +158,26 @@ Source `docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.m
 | 386 | The co-occurrence proof has its own gate. | `955e387f` adds the dedicated 13-scenario gate with an explicit co-occurrence case. |
 | 393 | The planned design, implementation and trajectory are traceable. | `.6d` supersedes `.1`, `18e75ad9` through `f0eb8fbb` deliver the direct qualifiers, and `.7k` delivers procedural if qualifiers. |
 
+### Wider generate-loop decision review
+
+Source `docs/decisions/0015-structured-emission-fourth-surface-wide-lane-generate-loop.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 26 | The fourth-surface choice reached delivery. | `ab730832` records the design details and `afb57186` delivers the part-select emitter. |
+| 47 | The one-bit baseline and wider-lane extension are both covered. | The current focused tests verify the one-bit index body and the wider indexed part-select body. |
+| 106 | The downstream claim is verified on the documented example. | Both seed-74 renderings pass Verilator and both Yosys modes. Icarus compares all sixteen four-state input values. |
+| 123 | The original inline replication has a live path and a shipped alternative. | Both book excerpts match the current normal CLI. One has the inline replication and one has the wider `generate for` body. |
+| 136 | The knob still defaults off. | The current CLI's explicit zero and default outputs match. The enabled run records one generated loop. |
+| 178 | The separate interface proposal has a deferred owner. | `STRUCTURED-EMISSION-EXPANSION-2.2` records the tool boundary and the condition for reconsidering ports. |
+| 183 | Nested generate has a separate shipped path. | `9bc3ed15` implements the nested surface and `f9e9b59b` adds its gate. |
+| 188 | The original fourth-surface choice remains historical. | The frontend lane exercises structural generate forms. `CAPABILITY-BREADTH-EXPANSION.7e.1` separately delivers generate conditionals around DUT output assignments. |
+| 212 | The original follow-up was closed. | The shipped part-select drive and the preserved one-bit drive have passing focused tests. |
+| 222 | The return-shape choice is settled. | `render_generate_loop_block` reads the width from the returned lane. The helper still returns its lane and repetition count. |
+| 225 | The renderer preserves the original one-bit spelling. | `marked_one_bit_lane_keeps_index_body_byte_identical` passes alongside the wider-lane proof. |
+| 229 | The shipped gate retained its shared coverage metric. | `.8b` records the focused sweep and the original gate result. The inventory marks their reports unavailable. The current CLI still exposes the gate. |
+| 260 | Follow-on rendering surfaces have their own records. | The nested loop is `STRUCTURED-EMISSION-EXPANSION-2.1b`, and the rejected interface proposal retains its `.2` owner. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -157,6 +185,7 @@ Source `docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.m
 | `.0` | `NOTHING-LEFT-HANGING-2.0 — continue the review in a new part` | Register the successor and carry open and deferred work across. |
 | `.1a` | `NOTHING-LEFT-HANGING-2.1a — review direct case qualifiers` | Account for the fourteen decisions and assign the reproduced guidance and evidence corrections. |
 | `.1b` | `NOTHING-LEFT-HANGING-2.1b — explain direct qualifier precedence` | Document the fallback and use maintained checks for current evidence. |
+| `.1d` | `NOTHING-LEFT-HANGING-2.1d — review wider generate loops` | Account for the original design and verify both renderings in the current book. |
 
 ## Changelog
 

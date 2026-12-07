@@ -86,7 +86,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `MCP-COMPLETENESS` | **None active** — `.9` verified the shipped MCP surface. `.10` preserved generator validation findings and ordinary artifact resources. |
 | `AGENT-APP-INTEGRATION` | **None active** — both local milestones passed. Hosted and directory work is deferred. |
 | `TRUST-HARDENING` | **None active** — the scheduled stdout and Rule 9 repairs are complete. |
-| `NOTHING-LEFT-HANGING-2` | **`.1d` next** — review the wide-lane surface decision. |
+| `NOTHING-LEFT-HANGING-2` | **`.1e` next** — review the SystemVerilog version-targeting records. |
 | `CAPABILITY-PROPOSALS` | **`.29` next** — structural config drafts are adopted under knob ergonomics. |
 | `SIGNOFF-AUTOMATION-EXPANSION` | **None active** — the post-reset shift repair passed paired replay and downstream checks. |
 | `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |
