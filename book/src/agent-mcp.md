@@ -28,7 +28,7 @@ never use these features, nothing changes.
 
 | Surface | What it is | Use it when |
 | --- | --- | --- |
-| `anvil --introspect` | A one-shot CLI flag that prints a structured JSON **introspection document** instead of SystemVerilog. | You want construction-truth for one `(seed, knobs)` from a script. |
+| `anvil --introspect` | A one-shot CLI flag that prints a DUT **introspection document** as JSON. | You want construction facts for one DUT `(seed, knobs)` from a script. |
 | `anvil-mcp` | A separate binary: a small [MCP][mcp] server (JSON-RPC over **stdio** by default, or **HTTP** with `--http`) exposing tools, resources, and workflow prompts. | You want an AI agent (Claude Code, Codex, Grok Build, …) to drive the loop. |
 
 Both report the effective configuration, metrics and coverage. The MCP
@@ -37,8 +37,8 @@ server also offers focused structural analysis and resources for clients.
 
 ## `anvil --introspect`
 
-Add `--introspect` to a **single-artifact** run (no `--out`, `--count 1`) and
-ANVIL prints a versioned JSON document describing what it built:
+Add `--introspect` to a **single-artifact DUT** run (`--count 1`, omit `--out`)
+to print the versioned JSON document describing what ANVIL built.
 
 ```bash
 cargo run --release -- --seed 42 --introspect

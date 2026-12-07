@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`, `.1u`, `.1v`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`, `.1u`, `.1v`, `.1w`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -175,9 +175,16 @@ lookup. Its frontier records the state at the seal.
   Commit: `pending`
 
 - ID: `NOTHING-LEFT-HANGING-2.1v`
-  Status: `pending`
+  Status: `done`
   Goal: `Document the DUT scope of one-shot CLI introspection.`
   Acceptance: `State how to request the DUT introspection envelope on the CLI and how to get the corresponding non-DUT envelope via MCP. Correct the one-shot headings and examples in the book and guide. Check the current CLI output and the MCP projection in all three lanes.`
+  Verification: `Seed 42's DUT envelope matches the MCP result. DUT --out and --count 2 combinations fail before generation. For both microdesign and frontend, the ordinary and --introspect CLI runs produce the same RTL and manifest. Each non-DUT MCP request returns the corresponding typed manifest and identical RTL from its resource. Pinned mdBook build and doctests, the rendered heading and link, 409 local book links, and citations pass.`
+  Commit: `NOTHING-LEFT-HANGING-2.1v — clarify one-shot introspection scope`
+
+- ID: `NOTHING-LEFT-HANGING-2.1w`
+  Status: `pending`
+  Goal: `Review the recorded claim-shape shadow-run dispositions.`
+  Acceptance: `Review the eleven outstanding candidates in CLAIM-SHAPE-SHADOW-RUN.md at baseline 57360955, starting at line 105. Trace recorded controls, rulings and ownership. Preserve the fresh-executor boundary on .2b2 and reconcile both review parts.`
   Verification: `pending`
   Commit: `pending`
 
@@ -227,7 +234,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.15 | `NOTHING-LEFT-HANGING-2.1v` | `pending` | Document the DUT scope of one-shot CLI introspection. |
+| 1.16 | `NOTHING-LEFT-HANGING-2.1w` | `pending` | Review the recorded claim-shape dispositions and preserve the independent review boundary. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -272,6 +279,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1q` | Trace the historical closure and run focused classifier, matrix, MCP and end-to-end checks on the cached build. | The ordinary tool calls and fixture classifications agree with current code. `.1r` owns corrections to how the documentation describes the result. |
 | `2026-12-07` | `.1r` | Check classifier fixtures and a completed three-seed reference run, run the updated fact card, and verify the README and book. | Current report fields, comparison classes and first-run guidance agree with the intended interpretation. |
 | `2026-12-07` | `.1t` | Compare the book and original records with CLI, MCP stdio, cached artifacts, prompts and controlled tool outputs. | Schema and byte equality hold. The reproduced prompt-field and CLI-scope documentation issues have separate owners. |
+| `2026-12-07` | `.1v` | Check DUT CLI and MCP equality, reject the two unsupported DUT output combinations, and compare the non-DUT manifests and RTL across the two entry points. | All three lanes agree with the documented entry-point scope. The pinned book checks and rendered guidance pass. |
 
 ### Direct case-qualifier decision review
 
@@ -463,6 +471,7 @@ Source `docs/tasks/AGENT-INTROSPECTION-MCP.md` at `57360955`.
 | `.1q` | `NOTHING-LEFT-HANGING-2.1q — review tool acceptance comparison` | Trace the three delivered surfaces, check current reports, and assign documentation corrections. |
 | `.1r` | `NOTHING-LEFT-HANGING-2.1r — explain tool disagreement reports` | Bring the first-run guidance, API description and fact evidence into agreement with tool results. |
 | `.1t` | `NOTHING-LEFT-HANGING-2.1t — review MCP introspection closure` | Review the original API stages and assign the prompt and CLI scope repairs. |
+| `.1v` | `NOTHING-LEFT-HANGING-2.1v — clarify one-shot introspection scope` | Explain where each artifact lane exposes its introspection document. |
 
 ## Changelog
 

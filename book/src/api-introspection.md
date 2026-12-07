@@ -12,18 +12,20 @@ All of it is **`SCHEMA-DERIVED`**: every field is a projection of something ANVI
 already computed by construction (`Config`, `Metrics` / `DesignMetrics`, the IR
 graph). No new truth, no behavioural oracle.
 
-## `anvil --introspect` (the CLI one-shot)
+## `anvil --introspect` (one-shot DUT CLI)
 
-Add `--introspect` to a **single-artifact** run (no `--out`, `--count 1`) and
-ANVIL prints the introspection document to stdout instead of SystemVerilog:
+Add `--introspect` to a **single-artifact DUT** run (`--count 1`, omit `--out`)
+to print the introspection document to stdout.
 
 <!-- book-test: skip — illustrative invocation; the runnable `cargo run --release -- --seed 42 --introspect` proof lives in the agent-mcp tutorial chapter -->
 ```bash
 anvil --seed 42 --introspect
 ```
 
-This is the exact document the `introspect` MCP tool returns — the CLI is a shim
-over the same projection.
+The `introspect` MCP tool returns the same document for the matching DUT
+request. For microdesign and frontend, select the corresponding `lane` in
+the [MCP introspection request](api-tools.md#introspect). Their standalone CLI
+commands emit SystemVerilog and an expected-facts manifest.
 
 ## The introspection document envelope
 

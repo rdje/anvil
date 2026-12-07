@@ -18,7 +18,7 @@ build and the byte-for-byte `--artifact dut` contract are unaffected.
 
 | Surface | Transport | Use it for |
 | --- | --- | --- |
-| `anvil --introspect` | one-shot CLI (stdout) | construction-truth for one `(seed, knobs)` from a script — see [Introspection & Analysis Schemas](api-introspection.md). |
+| `anvil --introspect` | one-shot DUT CLI (stdout) | construction facts for one DUT `(seed, knobs)` from a script — see [Introspection & Analysis Schemas](api-introspection.md). |
 | `anvil-mcp` | JSON-RPC 2.0 (stdio / HTTP) | an agent driving tools, resources, and prompts — the rest of this reference. |
 
 Artifact introspection reads the same metrics, effective configuration,

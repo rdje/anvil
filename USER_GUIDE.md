@@ -2744,22 +2744,21 @@ properties, and the effective config for replay with `--config` and `--seed`.
 A missed bound appears as `met: false` in a successful preview. See the
 [request fields and replay example](book/src/api-introspection.md#structural-target-previews).
 
-### `--introspect` (one-shot CLI)
+### `--introspect` (one-shot DUT CLI)
 
-Add `--introspect` to a single-artifact run (no `--out`, `--count 1`) to print
-a versioned JSON introspection document instead of SystemVerilog:
+Add `--introspect` to a single-artifact DUT run (`--count 1`, omit `--out`)
+to print a versioned JSON introspection document to stdout.
 
 ```bash
 # Construction-truth for one (seed, knobs), as JSON.
 anvil --seed 42 --introspect
 ```
 
-The document is a thin, versioned envelope (`schema_version`, `anvil_version`,
+The document is a versioned envelope (`schema_version`, `anvil_version`,
 `lane`, a `request` echo with a content-addressed `run_id`, an `artifact`
-descriptor, the `introspection` payload, and `warnings`). Every payload section
-is the exact serde projection of an existing struct — `config` ← `Config`,
-`module_metrics` ← `Metrics`, `design_metrics` ← `DesignMetrics` — so it adds
-**zero** new computed truth. `run_id` is a hash of
+descriptor, the `introspection` payload, and `warnings`). `request.knobs`
+records the effective `Config`. The `module_metrics` and `design_metrics`
+objects report the corresponding computed metrics. `run_id` is a hash of
 `(schema_version, anvil_version, lane, seed, knobs)`, so the document is
 reproducible. The `.sv` is referenced as a resource pointer, not inlined.
 
@@ -2787,9 +2786,10 @@ Schema `1.71` adds unbased output generate selector literal counts.
 Schema `1.72` counts emitted power-width packages and their qualified references.
 Schema `1.73` counts the qualifiers on emitted procedural `if` chains.
 
-Omit `--introspect` and you get SystemVerilog exactly as before. The flag
-rejects `--out` / `--count > 1` so the streamed directory-output path is never
-touched.
+For a microdesign or frontend introspection document, use the
+[MCP `introspect` tool](book/src/api-tools.md#introspect) with the matching
+`lane`. The standalone commands for those lanes emit SystemVerilog and an
+expected-facts manifest.
 
 ### `anvil-mcp` (Model Context Protocol server)
 
