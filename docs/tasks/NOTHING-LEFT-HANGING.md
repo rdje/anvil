@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks), `.2am` (finish the fourth containment part), `.2an` (review coverage steering), `.2ao` (correct steering guidance), `.2ap` (finish the first containment part), `.2aq` (review multi-clock and CDC records), `.2ar` (correct the clock-domain crossing guidance)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks), `.2am` (finish the fourth containment part), `.2an` (review coverage steering), `.2ao` (correct steering guidance), `.2ap` (finish the first containment part), `.2aq` (review multi-clock and CDC records), `.2ar` (correct the clock-domain crossing guidance), `.2as` (bound differential simulator build workers)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -351,9 +351,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2aq — review multi-clock generation`
 
 - ID: `NOTHING-LEFT-HANGING.2ar`
-  Status: `pending`
+  Status: `done`
   Goal: `Correct the book on the clock-domain crossing path and current scope.`
-  Acceptance: `Correct the statement in book/src/sequential.md that the generator never emits a B-domain flop directly sampling an A-domain flop. Explain the first destination stage and final output, and order the documented promotion steps to match the implementation. Align the Phase 6 Roadmap wording with the shipped single-bit synchronizer and retain the broader handshake deferral. Exercise the normal differential driver for the focused two- and three-stage examples with named clock stimulus and coverage limits. Run the pinned book gate and resume the census at REVERIFY-EXECUTABILITY.md baseline line 820.`
+  Acceptance: `Correct the statement in book/src/sequential.md that the generator never emits a B-domain flop directly sampling an A-domain flop. Explain the first destination stage and final output, and order the documented promotion steps to match the implementation. Align the Phase 6 Roadmap wording with the shipped single-bit synchronizer and retain the broader handshake deferral. Exercise the normal differential driver for the focused two- and three-stage examples with named clock stimulus and coverage limits. Run the pinned book gate. Resume the census at REVERIFY-EXECUTABILITY.md baseline line 820 after the worker-limit follow-up identified during simulation.`
+  Verification: `The normal library differential driver ran both seed-42 variants under its same-period clock schedule. Icarus and Verilator agree on 64 post-reset samples and 256 compared tokens per variant with zero masked tokens. A local wrapper observed two production -j 0 launches and lowered each to one worker for the replay. .2as owns the production admission fix. mdBook 0.4.40 under rustdoc 1.98.0 builds and tests the updated book. Both changed passages render and all 389 internal link targets resolve. Roadmap phases retain their completed status.`
+  Commit: `NOTHING-LEFT-HANGING.2ar — document the clock-domain crossing`
+
+- ID: `NOTHING-LEFT-HANGING.2as`
+  Status: `pending`
+  Goal: `Keep differential simulator builds within a single worker.`
+  Acceptance: `The source command in src/diff_sim/mod.rs uses -j 0 for Verilator binary builds. The wrapper log from .2ar records two requests on the ordinary public comparison path. That delegates parallelism to the simulator and can oversubscribe shared host memory even when the caller has one worker. Set one build worker at the shared launch point, retain the stimulus sequence and report behavior, and document the chosen bound. Verify via the ordinary two- and three-stage comparison, with a logging wrapper that observes the arguments without rewriting them. Run the required commit checks with recent native RAM headroom measurements. Then resume the census at REVERIFY-EXECUTABILITY.md baseline line 820.`
   Verification: `pending`
   Commit: `pending`
 
@@ -375,7 +382,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.44 | `NOTHING-LEFT-HANGING.2ar` | `pending` | Correct the book on the clock-domain crossing path. |
+| 2.45 | `NOTHING-LEFT-HANGING.2as` | `pending` | Bound workers on the differential simulator path. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -440,6 +447,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2ao` | Run the exact documented commands, compare the emitted error and neutral RTL, and build and test the pinned book. | All checks pass. The guide and book describe the current keys, eligible rolls, and pooled telemetry. |
 | `2026-12-07` | `.2ap` | Verify archive retrieval, index regeneration and the current policy body. Run focused collection and frontier controls. | All 19 candidates are accounted for. Fifty-three controls pass and both archive descriptors reproduce. |
 | `2026-12-07` | `.2aq` | Run focused Rust tests, generate two- and three-stage examples, inspect the crossing, and verify through Verilator and Yosys. | All 19 candidates are accounted for. Twenty-four tests pass and both emitted variants pass the two downstream checks. |
+| `2026-12-07` | `.2ar` | Compare the two generated clock-domain examples through the differential driver with one Verilator worker and check the pinned book. | All 128 post-reset samples agree without masking. The book and Roadmap describe the delivered crossing. |
 
 ### Structured-emission review
 
@@ -1290,6 +1298,7 @@ Source `docs/tasks/MULTI-CLOCK-CDC.md` at `57360955`.
 | `.2ao` | `NOTHING-LEFT-HANGING.2ao — document current coverage steering` | Correct steering examples and explain the scope of observed coverage rates. |
 | `.2ap` | `NOTHING-LEFT-HANGING.2ap — finish first-part containment review` | Account for the remaining registry, frontier and archive records. |
 | `.2aq` | `NOTHING-LEFT-HANGING.2aq — review multi-clock generation` | Verify promotion, synchronizer shape and the delivered tool interfaces. |
+| `.2ar` | `NOTHING-LEFT-HANGING.2ar — document the clock-domain crossing` | Describe the actual first stage and record the scoped simulator comparison. |
 
 ## Changelog
 

@@ -263,14 +263,11 @@ domain-crossing signal properly synchronized.
 Forcing the discipline by construction — there is no IR field for
 per-flop clock-source choice (only the domain tag) or per-flop
 reset polarity — guarantees that no random choice can violate it.
-For the multi-clock case, the by-construction rule extends to
-domain-crossing signals: the generator never emits a flop in
-domain B whose D-cone references a domain-A flop output directly;
-instead, the synchronizer wrap is constructed in place via
-`construct_nflop_synchronizer` (rules-first generation per
-`feedback_rules_first_generation.md`). The default stage count is 2,
-and higher stage counts remain the same 1-bit crossing primitive with
-additional destination-domain flops.
+During multi-clock promotion, the source flop stays in domain A. The first
+stage of the one-bit synchronizer directly samples its Q output using
+domain B's clock. Each later stage samples the preceding stage on the
+same clock, and the final stage drives the selected output. The default
+chain has two stages. Larger counts add stages in domain B.
 
 ## Cone boundaries
 
@@ -582,18 +579,18 @@ synchronize the chosen crossing. You can also set both fields in a JSON
 config. When the per-module roll fires, the generator's promotion pass
 handles the crossing in the following steps.
 
-1. Allocates `clk_b` and `rst_n_b` by default, with `clk_n_b` for a falling
-   clock and `rst_b` for active-high reset. Pushes two `ClockDomain` entries
-   (named `"a"` and `"b"`) onto `Module.clock_domains`.
-2. Picks the first one-bit output port directly driven by a flop's Q.
-   A module needs an eligible output for promotion.
+1. Checks for a primary clock and reset pair, then picks the first one-bit
+   output port directly driven by a flop's Q.
+2. Allocates `clk_b` and `rst_n_b` by default, with `clk_n_b` for a falling
+   clock and `rst_b` for active-high reset. Declares the two clock domains
+   `a` and `b`.
 3. Constructs a synchronizer chain in domain 1. The default
    `Config::cdc_synchronizer_stages = 2` calls the compatibility
    `src/gen/multi_clock.rs::construct_2flop_synchronizer` path; setting
    the config value to `N >= 3` uses the N-flop synchronizer extension.
-   Every stage is a new flop in domain 1, chained
-   D=src_q → stage0 → ... → synced_q.
-4. Rewires the chosen output's drive to the synced Q.
+   Every new stage uses domain B's clock and reset. The first stage's D
+   input is the source flop's Q. Each later D input is the previous stage's Q.
+4. Rewires the chosen output to the last stage's Q.
 
 The hierarchy planner binds each stateful child to its declared controls. It
 defers clock promotion until the design knows which definitions are
@@ -624,6 +621,11 @@ sweep exercise the default and N-flop paths). The
 `saw_multi_clock_design`, `saw_cdc_2_flop_synchronizer`, and
 `saw_cdc_nflop_synchronizer` coverage facts surface in
 `tool_matrix_report.json`.
+
+The differential testbench drives both generated clocks with the same
+period and samples the outputs after reset. In a seed-42 comparison,
+Icarus Verilog and Verilator agreed on all 64 samples for each of the
+two- and three-stage variants under that schedule.
 
 For direct library use:
 

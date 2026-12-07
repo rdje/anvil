@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `NOTHING-LEFT-HANGING`
-- next_action: `NOTHING-LEFT-HANGING.2ar` — correct the book on the clock-domain crossing path.
+- next_action: `NOTHING-LEFT-HANGING.2as` — bound workers on the differential simulator path.
 - in_flight_uncommitted: none.
 - blockers: `TRUST-HARDENING.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `TRUST-HARDENING.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.

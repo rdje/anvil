@@ -1112,8 +1112,9 @@ is not a faithful projection.
   both synthesis plans, CLI and MCP replay, and the full pinned local
   suite. The [capability breadth record](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md)
   documents the covered combinations.
-- Multi-clock with CDC-safe handshakes — optional, expensive. Until
-  this lands, every module remains fully synchronous to a single clock.
+- Eligible modules can opt into a second clock domain with a configurable
+  one-bit synchronizer. Single-clock generation remains the default.
+  General CDC handshakes remain deferred.
 - These motifs are not just feature-count work; they are a major part of
   the legal interaction richness needed for ANVIL to help find
   downstream tool bugs without sacrificing downstream-acceptance quality.
