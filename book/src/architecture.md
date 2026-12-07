@@ -500,6 +500,13 @@ acceptance criteria, and a 1:1 leaf↔commit mapping. The effect is that
 every behavioural change is scoped, justified, and reviewable *before*
 it lands, and a session can be paused and resumed without loss.
 
+Run `python3 -B scripts/hanging_item_census.py --revision HEAD` to find prose,
+open questions and decision limits that may describe unfinished work. The
+report lists records with the most candidates first. Use `--json` for the
+source lines and recognized leaf references. A terminal reference or an absent
+reference still needs review in context before marking an item resolved or
+giving it an owner.
+
 Before publishing, ANVIL checks outgoing commits for generated artifacts and
 verifies attribution. When a pending commit needs repair, the audit also
 checks references to the affected revisions in the book and task records.

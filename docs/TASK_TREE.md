@@ -85,7 +85,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `MCP-COMPLETENESS` | **None active** — `.9` verified the shipped MCP surface. `.10` preserved generator validation findings and ordinary artifact resources. |
 | `AGENT-APP-INTEGRATION` | **None active** — both local milestones passed. Hosted and directory work is deferred. |
 | `TRUST-HARDENING` | **None active** — the scheduled stdout and Rule 9 repairs are complete. |
-| `NOTHING-LEFT-HANGING` | **`.1` next** — a census with definitions, to turn about 1,700 loose hits into a real number. |
+| `NOTHING-LEFT-HANGING` | **`.2` next** — review the largest records in the census and record each real item's disposition. |
 | `CAPABILITY-PROPOSALS` | **`.29` next** — structural config drafts are adopted under knob ergonomics. |
 | `SIGNOFF-AUTOMATION-EXPANSION` | **None active** — both live synthesis plans verified the exact hint exemption and its rewrite boundary. |
 | `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |

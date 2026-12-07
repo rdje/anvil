@@ -29334,3 +29334,10 @@ markers retains the normal checks because it can affect command evaluation.
 The logged-pipeline exception now uses the first stage's ram_guard options
 before the wrapped command boundary. This keeps argument text from the wrapped
 command and later pipeline stages out of the decision.
+
+## 2026-12-07 — NOTHING-LEFT-HANGING.1 record census
+
+The census resolves references against a selected committed revision. Its
+candidate counts help order the review. The hand-read sample found concrete
+actions and questions mixed with historical resolutions, scope notes and
+measurements, so triage uses contextual evidence for each disposition.

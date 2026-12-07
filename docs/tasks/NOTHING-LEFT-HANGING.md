@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Quality / record integrity`
 - Created: `2026-11-06`
-- Last updated: `2026-11-06`
+- Last updated: `2026-12-07`
 - Owner: repo-local workflow (owner directive 2026-11-06, decision 0132)
 
 ## Goal
@@ -35,11 +35,11 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Children: `NOTHING-LEFT-HANGING.1`, `NOTHING-LEFT-HANGING.2`, `NOTHING-LEFT-HANGING.3`, `NOTHING-LEFT-HANGING.4`
 
 - ID: `NOTHING-LEFT-HANGING.1`
-  Status: `pending`
+  Status: `done`
   Goal: `A census with definitions, denominators and a classification.`
   Acceptance: `scripts/hanging_item_census.py over docs/tasks and docs/decisions. Define each class and test the patterns against constructed cases first. Separate an item naming a leaf from one that does not, and read a sample by hand to state the precision. Report per tree, heaviest first. Include Open Questions sections and the Honest limits sections of 25 decisions, which the first count left out.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `python3 -B scripts/hanging_item_census.py --self-test passed 13/13. The baseline at 57360955 read 118 task records, 145 numbered decisions and 1,423 declared leaves. It found 1,897 candidate blocks: 1,455 prose, 322 from Open Questions and 120 from Honest limits in 29 decisions. The scan found 137 blocks with nonterminal leaf references, 683 with terminal references, 46 with unresolved references and 1,031 with no explicit leaf reference. These are counts of blocks, so a leaf can appear more than once. Manual sample at the eight midpoint positions in each source group after sorting by path and line: 2/8 prose, 4/8 Open Questions and 2/8 Honest limits named a concrete action or unanswered question on their own terms. That is 8/24 in this sample, without checking whether later work resolved the historical items. The remainder includes unchanged-output notes, measurements, answered questions and scope limits. Use this census for triage and verify each claimed disposition against current evidence.`
+  Commit: `NOTHING-LEFT-HANGING.1 — measure unfinished-record candidates`
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `pending`
@@ -66,7 +66,6 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `NOTHING-LEFT-HANGING.1` | `pending` | It turns about 1,700 loose hits into a real number. |
 | 2 | `NOTHING-LEFT-HANGING.2` | `pending` | The actual work of the directive. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
@@ -87,11 +86,13 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.1` | `python3 -B scripts/hanging_item_census.py --self-test` and `--revision 57360955 --json`. | 13 controls passed. 1,897 candidates in 263 records. Eight of 24 sampled blocks identify a concrete action or question. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.1` | `NOTHING-LEFT-HANGING.1 — measure unfinished-record candidates` | Add a repeatable census and bounded manual measurement as the input to triage. |
 
 ## Changelog
 
