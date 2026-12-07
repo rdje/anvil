@@ -551,6 +551,10 @@ In `validate.rs`:
 - Per-gate **output width**: `Eq`-family gates produce 1-bit;
   `Slice` produces `hi - lo + 1`; `Concat` produces the sum of
   operand widths; others match output-width from operand widths.
+- Derived widths must fit `u32`. `Slice` checks the result and minimum
+  source widths, `Concat` checks the operand-width sum, and `ForFold`
+  checks the packed source width `trip_count * chunk_width`. Validation
+  returns `GateWidthOverflow` when a derived width cannot fit.
 - Per-gate **operand widths**: `Mux` takes one 1-bit selector and two
   arms at the output width; comparisons require equal operand widths;
   `Slice` source width must exceed `hi`; bitwise/arithmetic operands

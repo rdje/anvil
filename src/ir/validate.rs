@@ -55,6 +55,8 @@ pub enum ValidateError {
         expected: u32,
         got: u32,
     },
+    #[error("gate {op:?} at node {node}: derived width exceeds the IR width range")]
+    GateWidthOverflow { node: NodeId, op: GateOp },
     #[error(
         "gate {op:?} at node {node}: operand {a_idx} and {b_idx} must have equal width (got {a_w} vs {b_w})"
     )]
@@ -1178,6 +1180,7 @@ fn check_gate_shape(
         expected: expected.to_string(),
         got: operands.len(),
     };
+    let width_overflow = || ValidateError::GateWidthOverflow { node: id, op };
     if matches!(op, Signed(_)) && (out_w == 0 || (0..operands.len()).any(|i| w(i) == 0)) {
         return Err(ValidateError::ZeroWidthSignedGate { node: id, op });
     }
@@ -1411,7 +1414,9 @@ fn check_gate_shape(
                     got: out_w,
                 });
             }
-            let expected_src_w = trip_count.saturating_mul(chunk_width);
+            let expected_src_w = trip_count
+                .checked_mul(chunk_width)
+                .ok_or_else(width_overflow)?;
             if w(0) != expected_src_w {
                 return Err(ValidateError::GateOperandWidth {
                     node: id,
@@ -1526,7 +1531,7 @@ fn check_gate_shape(
                     got: out_w,
                 });
             }
-            let expected = hi - lo + 1;
+            let expected = (hi - lo).checked_add(1).ok_or_else(width_overflow)?;
             if out_w != expected {
                 return Err(ValidateError::GateOutputWidth {
                     node: id,
@@ -1535,12 +1540,13 @@ fn check_gate_shape(
                     got: out_w,
                 });
             }
-            if w(0) <= hi {
+            let required_source_width = hi.checked_add(1).ok_or_else(width_overflow)?;
+            if w(0) < required_source_width {
                 return Err(ValidateError::GateOperandWidth {
                     node: id,
                     op,
                     operand_idx: 0,
-                    expected: hi + 1,
+                    expected: required_source_width,
                     got: w(0),
                 });
             }
@@ -1550,7 +1556,9 @@ fn check_gate_shape(
             if operands.is_empty() {
                 return Err(arity_err(">= 1"));
             }
-            let sum: u32 = (0..operands.len()).map(w).sum();
+            let sum = (0..operands.len())
+                .try_fold(0u32, |sum, index| sum.checked_add(w(index)))
+                .ok_or_else(width_overflow)?;
             if sum != out_w {
                 return Err(ValidateError::GateOutputWidth {
                     node: id,
@@ -1600,6 +1608,73 @@ mod tests {
             dir: Direction::Out,
         });
         m.drives.push((port_id, driver));
+    }
+
+    fn gate_shape_fixture(op: GateOp, operand_widths: &[u32], width: u32) -> (Module, NodeId) {
+        let mut m = empty_module();
+        let operands = operand_widths
+            .iter()
+            .enumerate()
+            .map(|(index, &width)| add_input(&mut m, &format!("input_{index}"), width).1)
+            .collect();
+        let gate = m.nodes.len() as NodeId;
+        m.nodes.push(Node::Gate {
+            op,
+            operands,
+            width,
+            deps: DepSet::new(),
+        });
+        add_output(&mut m, "output", width, gate);
+        (m, gate)
+    }
+
+    #[test]
+    fn derived_gate_widths_reject_unrepresentable_sizes() {
+        let max = u32::MAX;
+        let cases: [(GateOp, &[u32], u32); 4] = [
+            (GateOp::Slice { hi: max, lo: 0 }, &[max], max),
+            (GateOp::Slice { hi: max, lo: max }, &[max], 1),
+            (GateOp::Concat, &[max, 1], 1),
+            (
+                GateOp::ForFold {
+                    kind: ForFoldKind::Add,
+                    trip_count: 2,
+                    chunk_width: max,
+                },
+                &[max],
+                max,
+            ),
+        ];
+        for (op, operand_widths, width) in cases {
+            let (m, gate) = gate_shape_fixture(op, operand_widths, width);
+            let error = validate(&m).expect_err("unrepresentable gate width must be rejected");
+            assert!(
+                matches!(error, ValidateError::GateWidthOverflow { node, op: got } if node == gate && got == op),
+                "unexpected error for {op:?}: {error:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn derived_gate_widths_accept_representable_sizes() {
+        let max = u32::MAX;
+        let cases: [(GateOp, &[u32], u32); 3] = [
+            (GateOp::Slice { hi: max - 1, lo: 0 }, &[max], max),
+            (GateOp::Concat, &[max - 1, 1], max),
+            (
+                GateOp::ForFold {
+                    kind: ForFoldKind::Add,
+                    trip_count: 2,
+                    chunk_width: max / 2,
+                },
+                &[max - 1],
+                max / 2,
+            ),
+        ];
+        for (op, operand_widths, width) in cases {
+            let (m, _) = gate_shape_fixture(op, operand_widths, width);
+            validate(&m).unwrap_or_else(|error| panic!("valid {op:?} rejected: {error}"));
+        }
     }
 
     #[test]

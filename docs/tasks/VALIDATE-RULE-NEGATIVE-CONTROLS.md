@@ -182,11 +182,11 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7 — test mux shapes`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11`
-  Status: `pending`
+  Status: `done`
   Goal: `Reject caller-built gates whose derived widths do not fit the public IR width type.`
   Acceptance: `Slice calculates hi-lo+1 and hi+1 as u32, Concat totals the operand widths as u32, and ForFold saturates trip_count*chunk_width. Node and GateOp accept caller-supplied u32 dimensions, so an input at the representational boundary can overflow or make an impossible packed shape appear valid. Exercise those boundary conditions via validate without allocating the represented payload, return a typed diagnostic, preserve the ordinary width errors and confirm neighboring valid shapes. Document the width contract and the disposition of the new validation branches.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. The two native tests exercise four unrepresentable quantities and three neighboring representable shapes through validate. All cases report the expected verdict with overflow checking enabled. The two focused release pipeline tests pass across all configured construction routes. The seed-3 for-fold CLI sample matches the 2,180 bytes at 438fe752 and passes Verilator lint. The inventory gains four required-result sites and retains 100 single-return guards. cargo check --all-targets, pinned hygiene, pinned mdBook and both frontier checks pass.`
+  Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11 — check derived gate widths`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8`
   Status: `pending`
@@ -198,7 +198,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9`
   Status: `pending`
   Goal: `Account for all excluded sites through their ordinary validators.`
-  Acceptance: `Map each of the 16 original exclusions and the checked FSM row-size branch to an exact native witness or add the missing fixture. Preserve binding and traversal termination. Record any overlap where one error site delegates to a checked helper.`
+  Acceptance: `Map each of the 16 original exclusions, the checked FSM row-size branch, and the four checked gate width calculations to an exact native witness or add the missing fixture. Preserve binding and traversal termination. Record any overlap where one error site delegates to a checked helper.`
   Verification: `pending`
   Commit: `pending`
 
@@ -225,7 +225,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 | 2.2.05 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.5` | `done` | Seven passing FSM regressions exercise all 13 assigned guards. |
 | 2.2.06 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.6` | `done` | Six depth-one design tests exercise all ten hierarchy guards. |
 | 2.2.07 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7` | `done` | Three native tests exercise all ten mux shape guards. |
-| 2.2.08 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11` | `pending` | Reject unrepresentable derived slice, concat and for-fold widths. |
+| 2.2.08 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11` | `done` | Unrepresentable derived widths return `GateWidthOverflow`. |
 | 2.2.09 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8` | `pending` | Cover all remaining gate shapes in the measured cohort. |
 | 2.2.10 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9` | `pending` | Verify direct coverage of structural exclusions. |
 | 2.2.11 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.10` | `pending` | Refresh the cohort measurements after implementation. |
@@ -281,6 +281,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.2b.11` | Run `derived_gate_widths`, the for-fold and selectable slice/concat release pipeline tests, byte-compare and lint the seed-3 sample, and run inventory, all-target, hygiene, mdBook and frontier checks. | Four invalid dimensions return the exact width error. Three representable boundaries pass. Both generated-circuit tests and the identical RTL sample pass their checks. |
 | `2026-12-07` | `.2b.7` | Run release `ir::validate::tests`, compare production source bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | All 60 pass. Three new tests exercise the ten assigned mux shape guards with exact counts and operand positions. |
 | `2026-12-07` | `.2b.6` | Run release `ir::validate::tests`, compare production source bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | All 57 tests pass. Six depth-one design tests isolate the ten assigned design errors with exact fields. |
 | `2026-12-07` | `.2b.5` | Run release `ir::validate::tests::rejects_fsm`, compare production source bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | Seven tests pass. Six new fixtures exercise 12 assigned returns and the existing boundary regression checks the remaining transition row-length return. |
@@ -334,6 +335,7 @@ its helper. The async-read and hierarchy cycle returns at 807 and
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.2b.11` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11 — check derived gate widths` | Use checked arithmetic for slice, concat and for-fold dimensions. |
 | `.2b.7` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7 — test mux shapes` | Isolate plain, case and casez width and count checks. Record the adjacent derived-width repair. |
 | `.2b.6` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.6 — test hierarchy guards` | Cover design names, planned widths, portless instances, bindings and exposures. |
 | `.2b.5` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.5 — test FSM tables and widths` | Exercise FSM dimensions, table shapes, values, and node widths. |

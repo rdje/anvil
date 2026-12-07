@@ -29233,3 +29233,11 @@ chooses one or two selector bits. Validation now uses a checked shift to
 compute the expected row length so every host rejects an unrepresentable
 length with `BadFsm` before comparing row entries. A representable length
 still goes through the ordinary row-length check.
+
+## 2026-12-07 — VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11 derived gate widths
+
+The public IR stores widths as `u32`. The validator checks slice result
+and source widths, the concat width sum, and the for-fold packed source
+width with checked arithmetic. This preserves exact width diagnostics
+for representable shapes and returns `GateWidthOverflow` for dimensions
+that the IR cannot represent.
