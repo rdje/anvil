@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -267,9 +267,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2ae — clarify Mealy FSM guidance`
 
 - ID: `NOTHING-LEFT-HANGING.2af`
-  Status: `pending`
+  Status: `done`
   Goal: `Continue the CI gate and version record review.`
   Acceptance: `Resume after the signoff shift work at baseline line 202 of CI-GATE-HEALTH.md. Reconcile workflow repairs and owned pins with the current checks. Preserve the baseline source and reconcile the census.`
+  Verification: `Reviewed the remaining 30 candidates and verified the source matches its baseline blob. Current hygiene, book-gate, tree-format and shared-root fixture controls pass 27, 39, 13 and 10 cases respectively. The live fixture census reports zero fixed paths across 40 sites. The later measured control-sweep ruling, owner's cadence and deferred Rust upgrade retain their scope. Census reports 613 reviewed, 1,284 remaining and LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md baseline line 880 next.`
+  Commit: `NOTHING-LEFT-HANGING.2af — review CI gate follow-ups`
+
+- ID: `NOTHING-LEFT-HANGING.2ag`
+  Status: `pending`
+  Goal: `Review the remaining second-part containment records.`
+  Acceptance: `Resume at baseline line 880 of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md. Trace declared ceilings, change controls and deferred work to their current checks and owners. Preserve the baseline source and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -291,7 +298,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.32 | `NOTHING-LEFT-HANGING.2af` | `pending` | Review CI gates from baseline line 202 after the signoff shift work. |
+| 2.33 | `NOTHING-LEFT-HANGING.2ag` | `pending` | Review the second containment part from baseline line 880. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -344,6 +351,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2ac` | Review workflow history and rerun the four focused control suites and boot-volume checks. | All 36 candidates reconciled. The current controls pass and existing custody and check boundaries hold. |
 | `2026-12-07` | `.2ad` | Compare the Mealy book example and readout, run five focused tests, restore two historical Yosys cases and check the remaining shift with SAT. | All 32 candidates accounted for. The guide correction and the remaining shift warning have named owners. |
 | `2026-12-07` | `.2ae` | Compare both output modes, verify the current fact card and the bounded hierarchy example, then run the pinned book and link checks. | The selector feeds next-state logic in both modes. One Mealy definition is counted even when instantiated twice. |
+| `2026-12-07` | `.2af` | Reconcile historical CI records, run the four focused control suites, check live fixture paths and verify the baseline blob. | All 30 cases reviewed, 89 controls pass, and the fixture census finds zero fixed names. |
 
 ### Structured-emission review
 
@@ -855,8 +863,42 @@ Source `docs/tasks/CAPABILITY-BREADTH-EXPANSION.md` at `57360955`.
 | 1939 | Initial pending entry discharged by later owners. | `.2` shipped the Mealy strand, and `.6d` superseded the original selection premise under decision `0134`. |
 | 1953-1983 | Repeated Mealy delivery records supported. | Decision `0024`, `dc7df685`, `c8b05620`, `b8ee1ceb` and `df21b5cd` provide the design, generation, metric, scenario and documentation evidence. |
 | 1991 | Third strand opened and shipped its first construct. | Decision `0044`, `18e75ad9` and `955e387f` give the design, selectors and gate. `.2ae` reconciles the stale mixed roadmap status. |
-| 2107 | Historical findings reconciled, with one current warning still present. | `45512fee` fixes F6, `a81d244d` fixes F7, and `.4b` and `.4i` in signoff handle F8b narrowly. The historical dedup-identity seed 15 warning is absent on the current ten-module hierarchy. Duplication seed 20 still produces a warning after regeneration. `SIGNOFF-AUTOMATION-EXPANSION.4l` owns that remaining case. |
+| 2107 | Historical findings reconciled, including a reproduced warning later repaired. | `45512fee` fixes F6, `a81d244d` fixes F7, and `.4b` and `.4i` in signoff handle F8b narrowly. The historical dedup-identity seed 15 warning is absent on the current ten-module hierarchy. Duplication seed 20 reproduced a warning during this review. `57f02614` resolves it under `SIGNOFF-AUTOMATION-EXPANSION.4l`. |
 | 2228 | Direct qualifier documentation and strand closure delivered. | `f0eb8fbb` closes `.4b.3` and the enclosing implementation. `.2ae` updates the roadmap's present-tense status. |
+
+### CI gate follow-up review
+
+Source `docs/tasks/CI-GATE-HEALTH.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 202 | Pin freshness check delivered. | `d56129d0` and decision `0109` place the check in the publication workflow. Today's local checks read the committed pin. `.27` owns the newer candidate. |
+| 209 | Local hygiene pin reader delivered. | `8e807497` and decision `0108` establish the binding and distinct failure outcomes. All 27 current hygiene controls pass. |
+| 216 | Local book build and test use the CI versions. | `cfcbb3db` introduces the gate and `3fa93883` records the hosted confirmation. All 39 current book-gate controls pass, including the live command. |
+| 230 | The formatted-tree requirement is registered at its declared scope. | `e8ba32ac` records the evidence and ruling. `3b0d41a9` delivers the staged-source check. |
+| 236-237 | Scope-aware formatting check delivered and still active. | `3b0d41a9` adds the check and controls. The current 13 cases pass, including the changed private source, its restoration and the missing-tool outcome. |
+| 251 | Rust upgrade stays with its publication owner. | `.27` records `1.98.0` as the verified pin and the date of the later stable observation. This slice checks consumption of the pin. |
+| 256 | Hosted-run gap traced and repaired. | `4539ad85` records the shallow checkout and missed steps. `d51a282f` delivers full history, and `e960ce47` and `4b93b397` record the subsequent hosted checks. |
+| 282 | Dated pin freshness ruling recorded. | Decision `0109` puts the check at publication. The historical stable reading belongs to its August run. |
+| 288 | Local tool binding and proof boundary documented. | Decision `0108` and `8e807497` provide the reason and the named reversal condition. `.26` applies a separate check to formatting state. |
+| 298 | The dated CI proposal has a measured successor. | `b4cdeb30` records the original ruling. `4498b101` measures the complete sweep and uses it at control-surface milestones. The deterministic subset question remains deferred under part five's `.37`. |
+| 344 | Historical count discrepancy explained. | The same tree's August 12 re-audit attributes it to buffered log pairing. The test binary measurement and the misleading flush time are distinct observations. |
+| 347 | Scheduled CI remains a policy question with a recorded scope. | Decision `0041` §d.5 supersedes the older cadence cited here. The current CI workflow has no schedule and the question requires an owner policy choice. |
+| 365-366 | Pin-reader controls and historical lint disagreement verified. | `8e807497` and `42843170` carry the controls and fixes. The maintained gate executed format and Clippy on `1.98.0`. |
+| 371 | Dated hosted diagnostic accounted for. | `4539ad85` records the failed pre-repair run. `d51a282f`, `de0bef73` and `cfeea099` deliver the three follow-ups assigned from that run. |
+| 372 | Scratch disposition settled using affirmative evidence. | `763f77fc` records committed byte matches, reproducibility checks and empty directories. The current artifact cleanup record governs later work. |
+| 373 | Negative-control backup layout repaired. | `db7b7759` records the content-addressed layout and tests. The current formatting control distinguishes retained backups from the coordination lock. |
+| 374-375 | Fixture collisions repaired, and the proposed broad check declined on its measured false positives. | `b3274b74` delivers the process-scoped fixtures, while `43a532f5` records the scope rulings. The current census finds zero fixed names in 40 call sites, and all ten controls pass. |
+| 377 | Dated runtime improvement came from the test profile. | `8928e055` establishes the profile and scoped replay. `Cargo.toml` still sets test `opt-level = 2`. |
+| 405 | Fixture repair and reproducer delivered. | `b3274b74` installs the resolver and records the overlapping-process comparison. The maintained census still sees the repaired class. |
+| 407 | Repeated test-profile record resolved. | `8928e055` supplies the exact change. The historical runtime and the current setting are recorded separately. |
+| 463 | Pin-binding decision delivered. | `8e807497` supplies the local command and decision `0108` its scope. The 27 current controls still pass. |
+| 492 | Checkout depth and hosted confirmation delivered. | `d51a282f` sets full history in CI. `e960ce47` and `4b93b397` record the hosted verification. |
+| 499 | Earlier hosted failures have named fixes. | Full history, the authored lockfile and the verdict-reader outcomes are delivered by `.15`, `.16` and `.17`. |
+| 509 | Repeated scratch disposition already resolved. | `763f77fc` records which paths were established recoverable. The original observation retains its dated scope. |
+| 569 | Duplicate frontier row removed under its owning containment work. | The dated adoption record assigns the cleanup to `.26`. Current frontier and index agreement checks pass. |
+| 570 | Test-profile choice remains in effect. | `8928e055` records the compared profiles. The current manifest retains the selected test profile. |
+| 659 | Book test failure repaired at the source. | `74f0979e` marks both prose fences as text. The current pinned book gate passes its build and tests. |
 
 ## Commit Log
 
@@ -894,6 +936,7 @@ Source `docs/tasks/CAPABILITY-BREADTH-EXPANSION.md` at `57360955`.
 | `.2ac` | `NOTHING-LEFT-HANGING.2ac — review workflow audit repairs` | Reconcile 36 entries against their owning changes and confirmed check scope. |
 | `.2ad` | `NOTHING-LEFT-HANGING.2ad — review capability breadth` | Account for 32 records and own the reproduced guidance and shift-warning findings. |
 | `.2ae` | `NOTHING-LEFT-HANGING.2ae — clarify Mealy FSM guidance` | Document the two consumers of the selector and the distinction between definition and instance counts. |
+| `.2af` | `NOTHING-LEFT-HANGING.2af — review CI gate follow-ups` | Review 30 records and verify the current pin and scratch controls. |
 
 ## Changelog
 
