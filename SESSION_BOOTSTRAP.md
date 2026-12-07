@@ -148,6 +148,11 @@ incident that produced this default, the census behind it and the named reversal
 [`0054`](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) §(d) and
 `UNGATED-PRACTICE-AUDIT.1`/`.2`.
 
+In Claude Code, the repository's `PreToolUse` callback checks the destinations
+of `Write` and `Edit` calls. Use `.cache/scratch/` when writing temporary
+project files. The callback compares filesystem devices and lets Claude Code
+continue with its own session-file management.
+
 ## Keep `CODEBASE_ANALYSIS.md` true
 
 Amend it whenever a slice changes workspace reality — module boundaries, helpers, enforced

@@ -3553,6 +3553,9 @@ In `ir::validate::validate_design`:
 - The pre-commit hook and CI run `scripts/check_artifact_index.sh` against
   the Git index, then materialize the three documentation indexes with
   `scripts/refresh_indexes.sh` for the doctrine checks.
+- Claude Code routes `Write` and `Edit` through the repository's scratch
+  destination check. The protocol probe exercises the configured callback
+  against the checkout and a separate filesystem device using only metadata.
 - `scripts/check_doctrines.sh` — the doctrine-enforcement registry+driver
   (`DOCTRINE-ENFORCEMENT-ADOPTION`, decision `0026`) — clean: every registered
   doctrine `PASS` (<!--enum:doctrine-ids-->`MEMORY-ARCH` → `scripts/check_memory_architecture.sh`;
