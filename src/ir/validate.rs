@@ -1857,6 +1857,115 @@ mod tests {
         }
     }
 
+    fn assert_bad_fsm(m: &Module, expected_id: FsmId, expected_reason: &str) {
+        let error = validate(m).expect_err(expected_reason);
+        assert!(
+            matches!(error, ValidateError::BadFsm { fsm, reason } if fsm == expected_id && reason == expected_reason),
+            "expected FSM {expected_id} to report {expected_reason:?}, got {error:?}"
+        );
+    }
+
+    #[test]
+    fn rejects_fsm_slot_and_zero_dimensions() {
+        let mut m = fsm_module();
+        validate(&m).expect("valid FSM slot and dimensions must pass");
+        m.fsms[0].id = 1;
+        assert_bad_fsm(&m, 1, "fsm table slot id mismatch");
+
+        m.fsms[0].id = 0;
+        m.fsms[0].num_states = 0;
+        assert_bad_fsm(&m, 0, "num_states must be >= 1");
+
+        m.fsms[0].num_states = 2;
+        m.fsms[0].sel_width = 0;
+        assert_bad_fsm(&m, 0, "sel_width and out_width must be >= 1");
+
+        m.fsms[0].sel_width = 1;
+        m.fsms[0].out_width = 0;
+        assert_bad_fsm(&m, 0, "sel_width and out_width must be >= 1");
+    }
+
+    #[test]
+    fn rejects_fsm_selector_width_mismatch() {
+        let mut m = fsm_module();
+        let (_, wrong_width) = add_input(&mut m, "wide_sel", 2);
+        validate(&m).expect("the fixture with its original selector must pass");
+        m.fsms[0].sel = wrong_width;
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::FsmSelWidthMismatch {
+                fsm: 0,
+                node,
+                got: 2,
+                expected: 1,
+            }) if node == wrong_width
+        ));
+    }
+
+    #[test]
+    fn rejects_fsm_transition_row_count_and_targets() {
+        let mut m = fsm_module();
+        validate(&m).expect("valid FSM transitions must pass");
+        m.fsms[0].transitions = vec![vec![0, 1]];
+        assert_bad_fsm(&m, 0, "transitions table must have one row per state");
+
+        m.fsms[0].transitions = vec![vec![0, 2], vec![1, 0]];
+        assert_bad_fsm(&m, 0, "transition target out of range");
+    }
+
+    #[test]
+    fn rejects_fsm_moore_output_count_and_value_width() {
+        let mut m = fsm_module();
+        validate(&m).expect("valid Moore outputs must pass");
+        m.fsms[0].outputs = vec![0];
+        assert_bad_fsm(&m, 0, "outputs must have one value per state");
+
+        m.fsms[0].outputs = vec![0, 2];
+        assert_bad_fsm(&m, 0, "output value exceeds out_width");
+    }
+
+    #[test]
+    fn rejects_fsm_mealy_output_shape_and_value_width() {
+        let mut m = fsm_module();
+        m.fsms[0].mealy_outputs = Some(vec![vec![0, 1], vec![1, 0]]);
+        validate(&m).expect("valid Mealy outputs must pass");
+
+        m.fsms[0].mealy_outputs = Some(vec![vec![0, 1]]);
+        assert_bad_fsm(&m, 0, "mealy_outputs must have one row per state");
+
+        m.fsms[0].mealy_outputs = Some(vec![vec![0], vec![1, 0]]);
+        assert_bad_fsm(
+            &m,
+            0,
+            "each mealy_outputs row must have 1<<sel_width entries",
+        );
+
+        m.fsms[0].mealy_outputs = Some(vec![vec![0, 2], vec![1, 0]]);
+        assert_bad_fsm(&m, 0, "mealy output value exceeds out_width");
+    }
+
+    #[test]
+    fn rejects_fsm_output_node_width_mismatch() {
+        let mut m = fsm_module();
+        validate(&m).expect("FSM output node with the declared width must pass");
+        let (_, output) = m.drives[0];
+        let Node::FsmOut { width, .. } = &mut m.nodes[output as usize] else {
+            panic!("the FSM fixture output must be driven by an FSM output node");
+        };
+        *width = 2;
+        m.outputs[0].width = 2;
+
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::FsmOutWidthMismatch {
+                node,
+                fsm: 0,
+                got: 2,
+                expected: 1,
+            }) if node == output
+        ));
+    }
+
     fn minimal_valid_module() -> Module {
         let mut m = empty_module();
         let (p_a, n_a) = add_input(&mut m, "a", 4);

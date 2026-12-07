@@ -430,9 +430,15 @@ the two XOR gates.
 
 A caller-built `Fsm` has one transition row per state and `2^sel_width`
 entries per row. A one-bit selector needs two entries per state and a
-two-bit selector needs four. `ir::validate::validate` returns `BadFsm`
-if the row size cannot be represented as `usize` on the current host.
-It also checks each row's actual length when the expected size fits.
+two-bit selector needs four. A transition entry must identify a declared
+state. The Moore output table has one value per state. The optional Mealy
+table follows the same shape as the transition table. Every output value
+fits `out_width`, and each `FsmOut` node matches that width. For example,
+a one-bit output accepts table values 0 and 1.
+
+`ir::validate::validate` returns `BadFsm` if the expected row size cannot
+be represented as `usize` on the current host. It checks each row's
+actual length when the expected size fits.
 
 A generated FSM (the Phase-6 `fsm_prob` motif) is a **Moore** machine by
 default: its output is decoded from the current state alone. The opt-in

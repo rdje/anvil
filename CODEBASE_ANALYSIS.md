@@ -3248,6 +3248,8 @@ In `ir::validate::validate_design`:
   The memory fixture also checks validation of table slots, dimensions and
   read widths.
 - `src/ir/validate.rs` — inline tests cover valid modules, constant outputs, gate and drive references, output drive counts, flop IDs and D/Q and mux references, gate shapes, and local instance references. Separate `casez` tests check pattern and wildcard constancy.
+  The FSM fixture checks dimensions, transition targets, Moore and Mealy
+  output tables, and selector and output node widths.
 - `src/gen/cone.rs` — inline unit tests covering flop assemblers, `ceil_log2`, `pick_mux_arm_count`, width-adapter cases, comb-mux generation, DAG-sharing sanity, anti-collapse, dep-bearing terminal picking, coefficient-width clamping, dynamic overshift proofs, exact-selector `CaseMux` / `CasezMux` bounds cleanup, exact small-set budgeting, support caps, priority-encoder width-domain guards, selectable Slice/Concat shape guards, CLI alias behavior, and category / leaf-knob exercise coverage.
 - `src/gen/mod.rs` — an inline unit test proving that a saved generator checkpoint reproduces the exact next module after restore.
 - `src/gen/invariant_tests.rs` validates the module and design at settled boundaries on the actual generator path. The checkpoints compile into the unit-test build. The test checks that sharing, compaction, elaborated ports, and function projection change the sampled IR.

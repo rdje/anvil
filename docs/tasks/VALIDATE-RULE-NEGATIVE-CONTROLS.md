@@ -161,11 +161,11 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.4 — test memory shapes`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.5`
-  Status: `pending`
+  Status: `done`
   Goal: `Cover thirteen unresolved FSM checks.`
   Acceptance: `Reuse valid Moore and Mealy fixtures to exercise 633, 639, 645, 657, 665, 673, 679, 686, 697, 707, 714, 720 and 737. Preserve preceding dimensions and references for each invalid field and assert the exact verdict.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. Six new tests start from valid Moore or Mealy modules and isolate 12 assigned return sites. They check the FSM slot, zero states and widths, selector width, transition row count and targets, Moore and Mealy table shapes and values, and the exposed node width. The existing row-size regression also exercises the transition row-length rejection at historical line 673. All seven release rejects_fsm tests pass. Production validator bytes match 2600dcbf. cargo check --all-targets, pinned hygiene, pinned mdBook and both frontier checks pass.`
+  Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.5 — test FSM tables and widths`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.6`
   Status: `pending`
@@ -215,7 +215,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 | 2.2.02 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.2` | `done` | The validator returns `BadFsm` when the expected row length exceeds the integer range. |
 | 2.2.03 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.3` | `done` | Five native tests exercise nine reference and drive guards. |
 | 2.2.04 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.4` | `done` | Existing memory fixture verifies slot, dimension and read width rejection. |
-| 2.2.05 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.5` | `pending` | Cover unresolved FSM dimensions and output tables. |
+| 2.2.05 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.5` | `done` | Seven passing FSM regressions exercise all 13 assigned guards. |
 | 2.2.06 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.6` | `pending` | Isolate design-level hierarchy contracts. |
 | 2.2.07 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7` | `pending` | Isolate plain and case mux shapes. |
 | 2.2.08 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8` | `pending` | Cover all remaining gate shapes in the measured cohort. |
@@ -273,6 +273,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.2b.5` | Run release `ir::validate::tests::rejects_fsm`, compare production source bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | Seven tests pass. Six new fixtures exercise 12 assigned returns and the existing boundary regression checks the remaining transition row-length return. |
 | `2026-12-07` | `.2b.4` | Run release `ir::compact::tests::memory`, compare production source bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | Five tests pass, exercising all three assigned guards and both zero dimensions independently. Production Rust is unchanged. |
 | `2026-12-07` | `.2b.3` | Run the release `ir::validate::tests` subset, compare production source bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | All 45 targeted tests pass. Five new tests exercise the nine assigned guards and check exact error fields. Production Rust is unchanged. |
 | `2026-12-07` | `.2b.2` | Run the FSM row-size and constant-output unit tests, release pipeline `fsm_block` tests, seed-3 byte comparison and Verilator lint, validator inventory, cargo check, pinned hygiene and pinned mdBook. | All focused tests pass. The boundary returns the intended typed error, the sampled RTL is identical, and the inventory adds one binding branch. |
@@ -323,6 +324,7 @@ its helper. The async-read and hierarchy cycle returns at 807 and
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.2b.5` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.5 — test FSM tables and widths` | Exercise FSM dimensions, table shapes, values, and node widths. |
 | `.2b.4` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.4 — test memory shapes` | Use the existing memory fixture to verify slot, dimension and read width errors. |
 | `.2b.3` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.3 — test local IR references` | Exercise undefined node references, instance bounds and drive cardinality using passing fixtures. |
 | `.2b.2` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.2 — check FSM row sizes` | Reject unrepresentable transition row lengths through the existing `BadFsm` error. |
