@@ -7887,6 +7887,25 @@ mod tests {
     }
 
     #[test]
+    fn memory_validation_rejects_read_of_unknown_memory() {
+        use crate::ir::{validate::ValidateError, MemKind};
+
+        let mut m = memory_leaf(4, 8, MemKind::SimpleDualPort);
+        validate(&m).expect("read from a declared memory must pass");
+        let (_, read) = m.drives[0];
+        let missing = m.memories.len() as crate::ir::MemId;
+        let Node::MemRead { mem, .. } = &mut m.nodes[read as usize] else {
+            panic!("the memory fixture output must be driven by a read node");
+        };
+        *mem = missing;
+
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::DanglingMemRead { node, mem }) if node == read && mem == missing
+        ));
+    }
+
+    #[test]
     fn async_memory_read_rejects_address_feedback_between_edges() {
         use crate::ir::{validate::ValidateError, MemKind};
 

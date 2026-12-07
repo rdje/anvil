@@ -196,11 +196,11 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8 — test non-mux gate shapes`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9`
-  Status: `pending`
+  Status: `done`
   Goal: `Account for all excluded sites through their ordinary validators.`
   Acceptance: `Map each of the 16 original exclusions, the checked FSM row-size branch, and the four checked gate width calculations to an exact native witness or add the missing fixture. Preserve binding and traversal termination. Record any overlap where one error site delegates to a checked helper.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. The direct-test table matches all 21 sites excluded by current inventory and replay rules. Four new passing fixtures exercise the seven gaps for memory owner, FSM selector and owner, child module and ports, and a cycle in the instance graph. The exact release subset passes all 14 named tests, including the two cycle checks with ordinary traversal. Both production Rust regions match fdc7a5c0. cargo check --all-targets, pinned hygiene, pinned mdBook and both frontier checks pass.`
+  Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9 — test structural branches`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.10`
   Status: `pending`
@@ -227,7 +227,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 | 2.2.07 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7` | `done` | Three native tests exercise all ten mux shape guards. |
 | 2.2.08 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11` | `done` | Unrepresentable derived widths return `GateWidthOverflow`. |
 | 2.2.09 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8` | `done` | Five native tests exercise the twelve assigned gate checks. |
-| 2.2.10 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9` | `pending` | Verify direct coverage of structural exclusions. |
+| 2.2.10 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9` | `done` | Four tests close the seven remaining gaps. All 21 sites map to passing direct tests. |
 | 2.2.11 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.10` | `pending` | Refresh the cohort measurements after implementation. |
 | — | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | `done` | **Registered `2026-08-30` on a measured negative control**, not on a reading: 805 lib tests pass with the casez constant-pattern rule disabled, and the mutation was proved to have landed before the verdict was read. |
 
@@ -281,6 +281,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.2b.9` | Compare the 21 current inventory IDs with the native-test table and run those exact 14 release tests. Run cargo check, pinned hygiene, mdBook and frontier checks. | All 14 pass, with exact matches for all named tests. Four new tests cover seven previously untested branches and preserve the ordinary binding and cycle checks. |
 | `2026-12-07` | `.2b.8` | Run release `ir::validate::tests`, compare production bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | All 67 pass. Five tests cover twelve assigned checks from passing gate fixtures. |
 | `2026-12-07` | `.2b.11` | Run `derived_gate_widths`, the for-fold and selectable slice/concat release pipeline tests, byte-compare and lint the seed-3 sample, and run inventory, all-target, hygiene, mdBook and frontier checks. | Four invalid dimensions return the exact width error. Three representable boundaries pass. Both generated-circuit tests and the identical RTL sample pass their checks. |
 | `2026-12-07` | `.2b.7` | Run release `ir::validate::tests`, compare production source bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | All 60 pass. Three new tests exercise the ten assigned mux shape guards with exact counts and operand positions. |
@@ -332,10 +333,41 @@ at 861 and 889. The tail expression at 865 supplies the result of
 its helper. The async-read and hierarchy cycle returns at 807 and
 1093 terminate traversal.
 
+### Direct tests for sites outside the automated replay
+
+The table uses the current inventory IDs. The two cycle checks retain
+their ordinary traversal, and the branch tests use the required values
+and bindings supplied by local fixtures.
+
+| Site | Native test |
+| --- | --- |
+| `validate/FlopMissingD/1` | `ir::validate::tests::rejects_flop_missing_d` |
+| `validate/UndefinedFlopNode/2` | `emit::sv::tests::emits_distinct_reset_kinds_and_clock_only_flops` checks the undefined enable. |
+| `validate/DanglingFlopQ/1` | `ir::validate::tests::rejects_dangling_flopq_node` |
+| `validate/UndefinedMemoryNode/1` | `ir::compact::tests::byte_write_memory_validates_data_and_mask_widths` checks the undefined byte-enable node. |
+| `validate/DanglingMemRead/1` | `ir::compact::tests::memory_validation_rejects_read_of_unknown_memory` |
+| `validate/UndefinedFsmSel/1` | `ir::validate::tests::rejects_undefined_fsm_selector_and_output_owner` checks the selector case. |
+| `validate/BadFsm/5` | `ir::validate::tests::rejects_fsm_transition_row_size_outside_host_range` checks `usize::BITS`. |
+| `validate/DanglingFsmOut/1` | `ir::validate::tests::rejects_undefined_fsm_selector_and_output_owner` checks the owner case. |
+| `validate_async_read_paths/AsyncReadCycle/1` | `ir::compact::tests::async_memory_read_rejects_address_feedback_between_edges` |
+| `validate_flop_controls/FlopDomainOutOfBounds/1` | `ir::validate::tests::rejects_bad_used_domain_indices_and_control_inputs` checks the domain index. |
+| `validate_flop_control_port/MissingFlopControlPort/1` | `ir::validate::tests::validates_required_implicit_flop_controls` checks absent clock or reset controls. |
+| `validate_flop_control_port/InvalidFlopControlPort/1` | `ir::validate::tests::rejects_bad_used_domain_indices_and_control_inputs` checks an invalid clock and reset input. |
+| `validate_width_parameter_binding/UnknownChildParameter/1` | `ir::validate::tests::validates_instance_width_parameter_bindings` checks an unmatched parameter. |
+| `validate_design/UnknownChildModule/1` | `ir::validate::tests::rejects_design_with_unknown_child_or_ports` checks the module reference. |
+| `validate_design/UnknownChildInputPort/1` | `ir::validate::tests::rejects_design_with_unknown_child_or_ports` checks the input binding. |
+| `validate_design/UnknownChildOutputPort/1` | `ir::validate::tests::rejects_design_with_unknown_child_or_ports` checks the output exposure. |
+| `dfs/CyclicHierarchy/1` | `ir::validate::tests::rejects_design_with_an_instance_cycle` |
+| `check_gate_shape/width_overflow/1` | `ir::validate::tests::derived_gate_widths_reject_unrepresentable_sizes` checks the for-fold source. |
+| `check_gate_shape/width_overflow/2` | `ir::validate::tests::derived_gate_widths_reject_unrepresentable_sizes` checks the slice result. |
+| `check_gate_shape/width_overflow/3` | `ir::validate::tests::derived_gate_widths_reject_unrepresentable_sizes` checks the slice source. |
+| `check_gate_shape/width_overflow/4` | `ir::validate::tests::derived_gate_widths_reject_unrepresentable_sizes` checks the concat sum. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.2b.9` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9 — test structural branches` | Cover missing bindings and cyclic instantiation, and identify all direct tests for this group. |
 | `.2b.8` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8 — test non-mux gate shapes` | Cover the remaining gate size, count and index errors. |
 | `.2b.11` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11 — check derived gate widths` | Use checked arithmetic for slice, concat and for-fold dimensions. |
 | `.2b.7` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.7 — test mux shapes` | Isolate plain, case and casez width and count checks. Record the adjacent derived-width repair. |

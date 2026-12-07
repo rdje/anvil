@@ -3254,6 +3254,7 @@ In `ir::validate::validate_design`:
   output tables, and selector and output node widths.
   The depth-one design fixture checks the top and module names, planned
   widths, portless instances, and child bindings and exposures.
+  Separate fixtures cover unknown child references and a two-module cycle.
   Plain, `case` and `casez` mux fixtures check operand counts and widths.
   Other gate fixtures check for-fold packing, reductions, bit queries,
   shifts, signed resize, slice and concat.

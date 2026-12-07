@@ -2041,6 +2041,31 @@ mod tests {
         ));
     }
 
+    #[test]
+    fn rejects_undefined_fsm_selector_and_output_owner() {
+        let mut m = fsm_module();
+        validate(&m).expect("existing FSM selector and output owner must pass");
+        let missing_selector = m.nodes.len() as NodeId;
+        let selector = std::mem::replace(&mut m.fsms[0].sel, missing_selector);
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::UndefinedFsmSel { fsm: 0, node }) if node == missing_selector
+        ));
+
+        m.fsms[0].sel = selector;
+        let (_, output) = m.drives[0];
+        let missing_owner = m.fsms.len() as FsmId;
+        let Node::FsmOut { fsm, .. } = &mut m.nodes[output as usize] else {
+            panic!("the FSM fixture output must be driven by an FSM output node");
+        };
+        *fsm = missing_owner;
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::DanglingFsmOut { node, fsm })
+                if node == output && fsm == missing_owner
+        ));
+    }
+
     fn minimal_valid_module() -> Module {
         let mut m = empty_module();
         let (p_a, n_a) = add_input(&mut m, "a", 4);
@@ -3101,6 +3126,76 @@ mod tests {
             validate_design(&design),
             Err(DesignValidateError::DuplicateChildOutputExposure { module, instance, port: 1 })
                 if module == "top" && instance == "u_0"
+        ));
+    }
+
+    #[test]
+    fn rejects_design_with_unknown_child_or_ports() {
+        let mut design = depth1_design(8, 8);
+        validate_design(&design).expect("known child and ports must pass");
+        let instance = &mut design.modules[1].instances[0];
+        let child = std::mem::replace(&mut instance.module, "missing_child".into());
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::UnknownChildModule { module, instance, child })
+                if module == "top" && instance == "u_0" && child == "missing_child"
+        ));
+
+        let instance = &mut design.modules[1].instances[0];
+        instance.module = child;
+        instance.inputs[0].0 = 1;
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::UnknownChildInputPort { module, instance, port: 1 })
+                if module == "top" && instance == "u_0"
+        ));
+
+        let parent = &mut design.modules[1];
+        parent.instances[0].inputs[0].0 = 0;
+        let (_, output) = parent.drives[0];
+        let Node::InstanceOutput { port, .. } = &mut parent.nodes[output as usize] else {
+            panic!("the parent output must be driven by an instance output");
+        };
+        *port = 0;
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::UnknownChildOutputPort { module, instance, port: 0 })
+                if module == "top" && instance == "u_0"
+        ));
+    }
+
+    #[test]
+    fn rejects_design_with_an_instance_cycle() {
+        let instance = Instance {
+            id: 0,
+            name: "u_0".into(),
+            module: "b".into(),
+            role: InstanceRole::PlannedChild,
+            inputs: Vec::new(),
+            param_bindings: Vec::new(),
+        };
+        let mut design = Design {
+            top: "a".into(),
+            modules: vec![
+                Module {
+                    name: "a".into(),
+                    instances: vec![instance.clone()],
+                    ..Module::default()
+                },
+                Module {
+                    name: "b".into(),
+                    ..Module::default()
+                },
+            ],
+        };
+        validate_design(&design).expect("the one-way instance graph must pass");
+        design.modules[1].instances.push(Instance {
+            module: "a".into(),
+            ..instance
+        });
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::CyclicHierarchy(module)) if module == "a"
         ));
     }
 

@@ -405,6 +405,8 @@ The design-level validator checks:
 
 For example, binding a four-bit parent signal to an eight-bit child
 input reports `ChildInputWidthMismatch`. A child output may remain open.
+If module `a` instantiates `b` and `b` also instantiates `a`, validation
+reports `CyclicHierarchy`.
 
 That separation is deliberate. `validate(&Module)` guards one module's
 internal circuit invariants. `validate_design(&Design)` guards the

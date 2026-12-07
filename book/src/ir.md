@@ -329,6 +329,11 @@ operands independently and assert the validator's error for each.
 Both tests detect the disabled check in an isolated control, and the
 valid fixture passes with the check enabled or disabled.
 
+Direct tests also cover the branches that establish node or port
+bindings, return a required value, or terminate a cycle check. For
+example, a memory read referring to an undeclared memory reports
+`DanglingMemRead`, and a missing FSM selector reports `UndefinedFsmSel`.
+
 ### Instances and designs
 
 The hierarchy slice is intentionally narrow, but it is no longer just
