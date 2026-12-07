@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -71,9 +71,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2c — reconcile authored reviews with the census`
 
 - ID: `NOTHING-LEFT-HANGING.2d`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the next bounded group in the sealed structured-emission record.`
   Acceptance: `Use the reconciled next locator at 57360955 line 867. Verify current evidence for each concrete issue in the selected group and append one disposition per baseline block. Recheck the overall and per-record counts through --review-file.`
+  Verification: `Reviewed 17 blocks at baseline lines 867–1067. Matched the loop, combinational task, wider-lane projection, cone function and multi-output task work to their landed commits, current chapter sections and metrics. The historical alternative for interface and modport already has its deferred owner. The review totals 34 entries and the census moves the largest remaining record to the sealed live-document adoption predecessor, with 104 remaining starting on line 112.`
+  Commit: `NOTHING-LEFT-HANGING.2d — resolve earlier loop and task records`
+
+- ID: `NOTHING-LEFT-HANGING.2e`
+  Status: `pending`
+  Goal: `Review the first bounded group from the largest remaining sealed record.`
+  Acceptance: `Use --review-file to locate the next candidate in LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md at line 112 in 57360955. Check each concrete item against the current successor and its evidence. Preserve the sealed file and reconcile the review through the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -95,7 +102,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.4 | `NOTHING-LEFT-HANGING.2d` | `pending` | Review the next structured-emission blocks from baseline line 867. |
+| 2.5 | `NOTHING-LEFT-HANGING.2e` | `pending` | Review the largest remaining record starting at baseline line 112. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -120,6 +127,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2a` | Verify five baseline locators, the corresponding Git changes, current book versions, and the sealed source object. | Five reviewed. All 18 example versions match `1.75`. The next baseline block starts at line 462. |
 | `2026-12-07` | `.2b` | Verify twelve baseline locators, the cited feature commits, the Slice predicate and the successor task record. | Twelve more reviewed. One proposal gained an owning leaf. The next baseline block starts at line 867. |
 | `2026-12-07` | `.2c` | Run `python3 -B scripts/hanging_item_census.py --self-test` and the `--review-file` comparison in text and JSON. | 19 controls passed. Seventeen reviewed, 1,880 remaining. The largest unfinished record has 116 rows left and starts at line 867. |
+| `2026-12-07` | `.2d` | Inspect the loop and task delivery commits and corresponding book sections, then reconcile the review table with `--review-file`. | 34 reviewed, 1,863 remaining. The next candidate is line 112 of the sealed live-document adoption record. |
 
 ### Structured-emission review
 
@@ -144,6 +152,23 @@ Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md` at `57360955`.
 | 840 | First loop and nested-loop follow-up resolved. | `.4b.3` at `909c82a9` closed the first loop documentation. `STRUCTURED-EMISSION-EXPANSION-2.1b.3` at `26bfdb3e` documented the nested form. |
 | 854 | Wider-lane part-select resolved. | `.8b` implements the wider-lane projection. The original loop remains documented under `.4b.3`. |
 | 861 | Original loop surface, metric and documentation resolved. | The user documentation closes `.4b.3`. The loop metric and check are recorded in `.4b.2`. |
+| 867 | First loop implemented. | `.4b.1` at `2bf81211` implemented the loop. The identity note records the intended default behavior. |
+| 868 | First loop result recorded. | `.4b.1` delivered the annotation and projection. Wider lanes subsequently shipped in `.8b`. |
+| 881 | First loop metric delivered. | `.4b.2a` at `678b6826` added `num_emitted_generate_loops`. |
+| 906 | Combinational task design delivered. | `.6b.1` at `55761f9a` implemented the opt-in task. The third-surface chapter documents selection and its limits. |
+| 927 | Combinational task closeout delivered. | `.6b.1`, `.6b.2` and `.6b.3` cover emission, verification and documentation. |
+| 933 | Combinational task implementation delivered. | `.6b.1` is the implementation record. The snapshot and signature clauses describe its preservation contract. |
+| 934 | Combinational task result documented. | `.6b.1` retains the selection exclusions. `.6b.3` at `7163d722` documents the current third-surface behavior. |
+| 947 | Task metric delivered. | `.6b.2a` at `5f6822b2` added `num_emitted_combinational_tasks`. |
+| 972 | Wider loop delivered. Further candidates have dispositions. | `.8b` records the wide loop. `.12b.3` closes richer task documentation. The successor's `.1b.3` closed nested generate and `.2` retains the deferred interface choice. |
+| 979 | Wider-lane documentation and implementation resolved. | `.8b` and the fourth-surface chapter describe the part-select projection. |
+| 993 | Wider-lane checks and documentation recorded. | `.8b` landed at `afb57186`, with the forced-loop verification summarized in the fourth-surface chapter. |
+| 1002 | Cone choice and its alternatives have dispositions. | `.10b.3` records the fifth-surface closeout. `.12b.3` covers multi-output tasks. The successor's `.1b.3` and `.2` resolve or retain the remaining choices. |
+| 1009 | Cone-function work delivered. | `.10b.3` documents the separately controlled opt-in surface. The first-function note describes the established knob contract. |
+| 1036 | Cone-function metric and check delivered. | `.10b.2` at `015a09b7` added `num_emitted_cone_functions` and the matrix check. |
+| 1060 | Multi-output task delivered. | `.12b.1` at `cae38ceb` implemented the projection. `.12b.3` closed the sixth-surface documentation. |
+| 1062 | Deferred example refresh resolved. | `.12b.3` at `ca2ffb79` updated the book examples. This is the same refresh as line 354. |
+| 1067 | Multi-output task design delivered. | `.12b.1` records the implementation. The design text gives separate reasons for declining shared predicate and suppressed-wire alternatives. |
 
 ## Commit Log
 
@@ -153,6 +178,7 @@ Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md` at `57360955`.
 | `.2a` | `NOTHING-LEFT-HANGING.2a — review the first structured-emission records` | Record five dispositions against the pinned source and preserve the sealed record. |
 | `.2b` | `NOTHING-LEFT-HANGING.2b — review function and loop follow-ups` | Review twelve more blocks and assign the slice-aware function proposal. |
 | `.2c` | `NOTHING-LEFT-HANGING.2c — reconcile authored reviews with the census` | Join authored reviews to exact baseline locators and derive the next remaining row. |
+| `.2d` | `NOTHING-LEFT-HANGING.2d — resolve earlier loop and task records` | Add 17 verified dispositions for earlier structured-emission work. |
 
 ## Changelog
 
