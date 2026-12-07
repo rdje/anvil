@@ -358,8 +358,9 @@ instead of creating fresh logic.
   and the remainder was never this knob failing.** After construction,
   ANVIL's own downstream-clean proof passes canonicalize a selector that
   is structurally dep-bearing but *semantically* constant back into a
-  constant, which re-creates the emitter's fold condition. Measured over
-  3 motifs x 3 strategies x 8 seeds: **258 -> 5** foldable structured
+  constant, which re-creates the emitter's fold condition. Before the
+  post-cleanup repair, the 3 motifs x 3 strategies x 8 seeds had
+  **258 -> 5** foldable structured
   gates; and on the population ANVIL actually emits, **80** survivors
   across **28 of 40** default-knob modules.
 - After cleanup, ANVIL checks again and can use a safe, existing signal
@@ -2318,6 +2319,24 @@ at seed 38. Those categories have 113 and 89 seeds of margin, respectively.
 ```bash
 python3 scripts/category_coverage_margin.py --seeds 256
 ```
+
+Some native sweeps check the IR, emitter and metrics together. The
+contributor command below observes those tests in a scratch copy of the
+committed source at their declared and doubled bounds.
+
+<!-- book-test: skip — this contributor command runs native tests from a repository snapshot -->
+```bash
+RUSTUP_TOOLCHAIN="$(scripts/hygiene.sh --print-toolchain)" python3 scripts/native_seed_window_margin.py
+```
+
+The replay reports when each tested structure first appears. It also
+records the counts behind comparisons between configs and the checks
+that must pass on every sample. In the forced FSM fixtures, all three
+encodings are present by seed 4 in the six-seed window. In the
+static-fold comparison over three motifs and three strategies, the
+counter goes from 159 with the knob at `0.0` to zero at `1.0` at the
+declared eight-seed bound. At the doubled bound the counts are 335 and
+zero.
 
 ## Provenance
 

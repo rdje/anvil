@@ -153,6 +153,6 @@ This holds across Sequential, Shuffled, Interleaved and the GraphFirst
 alias. With a native window of 32 seeds, each case has 31 seeds of
 margin. The results match when the probe bound is doubled.
 
-The probe accounts for 13 of the historically recorded 23 sweeps.
-The remaining ten are tracked in the
-[coverage window task tree](../tasks/COVERAGE-WINDOW-MARGIN.md).
+The CLI probe accounts for 13 of the historically recorded 23 sweeps.
+The [native replay](native-seed-window-margin.md) observes the other ten,
+including the tests with full-window and paired comparison conditions.
