@@ -372,9 +372,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2at — finish command verification review`
 
 - ID: `NOTHING-LEFT-HANGING.2au`
-  Status: `pending`
+  Status: `done`
   Goal: `Repair the resume-pointer verification for the current staged checks.`
   Acceptance: `Decision 0051's current field reports BREACH and exits 0 because it expects only TASK-TREE-OWNERSHIP to read the staged set. TREE-FORMATTED now reads it too. Preserve the policy: MEMORY.md follows resumable state and a code change without such a change can leave it untouched. Amend the evidence command with a dated explanation, check the current direct reader scope and exercise ownership and formatting through their existing staged-input fixture. Make unmet evidence claims fail the command. Verify a passing case and a discriminating failure without changing the project's actual Git index. Run the updated card through the maintained runner and resume the census at SEMANTIC-INTROSPECTION-EXPANSION.md baseline line 70.`
+  Verification: `The amended card derives both direct readers from the registry and runs them with the same tracked code-and-task path fixture. The named runner reports exit 0, and the log includes a pass from each check. Three controls return exit 1 for a stale reader set, a missing owning task file and a missing fixture input. Each emits the expected diagnostic. The controls leave the staged diff byte-identical. All 14 runner self-tests pass. The book already describes both checks and staged card replay. The census remains at 852 reviewed and 1,045 remaining.`
+  Commit: `NOTHING-LEFT-HANGING.2au — repair resume-pointer verification`
+
+- ID: `NOTHING-LEFT-HANGING.2av`
+  Status: `pending`
+  Goal: `Review the first semantic introspection records.`
+  Acceptance: `Begin at line 70 of SEMANTIC-INTROSPECTION-EXPANSION.md at baseline 57360955. Review an initial bounded range of declarations, trace their implementation or successor owners, confirm current query behavior with focused checks, and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -396,7 +403,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.47 | `NOTHING-LEFT-HANGING.2au` | `pending` | Repair the current resume-pointer evidence command. |
+| 2.48 | `NOTHING-LEFT-HANGING.2av` | `pending` | Review the semantic introspection records from baseline line 70. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -464,6 +471,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2ar` | Compare the two generated clock-domain examples through the differential driver with one Verilator worker and check the pinned book. | All 128 post-reset samples agree without masking. The book and Roadmap describe the delivered crossing. |
 | `2026-12-07` | `.2as` | Rebuild the library serially, observe the worker argument without rewriting it, compare both stimulus traces and check the pinned book. | Both launches request one worker and all 128 post-reset samples agree. |
 | `2026-12-07` | `.2at` | Run five focused control sets and execute two named evidence cards. Inspect the result text as well as each exit status. | All 19 candidates are accounted for. Sixty-six controls pass. The stale scope check in 0051 has an owner. |
+| `2026-12-07` | `.2au` | Execute 0051, inspect both check outputs, run three failure cases without staging their fixtures, and run the runner's self-tests. | The original passes. All three controls exit 1 with the expected reason. The staged diff is identical and all 14 runner tests pass. |
 
 ### Structured-emission review
 
@@ -1343,6 +1351,7 @@ Source `docs/tasks/REVERIFY-EXECUTABILITY.md` at `57360955`.
 | `.2ar` | `NOTHING-LEFT-HANGING.2ar — document the clock-domain crossing` | Describe the actual first stage and record the scoped simulator comparison. |
 | `.2as` | `NOTHING-LEFT-HANGING.2as — bound differential simulator workers` | Set a one-worker limit on Verilator model builds in the shared comparison path. |
 | `.2at` | `NOTHING-LEFT-HANGING.2at — finish command verification review` | Account for the remaining command records and register the reproduced evidence-card discrepancy. |
+| `.2au` | `NOTHING-LEFT-HANGING.2au — repair resume-pointer verification` | Replay both direct checks and make incomplete evidence fail. |
 
 ## Changelog
 
