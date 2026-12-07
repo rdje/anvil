@@ -569,6 +569,9 @@ Knowledge Map. The live registry:
   device and names the project scratch directory. The shell check examines
   command text and leaves computed paths to the calling tool. Claude Code
   manages its own session files separately.
+  Run `python3 -B scripts/hooks/probe_tool_write_volume.py --live` to verify
+  the installed Claude Code routes with a loopback fixture. The fixture's files
+  and trace stay under `.cache/scratch/agent-scratch-volume/`.
 - **`EVIDENCE-CITATIONS`** — every cited run has an authored record in
   `docs/evidence/` or a classification in its inventory. A record keeps
   the revision, command and observed result. Generated output stays in

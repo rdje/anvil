@@ -3556,6 +3556,8 @@ In `ir::validate::validate_design`:
 - Claude Code routes `Write`, `Edit`, and literal single-line Bash output
   destinations through the scratch device check. The protocol probe exercises
   the callback against the checkout and another device using only metadata.
+  Its `--live` option checks all three routes in the local Claude Code executable
+  through the repository's loopback fixture and isolated scratch settings.
 - `scripts/check_doctrines.sh` — the doctrine-enforcement registry+driver
   (`DOCTRINE-ENFORCEMENT-ADOPTION`, decision `0026`) — clean: every registered
   doctrine `PASS` (<!--enum:doctrine-ids-->`MEMORY-ARCH` → `scripts/check_memory_architecture.sh`;
