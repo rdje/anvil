@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks), `.2am` (finish the fourth containment part), `.2an` (review coverage steering), `.2ao` (correct steering guidance), `.2ap` (finish the first containment part), `.2aq` (review multi-clock and CDC records), `.2ar` (correct the clock-domain crossing guidance), `.2as` (bound differential simulator build workers), `.2at` (finish the command verification records)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks), `.2am` (finish the fourth containment part), `.2an` (review coverage steering), `.2ao` (correct steering guidance), `.2ap` (finish the first containment part), `.2aq` (review multi-clock and CDC records), `.2ar` (correct the clock-domain crossing guidance), `.2as` (bound differential simulator build workers), `.2at` (finish the command verification records), `.2au` (repair the resume-pointer evidence command)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -365,9 +365,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2as — bound differential simulator workers`
 
 - ID: `NOTHING-LEFT-HANGING.2at`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the remaining executable-card verification records.`
   Acceptance: `Resume at baseline line 820 of REVERIFY-EXECUTABILITY.md. Trace the existing command and evidence dispositions using the maintained focused verification instruments. Preserve the baseline source and reconcile the census.`
+  Verification: `Reviewed all 19 candidates and confirmed the baseline blob matches. Sixty-six controls pass for field quoting, Markdown pipe rendering, staged execution, expectation timing and command regions. The current 0099 field runs and prints the derived read budget. The 0051 field returns 0 while reporting a breach because the registry now has two direct staged-set readers. .2au owns the repair. Census reports 852 reviewed, 1,045 remaining and SEMANTIC-INTROSPECTION-EXPANSION.md baseline line 70 after the correction.`
+  Commit: `NOTHING-LEFT-HANGING.2at — finish command verification review`
+
+- ID: `NOTHING-LEFT-HANGING.2au`
+  Status: `pending`
+  Goal: `Repair the resume-pointer verification for the current staged checks.`
+  Acceptance: `Decision 0051's current field reports BREACH and exits 0 because it expects only TASK-TREE-OWNERSHIP to read the staged set. TREE-FORMATTED now reads it too. Preserve the policy: MEMORY.md follows resumable state and a code change without such a change can leave it untouched. Amend the evidence command with a dated explanation, check the current direct reader scope and exercise ownership and formatting through their existing staged-input fixture. Make unmet evidence claims fail the command. Verify a passing case and a discriminating failure without changing the project's actual Git index. Run the updated card through the maintained runner and resume the census at SEMANTIC-INTROSPECTION-EXPANSION.md baseline line 70.`
   Verification: `pending`
   Commit: `pending`
 
@@ -389,7 +396,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.46 | `NOTHING-LEFT-HANGING.2at` | `pending` | Review the remaining command verification records from baseline line 820. |
+| 2.47 | `NOTHING-LEFT-HANGING.2au` | `pending` | Repair the current resume-pointer evidence command. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -456,6 +463,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2aq` | Run focused Rust tests, generate two- and three-stage examples, inspect the crossing, and verify through Verilator and Yosys. | All 19 candidates are accounted for. Twenty-four tests pass and both emitted variants pass the two downstream checks. |
 | `2026-12-07` | `.2ar` | Compare the two generated clock-domain examples through the differential driver with one Verilator worker and check the pinned book. | All 128 post-reset samples agree without masking. The book and Roadmap describe the delivered crossing. |
 | `2026-12-07` | `.2as` | Rebuild the library serially, observe the worker argument without rewriting it, compare both stimulus traces and check the pinned book. | Both launches request one worker and all 128 post-reset samples agree. |
+| `2026-12-07` | `.2at` | Run five focused control sets and execute two named evidence cards. Inspect the result text as well as each exit status. | All 19 candidates are accounted for. Sixty-six controls pass. The stale scope check in 0051 has an owner. |
 
 ### Structured-emission review
 
@@ -1258,6 +1266,32 @@ Source `docs/tasks/MULTI-CLOCK-CDC.md` at `57360955`.
 | 218 | Current RTL and prose scope were checked. | Both variants place the first bridge flop in domain B with its D input driven by the A-domain Q. The output uses the final B-domain stage. `.2ar` owns the book correction. |
 | 223 | Cross-domain scope expanded through a separate owned leaf. | `6d27a4b5` and its task record keep the single-bit interface while making destination chain length configurable. |
 
+### Command verification follow-up review
+
+Source `docs/tasks/REVERIFY-EXECUTABILITY.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 820 | Original repair delivered. Current changed-set measurement has drifted. | `0d3beaca` replaces the deleted producer and repairs quoting. Executing decision `0051` now prints a `BREACH` for two readers and still returns 0. `.2au` owns the current verification-card repair. |
+| 821 | Time-sensitive figures given a dated basis. | `b00199cc` records decision `0114` and repairs `0099`. The current card runs successfully and reports the expected budget line. |
+| 823 | Published annotations brought into the dated format. | `1ed08c47` records the seven repairs. The current expectation census passes all nine controls. |
+| 825 | Historical scope mistake corrected. | `2c7e8460` shares quote-aware comment handling and records the corrected baseline and predicate. Current inert-leg controls pass. |
+| 826 | Inert command-leg classification corrected. | `11b9c891` records the inspected false matches and fixes the checks. The current self-test passes all 16 cases. |
+| 830 | First repaired command group delivered. | `3b43dcf8` records all thirteen executions and the subsidiary repairs. Current field and execution controls pass. |
+| 831 | Second repaired command group delivered. | `ede62e94` records the corrected commands and claim wording. The measured result belongs to that run. |
+| 833 | Final inert-leg repair group delivered. | `723885a8` records the moved command legs and separate escaped-pattern work. The maintained parser and inert-leg fixtures pass. |
+| 837 | Escaped-field commands repaired and checked. | `882414ac` records the six executions and the clean-tree observation. The current reader accepts both documented scalar quote styles. |
+| 842 | Both scalar forms and Markdown table cells handled. | `3270c551` repairs the shared parser and checks the twenty-field sample. Its current 23 field and four pipe controls pass. |
+| 843 | Original cost sample and the adoption decision are recorded separately. | `0737dbf0` records the execution sample. Decision `0117` limits recurring execution to staged eligible cards and named checks for changed shared readers. |
+| 922 | Parser scope implemented in the common reader. | `3270c551` fixes the primitive and re-runs the original group. Current quote-form controls pass. |
+| 941 | Cost and execution policy completed in order. | `0737dbf0` measures the historical sample and `77b97565` lands the staged-card step. Its current self-test passes fourteen cases. |
+| 1054 | Escape and redirect interpretation repaired. | `882414ac` records the focused replay and its clean-tree comparison. The related prose-arrow work was handled separately by `0507295a`. |
+| 1075 | Challenged readouts were re-measured and corrected. | The `.9` record retains separate verdicts for the five historical findings. Current quoting and expectation checks pass. |
+| 1178 | Remaining escaped patterns were repaired as separate work. | `f659c802` repairs the fields and `56cc2c25` corrects the earlier sample and count. |
+| 1238 | First command-region group and second defects repaired. | `3b43dcf8` records the reproduced distinction and the executed fixes. The maintained checks still distinguish executable text from its annotation. |
+| 1359 | Dated observations and current instrument scope separated. | Decision `0114` records the publishing rule. The current `0099` field reports a measured total and the unchanged budget basis. |
+| 1370 | The original deleted-script and quoting problems were repaired. | `0d3beaca` records the original result. `.2au` owns the new check-list drift reproduced at line 820. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1308,6 +1342,7 @@ Source `docs/tasks/MULTI-CLOCK-CDC.md` at `57360955`.
 | `.2aq` | `NOTHING-LEFT-HANGING.2aq — review multi-clock generation` | Verify promotion, synchronizer shape and the delivered tool interfaces. |
 | `.2ar` | `NOTHING-LEFT-HANGING.2ar — document the clock-domain crossing` | Describe the actual first stage and record the scoped simulator comparison. |
 | `.2as` | `NOTHING-LEFT-HANGING.2as — bound differential simulator workers` | Set a one-worker limit on Verilator model builds in the shared comparison path. |
+| `.2at` | `NOTHING-LEFT-HANGING.2at — finish command verification review` | Account for the remaining command records and register the reproduced evidence-card discrepancy. |
 
 ## Changelog
 
