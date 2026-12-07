@@ -21,15 +21,17 @@ THE CRITERION IS DECLARED HERE AND WAS WRITTEN BEFORE ANY COUNT WAS TAKEN, becau
 criterion fitted after the numbers are known is fitted to them (`0036` §(c), `0040` §(c)).
 Applied to each sweep's ENCLOSING `#[test] fn`, in this order:
 
-  1. an assertion AFTER the loop, over state the loop accumulated  -> EXISTENCE
-  2. no assertion after the loop; assertions only INSIDE it        -> INVARIANT
-  3. an assertion after the loop that is NOT existential           -> THIRD BUCKET
+  1. a recognized existence condition AFTER the loop               -> EXISTENCE
+  2. assertions only INSIDE the loop                                -> INVARIANT
+  3. a post-loop rate, paired comparison or full-sample threshold   -> THIRD BUCKET
+  4. both existence and third-bucket conditions AFTER the loop      -> MIXED
 
-The third bucket is REPORTED AND NEVER FORCED (`0118`'s shape): a post-loop assertion on a
-RATE, on a comparison between two arms, or on an aggregate EQUALITY has a *statistical*
-budget rather than an existence budget, and the two are different questions with different
-remedies. Forcing them into `EXISTENCE` would put windows into `.1b`'s measurement whose
-worst-first-hit-seed is not defined.
+The third bucket covers conditions with no independent first-hit seed, including
+comparisons over whole sweeps and scale-dependent counts. Mixed tests have an
+existence condition whose margin can be measured and another condition which
+still needs the full calculation. Unrecognized post-loop forms are reported.
+The classifier reads conditions in assertion macros, omitting messages and
+Rust comments and literals.
 
 ONE REFINEMENT, FIXED IN ADVANCE SO IT CANNOT BE TUNED LATER: a sweep that asserts BOTH
 inside and after the loop is classified by its POST-LOOP assertion, because that is the one a
@@ -62,6 +64,12 @@ LITERAL = re.compile(r"^(\d+)(?:u\d+)?$")
 CONST = re.compile(r"^\s*const\s+([A-Z][A-Z0-9_]*)\s*:\s*u\d+\s*=\s*(\d+)\s*;")
 FN = re.compile(r"^(\s*)(?:pub\s+)?fn\s+([a-z0-9_]+)\s*[(<]")
 ASSERTION = re.compile(r"\b(assert|assert_eq|assert_ne|panic|unreachable)\s*!")
+NON_CODE = re.compile(
+    r"//[^\n]*|(?P<block>/\*)|"
+    r'(?P<raw>\b(?:br|cr|r)(?P<fence>\#*)")|"(?:\\[\s\S]|[^"\\])*"|'
+    r"'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|[^\n])|[^'\\\n])'"
+)
+BLOCK_DELIMITER = re.compile(r"/\*|\*/")
 
 # The post-loop assertion's SHAPE. Existential vocabulary first; a hit makes the sweep an
 # EXISTENCE sweep. These are the forms this suite actually writes for *"something appeared"*.
@@ -74,10 +82,17 @@ ASSERTION = re.compile(r"\b(assert|assert_eq|assert_ne|panic|unreachable)\s*!")
 # `total_fires > 0,` for a purely structural reason.
 EXISTENTIAL = re.compile(
     r"(\bis_empty|\bcontains|\bis_superset|\bis_subset|\bany\s*\(|\bsaw_|\bseen|\bfound|"
-    r"\bat_least|>=\s*1\b|>\s*0\b|!\s*[a-z_]*\.is_empty)")
+    r"\bat_least|>=\s*[1-9][0-9_]*\b(?!\.)|>\s*(?:0|[1-9][0-9_]*)\b(?!\.))")
 # …and the shapes that are POST-LOOP but not existential: a rate, a two-arm comparison, an
 # aggregate equality. Reported, never forced.
-NON_EXISTENTIAL = re.compile(r"(\bas\s+f64|/\s*[a-z_]+\s+as|_rate|ratio|fires\b.*attempts)")
+NON_EXISTENTIAL = re.compile(
+    r"\bas\s+f64|/\s*[a-z_]+\s+as|\b(?:[a-z_]\w*_)?(?:rate|ratio)\b|"
+    r"\b(?:[a-z_]\w*|\d+)\s+(?:[<>]=?|==|!=)\s+[a-z_]\w*\b|"
+    r">=\s*[a-z_]\w*\.len\(\)\s*\*"
+)
+EXPECTED_SET = re.compile(
+    r"\bassert_eq\s*!\s*\(\s*(?:seen|found)(?:_\w+)?\s*,\s*expected(?:_\w+)?\b"
+)
 
 
 class Floor(Exception):
@@ -95,8 +110,36 @@ def tracked() -> list[str]:
     return [p for p in sh("git", "ls-files", RS_GLOB).splitlines() if p.endswith(".rs")]
 
 
+def mask_non_code(source: str) -> str:
+    """Keep offsets and line numbers while removing Rust comments and literals."""
+    parts = []
+    start = 0
+    while match := NON_CODE.search(source, start):
+        parts.append(source[start:match.start()])
+        end = match.end()
+        if match["raw"]:
+            marker = '"' + match["fence"]
+            closer = source.find(marker, end)
+            if closer < 0:
+                raise Floor("unclosed Rust raw string")
+            end = closer + len(marker)
+        elif match["block"]:
+            depth = 1
+            for delimiter in BLOCK_DELIMITER.finditer(source, end):
+                depth += 1 if delimiter[0] == "/*" else -1
+                if depth == 0:
+                    end = delimiter.end()
+                    break
+            if depth:
+                raise Floor("unclosed Rust block comment")
+        parts.append(re.sub(r"[^\n]", " ", source[match.start():end]))
+        start = end
+    parts.append(source[start:])
+    return "".join(parts)
+
+
 def span_of(lines: list[str], start: int) -> int:
-    """The index of the line closing the block opened on `lines[start]`. Braces, not indent.
+    """The index of the closing line in source with comments and literals masked.
 
     Rust lets a loop body sit at any indent and this suite nests them inside helper `fn`s, so
     an indent-based span would mis-attribute the assertion that decides the whole
@@ -166,19 +209,49 @@ def resolve(window: str, lines: list[str], at: int) -> tuple[int | None, str]:
     return None, f"UNRESOLVED `{window}` — reported, never guessed"
 
 
+def assertion_condition(source: str, at: int) -> str:
+    """Read the first argument of a parenthesized assertion without its message."""
+    opening = re.match(r"\s*\(", source[at:])
+    if opening is None:
+        return ""
+    start = at + opening.end()
+    depth = 0
+    for pos, char in enumerate(source[start:], start):
+        if depth == 0 and char in ",)":
+            return source[start:pos]
+        if char in "([{":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+    return ""
+
+
 def classify(body_lines: list[str], after_lines: list[str]) -> tuple[str, str]:
     """The criterion in this module's docstring, applied. `(bucket, why)`."""
     after = "\n".join(after_lines)
     inside = "\n".join(body_lines)
-    post = ASSERTION.search(after)
-    if not post:
+    assertions = list(ASSERTION.finditer(after))
+    if not assertions:
         if ASSERTION.search(inside):
             return "invariant", "asserts inside the loop only — N is a sample size"
         return "no-assertion", "no assertion inside OR after the loop — a finding, not a bucket"
-    frag = after[max(0, post.start() - 200): post.start() + 400]
-    if NON_EXISTENTIAL.search(frag):
-        return "third", "a post-loop assertion on a rate / two-arm comparison / aggregate"
-    if EXISTENTIAL.search(frag):
+    conditions = [
+        assertion_condition(after, assertion.end())
+        for assertion in assertions
+        if assertion[1] == "assert"
+    ]
+    aggregate = False
+    existence = bool(EXPECTED_SET.search(after))
+    for condition in conditions:
+        if NON_EXISTENTIAL.search(condition):
+            aggregate = True
+        elif EXISTENTIAL.search(condition):
+            existence = True
+    if existence and aggregate:
+        return "mixed", "post-loop existence and full-window conditions"
+    if aggregate:
+        return "third", "a post-loop rate, comparison or full-sample threshold"
+    if existence:
         return "existence", "accumulates, then asserts something APPEARED — N is a budget"
     return "unclassified", "asserts after the loop, but the criterion reaches neither shape"
 
@@ -187,7 +260,7 @@ def sweeps() -> list[dict]:
     out: list[dict] = []
     for path in tracked():
         with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
-            lines = fh.read().split("\n")
+            lines = mask_non_code(fh.read()).split("\n")
         for i, line in enumerate(lines):
             m = SWEEP.search(line)
             if not m:
@@ -237,12 +310,13 @@ def report(rows: list[dict], as_json: bool) -> int:
     for key, label in (("existence", "EXISTENCE   N is a BUDGET — has a margin"),
                        ("invariant", "INVARIANT   N is a SAMPLE SIZE — no margin"),
                        ("third", "THIRD       a rate / comparison / aggregate — reported"),
+                       ("mixed", "MIXED       an existence condition and a full-window condition"),
                        ("unclassified", "UNCLASSIFIED  the criterion reached neither shape"),
                        ("no-assertion", "NO-ASSERTION  asserts nothing at all — a finding")):
         got = buckets.get(key, [])
         pct = 100 * len(got) / len(rows) if rows else 0
         print(f"  {len(got):>3}  ({pct:5.1f} %)  {label}")
-    for key in ("existence", "third", "unclassified", "no-assertion"):
+    for key in ("existence", "third", "mixed", "unclassified", "no-assertion"):
         got = buckets.get(key, [])
         if not got:
             continue
@@ -303,6 +377,47 @@ def self_test() -> int:
         "be a broken extractor, not a clean suite")
     row("S11", all(r["value"] is not None for r in live),
         "every live window RESOLVES (an unresolved one is reported, and there are none)")
+
+    rust = r'''
+    for seed in 0..6u64 {
+        let name = format!("}} {value}");
+        let marker = '}';
+        let sample = br##"for seed in 0..6u64 { assert!(saw); "##;
+        /* ignore } /* nested { */ still } */
+        assert!(sample.contains(&marker));
+    }
+    assert!(total >= strategies.len() * 6);
+'''
+    masked = mask_non_code(rust)
+    lines = masked.split("\n")
+    close = span_of(lines, 1)
+    row("S12", len(masked) == len(rust) and close == 7
+        and len(SWEEP.findall(masked)) == 1,
+        "format strings, chars, raw strings and nested comments do not move the loop")
+    row("S13", bucket(lines[2:close], lines[close + 1:]) == "third",
+        "a count scaling with the number of cases is a full-sample threshold")
+    row("S14", bucket([], ["assert!(control > 0);", "assert!(treated < control);"]) == "mixed",
+        "a positive control does not hide a separate paired comparison")
+    row("S15", bucket([], ["assert!(gate_count >= 2);", "assert!(bits_checked > 50_000);"])
+        == "existence", "fixed integer floors are independent of the window bound")
+    row("S16", bucket([], ["assert!(projected * 2 >= total);"]) == "third",
+        "a fraction written as multiplication still needs the full sample")
+    message = mask_non_code('assert!(treated < control, "saw_artifacts, attempts > 0");')
+    row("S17", bucket([], [message]) == "third",
+        "a diagnostic message cannot add an existence condition")
+    packed = "packed_aggregate_is_default_off_and_projects_when_forced_on"
+    row("S18", [r["bucket"] for r in live if r["fn"] == packed] == ["invariant", "third"],
+        "the live packed-aggregate sweeps have their own scope and assertion shape")
+    comparisons = {
+        "dynamic_decision_operand_reduces_static_folds_end_to_end",
+        "static_fold_counter_falls_when_the_dynamic_decision_operand_knob_is_raised",
+    }
+    row("S19", {r["fn"]: r["bucket"] for r in live if r["fn"] in comparisons}
+        == dict.fromkeys(comparisons, "mixed"),
+        "both live paired fold comparisons retain the independent positive control")
+    row("S20", bucket([], ["assert_eq!(seen_ops, expected_ops);"]) == "existence"
+        and bucket([], ["assert_eq!(sample_count, expected_count);"]) == "unclassified",
+        "the accumulated set comparison is recognized without treating all equality as existence")
 
     print(f"\n{len(rows) - failed}/{len(rows)} row(s) passed")
     return 1 if failed else 0

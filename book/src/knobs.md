@@ -2320,6 +2320,16 @@ at seed 38. Those categories have 113 and 89 seeds of margin, respectively.
 python3 scripts/category_coverage_margin.py --seeds 256
 ```
 
+The partition probe reads each test's assertions to identify which
+conditions have a first-hit margin. For a test with a paired comparison,
+the positive control can have a first-hit margin while the comparison
+still needs the full sample.
+
+<!-- book-test: skip — this contributor command reads the tracked Rust tests -->
+```bash
+python3 scripts/seed_window_partition.py
+```
+
 Some native sweeps check the IR, emitter and metrics together. The
 contributor command below observes those tests in a scratch copy of the
 committed source at their declared and doubled bounds.

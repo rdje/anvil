@@ -29,19 +29,26 @@ One refinement is fixed in advance so it cannot be tuned later: **a sweep that a
 inside and after the loop is classified by its POST-LOOP assertion**, because that is the one a
 small `N` can starve.
 
-The third bucket — a post-loop assertion on a **rate**, a two-arm **comparison**, or an
-aggregate **equality** — is reported and never forced (`0118`'s shape). Its budget is
-statistical rather than existential, and forcing it into `existence` would hand `.1b` windows
-whose worst-first-hit-seed is not a defined quantity.
+The third bucket covers a post-loop rate, paired comparison or
+full-sample count. The mixed bucket reports tests with an independent
+existence condition and a full-window condition. For example, two
+static-fold comparisons require a positive control before comparing the
+treated and control counts.
 
 ## The universe is declared, and it is wider than the tree that opened it
 
 `COVERAGE-WINDOW-MARGIN.0` counted `for seed in 0..<literal>u64` in `tests/pipeline.rs` — and
 said so — while its own Open Questions recorded that `src/` unit tests were unswept and the
-count was a **lower bound**. This mode sweeps every tracked `*.rs`, closing that bound:
-**56** sweeps over **4** files, of which **52** are in `tests/pipeline.rs` and **4** in `src/`.
+count was a **lower bound**. This mode sweeps every tracked `*.rs`. The
+historical run on August 31, 2026 counted **56** sweeps over **4** files,
+of which **52** were in `tests/pipeline.rs` and **4** in `src/`.
 A **named** window is resolved from its own `const`, never guessed, and an unresolvable one is
 **reported**.
+
+On December 7, 2026, the repaired probe finds 61 sweeps over seven files.
+It reports 22 existence, 25 invariant, eight mixed and six third-bucket
+sweeps. It resolves every window and preserves each sweep's source
+location, function and bound from the earlier probe on the same revision.
 
 ## Three defects it found in itself, each fixable only because it was provable without the counts
 
@@ -63,29 +70,34 @@ A **named** window is resolved from its own `const`, never guessed, and an unres
 **All three are the same lesson in three places: a classifier's verdict is only as good as the
 region it reads, and the region is the part nobody checks.**
 
+The packed-aggregate test later exposed another scope error. Closing
+braces in a format string brought the raw brace count to zero before
+the loop ended. The probe now masks Rust literals and comments while
+preserving offsets, then reads each `assert!` condition and the
+recognized expected-set equality form. This keeps messages outside the
+classification and records positive controls separately from paired
+comparisons.
+
 ## What it does not do
 
-**It is not tuned to reproduce the ruling.** The four sweeps its criterion could not reach are
-a **fourth shape** — a post-loop threshold that is a *function of `N`* (`total_mem >=
-strategies.len() * 6`), where both sides shrink together so nothing can be starved. Three are
-*saturating* invariants written as counts and one is a *fraction*. They are ruled **by reading**
-in `COVERAGE-WINDOW-MARGIN.1a` and the emitted numbers stand as they are — the
-report-a-population-and-rule-by-reading shape `INSTRUMENT-CATALOGUE-MEMBERSHIP.1` uses.
+The original probe had four sweeps that its criterion could not reach.
+Three had full-sample counts such as `total_mem >= strategies.len() * 6`.
+The fourth asserted a fraction. The current probe recognizes these
+forms and the fixed integer floors in the proof and integration tests.
 
 **It measures no margin.** The worst first-hit seed of an existence window is `.1b`'s, and it
 costs a release build and a per-seed sweep per property.
 
 ## Floors
 
-`--self-test` is **11 rows** and five of them fire the criterion on a constructed shape apiece,
-so a classifier that collapsed to one bucket cannot pass. Three cover the resolver — a named
-window resolves from its `const`, an unresolvable one returns `None` rather than a guess, a
-literal resolves as itself — one covers the brace-matched span across a nested block, and
-**two run against the LIVE tree**: a zero population is a broken extractor rather than a suite
-that samples nothing, and every live window must resolve.
+`--self-test` runs 20 controls. They cover literal and named windows,
+nested blocks, masking Rust strings and comments, independent positive
+controls, scaled counts, rates and expected-set equality. Live checks
+require a nonempty population, resolved bounds and correct classification
+of the packed-aggregate loops and the paired fold comparisons.
 
 ## Output
 
 the sweep count per file, the literal/named split with every named window's resolution, the
-five buckets with percentages, and then every member of each non-invariant bucket with its
+buckets with percentages, and then every member of each non-invariant bucket with its
 window and the reason it landed there. **NOT a gate**: the exit code is instrument health.

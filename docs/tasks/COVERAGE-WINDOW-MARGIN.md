@@ -107,12 +107,12 @@ subset picked before the criterion is written is the criterion fitted to the ans
   Commit: `this COVERAGE-WINDOW-MARGIN.0 commit`
 
 - ID: `COVERAGE-WINDOW-MARGIN.1`
-  Status: `active`
+  Status: `done`
   Goal: `Partition the 50 sweeps into existence-sampling and per-seed-invariant, then measure the worst first-hit seed for every member of the first set.`
   Children: `COVERAGE-WINDOW-MARGIN.1a`, `COVERAGE-WINDOW-MARGIN.1b`
   Acceptance: `THE CRITERION IS WRITTEN BEFORE THE SPLIT, because a criterion fitted after the counts are known is fitted to them. State it, then apply it, then report BOTH counts and the residue the criterion could not classify -- a sweep whose assertion is neither shape is a finding, not a rounding error. THEN MEASURE: for each existence sweep, the worst first-hit seed over a window well past its declared one, and its margin. A PRODUCER WITH A FLOOR: scripts/category_coverage_margin.py parses ONE test's config table today; extending it must keep the floors that caught its own first defect -- a config whose knobs put the bucket outside bucket_live measured 209 gates and zero comparisons while a "0 gates" floor passed cleanly. Every extracted config must be checked against --dump-config, and a sweep whose knobs cannot be derived is REPORTED, never guessed. DO NOT WIDEN ANY WINDOW IN THIS LEAF -- .2 rules the treatment on these numbers.`
   Verification: `SPLIT 2026-08-31, before the measurement, on a dependency rather than on size. The partition is a READING deliverable and the measurement is an INSTRUMENT one -- docs/TASK_TREE.md's Splitting Rules name design and diagnostics as independently reviewable -- and the second depends entirely on the first: measuring the worst first-hit seed of a sweep that has no margin is wasted, and .1's own acceptance calls the partition its FIRST job. The split is forced rather than chosen: .1a's first act moved the denominator, from 50 sweeps in one file to 56 over four, so the population .1b must measure was not the population .1 was written against. .1a takes the criterion, the producer and the partition; .1b takes the worst first-hit seed of every EXISTENCE window it names.`
-  Commit: `this COVERAGE-WINDOW-MARGIN.1a commit records the split`
+  Commit: `Split at COVERAGE-WINDOW-MARGIN.1a. Closed by COVERAGE-WINDOW-MARGIN.4 — classify actual Rust sweep assertions`
 
 - ID: `COVERAGE-WINDOW-MARGIN.1a`
   Status: `done`
@@ -203,17 +203,24 @@ subset picked before the criterion is written is the criterion fitted to the ans
   Commit: `COVERAGE-WINDOW-MARGIN.3 — check the right operand of shifts`
 
 - ID: `COVERAGE-WINDOW-MARGIN.4`
-  Status: `pending`
+  Status: `done`
   Goal: `Correct the partition probe's Rust block boundaries and mixed assertion classification.`
   Acceptance: `Reproduce the packed-aggregate false existence classification caused by braces in format strings. Prove the loop closes after the per-seed assertions and classify its all-samples count accordingly. Distinguish the non-vacuity floor from the paired reduction clauses in both static-fold comparisons. Re-derive the population, compare each changed classification with the source, and preserve the original historical census as a dated measurement.`
-  Verification: `2026-12-07. The packed-aggregate forced-on loop at tests/pipeline.rs:9160 is reported to close at 9227 by span_of. The real loop closes at 9246. The format strings include braces that the raw character count treats as Rust delimiters, and the purported post-loop fragment contains the in-loop sv.contains assertion. Both paired reduction tests match their control > 0 guards while the current classifier misses the following treated < control assertions. These errors conflate full-window coverage and mixed predicates with first-hit margins.`
+  Verification: `2026-12-07. The packed-aggregate forced-on loop at tests/pipeline.rs:9160 formerly closed at 9227 in the probe, 19 lines before its actual close. Braces in format strings pulled an in-loop sv.contains check into the post-loop region. Masking comments and literals preserves offsets and reaches the actual close at 9246. Per-assertion parsing separates fixed integer floors, accumulated-set equality, scaled counts and paired comparisons. Both fold comparisons preserve their positive control under mixed classification. The before/after comparison at ec345a5d has the same 61 keys and resolved bounds over seven files. Eighteen labels change. Five unclassified become existence, four unclassified become third, one existence becomes third, five existence become mixed and three third become mixed. Each change was checked against its Rust assertions. The result is 22 existence, 25 invariant, eight mixed and six third. The historical table remains the record of the original census. All 20 controls pass. cargo check --all-targets, pinned hygiene, pinned mdBook and both frontier checks pass. No Rust tests or windows changed.`
+  Commit: `COVERAGE-WINDOW-MARGIN.4 — classify actual Rust sweep assertions`
+
+- ID: `COVERAGE-WINDOW-MARGIN.5`
+  Status: `pending`
+  Goal: `Account for first-hit components outside the historical measurement cohort.`
+  Acceptance: `Read the three known-bit proofs, the wide-port IR test and the memory-control route test before measuring their fixed coverage floors. For the state, hierarchy and emission steering comparisons, measure only independent non-vacuity conditions and retain the whole-window rate checks. Use exact native inputs or report an unavailable measurement dependency. Do not change the existing windows.`
+  Verification: `2026-12-07. The repaired partition identifies five existence sweeps that were previously unclassified and three steering comparison sweeps with independent coverage floors. This follow-up owns those eight recognized components outside the 23-entry historical cohort.`
   Commit: `pending`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| — | `COVERAGE-WINDOW-MARGIN.1` | `active` | **Split `2026-08-31`** into `.1a` (criterion + partition) and `.1b` (measure), on a dependency rather than on size — and the split was forced: `.1a`'s first act moved the denominator from **50** sweeps in one file to **56** over four. |
+| — | `COVERAGE-WINDOW-MARGIN.1` | `done` | Original partition recorded and every entry of its 23-sweep measurement cohort examined. |
 | — | `COVERAGE-WINDOW-MARGIN.1a` | `done` | **Landed `2026-08-31`.** Criterion written first, then the partition: **56** sweeps over 4 files — **23 EXISTENCE** (have a margin) · **25 INVARIANT** · **4 statistical** · **4 unclassified**, the last ruled by reading into 3 *saturating* and 1 *fraction*, a **fourth shape** the criterion did not name. Ruled: **23 have a margin, 28 do not, 5 are statistical**. |
 | — | `COVERAGE-WINDOW-MARGIN.1b` | `done` | All 23 historical entries accounted for against their actual predicates. |
 | 1.1 | `COVERAGE-WINDOW-MARGIN.1b.1` | `done` | All six exact configs reproduce the recorded first-hit seeds. |
@@ -225,8 +232,9 @@ subset picked before the criterion is written is the criterion fitted to the ans
 | — | `COVERAGE-WINDOW-MARGIN.1b.2b.2` | `done` | Five hierarchy tests and ten native tests accounted for. |
 | 1.2.2.2.1 | `COVERAGE-WINDOW-MARGIN.1b.2b.2a` | `done` | All 20 test and strategy pairs reach their target at seed zero. |
 | 1.2.2.2.2 | `COVERAGE-WINDOW-MARGIN.1b.2b.2b` | `done` | Ten native tests pass at both bounds and all 23 historical entries are accounted for. |
-| 1.2.3 | `COVERAGE-WINDOW-MARGIN.4` | `pending` | Correct the block boundaries and assertion classification before ruling the treatment. |
+| 1.2.3 | `COVERAGE-WINDOW-MARGIN.4` | `done` | Same 61 sweep identities and bounds, with 18 corrected classifications. |
 | 2 | `COVERAGE-WINDOW-MARGIN.2` | `pending` | Rule the treatment on `.1`'s numbers, with the wall-clock cost of a widened window measured per option rather than asserted. |
+| 3 | `COVERAGE-WINDOW-MARGIN.5` | `pending` | Measure eight newly recognized first-hit components outside the original cohort. |
 | — | `COVERAGE-WINDOW-MARGIN.0` | `done` | **Registered `2026-08-31`.** 50 fixed windows, 46 test functions, 11 sizes, one derivation — and it is the window that already failed. |
 
 ## Decisions
@@ -291,6 +299,7 @@ and requires projection on every forced sample.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `COVERAGE-WINDOW-MARGIN.4` | 20 positive and negative probe controls, before/after identity and bound comparison, and source review of 18 changed labels. | The packed-struct count is recognized as full-sample, and paired comparisons retain their independent non-vacuity floors. The census remains 61 and now reports four populated buckets. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.2b.2b` | Ten checkout tests, 20 native result streams reproduced in isolated replays, CLI cross-checks, two observation-anchor controls, pinned lint and book. | All ten tests pass at both bounds. FSM encoding coverage has a one-seed margin in both tests. The full-sample packed struct count and paired reductions are reported by their actual conditions. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.2b.2a` | Five native tests, 20 probe controls, both hierarchy bounds, exact config echoes, JSON result and regression runs of the three older probe modes. | Seed zero satisfies all 20 hierarchy metric conditions. The probe reads the actual design-and-module metrics stream. Thirteen of 23 historical existence sweeps have been measured. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.2b.1` | Four native tests, all 16 probe controls, category/motif/counter commands, exact config echoes and declared versus doubled bounds. | Seed zero satisfies each measured counter condition. The native tests continue to enforce their full-window properties. Eight of the 23 historical existence sweeps have now been measured. |
@@ -304,6 +313,7 @@ and requires projection on every forced sample.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `COVERAGE-WINDOW-MARGIN.4` | `COVERAGE-WINDOW-MARGIN.4 — classify actual Rust sweep assertions` | Repair the scope and assertion parser, document corrected counts and own the newly recognized components. |
 | `COVERAGE-WINDOW-MARGIN.1b.2b.2b` | `COVERAGE-WINDOW-MARGIN.1b.2b.2b — measure native seed sweeps` | Add an isolated native replay, record the remaining ten sweeps, and schedule the partition probe repair. |
 | `COVERAGE-WINDOW-MARGIN.1b.2b.2a` | `COVERAGE-WINDOW-MARGIN.1b.2b.2a — measure hierarchy seed margins` | Measure five hierarchy tests and handle the ordered CLI metrics stream. |
 | `COVERAGE-WINDOW-MARGIN.1b.2b.1` | `COVERAGE-WINDOW-MARGIN.1b.2b.1 — measure counter seed margins` | Measure four default-config counter conditions and recheck the book's seed-42 example. |
