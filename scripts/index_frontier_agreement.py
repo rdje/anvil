@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""`docs/TASK_TREE.md`'s index row agrees with the tree's own `## Current Frontier`.
+"""`docs/TASK_TREE.md`'s index row agrees with the tree's status and frontier.
 
 LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.29. `frontier_integrity.py` holds each tree
 against ITS OWN nodes and never against the index row that advertises it — correct scoping
@@ -30,7 +30,7 @@ closed leaves in its clause — `-2.27`'s own row names `.25`/`.27`/`.28` as *cl
 *"every leaf named in the cell must be open"* would fire on 6 of 20 live rows for being
 correct. The head is the claim; everything after it is prose.
 
-THE FOUR ASSERTIONS, and each is silent under every frontier SHAPE in live use, because
+THE ASSERTIONS, and each is silent under every frontier SHAPE in live use, because
 shape is heterogeneous and `-2.28` already dropped a fifth assertion for that reason
 (**56 of 373** leaf cells fail a uniform grammar; one tree's frontier is prose):
 
@@ -40,6 +40,7 @@ shape is heterogeneous and `-2.28` already dropped a fifth assertion for that re
   3. `next-disagrees`   both name a leaf, the tree has an open ordered one, and they differ.
   4. `unknown-tree` /   the row names a tree with no file, or a leaf with no `- ID:` node.
      `unknown-leaf`
+  5. `claims-deferred-tree`   the row advertises an open leaf in a deferred tree.
 
 2 and 3 require an open ORDERED leaf, so a tree whose frontier is prose is silent by
 construction rather than by exemption. 1 needs no ordering at all, which is what catches
@@ -143,9 +144,8 @@ def next_open(nodes: dict, rows: list[dict]) -> str | None:
     """The tree's own answer to *"what is next?"* — the first ORDERED leaf still open.
 
     Not `order-1`, and the difference is measured rather than stylistic: 32 trees keep a
-    closed leaf's order number (`frontier_integrity.py`'s convention B), so
-    `OVERFLOW-DESTINATION-INSTRUMENTATION` correctly advertises `.4` at order **9** with
-    orders 1-8 `done`. An order-1 comparison would cry wolf on every such tree.
+    closed leaf's order number (`frontier_integrity.py`'s convention B). The
+    caller checks whether the tree is eligible before using this answer.
     """
     ordered = sorted((r for r in rows if r["order"] is not None),
                      key=lambda r: order_key(r["order"]))
@@ -155,10 +155,12 @@ def next_open(nodes: dict, rows: list[dict]) -> str | None:
     return None
 
 
-def violations(tree: str, cell: str, nodes: dict, rows: list[dict]) -> list[tuple[str, str]]:
+def violations(tree: str, cell: str, nodes: dict, rows: list[dict],
+               tree_status: str | None) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     kind, token = claim_of(cell)
-    actual = next_open(nodes, rows)
+    deferred = tree_status == "deferred"
+    actual = None if deferred else next_open(nodes, rows)
 
     if kind == "unreadable":
         out.append(("unreadable-head",
@@ -187,6 +189,11 @@ def violations(tree: str, cell: str, nodes: dict, rows: list[dict]) -> list[tupl
                     "%s: the row advertises `%s` as next; its node is `%s`"
                     % (tree, leaf, status)))
         return out
+    if deferred and status in OPEN:
+        out.append(("claims-deferred-tree",
+                    "%s: the row advertises `%s` as next; the tree is deferred"
+                    % (tree, leaf)))
+        return out
     if actual is not None and actual != leaf:
         out.append(("next-disagrees",
                     "%s: the row says `%s`, the tree's first open ordered leaf is `%s` — "
@@ -214,8 +221,10 @@ def check(verbose: bool = True) -> int:
                              "%s: the index row names a tree with no %s" % (tree, path)))
             continue
         resolved += 1
-        nodes, rows = fi.parse(path)
-        findings.extend(violations(tree, cell, nodes, rows))
+        with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+            tree_text = fh.read()
+        nodes, rows = fi.parse_text(tree_text)
+        findings.extend(violations(tree, cell, nodes, rows, fi.tree_status_text(tree_text)))
 
     for label, value in (("parsed claims", claims), ("resolved tree files", resolved)):
         if not value:
@@ -240,8 +249,8 @@ def self_test() -> int:
     out: list[tuple[str, bool]] = []
 
     def case(rid: str, cell: str, nodes: dict, rows: list[dict], want: set[str],
-             desc: str) -> None:
-        got = {k for k, _ in violations("T", cell, nodes, rows)}
+             desc: str, tree_status: str | None = "active") -> None:
+        got = {k for k, _ in violations("T", cell, nodes, rows, tree_status)}
         ok = got == want
         out.append((rid, ok))
         print("  [%s] %-4s %s" % ("PASS" if ok else "FAIL", rid, desc))
@@ -278,9 +287,7 @@ def self_test() -> int:
     case("S1", "**`.4` next** — why",
          {"T.1": done, "T.2": done, "T.4": pend},
          [r("1", "T.1", "done"), r("2", "T.2", "done"), r("9", "T.4", "pending")], set(),
-         "CONVENTION B — a closed leaf KEEPING its order — is SILENT: the live "
-         "`OVERFLOW-DESTINATION-INSTRUMENTATION` row correctly names its order-**9** leaf, "
-         "and an order-1 comparison would cry wolf on 32 trees")
+         "an active tree may keep closed leaves at earlier orders")
     case("S2", "**None active** — the lane is complete", {"T.1": done},
          [r(None, "T.1", "done")], set(),
          "a tree whose frontier holds only `—` record rows, claiming none, is SILENT")
@@ -294,14 +301,21 @@ def self_test() -> int:
          [r("1", "T.1", "pending"), r(None, "T.2", "blocked")], set(),
          "a `blocked` leaf carrying no order does not become the tree's answer — "
          "*Blocker Rules* keep it out of the frontier, so it may not manufacture drift")
-    case("S6", "**`.5` next** — why", {"T.5": {"Status": "deferred"}},
+    case("S6", "**`.5` deferred** — why", {"T.5": {"Status": "deferred"}},
          [r("1", "T.5", "deferred")], set(),
-         "a `deferred` leaf a row honestly names is SILENT — deferred is not terminal, and "
-         "`CAPABILITY-BREADTH-EXPANSION` is live in exactly that state")
+         "a row may name an explicitly deferred leaf", tree_status="deferred")
+
+    paused = fi.tree_status_text("## Metadata\n\n- Status: `deferred`\n")
+    case("F7", "**`.4` next** — why", {"T.4": pend}, [r("9", "T.4", "pending")],
+         {"claims-deferred-tree"}, "a deferred tree cannot advertise a pending leaf as next",
+         tree_status=paused)
+    case("S7", "**None active** — paused by the owner", {"T.4": pend},
+         [r("9", "T.4", "pending")], set(), "a pause leaves the pending order intact",
+         tree_status=paused)
 
     # --- the EXTRACTOR, not the predicate (`-2.28`) --------------------------
     #
-    # F1-S6 hand `violations()` a cell string and a rows list. None of them executes
+    # F1-S7 hand `violations()` a cell string and a rows list. None of them executes
     # `parse_index_text`, and only `claim_of` sees the head/clause boundary that the whole
     # cry-wolf defence rests on. These rows read TEXT.
 

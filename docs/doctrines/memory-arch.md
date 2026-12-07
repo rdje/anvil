@@ -160,17 +160,13 @@ taste:** `-2.27` measured the cells at **0.0 % residue**, every word recoverable
 `docs/tasks/`, which reads as a licence to derive them until you notice the clause is
 authored prose no generator can produce — `CI-GATE-HEALTH`'s *"and it cannot be executed"*
 is a fact about a push cadence, not about a node. So the **claim** is gated and the
-**clause** is left alone: assert the property, never copy the data (`0033`). **The tree-side
-answer is the first open ORDERED leaf, never order-1**, and that is measured rather than
-stylistic — **32** trees keep a closed leaf's order number under convention B, so
-`OVERFLOW-DESTINATION-INSTRUMENTATION` correctly advertises `.4` at **order 9** with orders
-1–8 `done`, and an order-1 comparison would cry wolf on every such tree. **The extractor is
-reused, never forked** (`feedback_full_factorization`): the tree side of every comparison is
-`frontier_integrity.parse`, so the two legs cannot drift into parsing one document two ways
-— which is precisely the defect the paragraph above found *inside* that module. **Inside
-this doctrine and not a twelfth**, on the `.26` precedent and `0065` §(b) for the same
-measured reason: this is the resume read path, which `MEMORY-ARCH` already owns. **18
-rung-R1 `--self-test` rows**, of which `P1`–`P6` parse **TEXT** so the extractor is
+**clause** is left alone: assert the property, never copy the data (`0033`). **For an active
+tree, the answer is the first open ordered leaf.** At adoption, **32** trees retained
+closed leaves' order numbers. A deferred tree can retain that order, but its metadata
+rules out pending leaves as a live next action. Both checks use
+`frontier_integrity.parse_text`. The row check also reads the tree status with
+`frontier_integrity.tree_status_text`. `MEMORY-ARCH` runs both checks on the
+resume read path. **20 `--self-test` cases**, of which `P1`–`P6` parse **TEXT** so the extractor is
 exercised rather than bypassed, `S1` holds the convention-B shape silent, `S3`/`S4` hold a
 tree whose frontier is **prose** silent by construction rather than by exemption, and
 `F2`/`F3` replay the two live drifts. **The host wiring is proved live in both directions**

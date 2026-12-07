@@ -421,9 +421,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2bb — review overflow records`
 
 - ID: `NOTHING-LEFT-HANGING.2bc`
-  Status: `pending`
+  Status: `done`
   Goal: `Respect tree-level pauses in the cross-tree frontier check.`
   Acceptance: `The maintained overflow row says .4 next even though the tree and generated index say deferred. The checker accepts .4 next and rejects the accurate None active row because it reads leaf status without tree status. Reuse the canonical tree metadata reader. Accept the pause notice and reject the false next claim while preserving first-open checks on active trees and explicit deferred leaves. Update the row, instrument record and book. Prove the old row fails and the corrected row passes while the original task file stays byte-identical. Resume the census at decision 0016 baseline line 27.`
+  Verification: `The checker reuses the established tree and status parsers on the same text. Twenty self-tests pass, including the two pause cases and the explicit deferred-leaf case. The live index passes all 26 rows. A local scratch copy containing the exact former row exits 1 with a single claims-deferred-tree diagnostic. The original task file has the same Git blob as the baseline, and its .4 and .9 statuses are pending and superseded. The memory check, pinned mdBook build/test and all 407 internal link targets pass.`
+  Commit: `NOTHING-LEFT-HANGING.2bc — honor tree pauses in the task index`
+
+- ID: `NOTHING-LEFT-HANGING.2bd`
+  Status: `pending`
+  Goal: `Review the fifth structured emission surface decision.`
+  Acceptance: `Review the 16 candidates starting at line 27 of decision 0016 at baseline 57360955. Trace the delivered cone function and successor work, verify the current user entry point and focused contracts, and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -452,7 +459,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.55 | `NOTHING-LEFT-HANGING.2bc` | `pending` | Make the frontier check and row agree with the recorded owner pause. |
+| 2.56 | `NOTHING-LEFT-HANGING.2bd` | `pending` | Review the cone function decision and its delivered behavior. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -528,6 +535,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2ay` | Reproduce both old stdio errors, run the focused analysis suite with the two exact message checks, and verify the book and its links. | All 31 analysis tests pass. Both errors keep -32602 and identify the target and query. The book renders the checked message. |
 | `2026-12-07` | `.2ba` | Replay both amended card commands and their local examples. Check Markdown parsing and book links. | The reader edge agrees in both directions, the unreachable node omits sink, and the twelve distinct Rust tests pass. |
 | `2026-12-07` | `.2bb` | Reconcile seventeen records and check the memory, table and task status. Try both versions of the overflow row against the current checker. | Historical work and the pause have durable owners. The row check ignores the tree status and .2bc owns the correction. |
+| `2026-12-07` | `.2bc` | Run the frontier self-tests, the live check, a stale-row control, memory verification and the pinned book. | All twenty controls and the live rows pass. The stale row fails and the deferred task file is byte-identical. |
 
 ### Structured-emission review
 
@@ -1489,6 +1497,7 @@ Source `docs/tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md` at `57360955`.
 | `.2ay` | `NOTHING-LEFT-HANGING.2ay — clarify analysis target errors` | Use the same precise error form for every analysis query. |
 | `.2ba` | `NOTHING-LEFT-HANGING.2ba — align analysis knowledge cards` | Document continuous readers and omitted sinks, with focused reproduction commands. |
 | `.2bb` | `NOTHING-LEFT-HANGING.2bb — review overflow records` | Reconcile the historical records and schedule the reproduced pause-status mismatch. |
+| `.2bc` | `NOTHING-LEFT-HANGING.2bc — honor tree pauses in the task index` | Resolve frontier claims against both the tree pause and its leaf records. |
 
 ## Changelog
 

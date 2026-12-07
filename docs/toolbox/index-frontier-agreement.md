@@ -19,15 +19,15 @@ that clause, so *every leaf named must be open* would fire on 6 correct rows. **
 the cell was rejected on the contract rather than on taste:** `-2.27` measured the cells at
 **0.0 % residue**, which reads as a licence to derive them until you notice the clause is
 prose no generator can produce (`CI-GATE-HEALTH`'s is a fact about a push cadence). **The
-tree-side answer is the first open ORDERED leaf, never order-1** — 32 trees keep a closed
-leaf's order, so `OVERFLOW-DESTINATION-INSTRUMENTATION` correctly advertises `.4` at **order
-9**. The tree side is `frontier_integrity.parse` **reused, never forked**, so the two legs
-cannot parse one document two ways. Floors at **exit 2** on zero rows, zero claims or zero
-resolved trees, distinct from a drift's `1`
+tree-side answer for an active tree is the first open ordered leaf**. Thirty-two
+trees kept a closed leaf's order at the original measurement. A deferred tree
+has no eligible next leaf even if it retains pending nodes. The check reads
+both fields with `frontier_integrity.parse_text` and `tree_status_text`.
+It exits `2` on zero rows, zero claims or zero resolved trees, and `1` on drift.
 
 ## Output
 
-per-drift lines + a totals line; **18 rung-R1 `--self-test` rows**, `P1`–`P6` parsing TEXT
-so the extractor is exercised rather than bypassed, `S1` holding convention B silent and
-`S3`/`S4` a **prose** frontier silent by construction; run as one leg of `MEMORY-ARCH` on
-every commit and in CI
+The check prints each drift and a totals line. Its **20 `--self-test` cases**
+cover the text extractor, ordered and prose frontiers, and both outcomes for
+a deferred tree with a pending leaf. `MEMORY-ARCH` runs the check on every
+commit and in CI.

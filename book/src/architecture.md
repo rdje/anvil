@@ -567,12 +567,12 @@ Knowledge Map. The live registry:
 
 - <!--enum:doctrine-ids-->**`MEMORY-ARCH`** — the durable memory-architecture invariants (the
   resume pointer's size cap and required fields, the bootstrap pointers,
-  the decisions index). It also hosts two assertions about **layer B**, the
-  task trees, because it already owns their structural well-formedness and a
-  separate doctrine for each would be a second mechanism for one job: every
-  tree's `## Current Frontier` is single-valued and agrees with its own node
-  records, and a task file's `- Last updated:` field — a *date*, overwritten
-  in place — **may not grow**. The date check compares the Git index
+  the decisions index). It also checks the task trees. A tree's
+  `## Current Frontier` agrees with its own node records, and the task index
+  checks the tree's status before advertising a next leaf. An owner-paused
+  tree can retain pending leaves while its index row reports no active work.
+  The task file's `- Last updated:` field is one date overwritten in place.
+  The date check compares the Git index
   against `HEAD`, and compares `HEAD` against `HEAD~1` after the commit
   lands.
 - **`KNOWLEDGE-MAP`** — rebuilds the question index from its fact cards.

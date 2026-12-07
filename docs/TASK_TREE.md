@@ -65,6 +65,7 @@ the `rN` clauses are the two bullets above.
 sealed at `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10b` under [docs/archive/task-tree-index-closed-rows.md](archive/task-tree-index-closed-rows.md), which
 retains the pre-seal index exactly. `deferred` is **not** terminal: a parked tree still has unfinished work, so its row stays.<br><br>
 **THE ROW CONTRACT — TWO cells, each holding ONE value.** *Tree* is the tree id, and **Current frontier is the leaf that is NEXT**, plus at most one clause saying why.
+For a deferred tree, report **None active** or name an explicitly deferred leaf. Pending leaves remain in the tree until it resumes.
 **It was five until `-2.27`** ⇒ [`0069`](decisions/0069-a-standard-and-a-view-under-one-cap.md): *Status* / *Roadmap lane* / *File* are held at exact parity in the generated [`TASK_TREE_INDEX.md`](TASK_TREE_INDEX.md), so they were a `0033` shadow. The **ORDER** is this table's only unique content — `## PNT Selection Rules` reads it.
 Budget **384 B per row** ([`0042`](decisions/0042-task-tree-index-is-a-mixed-surface.md) classified the mixture, `.4b1` derived the number, `.10c2` restored the contract).
 
@@ -81,11 +82,11 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `MCP-ARTIFACT-URI-RESOLUTION` | **None active** — `.1` closed: five mint sites became one the resolver's constants come from, `schema_version` unmoved ([`0121`](decisions/0121-a-published-pointer-is-proved-by-following-it.md)), and a test now **follows** a published URI. |
 | `CLAIM-SHAPE-SHADOW-RUN` | **`.2` in progress** — rounds 1–3 captured, **0 adjudicated**, and the owner's trigger **arrived `2026-08-31`**, so they are now scoreable. `.2b1a` corrected 3 of 21 published claims on that same challenge; `.2b2` still needs a fresh executor. |
 | `REVERIFY-EXECUTABILITY` | **None active** — `.3b` ruled a gate *structurally* impossible and answered with a change-scoped `COMMIT.md` step ([`0117`](decisions/0117-a-published-command-is-re-run-when-its-card-is-staged.md)). **Not sealed:** its accepted limit is a live risk. |
-| `OVERFLOW-DESTINATION-INSTRUMENTATION` | **`.4` next** — carry the corrected rule into the portable policy. `.9` **superseded** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2`, which executed it. |
+| `OVERFLOW-DESTINATION-INSTRUMENTATION` | **None active** — the owner paused the tree. `.4` remains pending for when the owner resumes it. |
 | `MCP-COMPLETENESS` | **None active** — `.9` verified the shipped MCP surface. `.10` preserved generator validation findings and ordinary artifact resources. |
 | `AGENT-APP-INTEGRATION` | **None active** — both local milestones passed. Hosted and directory work is deferred. |
 | `TRUST-HARDENING` | **None active** — the scheduled stdout and Rule 9 repairs are complete. |
-| `NOTHING-LEFT-HANGING` | **`.2bc` next** — make the frontier check respect tree pauses. |
+| `NOTHING-LEFT-HANGING` | **`.2bd` next** — review the fifth structured emission surface decision. |
 | `CAPABILITY-PROPOSALS` | **`.29` next** — structural config drafts are adopted under knob ergonomics. |
 | `SIGNOFF-AUTOMATION-EXPANSION` | **None active** — the post-reset shift repair passed paired replay and downstream checks. |
 | `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |
