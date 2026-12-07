@@ -71,7 +71,7 @@ or is known not to and is owned.
   Commit: `REVERIFY-EXECUTABILITY.2 — the annotation was not wrong, it was in the wrong tense`
 
 - ID: `REVERIFY-EXECUTABILITY.3`
-  Status: `active`
+  Status: `done`
   Goal: `Decide whether anything watches this class, with the by-product route considered before any mechanism.`
   Children: `.3a` (measure the cost and the eligibility, and run what can be run), `.3b` (the ruling)
 - ID: `REVERIFY-EXECUTABILITY.3a`

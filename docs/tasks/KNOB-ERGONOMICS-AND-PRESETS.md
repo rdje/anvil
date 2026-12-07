@@ -60,11 +60,11 @@ defaults, validation ranges, and presets first-class queryable facts).
   Commit: `KNOB-ERGONOMICS-AND-PRESETS.1 — design ADR (decision 0021): CLI-flag promotion + --profile preset registry + queryable knob catalog`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Implement the .1 design (decision 0021): the declarative preset registry (4 curated presets) + the 16 promoted Option-based CLI flags + the SCHEMA-DERIVED rich knob catalog + anvil://catalog/presets + the MCP profile input + proofs (default byte-identical + explicit-beats-preset resolution + catalog completeness) + book/USER_GUIDE/README/KM. Default-off / DUT byte-identical (presets opt-in). Pre-split into .2a (design-detail) + .2b (impl) per decision 0021.`
   Acceptance: `set at .1 (decision 0021): preset table is the single declarative source of truth; promoted flags are Option<T> (explicit beats preset); knob catalog projects {name,group,type,default,validation,cli_flag,config_only} with a completeness test; presets + catalog API-queryable; (seed,profile,overrides) byte-stable; no --profile ⇒ snapshots untouched.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `.2a and .2b.1 through .2b.3 deliver the preset registry, promoted flags, knob and preset resources, and user documentation.`
+  Commit: `d7310879`
   Children: `KNOB-ERGONOMICS-AND-PRESETS.2a`, `.2b.1`, `.2b.2`, `.2b.3`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.2a`

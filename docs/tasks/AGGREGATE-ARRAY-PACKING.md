@@ -59,7 +59,7 @@ Phase 5b.
 ## Task Tree
 
 - ID: `AGGREGATE-ARRAY-PACKING`
-  Status: `active`
+  Status: `done`
   Goal: `Land packed-array aggregate projection, default-off, downstream-clean, fully documented.`
   Children: `.1`, `.2`, `.3`, `.4`, `.5`
 

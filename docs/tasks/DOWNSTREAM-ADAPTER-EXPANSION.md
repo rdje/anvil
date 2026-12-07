@@ -65,7 +65,7 @@ with its results queryable over MCP. Builds on the hardened
   Result: `Done — the closed Adapter registry + the catalog query (.2a) + the first two new adapters as columns: sv2v (.2b, accept/reject) and slang (.2c, accept/reject + the trait's first extract_facts JSON-AST hook). Both selectable via the tools arg + queryable (reports + adapter_catalog), CLI a shim (decision 0017); allow-list/sandbox/RAM-guard/audit preserved (decision 0004); default-off / DUT byte-identical. surelog/UHDM + a generic commercial-wrapper adapter are open-ended .2d+ future picks (nothing retired), so the implementation objective is complete with no current frontier.`
 
 - ID: `DOWNSTREAM-ADAPTER-EXPANSION.2a`
-  Status: `active`
+  Status: `done`
   Goal: `The registry refactor + the catalog query: introduce the Adapter trait + the closed adapters() registry; re-express Verilator/Yosys/Icarus as the first three registered adapters with byte-identical id/argv/warning-detection; route the orchestrators through the registry; add the SCHEMA-DERIVED adapter-catalog query/resource (decision 0017 discoverability). Split (refining decision 0020's .2a) into the downstream core, the catalog query, and the orchestrator routing so each sub-slice is provably byte-identical.`
   Children: `DOWNSTREAM-ADAPTER-EXPANSION.2a.1`, `DOWNSTREAM-ADAPTER-EXPANSION.2a.2`, `DOWNSTREAM-ADAPTER-EXPANSION.2a.3`
 

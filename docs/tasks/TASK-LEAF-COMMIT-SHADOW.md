@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `TASK-LEAF-COMMIT-SHADOW`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: Live-doc hygiene / task-tree record integrity
 - Created: `2026-08-02`
 - Last updated: `2026-12-07`
@@ -96,7 +96,7 @@ This tree is the structural repair underneath it.
 ## Task Tree
 
 - ID: `TASK-LEAF-COMMIT-SHADOW`
-  Status: `active`
+  Status: `done`
   Goal: `A leaf's completing commit is recorded once, and that record cannot go stale by hand.`
   Children: `.0` (register, **done**), `.1` (decide R1 vs keep, with the derivation proven), `.2` (execute the decision across 82 trees and the schema docs), `.3` (the container-status cascade — a second hand-kept record that goes stale silently)
 
@@ -121,18 +121,15 @@ This tree is the structural repair underneath it.
   Verification: `Review of completed nodes found ten pending Commit fields, including three containers. For each, the named revision changes its exact record to done or adds a completed record. Replaced the eight mutable fields by structural ID across five files. Filled the IR node-order container's pending Verification with its two verified children and decision 0127. The two sealed files remain byte-identical. Their completion references are recorded below.`
   Commit: `TASK-LEAF-COMMIT-SHADOW.2 — repair stale commit references`
 - ID: `TASK-LEAF-COMMIT-SHADOW.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Measure the container-status cascade across all 90 trees: containers left active/pending whose every descendant leaf is done, and decide whether a container status should be hand-kept at all.`
   Acceptance: `REGISTERED 2026-08-13 BY LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a, WHICH FOUND IT AND MAY NOT FIX IT. Sealing docs/tasks/STRUCTURED-EMISSION-EXPANSION.md exposed SIX containers reading active/pending -- .6b.2, .10, .10b, .12, .12b, .12b.2 -- whose every descendant leaf is done: a cascade nobody closed. That leaf left them exactly as landed and was right to (a rollover changes no node status, and a normalization pass over a task file is what TOOLBOX.md section 10 measured matching 22 landed records by accident), but the tree that owns docs/tasks/ containment is not the tree that owns record integrity. IT BELONGS HERE AND NOT IN A NEW TREE, and that correction is the registering leaf's own: .16b3a first reported this as needing a tree it could not register, because docs/TASK_TREE.md has no room for a row (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.12a). That framing was wrong -- the subject is a hand-kept task-record field that goes stale silently, which is EXACTLY this tree's goal in its own words, so it needs a LEAF in a tree that already has a row, not a tree of its own. A blocked intake path is not a licence to leave a finding unowned; look for the tree that already owns the subject first. WHAT THIS LEAF MUST PRODUCE: (1) THE DENOMINATOR FIRST, the discipline .0 set -- how many containers exist across all 90 trees, how many are non-done with every descendant leaf done, and how many trees are affected. Not sampled. (2) THE SHAPE TEST, decision 0033 rule (a) applied honestly: a container's status is DERIVABLE from its children (the Node Rules already say a container must not be done until every child is done, deferred or superseded), it is GROWTH-COUPLED (every closed child can change it), and it is SILENT (nothing fails when it drifts). If all three hold it is the same shadow as the Commit: field this tree already owns, and the same rung-R1 question applies: DELETE the hand-kept status and derive it, or keep it and gate it. (3) THE CONSEQUENCE FOR EVERY READER, because the status is read by more than a human: task_tree_digest.py's CLOSED_STATUSES decides which nodes are reported open, task_collection_seal_probe.py's TERMINAL_STATUSES decides the terminal/open split, and gen_task_index.py publishes the TREE status into an ENUMERATION-PARITY tuple. A derived container status changes what all three report. WHAT IT MAY NOT DO: it may not bulk-edit landed records to make a number look better -- that is the operation 0038 and 0031 forbid and TOOLBOX.md section 10 measured -- and it may not touch a leaf's status, which is authored evidence rather than a derivable roll-up.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `At 8160409b, 118 trees contain 375 container records. Child lists resolve for 369 of those. Among 69 active or pending containers, 35 across 17 files have every resolved descendant leaf done and a complete child list. Two active or pending lists use ranges and are excluded from that count. Of the 35 candidates, 18 are sealed. The 17 mutable candidates comprise seven finished subcontainers, two roots whose metadata was already done, and eight roots with ongoing scope. Corrected the nine verified statuses and filled the preset container's pending completion fields. Keep authored status because child completion is a prerequisite for container acceptance. The digest shows node status, the seal probe and index use tree metadata, and the frontier selects only leaves.`
+  Commit: `TASK-LEAF-COMMIT-SHADOW.3 — reconcile completed container statuses`
 
 ## Current Frontier
 
-| Order | Leaf | Status | Why next |
-| --- | --- | --- | --- |
-| 1 | `TASK-LEAF-COMMIT-SHADOW.3` | `pending` | **Registered `2026-08-13` by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a`, which found it and may not fix it.** A sealed tree exposed **six** containers reading `active`/`pending` with every descendant leaf `done` — a cascade nobody closed. Same shadow shape as this tree's own subject: derivable from the children, growth-coupled to them, silent when it drifts. Ordered last: `.1`'s R1-vs-keep decision is the precedent this leaf reuses. |
-| — | `TASK-LEAF-COMMIT-SHADOW.0` | `done` | Registered `2026-08-02` from a measurement over all 82 trees. |
+None. The historical references and verified container statuses are reconciled.
 
 ## Historical commit audit
 
@@ -239,8 +236,119 @@ for revision in sys.argv[1:] or ['HEAD']:
 PY
 ```
 
+## Container-status audit
+
+Run the check at `8160409b` and at the current revision. The check follows
+explicit child references. Abbreviated ranges, missing nodes, and cycles
+are reported separately. A parent enters the candidate list only when its
+entire descendant list resolves and every descendant leaf is done.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts python3 - 8160409b <<'PY'
+from collections import Counter, defaultdict
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from frontier_integrity import parse_text, tree_status_text
+
+CHILD = re.compile(r'(?<![A-Za-z0-9._-])((?:[A-Z][A-Z0-9-]+)?(?:\.[0-9][0-9A-Za-z]*)+)(?![A-Za-z0-9._-])')
+RANGE = re.compile(r'`?\.[0-9][0-9A-Za-z.]*`?\s*(?:–|\.\.|\bthrough\b)\s*`?\.')
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args], text=True)
+
+
+def inspect(revision):
+    paths = [path for path in git('ls-tree', '-r', '--name-only', revision, '--', 'docs/tasks').splitlines()
+             if path.endswith('.md') and not path.endswith('/TEMPLATE.md')]
+    database, statuses, locations = {}, {}, defaultdict(list)
+    for path in paths:
+        text = git('show', f'{revision}:{path}')
+        database[path], _ = parse_text(text)
+        statuses[path] = tree_status_text(text)
+        for task in database[path]:
+            locations[task].append(path)
+
+    def terminal(path, task, trail):
+        site = path, task
+        if site in trail:
+            return [], {f'cycle at {task}'}
+        entry = database[path][task]
+        if 'Children' not in entry:
+            return [(task, entry.get('Status'))], set()
+        children = entry['Children']
+        if RANGE.search(children):
+            return [], {f'range in {task}'}
+        ids = CHILD.findall(re.sub(r'\([^)]*\)', '', children))
+        if not ids:
+            return [], {f'no list in {task}'}
+        root = task.split('.')[0]
+        leaves, unknown = [], set()
+        for child in ids:
+            if child.startswith('.'):
+                child = root + child
+            if child in database[path]:
+                child_path = path
+            elif len(locations[child]) == 1:
+                child_path = locations[child][0]
+            else:
+                unknown.add(child)
+                continue
+            below, issues = terminal(child_path, child, trail | {site})
+            leaves.extend(below)
+            unknown.update(issues)
+        return leaves, unknown
+
+    totals = Counter(trees=len(paths))
+    candidate_files = set()
+    for path in paths:
+        for task, entry in database[path].items():
+            if 'Children' not in entry:
+                continue
+            totals['containers'] += 1
+            leaves, unknown = terminal(path, task, set())
+            status = entry.get('Status')
+            totals['unresolved lists'] += bool(unknown)
+            finished_leaves = not unknown and leaves and all(state == 'done' for _, state in leaves)
+            if finished_leaves and status != 'done':
+                totals[f'all leaves done, status {status}'] += 1
+            if status in ('active', 'pending'):
+                totals['active or pending'] += 1
+                if unknown:
+                    print('unresolved', Path(path).stem, task, ', '.join(sorted(unknown))[:160])
+                    totals['unresolved active or pending'] += 1
+                elif finished_leaves:
+                    candidate_files.add(path)
+                    print('all leaves done', statuses[path], task, len(set(leaves)))
+                    totals['all leaves done, active or pending'] += 1
+                    totals['sealed candidates' if statuses[path] == 'sealed' else 'mutable candidates'] += 1
+    totals['trees with candidates'] = len(candidate_files)
+    print(dict(sorted(totals.items())))
+
+inspect(sys.argv[1] if len(sys.argv) > 1 else 'HEAD')
+PY
+```
+
+| Reconciled container | Completion evidence |
+| --- | --- |
+| `AGGREGATE-ARRAY-PACKING` | Tree metadata and all five leaves already read `done`. |
+| `CONE-DECOMPOSITION` | Tree metadata and all seven leaves already read `done`. |
+| `DOWNSTREAM-ADAPTER-EXPANSION.2a` | Registry, catalogue resource, and validation routing are complete through `9980ceeb`. |
+| `IDENTITY-DEEPENING.3b.2` | The implementation and verification children both close, through `fcddc1c1`. |
+| `KNOB-ERGONOMICS-AND-PRESETS.2` | `d7310879` lands the final catalogue child while the preset documentation is already done. |
+| `REVERIFY-EXECUTABILITY.3` | The measurement and ruling both close through `77b97565`. |
+| `SEMANTIC-INTROSPECTION-EXPANSION.12b` | The analysis and its MCP surface close through `ea28272a`. |
+| `SEMANTIC-INTROSPECTION-EXPANSION.13b` | The analysis and its MCP surface close through `b2fa0cff`. |
+| `TRUST-HARDENING.15` | Packaging, maintenance documentation, and the dependency check close through `689d3d98`. |
+
 ## Decisions
 
+- `2026-12-07` (`.3`): Retain authored container status. A child rollup can find
+  candidates. The container's own goal determines when to close it. Open-ended
+  roots can stay active after all currently listed children are complete.
 - `2026-12-07` (`.1`): Preserve historical completion references. Exact subject prefixes
   are a useful candidate search. Alias and cross-leaf completions require the authored
   reference or a direct check of the historical task diff. See decision 0145.
@@ -301,6 +409,7 @@ original fields and use this table as a subsequent clarification.
 | `2026-08-02` | `.0` | `Measured over all 82 docs/tasks/*.md (TEMPLATE.md excluded): 625 leaf records, 424 carrying a Commit: field, 411 marked done, 7 done-but-pending, 1 live leaf-vs-Commit-Log divergence (UNGATED-PRACTICE-AUDIT.1: leaf pending, row 0e4654f). 81 of 82 trees carry a Commit Log table. Ownership search run against MEMORY-ARCH, TASK-TREE-OWNERSHIP and CHANGES-ENTRY-PLACEMENT: none owns task-leaf field integrity.` | `registered` (docs-only; DUT byte-identical) |
 | `2026-12-07` | `.1` | Audit at `aaeb01c^` and `849fcea6`, plus direct Git lookups for the alias and pre-hook completion. | A subject-prefix search leaves 69 of 1109 completed leaf fields without a candidate and 66 with multiple. Preserve the authored references. |
 | `2026-12-07` | `.2` | Compared each named node at the completion commit and its parent, reran the pending-field census and checked both sealed-file diffs. | Eight mutable fields corrected. The only two pending fields in completed records belong to the unchanged sealed files, whose commits are recorded above. |
+| `2026-12-07` | `.3` | Resolve declared child lists, read the completion evidence for each mutable candidate, and verify exact node status and repository frontiers. | Nine statuses repaired. Eight open-ended roots retain their state. The original six examples and twelve other candidates are in sealed files. |
 
 ## Commit Log
 
@@ -309,6 +418,7 @@ original fields and use this table as a subsequent clarification.
 | `.0` (registration) | `aaeb01c` — `TASK-LEAF-COMMIT-SHADOW.0 — register the twice-recorded leaf commit hash` | Docs-only. `.0` is this repo's registration-commit convention, required because `.githooks/commit-msg` rejects a subject naming no leaf. |
 | `.1` | `TASK-LEAF-COMMIT-SHADOW.1 — retain historical commit references` | Record the lookup limits and the decision to preserve the references. |
 | `.2` | `TASK-LEAF-COMMIT-SHADOW.2 — repair stale commit references` | Update eight mutable task records and document the two sealed references. |
+| `.3` | `TASK-LEAF-COMMIT-SHADOW.3 — reconcile completed container statuses` | Close nine verified mutable containers and clarify the status rule. |
 
 ## Changelog
 

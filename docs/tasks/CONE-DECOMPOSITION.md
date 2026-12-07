@@ -91,7 +91,7 @@ green without acceptance), all tests pass, no IR/knob/output change.
 ## Task Tree
 
 - ID: `CONE-DECOMPOSITION`
-  Status: `active`
+  Status: `done`
   Goal: `Split cone.rs into cohesive submodules, byte-identical.`
   Children: `.1`, `.2`, `.3`, `.4`, `.5`, `.6`, `.7`
 

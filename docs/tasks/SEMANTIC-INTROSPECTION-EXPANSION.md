@@ -432,7 +432,7 @@ raw serde projection of `Config`/`Metrics`/`DesignMetrics`.
   Commit: `1933d2a`
 
 - ID: `SEMANTIC-INTROSPECTION-EXPANSION.12b`
-  Status: `pending`
+  Status: `done`
   Goal: `Implement instance_input_bindings per the .12a design: the pure analysis (in analyze.rs), the "instance_input_bindings" query kind, the MCP analyze wiring, the schema 1.23 -> 1.24 bump, lib proofs (the cross-boundary binding proof — a design whose top binds a child input to a parent input / sibling instance output, asserting the resolved parent NodeRef; the non-degenerate module variant ⇒ real bindings with "port<id>" names; instances sorted by name; bindings ascending child PortId; an instance with no data bindings ⇒ empty input_bindings; instance-name target + None ⇒ all + unknown ⇒ none; serialization omits the other ten query vecs; determinism; absent-top empty), and book/USER_GUIDE/schema-doc/README/KM closeout. Default-off / DUT byte-identical.`
   Children: `SEMANTIC-INTROSPECTION-EXPANSION.12b.1`, `SEMANTIC-INTROSPECTION-EXPANSION.12b.2`
   Result: `Done — both children done. .12b.1 the pure core (analyze.rs: QUERY_INSTANCE_INPUT_BINDINGS + InstanceInputBindings/InstanceInputBinding reusing NodeRef + the eleventh instance_input_bindings vec + module_/design_instance_input_bindings reading Instance.inputs; 8 in-crate proofs incl. the cross-boundary binding proof); .12b.2 the surface (registry + run_analyze dispatch + schema 1.23 → 1.24 + analyze_schema enum + schema-doc/book/USER_GUIDE/README/TOOLBOX/KM + 2 mcp proofs + e2e anvil-mcp smoke that found-and-corrected a control-port doc bug). DUT byte-identical.`
@@ -468,7 +468,7 @@ raw serde projection of `Config`/`Metrics`/`DesignMetrics`.
   Commit: `fd6739d`
 
 - ID: `SEMANTIC-INTROSPECTION-EXPANSION.13b`
-  Status: `pending`
+  Status: `done`
   Goal: `Implement longest_path per the .13a design: the pure analysis (in analyze.rs), the "longest_path" query kind, the MCP analyze wiring, the schema 1.24 -> 1.25 bump, lib proofs (the depth == cone_depth consistency proof — a hand-built cone whose longest_path.depth equals output_support's cone_depth; the deterministic tie-break proof — two equal-depth operands ⇒ the smallest-id branch; the leaf-classification proofs — input leaf / flop-Q boundary / instance-output / undriven-empty; the path is ordered root→leaf; target=None ⇒ one per output incl. undriven; unknown ⇒ none; serialization omits the other eleven query vecs; determinism), and book/USER_GUIDE/schema-doc/README/TOOLBOX/KM closeout. Default-off / DUT byte-identical.`
   Children: `SEMANTIC-INTROSPECTION-EXPANSION.13b.1`, `SEMANTIC-INTROSPECTION-EXPANSION.13b.2`
   Result: `Done — both children done. .13b.1 the pure core (analyze.rs: QUERY_LONGEST_PATH + LongestPath/PathStep reusing NodeRef + the twelfth longest_path vec + module_/design_longest_path + build_longest_path [node_depth memo + greedy max-child-depth descent, ties → smallest operand id]; 8 in-crate proofs incl. the depth==cone_depth consistency proof); .13b.2 the surface (registry + run_analyze dispatch + schema 1.24 → 1.25 + analyze_schema enum + schema-doc/book/USER_GUIDE/README/TOOLBOX/KM + 2 mcp proofs + e2e anvil-mcp smoke). DUT byte-identical.`

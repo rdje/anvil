@@ -29278,3 +29278,10 @@ An exact task ID in a commit subject identifies a candidate for the leaf's
 completion. A single commit may also close other leaves. Preserve a leaf's
 authored historical reference and follow its diff before repairing a stale
 field, as specified by decision 0145.
+
+## 2026-12-07 — TASK-LEAF-COMMIT-SHADOW.3 container closure
+
+Finished descendants identify a container worth reviewing. The container's
+own goal and acceptance determine closure. Open-ended roots may still
+own future work. The node digest reads the authored status, and the task
+index uses tree metadata for the status shown at the collection level.

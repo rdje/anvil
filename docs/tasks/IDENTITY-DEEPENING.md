@@ -144,7 +144,7 @@ handoff.
   Commit: `done`
 
 - ID: `IDENTITY-DEEPENING.3b.2`
-  Status: `active`
+  Status: `done`
   Goal: `Implement the .3b.1 design in code.`
   Children: `IDENTITY-DEEPENING.3b.2a`, `IDENTITY-DEEPENING.3b.2b`
 

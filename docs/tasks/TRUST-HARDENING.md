@@ -388,7 +388,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.14 — verify warning claims against run reports`
 
 - ID: `TRUST-HARDENING.15`
-  Status: `active`
+  Status: `done`
   Goal: `Confirm dependency audit, code coverage and a release process exist.`
   Children: `TRUST-HARDENING.15a`, `TRUST-HARDENING.15b`, `TRUST-HARDENING.15c`
 

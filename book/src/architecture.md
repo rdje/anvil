@@ -528,6 +528,9 @@ When investigating older work, follow the task record's commit reference
 and check the diff. A commit can complete multiple leaves while naming
 one of them in its subject. Compare the node's status in that commit and
 its parent to confirm when it closed.
+A container closes when its own goal is verified and its children's states
+permit closure. An open-ended tree can stay active after its current batch
+of leaves is complete.
 
 ## Doctrine enforcement
 
