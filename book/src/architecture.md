@@ -867,6 +867,11 @@ cards. It reports when the staged set contains no cards. When a shared
 producer changes, check the unchanged cards that depend on it as part of
 that change.
 
+A plain command such as `printf "%s\n" "$value"` reaches Bash with its
+argument quotes intact. A field enclosed in matching outer quotes loses
+that wrapper. In a single-quoted wrapper, write a literal single quote
+as `''`.
+
 ### Claims in prose
 
 Certain structured claims in live prose have dedicated checks.

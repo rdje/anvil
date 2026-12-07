@@ -94,10 +94,8 @@ def strip_outer_quotes(value: str) -> str:
     if s.startswith("'") and s.rstrip().endswith("'") and len(s.strip()) >= 2:
         s = s.strip()[1:-1].replace("''", "'")
         return s
-    if s.startswith('"'):
-        s = s[1:]
-    if s.endswith('"'):
-        s = s[:-1]
+    if len(s) >= 2 and s.startswith('"') and s.endswith('"'):
+        return s[1:-1]
     return s
 
 
@@ -332,6 +330,12 @@ def self_test() -> int:
     row("Q4 an unbalanced single quote is left alone",
         strip_outer_quotes("'echo unterminated") == "'echo unterminated"
         and strip_outer_quotes("echo x'") == "echo x'")
+
+    row("Q5 a final shell argument keeps its quotes in a plain field",
+        strip_outer_quotes('printf "%s\\n" "two words"') == 'printf "%s\\n" "two words"')
+    row("Q6 a double quote without a matching outer quote is left alone",
+        strip_outer_quotes('"echo unterminated') == '"echo unterminated'
+        and strip_outer_quotes('"') == '"')
 
     print(f"reverify_field --self-test: {passed} passed, {failed} failed")
     return 0 if failed == 0 else 2

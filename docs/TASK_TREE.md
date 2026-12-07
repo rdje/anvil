@@ -81,7 +81,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `CI-GATE-HEALTH` | **None active** — `.27` owns the newer Rust pin. The published checks passed on `1.98.0`. |
 | `MCP-ARTIFACT-URI-RESOLUTION` | **None active** — `.1` closed: five mint sites became one the resolver's constants come from, `schema_version` unmoved ([`0121`](decisions/0121-a-published-pointer-is-proved-by-following-it.md)), and a test now **follows** a published URI. |
 | `CLAIM-SHAPE-SHADOW-RUN` | **`.2` in progress** — rounds 1–3 captured, **0 adjudicated**, and the owner's trigger **arrived `2026-08-31`**, so they are now scoreable. `.2b1a` corrected 3 of 21 published claims on that same challenge; `.2b2` still needs a fresh executor. |
-| `REVERIFY-EXECUTABILITY` | **`.17` next** — preserve trailing shell quotes in plain fact-check commands. |
+| `REVERIFY-EXECUTABILITY` | **None active** — the shared reader now preserves trailing shell argument quotes. |
 | `OVERFLOW-DESTINATION-INSTRUMENTATION` | **None active** — the owner paused the tree. `.4` remains pending for when the owner resumes it. |
 | `MCP-COMPLETENESS` | **None active** — `.9` verified the shipped MCP surface. `.10` preserved generator validation findings and ordinary artifact resources. |
 | `AGENT-APP-INTEGRATION` | **None active** — both local milestones passed. Hosted and directory work is deferred. |
