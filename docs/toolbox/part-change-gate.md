@@ -21,14 +21,17 @@ than clean; `--since REV` derives a window instead of hand-counting one. Both we
 `-2.24`, after the bare count let `0067` publish an observance claim over an **empty**
 sample; `--census` re-derives the premise (**92** field lines over 91 parts, the two frozen
 chains at 33,890 B and 21,782 B — a *smaller* number here is a retro-edit and a failure per
-`0063` §(d)). **18 rung-R1 `--self-test` rows**, exit-code discriminated: `S4` fires on
+`0063` §(d)). **25 rung-R1 `--self-test` rows**, exit-code discriminated: `S4` fires on
 accretion containing no `Previously` at all, `S5` on a **second** field line — the third
 syntax, which a per-line predicate is silent on — `S6`/`S8` stay silent on a shrink and on
 growth elsewhere in the same part, and `F2`/`F3` are §9's *delete the subject* at exit 2.
-**`UNGATED-PRACTICE-AUDIT.10` attaches to this harness rather than rebuilding it** (`0065`
-§(c))
+
+For growing parts, the same comparison reads the earlier registry and update
+history. Growth must leave the declared rollover reserve. A seal with a reciprocal
+successor in the same change can use that reserve. `C1`–`C7` exercise the capacity
+boundary, the reciprocal link, and reductions.
 
 ## Output
 
-the basis, parts examined, universe size, and each growth with its byte delta; run as one
-leg of `MEMORY-ARCH` on every commit and in CI
+The check reports the basis, number of changed parts, date-field growth, and
+insufficient rollover capacity. `MEMORY-ARCH` runs it on commits and in CI.

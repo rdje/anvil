@@ -99,9 +99,9 @@ broken).
 
 REUSED BY `UNGATED-PRACTICE-AUDIT.10`, which is why the harness is separated from the
 assertion (`0065` §(c)): `resolve_basis()` and `part_pairs()` answer *"what did this change do
-to this part?"* for any predicate. `.10` adds its own leg — whether crossing a declared
-rollover trigger should fail, and the exemption for the commit that performs the rollover —
-and does not rebuild this.
+to this part?"* for both checks. The capacity leg measures the update quantum at the before
+revision and checks proposed growth. A reciprocal seal and successor in the same comparison
+lets the rollover proceed through the other repository checks.
 
 Deterministic: no clock, no randomness, no network. Reads the repository and git; mutates
 nothing (`DOCTRINE_ENFORCEMENT.md` §4). Paths are repository-root-relative.
@@ -110,10 +110,17 @@ nothing (`DOCTRINE_ENFORCEMENT.md` §4). Paths are repository-root-relative.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
+
+from frontier_integrity import tree_status_text
+from gen_task_index import continuation_fields
+from live_doc_inventory import update_profile
+from task_part_pressure_probe import REGISTRY, registry_record, rollover_policy, verdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -135,6 +142,13 @@ TAG = "part-change"
 EXIT_OK = 0
 EXIT_BREACH = 1
 EXIT_INSTRUMENT = 2
+
+
+@dataclass(frozen=True)
+class RolloverCapacity:
+    ceiling: int
+    policy: dict
+    quanta: dict[str, int]
 
 
 # --------------------------------------------------------------------------- git plumbing
@@ -277,8 +291,59 @@ def last_updated_growth(before: bytes | None,
 # ------------------------------------------------------------------------------- the check
 
 
+def capacity_for_basis(basis: str, pairs: list) -> RolloverCapacity | None:
+    revisions = revs_for(basis)
+    growing = [path for path, before, after in pairs
+               if before is not None and after is not None and len(after) > len(before)]
+    if not growing or not revisions or not revisions[0]:
+        return None
+    before_revision = revisions[0]
+    raw_registry = blob(f"{before_revision}:{REGISTRY}")
+    if raw_registry is None:
+        raise ValueError(f"{REGISTRY} is unavailable at {before_revision}")
+    per_part = registry_record(json.loads(raw_registry))["limits"]["per_part"]
+    policy = rollover_policy(per_part)
+    ceiling = per_part["ceiling"]["bytes"]
+    quanta = {path: update_profile(path, revision=before_revision)["p90"] for path in growing}
+    return RolloverCapacity(ceiling, policy, quanta)
+
+
+def is_rollover(path: str, proposed: str, updated: dict[str, bytes]) -> bool:
+    if tree_status_text(proposed) != "sealed":
+        return False
+    successor = continuation_fields(proposed).get("successor")
+    if not successor:
+        return False
+    successor_path = f"{PART_PATHSPEC}/{successor}.md"
+    if successor_path == path or successor_path not in updated:
+        return False
+    successor_text = updated[successor_path].decode("utf-8")
+    predecessor = os.path.splitext(os.path.basename(path))[0]
+    return (tree_status_text(successor_text) == "active"
+            and continuation_fields(successor_text).get("continues") == predecessor)
+
+
+def rollover_findings(pairs: list, capacity: RolloverCapacity) -> list[tuple[str, int, int]]:
+    updated = {path: after for path, _, after in pairs if after is not None}
+    findings = []
+    for path, before, after in pairs:
+        quantum = capacity.quanta.get(path)
+        if not quantum or before is None or after is None or len(after) <= len(before):
+            continue
+        if tree_status_text(before.decode("utf-8")) == "sealed":
+            continue
+        headroom = capacity.ceiling - len(after)
+        row = {"txns": headroom / quantum, "seal": {"sealed": False}}
+        if verdict(row, capacity.policy) != "ROLLOVER":
+            continue
+        if not is_rollover(path, after.decode("utf-8"), updated):
+            findings.append((path, headroom, quantum))
+    return findings
+
+
 def check(*, pairs: list | None = None, universe: list[tuple[str, int]] | None = None,
           basis: str | None = None, selector_live: bool | None = None,
+          capacity: RolloverCapacity | None = None,
           verbose: bool = True) -> int:
     """Run every leg. Every input is injectable, which is what makes the control rung R1.
 
@@ -296,7 +361,8 @@ def check(*, pairs: list | None = None, universe: list[tuple[str, int]] | None =
                     universe.append((path, field_bytes(fh.read())))
             except OSError:
                 continue
-    if pairs is None:
+    use_repository = pairs is None
+    if use_repository:
         pairs = part_pairs(basis)
 
     def floor(msg: str) -> int:
@@ -319,6 +385,14 @@ def check(*, pairs: list | None = None, universe: list[tuple[str, int]] | None =
         if grown is not None:
             findings.append((path, grown))
 
+    try:
+        if use_repository:
+            capacity = capacity_for_basis(basis, pairs)
+        rollover = rollover_findings(pairs, capacity) if capacity else []
+    except (SystemExit, OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError) as exc:
+        return floor(f"rollover capacity comparison unavailable: {exc}")
+
+    failed = bool(findings or rollover)
     if verbose:
         for path, (was, now, was_n, now_n) in findings:
             print("%s: %s: the `- Last updated:` field grew %d -> %d B (+%d) over %d -> %d "
@@ -333,12 +407,16 @@ def check(*, pairs: list | None = None, universe: list[tuple[str, int]] | None =
             print("%s:   Overwrite the date token in place. Do NOT shrink a landed field to "
                   "make room — that is the retro-edit 0038 and 0031 forbid." % TAG,
                   file=sys.stderr)
+        for path, headroom, quantum in rollover:
+            print(f"{TAG}: {path}: {headroom} B would remain with a {quantum} B update "
+                  "quantum. Seal the part and establish its successor in this change.",
+                  file=sys.stderr)
         line = ("%s: %s: basis `%s`, %d part(s) changed of %d in the universe, %d carrying "
-                "the field; %d growth violation(s)"
-                % (TAG, "FAIL" if findings else "ok", basis, len(pairs), len(universe),
-                   len(carrying), len(findings)))
-        print(line, file=sys.stderr if findings else sys.stdout)
-    return EXIT_BREACH if findings else EXIT_OK
+                "the field, %d growth and %d rollover violation(s)"
+                % (TAG, "FAIL" if failed else "ok", basis, len(pairs), len(universe),
+                   len(carrying), len(findings), len(rollover)))
+        print(line, file=sys.stderr if failed else sys.stdout)
+    return EXIT_BREACH if failed else EXIT_OK
 
 
 def field_lines_of(content: bytes) -> list[bytes]:
@@ -552,8 +630,7 @@ def self_test() -> int:
     case("S7", EXIT_OK, "a NEW part (no `before` blob) is SILENT — registering a tree may not "
                         "fail the gate that registers it",
          pairs=[("docs/tasks/T.md", None, part([accreted]))])
-    case("S8", EXIT_OK, "a part that grows by 4 KB ELSEWHERE, field untouched, is SILENT — "
-                        "the subject is the field, not the file",
+    case("S8", EXIT_OK, "body growth with the date unchanged is silent in the date-field check",
          pairs=[("docs/tasks/T.md", one, part([date], tail="x" * 4096))])
     case("S9", EXIT_OK, "a removed part (no `after` blob) is SILENT — no size assertion "
                         "governs a removal",
@@ -590,6 +667,28 @@ def self_test() -> int:
                             "from reading green forever",
          basis=BASIS_TIP, pairs=[("docs/tasks/T.md", one, part([prev]))])
 
+    active = part([date, "- Status: `active`"])
+    task_path = "docs/tasks/T.md"
+    successor_path = "docs/tasks/T-2.md"
+    policy = {"rollover": 1, "warning": 2}
+    capacity = RolloverCapacity(len(active) + 32, policy, {task_path: 16})
+    for label, growth, want in (("C1", 15, EXIT_OK), ("C2", 16, EXIT_OK), ("C3", 17, EXIT_BREACH)):
+        case(label, want, f"ordinary growth leaves {32 - growth} B of headroom",
+             pairs=[(task_path, active, active + b"x" * growth)], capacity=capacity)
+    sealed = part([date, "- Status: `sealed`", "- Successor: `T-2`"])
+    successor = part([date, "- Status: `active`", "- Continues: `T`"])
+    successor = successor.replace(b"Tree ID: `T`", b"Tree ID: `T-2`", 1)
+    capacity = RolloverCapacity(len(sealed) + 8, policy, {task_path: 16})
+    case("C4", EXIT_BREACH, "a sealing declaration needs a changed reciprocal successor",
+         pairs=[(task_path, active, sealed)], capacity=capacity)
+    case("C5", EXIT_OK, "the reciprocal successor allows the seal to use its reserve",
+         pairs=[(task_path, active, sealed), (successor_path, None, successor)], capacity=capacity)
+    unrelated = successor.replace(b"Continues: `T`", b"Continues: `OTHER`", 1)
+    case("C6", EXIT_BREACH, "a successor naming a different predecessor does not qualify",
+         pairs=[(task_path, active, sealed), (successor_path, None, unrelated)], capacity=capacity)
+    case("C7", EXIT_OK, "reducing the part can recover headroom",
+         pairs=[(task_path, active + b"x" * 100, active)], capacity=capacity)
+
     live_basis = resolve_basis()
     ok = live_basis in (BASIS_STAGED, BASIS_TIP, BASIS_NONE)
     rows.append(("B2", ok))
@@ -611,8 +710,7 @@ def main() -> int:
     ap.add_argument("--census", action="store_true",
                     help="the field census over the part universe (the premise measurement)")
     ap.add_argument("--replay", action="store_true",
-                    help="replay history through the predicate, WITH its denominator (the "
-                         "class figure, re-derived)")
+                    help="replay the date-field predicate with its history denominator")
     ap.add_argument("--since", metavar="REV",
                     help="scope --replay to REV..HEAD, so a window is derived and not "
                          "hand-counted")

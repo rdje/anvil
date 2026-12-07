@@ -3553,6 +3553,9 @@ In `ir::validate::validate_design`:
 - The pre-commit hook and CI run `scripts/check_artifact_index.sh` against
   the Git index, then materialize the three documentation indexes with
   `scripts/refresh_indexes.sh` for the doctrine checks.
+- `MEMORY-ARCH` uses the same staged or clean-tip comparison for task-part
+  date fields and rollover capacity. The capacity check reads the earlier
+  registry and update history, and checks reciprocal same-change successors.
 - Claude Code routes `Write`, `Edit`, and literal single-line Bash output
   destinations through the scratch device check. The protocol probe exercises
   the callback against the checkout and another device using only metadata.

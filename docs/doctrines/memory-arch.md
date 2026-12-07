@@ -114,12 +114,11 @@ events are the contract's own overwrite-in-place and a two-sided predicate would
 compliance; and the census is **92 field lines over 91 parts**, not the 90 quoted. A **new**
 part is exempt (no `before` blob — registering a tree may not fail the gate that registers
 it) while a part carrying **no** field deliberately is not, that class being measured empty
-and reachable only through the retro-edit `0038`/`0031` forbid. **18 rung-R1 `--self-test`
-rows**, exit-code discriminated (`1` fired · `0` silent · `2` instrument): `S4` fires on
-`+`/`;` accretion containing no `Previously` at all — the syntax the widest field actually
-uses — `S5` on a second field line, `S6` and `S8` stay silent on a shrink and on 4 KB of
-growth elsewhere in the same part, and `F2`/`F3` are §9's *delete the subject* at exit 2,
-refusing by name the vacuity path a worktree comparison would take. **A FIFTH AND SIXTH
+and reachable only through the retro-edit `0038`/`0031` forbid. The `--self-test` controls
+distinguish exits 1 (breach), 0 (pass), and 2 (instrument failure). `S4` covers accretion
+without `Previously`, `S5` a second field line, and `S6`/`S8` a shrink and growth elsewhere.
+`F2`/`F3` cover missing subjects. Growth must preserve the baseline's rollover reserve or
+seal the part with a reciprocal successor in the same change. **A FIFTH AND SIXTH
 ASSERTION were added at `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12` (decision
 [`0070`](../decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md)): `MEMORY.md`'s
 SECTION SET is closed, and each of its four fields is budgeted at 384 B.** The byte cap

@@ -222,6 +222,13 @@ CONTINUATION_FIELDS = (
     ("successor", re.compile(r"^- Successor: \[?`([A-Z][A-Z0-9-]*)`", re.M)),
 )
 NO_CONTINUATION = "—"
+CONTINUATION_HEADER_CHARS = 4096
+
+
+def continuation_fields(text: str) -> dict[str, str]:
+    head = text[:CONTINUATION_HEADER_CHARS]
+    return {label: match.group(1) for label, pattern in CONTINUATION_FIELDS
+            if (match := pattern.search(head))}
 
 
 def continuation(path: str) -> str:
@@ -243,9 +250,8 @@ def continuation(path: str) -> str:
     the only `reverify:` that runs it was written after its field's comment.
     """
     with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
-        head = fh.read(4096)          # Metadata is the first section of every member
-    parts = [f"{label} `{m.group(1)}`"
-             for label, pat in CONTINUATION_FIELDS for m in [pat.search(head)] if m]
+        fields = continuation_fields(fh.read(CONTINUATION_HEADER_CHARS))
+    parts = [f"{label} `{tree}`" for label, tree in fields.items()]
     return "; ".join(parts) if parts else NO_CONTINUATION
 
 

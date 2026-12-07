@@ -681,13 +681,13 @@ fi
 # would report green forever at the one layer that cannot be bypassed. Grandfathered by
 # construction: the baseline is whatever landed, so the two frozen chains are never a breach.
 if part_out="$(python3 scripts/part_change_gate.py 2>&1)"; then
-  ok "no task file's \`- Last updated:\` field grew in this change"
+  ok "task part date fields and rollover capacity pass"
 else
   part_rc=$?
   if [[ "${part_rc}" -eq 2 ]]; then
     note "part-change gate could not read its own universe (exit 2) — an instrument failure, never a clean tree"
   else
-    note "a task file's \`- Last updated:\` field GREW — docs/TASK_TREE.md asks Metadata for a date, overwritten in place (decision 0063)"
+    note "a task part failed its date-field or rollover-capacity check"
   fi
   printf '%s\n' "${part_out}" >&2
 fi

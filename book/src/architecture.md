@@ -535,6 +535,10 @@ When a task document is approaching its capacity, use
 `python3 scripts/task_part_pressure_probe.py` to see its remaining ordinary
 updates. A rollover closes the predecessor and names its successor in the
 same change.
+The commit check requires ordinary growth to leave the declared rollover
+reserve. It measures the part's ordinary updates at the revision before the
+change. A proposed seal with a reciprocal successor in the same commit can
+use the reserve and still goes through the document containment checks.
 
 ## Doctrine enforcement
 

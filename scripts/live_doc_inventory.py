@@ -4316,7 +4316,7 @@ def _percentile_floor(q: float) -> int:
     return n
 
 
-def update_profile(path: str) -> dict:
+def update_profile(path: str, *, revision: str = "HEAD") -> dict:
     """Per-commit NET byte delta for one surface, over its whole tracked history.
 
     A SINGLETON'S CREATION IS NOT AN UPDATE TO IT, and dropping it is not tidying: with
@@ -4331,7 +4331,7 @@ def update_profile(path: str) -> dict:
     silently given a number.
     """
     out = sh("git", "log", "--format=C %H", "--raw", "--no-abbrev", RENAME_SAFE,
-             "HEAD", "--", path)
+             revision, "--", path)
     commits: list[list[tuple[str, str]]] = []
     for line in out.splitlines():
         if line.startswith("C "):

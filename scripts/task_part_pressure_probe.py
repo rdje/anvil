@@ -161,9 +161,10 @@ def node_fields() -> list[str]:
     return out
 
 
-def registry_record() -> dict:
-    with open(os.path.join(ROOT, REGISTRY), encoding="utf-8") as fh:
-        reg = json.load(fh)
+def registry_record(reg: dict | None = None) -> dict:
+    if reg is None:
+        with open(os.path.join(ROOT, REGISTRY), encoding="utf-8") as fh:
+            reg = json.load(fh)
     for rec in reg["surfaces"]:
         if rec.get("path") == SURFACE:
             return rec
