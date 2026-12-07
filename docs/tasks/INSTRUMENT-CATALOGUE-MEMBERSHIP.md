@@ -66,18 +66,17 @@ reads, or is knowingly and recordedly not a catalogue member.
   Commit: `pending`
 
 - ID: `INSTRUMENT-CATALOGUE-MEMBERSHIP.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Return the documented status when a catalogue census prerequisite is unavailable.`
   Acceptance: `A census with a missing Git inventory or an unloaded catalogue returns 2 with a diagnostic. The successful real census and --self-test continue to exit 0. Check the command boundary so a raised exception carrying text cannot silently produce 1.`
-  Verification: `PYTHONPATH=scripts python3 -c 'from instrument_catalogue_census import collect; collect(scripts=[])' prints the floor diagnostic but exits 1. collect raises SystemExit with a message, so the shell cannot identify the documented unavailable state (2). The current S6 check observes only that SystemExit was raised.`
-  Commit: `pending`
+  Verification: `Before repair, collect(scripts=[]) raised SystemExit with a message and the process exited 1. The entry point now returns 2 for unavailable input or a failed Git invocation. S6 calls the command boundary for an empty inventory and an unloaded catalogue and verifies both the status and the diagnostic. All seven self-checks pass. The real CLI exits 2 when run with an empty PATH or a missing Git directory. The ordinary JSON census still exits 0 and reports 175 tracked, 136 named and 39 unlisted.`
+  Commit: `INSTRUMENT-CATALOGUE-MEMBERSHIP.3 — fix census exit status`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `INSTRUMENT-CATALOGUE-MEMBERSHIP.3` | `pending` | Fix the census's unavailable status before using it to verify the remedy. |
-| 2 | `INSTRUMENT-CATALOGUE-MEMBERSHIP.2` | `pending` | Choose access paths for the 11 shared diagnostics within the Tier-1 read budget. |
+| 1 | `INSTRUMENT-CATALOGUE-MEMBERSHIP.2` | `pending` | Choose access paths for the 11 shared diagnostics within the Tier-1 read budget. |
 
 ## Classification at `23297d2c`
 
@@ -197,6 +196,7 @@ PY
 | --- | --- | --- | --- |
 | `2026-08-28` | `.0` | `CLASS MEASURED BY A TRACKED PRODUCER, not asserted: scripts/instrument_catalogue_census.py reports 117 tracked scripts, 102 named, 15 named by NONE, --self-test 7/7. THE HAND-COUNT THAT FOUND IT SAID 16 and the producer corrected it before publication — it had not read the docs/toolbox/ records. STRUCTURAL CAUSE IDENTIFIED: ENUMERATION-PARITY pair 11 holds TOOLBOX.md rows against docs/toolbox/ records in BOTH directions, and both sets are the catalogue, so nothing compares it to the instruments that exist. NEGATIVE-CONTROLLED: row S5 starves the catalogue corpus and requires scripts/hygiene.sh to become an orphan; S4 requires a fabricated path to be an orphan; S7 asserts named + orphan == universe; three floors exit 2 including a corpus that did not load. OWNERSHIP SEARCHED: no task file Goal names catalogue membership; CONTROL-SURFACE-HEALTH owns control health, UNGATED-PRACTICE-AUDIT owns practices, neither owns front-door reachability. THE POPULATION IS DELIBERATELY UNCLASSIFIED and .1 owns the read. THE TREE DOES NOT COMMIT ITS OWN DEFECT: the census ships with a TOOLBOX.md section 11 row and a docs/toolbox/ record, so pair 11 holds at 98 entries and the instrument is not in its own orphan list. Checks: check_doctrines.sh 12/12 PASS; check_markdown_tables.sh clean; frontier_integrity.py and index_frontier_agreement.py clean.` | `registered` (docs + one instrument; no `src/` ⇒ DUT byte-identical) |
 | `2026-12-07` | `.1` | Live and `bb358b6d` catalogue inventories, direct review of all 39 paths and their callers, and table agreement check with a stale-row control. | All 15 historical paths are still among the 39. The live census measures 175 tracked scripts, 136 named and 39 to classify. Table checks produce 11 Toolbox, 20 Context and 8 Internal. Seven census self-checks passed. |
+| `2026-12-07` | `.3` | `--self-test`, `--json`, CLI with empty `PATH`, and CLI with `GIT_DIR` set to a nonexistent scratch path. | Seven self-checks passed, both prerequisite failures exit 2, and the ordinary census returns the same partition and exit 0. |
 
 ## Commit Log
 
@@ -204,6 +204,7 @@ PY
 | --- | --- | --- |
 | `.0` (registration) | `INSTRUMENT-CATALOGUE-MEMBERSHIP.0 — the catalogue is held at parity with itself` | Docs + `scripts/instrument_catalogue_census.py` + its `docs/toolbox/` record and `TOOLBOX.md` row. `.0` is this repository's registration-commit convention ([`0106`](../decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) §(a)). |
 | `.1` | `INSTRUMENT-CATALOGUE-MEMBERSHIP.1 — classify unlisted scripts` | Verify each current path's role and schedule the census status repair. |
+| `.3` | `INSTRUMENT-CATALOGUE-MEMBERSHIP.3 — fix census exit status` | Check the return code for unavailable inputs at the CLI boundary. |
 
 ## Changelog
 

@@ -710,8 +710,10 @@ generated artifact misbehaves, look up the relevant instrument in
 `TOOLBOX.md`. Each entry gives its command and purpose. The instrument's
 record in `docs/toolbox/` explains how it works and what output to expect.
 Workflow commands live with the steps that call them. A claim's dedicated
-reproduction command lives with that claim. The catalogue census lists
-script paths absent from the catalogue text for a maintainer to review by role.
+reproduction command lives with that claim. Run
+`python3 scripts/instrument_catalogue_census.py` to list script paths absent
+from the catalogue text. The census exits `0` after a successful scan and `2`
+when it cannot load its inputs.
 
 ## Claim verification: what "checked" means before a number is published
 

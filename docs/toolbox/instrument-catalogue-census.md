@@ -46,7 +46,6 @@ read as an orphan, so the bucket cannot be a constant; `S2` and `S3` pin the two
 instrument is legitimately catalogued — a `TOOLBOX.md` row and `DOCTRINE_ENFORCEMENT.md` §10
 — so an inverted matcher fails rather than reporting a tidy zero. `S7` asserts the
 **denominator**: `named + orphan == the universe`, because a partition that does not sum is
-the sub-tally-under-a-right-headline defect this repository has hit twice. Three floors at
-**exit 2**, including a catalogue corpus that did not load — under which every script would
-read as an orphan and the run would look like a catastrophic finding rather than a broken
-instrument.
+the sub-tally-under-a-right-headline defect this repository has hit twice. At the command line,
+exit `0` means the inventory ran. Exit `2` means an input could not be loaded or validated.
+`S6` checks both the status and diagnostic for missing inventory and catalogue text.

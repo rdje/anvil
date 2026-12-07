@@ -49,6 +49,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 EXIT_OK = 0
 EXIT_FLOOR = 2
 
+
+class CensusUnavailable(RuntimeError):
+    """The census could not load or validate its inputs."""
+
 # Where a catalogue may name an instrument. DOCTRINE_ENFORCEMENT.md is included because a
 # registered doctrine check is catalogued THERE by design — §10's registry is its front door,
 # and TOOLBOX.md deliberately does not duplicate it.
@@ -59,7 +63,7 @@ CATALOGUE_DIRS = ["docs/toolbox"]
 def tracked_scripts() -> list[str]:
     """Every tracked executable-shaped file under `scripts/`."""
     out = subprocess.run(["git", "-C", ROOT, "ls-files", "scripts/"],
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, check=True)
     return sorted(p for p in out.stdout.split() if p.endswith((".py", ".sh")))
 
 
@@ -87,35 +91,36 @@ def collect(scripts: list[str] | None = None, text: str | None = None,
     scripts = tracked_scripts() if scripts is None else scripts
     text = catalogue_text() if text is None else text
     if floors and len(scripts) < 50:
-        raise SystemExit(f"instrument-catalogue: FLOOR: only {len(scripts)} tracked script(s) "
-                         "found — the git ls-files leg is broken, not the repository")
+        raise CensusUnavailable(f"only {len(scripts)} tracked script(s) found in the Git inventory")
     if floors and len(text) < 10_000:
-        raise SystemExit(f"instrument-catalogue: FLOOR: the catalogue corpus is {len(text)} B "
-                         "— it did not load, and every script would read as an orphan")
+        raise CensusUnavailable(f"the catalogue corpus did not load ({len(text)} characters)")
     named = [p for p in scripts if p in text]
     orphan = [p for p in scripts if p not in text]
     # THE DENOMINATOR IS ASSERTED, NEVER INFERRED. An empty comparison reports agreement, and
     # a partition that does not sum is the sub-tally defect this repository has hit twice.
     if floors and len(named) + len(orphan) != len(scripts):
-        raise SystemExit(f"instrument-catalogue: FLOOR: {len(named)} + {len(orphan)} != "
-                         f"{len(scripts)} — a script fell out of the partition")
+        raise CensusUnavailable(f"{len(named)} + {len(orphan)} != {len(scripts)}; "
+                                "a script fell out of the partition")
     if floors and not named:
-        raise SystemExit("instrument-catalogue: FLOOR: 0 scripts are named by any catalogue — "
-                         "the matcher is broken, not the catalogue")
+        raise CensusUnavailable("0 scripts are named by any catalogue")
     return {"tracked_scripts": len(scripts), "named": len(named), "orphan": len(orphan),
             "orphan_paths": orphan}
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="tracked instruments no catalogue names")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--self-test", action="store_true")
-    args = ap.parse_args()
-    if args.self_test:
-        return self_test()
+    args = ap.parse_args(argv)
+    try:
+        if args.self_test:
+            return self_test()
+        res = collect()
+    except (CensusUnavailable, OSError, subprocess.CalledProcessError) as exc:
+        print(f"instrument-catalogue: FLOOR: {exc}", file=sys.stderr)
+        return EXIT_FLOOR
 
-    res = collect()
     if args.json:
         print(json.dumps(res, indent=2, sort_keys=True))
         return EXIT_OK
@@ -134,6 +139,10 @@ def main() -> int:
 
 
 def self_test() -> int:
+    from contextlib import redirect_stderr
+    from io import StringIO
+    from unittest.mock import patch
+
     passed = failed = 0
 
     def row(label: str, ok: bool, detail: str = "") -> None:
@@ -178,15 +187,18 @@ def self_test() -> int:
         starved["named"] == 0 and starved["orphan"] == 1,
         "the predicate is reading the catalogue files, not a hard-coded set")
 
-    # S6 — the floors fire rather than returning a tidy zero.
-    fired = 0
-    for scripts, text in ([["scripts/a.sh"], catalogue_text()], [None, "too short"]):
-        try:
-            collect(scripts=scripts, text=text)
-        except SystemExit:
-            fired += 1
-    row("S6 both floors fire (a starved universe, a corpus that did not load)", fired == 2,
-        f"{fired} of 2")
+    # S6 — check the status at the command boundary for both missing inputs.
+    floor_cases = [
+        ("tracked_scripts", [], "Git inventory"),
+        ("catalogue_text", "", "catalogue corpus"),
+    ]
+    statuses = []
+    for source, value, diagnostic in floor_cases:
+        stderr = StringIO()
+        with patch.object(sys.modules[__name__], source, return_value=value), redirect_stderr(stderr):
+            code = main([])
+        statuses.append(code == EXIT_FLOOR and diagnostic in stderr.getvalue())
+    row("S6 both missing inputs yield exit 2 with a diagnostic", all(statuses))
 
     # S7 — the partition sums. This is the assertion, not an observation about today's run.
     row("S7 named + orphan == the tracked universe",
