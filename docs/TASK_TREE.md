@@ -78,7 +78,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | Tree | Current frontier |
 | --- | --- |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **None active** — `.69` closed `2026-08-31`: **13 of 20** partitioned collections bind on an axis `--debt` does not report; report-only adopted, a per-part warning milestone **refused**, no ceiling raised. The cap holds — reopening needs a **registered** check to go RED. |
-| `CI-GATE-HEALTH` | **`.27b` in progress** — verify and publish the Rust pin, then read hosted CI. |
+| `CI-GATE-HEALTH` | **None active** — the parallel trace repair passed focused checks. `.27d` owns full verification and publication. |
 | `MCP-ARTIFACT-URI-RESOLUTION` | **None active** — `.1` closed: five mint sites became one the resolver's constants come from, `schema_version` unmoved ([`0121`](decisions/0121-a-published-pointer-is-proved-by-following-it.md)), and a test now **follows** a published URI. |
 | `CLAIM-SHAPE-SHADOW-RUN` | **`.2` in progress** — rounds 1–3 captured, **0 adjudicated**, and the owner's trigger **arrived `2026-08-31`**, so they are now scoreable. `.2b1a` corrected 3 of 21 published claims on that same challenge; `.2b2` still needs a fresh executor. |
 | `REVERIFY-EXECUTABILITY` | **None active** — the shared reader now preserves trailing shell argument quotes. |

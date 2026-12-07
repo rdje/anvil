@@ -239,8 +239,10 @@ terminal formatting.
 JSON escaping. When `trace.truncated` is `true`, the call produced more
 events than the response can hold. The client can save `trace.text` as a
 file. The CLI's `--trace-file` writes the full trace to a local destination.
-Tracing is scoped to the call and leaves the artifact, its `run_id`, and
-its resource URIs identical.
+Tracing captures events from the current call. A concurrent generation
+request leaves that trace and its artifact descriptor unchanged. Repeating
+the same seed, effective settings, and trace level gives the same trace,
+`run_id`, and resource URIs.
 
 ### `generate_batch`
 

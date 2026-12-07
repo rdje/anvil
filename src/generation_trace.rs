@@ -3,7 +3,7 @@
 use std::cell::Cell;
 use std::io::{self, Write};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 use tracing::level_filters::LevelFilter;
 use tracing_subscriber::fmt::MakeWriter;
 
@@ -123,6 +123,13 @@ pub(crate) struct CapturedTrace {
     truncated: bool,
 }
 
+// With one registered dispatcher, tracing-core initializes a new callsite
+// using the first thread's default. An untraced thread can then cache no
+// interest for a callsite the traced thread needs. Keep a disabled dispatcher
+// registered so callsite interest includes each scoped subscriber.
+static DISABLED_DISPATCH: LazyLock<tracing::Dispatch> =
+    LazyLock::new(|| tracing::Dispatch::new(TraceLevel::None.subscriber(io::sink)));
+
 /// Capture the generator's events on this thread for one request.
 pub(crate) fn capture<T>(
     level: TraceLevel,
@@ -132,6 +139,7 @@ pub(crate) fn capture<T>(
         return (build(), None);
     }
 
+    LazyLock::force(&DISABLED_DISPATCH);
     let output = TraceCollector::default();
     let _debug = ScopedDebug(SCOPED_DEBUG.replace(Some(level.debug_verbose())));
     let result = tracing::subscriber::with_default(level.subscriber(output.clone()), build);
@@ -142,4 +150,26 @@ pub(crate) fn capture<T>(
         truncated: buffer.truncated,
     };
     (result, Some(trace))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{capture, TraceLevel};
+
+    #[test]
+    fn capture_keeps_events_first_reached_by_an_untraced_thread() {
+        fn emit_event() {
+            tracing::info!("first reached on the untraced thread");
+        }
+
+        let (_, trace) = capture(TraceLevel::Low, || {
+            std::thread::spawn(emit_event).join().unwrap();
+            emit_event();
+        });
+
+        let trace = trace.unwrap();
+        assert_eq!(trace.text.lines().count(), 1, "{}", trace.text);
+        assert!(trace.text.contains("first reached on the untraced thread"));
+        assert!(!trace.truncated);
+    }
 }

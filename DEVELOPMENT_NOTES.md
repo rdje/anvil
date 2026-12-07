@@ -29382,3 +29382,13 @@ generated files. Compute a separate publication value from the replay. The
 claim-shape census reproduced 6,021 at `2b14f74` and 6,018 at `6e87bd8`.
 Only three hits disappeared, one from each of the knowledge index, the task
 index, and a generated evidence digest. The source-comment corpus is identical.
+
+## 2026-12-07 — CI-GATE-HEALTH.27c concurrent trace capture
+
+An untraced generation thread could first reach a logging callsite while one
+request-scoped subscriber was registered. `tracing-core` then cached the
+untraced thread's interest, and the traced request could miss that event. A
+disabled dispatcher stays registered alongside the request subscriber so
+callsite registration considers both. Each captured trace still uses its own
+thread-local default and byte budget. The focused test reaches a fresh callsite
+first on an untraced thread, then records exactly one copy on the traced thread.
