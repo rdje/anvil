@@ -3,7 +3,9 @@
 ## Metadata
 
 - Tree ID: `NOTHING-LEFT-HANGING`
-- Status: `active`
+- Status: `sealed`
+- Sealed: `2026-12-07`
+- Successor: `NOTHING-LEFT-HANGING-2`
 - Roadmap lane: `Quality / record integrity`
 - Created: `2026-11-06`
 - Last updated: `2026-12-07`

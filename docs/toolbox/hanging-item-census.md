@@ -37,3 +37,9 @@ left. A duplicate review, mismatched revision or unknown line exits `2`.
 Use an inclusive range such as `637-698` when the same disposition applies
 to a verified group. Both ends must identify candidates. Only candidates
 within the range count, and any overlap with another review exits `2`.
+
+When a review rolls over, pass `--review-file` once for each part that
+contains review tables. The command above covers the sealed predecessor.
+Once the successor records its first disposition, add `--review-file
+docs/tasks/NOTHING-LEFT-HANGING-2.md`. The same baseline validates all
+locators and detects overlap across files.

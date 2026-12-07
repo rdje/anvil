@@ -511,7 +511,9 @@ the owning review task. A historical follow-up can then point to the commit
 that resolved it or to the task that owns any remaining work.
 Run the census with `--review-file` and the same baseline revision to count
 recorded dispositions and find where to resume. The report verifies that each
-review cites a distinct candidate in that revision.
+review cites a distinct candidate in that revision. If the review spans
+multiple task files, repeat `--review-file` for each one that contains review
+tables. The report counts the sealed and active parts together.
 For a group with one verified disposition, a line range accounts for the
 candidates between its endpoints and preserves gaps in the source.
 
