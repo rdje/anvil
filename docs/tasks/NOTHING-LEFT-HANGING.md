@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -85,9 +85,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2e — review early containment records`
 
 - ID: `NOTHING-LEFT-HANGING.2f`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the next structured-emission group selected by the remaining counts.`
   Acceptance: `Use --review-file to locate the next candidate at baseline line 1074. Record a bounded group after verifying current dispositions, preserve the sealed record, and derive the next review position.`
+  Verification: `Reviewed 24 baseline blocks on multi-output tasks, wider groups and procedural muxes. Verified the metrics in their delivery revisions, the earlier JSON refresh completions, and the eight-member group bound in both its implementation and current book section. The cap has a stated scope rationale. The sealed structured-emission object matches the baseline. Census reconciliation returns 66 reviewed, 1,831 remaining and the next line 191 in the sealed live-document adoption record.`
+  Commit: `NOTHING-LEFT-HANGING.2f — review task groups and mux projections`
+
+- ID: `NOTHING-LEFT-HANGING.2g`
+  Status: `pending`
+  Goal: `Continue the live-document adoption review where the census resumes.`
+  Acceptance: `Review a bounded group starting on line 191 at baseline 57360955. Check each concrete item against the current successor and its record. Reconcile authored dispositions through --review-file.`
   Verification: `pending`
   Commit: `pending`
 
@@ -109,7 +116,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.6 | `NOTHING-LEFT-HANGING.2f` | `pending` | Review the next structured-emission group starting at baseline line 1074. |
+| 2.7 | `NOTHING-LEFT-HANGING.2g` | `pending` | Review live-document adoption records from baseline line 191. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -136,6 +143,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2c` | Run `python3 -B scripts/hanging_item_census.py --self-test` and the `--review-file` comparison in text and JSON. | 19 controls passed. Seventeen reviewed, 1,880 remaining. The largest unfinished record has 116 rows left and starts at line 867. |
 | `2026-12-07` | `.2d` | Inspect the loop and task delivery commits and corresponding book sections, then reconcile the review table with `--review-file`. | 34 reviewed, 1,863 remaining. The next candidate is line 112 of the sealed live-document adoption record. |
 | `2026-12-07` | `.2e` | Verify the original containment and mode-fidelity commits, current registry ownership, and `python3 -B scripts/live_doc_inventory.py --authority`. | Eight reviewed. Current authority passed. The review census gives 42 reviewed and 1,855 remaining. |
+| `2026-12-07` | `.2f` | Verify historical metrics, the task-member limit, the example refresh commits and the current book, then reconcile the review baseline. | 24 more reviewed. The census gives 66 reviewed and 1,831 remaining. |
 
 ### Structured-emission review
 
@@ -177,6 +185,30 @@ Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md` at `57360955`.
 | 1060 | Multi-output task delivered. | `.12b.1` at `cae38ceb` implemented the projection. `.12b.3` closed the sixth-surface documentation. |
 | 1062 | Deferred example refresh resolved. | `.12b.3` at `ca2ffb79` updated the book examples. This is the same refresh as line 354. |
 | 1067 | Multi-output task design delivered. | `.12b.1` records the implementation. The design text gives separate reasons for declining shared predicate and suppressed-wire alternatives. |
+| 1074 | Sixth-surface implementation completed. | `.12b.1` emits the task, `.12b.2` records its counter and check, and `.12b.3` closes documentation. |
+| 1076 | Sixth-surface example refresh completed. | `.12b.3` at `ca2ffb79` completed the example update. |
+| 1081 | Sixth-surface annotation and projection completed. | `.12b.1` at `cae38ceb` implemented the opt-in task. The identity note records the annotations' scope. |
+| 1094 | Deferred examples updated. | `.12b.3` updated the book examples after the metric in `.12b.2a`. |
+| 1095 | Metric and later example refresh completed. | `.12b.2a` at `21bc84c5` added `num_emitted_multi_output_tasks`. `.12b.3` closed the refresh. |
+| 1110 | Sixth-surface documentation delivered. | `.12b.3` and the current sixth-surface section cover the documented task behavior. |
+| 1111 | Example refresh confirmed. | The `ca2ffb79` diff updates the two affected chapters, as in line 354. |
+| 1119 | Wider-group implementation completed. | `.13b` at `68aeea24` widened grouping past pairs. `.13c` documented the result. |
+| 1125 | Group-size boundary retained with an explicit reason. | `.13b` bounds groups at eight members to keep individual tasks readable and permit several groups in a dense module. The sixth-surface chapter documents that limit. |
+| 1140 | Wider-group closeout completed. | `.13c` at `f6c9c1a0` added documentation for the wider groups. |
+| 1141 | Wider-group documentation and historical decision reference complete. | `.13c` records the completed follow-up. The current sixth-surface chapter documents it. |
+| 1149 | Single-mux and N-way CaseMux projections delivered. | `.15b.3` closes the seventh surface, and `.17b.3` closes the N-way priority chain. |
+| 1162 | Single-mux design implemented and later N-way variant delivered. | `.15b.1` at `5d2fdaa7` implements the single-mux path. `.17b.1` adds the separate CaseMux projection. |
+| 1175 | Single-mux emission delivered. | `.15b.1` added the emitter path. The identity statement describes the mark's scope. |
+| 1182 | Single-mux metric and deferred examples completed. | `.15b.2` at `2fc1a16b` adds the counter and gate. `.15b.3` closes the refresh. |
+| 1183 | Seventh-surface documentation followed its check. | `.15b.3` at `470699ef` updates both example chapters. |
+| 1190 | Seventh-surface documentation completed. | `.15b.3` closed the knob documentation and example refresh. |
+| 1191 | Seventh-surface examples and old analyze examples updated. | `.15b.3` refreshed the cited outputs. `fd8aa7c6` refreshed the old analyze examples. |
+| 1198 | N-way priority-chain follow-up delivered. | `.17b.1` at `45645334` added the separate CaseMux projection. `.17b.3` documented it. |
+| 1199 | Wildcard CasezMux follow-up delivered. | `.19b.3` closes the distinct masked priority-chain surface. |
+| 1212 | CaseMux design delivered, with the separate CasezMux follow-up closed. | `.17b.1` implements CaseMux. `.19b.3` documents CasezMux. |
+| 1225 | CaseMux implementation delivered. | `.17b.1` contains the live path and its tests. The identity and exclusion clauses report implementation scope. |
+| 1232 | Metric and deferred examples completed. | `.17b.2a` at `58ffa1e4` adds `num_emitted_case_mux_if_chains`. `.17b.3` refreshes the examples. |
+| 1233 | Examples and matrix check completed. | `.17b.2b` records the matrix check. `.17b.3` at `ee34e4c6` updates the example chapters. |
 
 ### Live-document adoption review
 
@@ -203,6 +235,7 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` at `57360955`.
 | `.2c` | `NOTHING-LEFT-HANGING.2c — reconcile authored reviews with the census` | Join authored reviews to exact baseline locators and derive the next remaining row. |
 | `.2d` | `NOTHING-LEFT-HANGING.2d — resolve earlier loop and task records` | Add 17 verified dispositions for earlier structured-emission work. |
 | `.2e` | `NOTHING-LEFT-HANGING.2e — review early containment records` | Add eight dispositions and preserve the original sealed record. |
+| `.2f` | `NOTHING-LEFT-HANGING.2f — review task groups and mux projections` | Record 24 dispositions for task groups and mux projections. |
 
 ## Changelog
 
