@@ -740,31 +740,31 @@ in it?* It is a pure min-depth BFS over `Design.modules` + the
 `Module.instances[].module` edges — no gate-graph walk. The `target` is a **module
 name** (omit for every module). It is most useful on a hierarchy design (a single
 combinational/sequential DUT is one module, reported as a trivial root at depth 0).
-`config` is the full effective `Config` (from `dump_config`); the hierarchy knobs
-shown are what make the artifact a design:
+Print the complete seed-42 hierarchy configuration. In your MCP client, call
+`analyze` with `query: "module_reachability"` and put the entire JSON object
+from stdout in `config`. The object already carries the seed. [Tool parameters](api-tools.md#analyze)
 
-```json
-{ "name": "analyze", "arguments": { "seed": 42, "config": { "hierarchy_depth": 1, "num_leaf_modules": 2, "num_child_instances": 2 }, "query": "module_reachability" } }
+<!-- book-test: skip — the JSON output is an input to the MCP client -->
+```bash
+anvil --dump-config --seed 42 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 2
 ```
+
+The reply includes this artifact and relation.
 
 ```json
 {
   "schema_version": "1.75",
-  "lane": "dut",
-  "request": { "seed": 42, "run_id": "…" },
-  "artifact": { "kind": "design", "top": "top" },
+  "artifact": { "kind": "design", "top": "mod_42_0002" },
   "analysis": {
     "query": "module_reachability",
     "module_reachability": [
-      { "module": "child_a", "reachable": true, "depth": 1, "instantiates": [], "instance_count": 0 },
-      { "module": "child_b", "reachable": true, "depth": 1, "instantiates": [], "instance_count": 0 },
-      { "module": "top", "reachable": true, "depth": 0, "instantiates": ["child_a", "child_b"], "instance_count": 2 }
+      { "module": "mod_42_0000", "reachable": true, "depth": 1, "instantiates": [], "instance_count": 0 },
+      { "module": "mod_42_0001", "reachable": true, "depth": 1, "instantiates": [], "instance_count": 0 },
+      { "module": "mod_42_0002", "reachable": true, "depth": 0, "instantiates": ["mod_42_0000", "mod_42_0001"], "instance_count": 2 }
     ]
   }
 }
 ```
-
-(module names illustrative.)
 
 For arrayed DUT children, use the logical instance names in analysis
 queries. The introspection resource's per-module
@@ -809,32 +809,30 @@ logic, one register-stage hop), its direct **successors** (`driven_flops`, the
 transpose), and `self_dependent` (whether it feeds itself — a counter/accumulator).
 It is the register-level analog of `module_reachability`, reusing the
 `output_support` / `input_reach` cone machinery. The `target` is `"flop:<id>"` (omit
-for every flop). Pair it with a sequential DUT (`flop_prob` high) so there are
-registers to relate:
+for every flop). Generate a sequential configuration, then call `analyze`
+with `query: "flop_dependencies"`, `target: "flop:0"` and the complete printed
+object as `config`.
 
-```json
-{ "name": "analyze", "arguments": { "seed": 7, "config": { "flop_prob": 1.0 }, "query": "flop_dependencies" } }
+<!-- book-test: skip — the JSON output is an input to the MCP client -->
+```bash
+anvil --dump-config --seed 7 --flop-prob 1.0
 ```
+
+The reply includes this relation.
 
 ```json
 {
-  "schema_version": "1.75",
-  "lane": "dut",
-  "request": { "seed": 7, "run_id": "…" },
-  "artifact": { "kind": "module", "top": "…" },
   "analysis": {
     "query": "flop_dependencies",
     "flop_dependencies": [
-      { "flop": 0, "depends_on_flops": [], "driven_flops": [1], "self_dependent": false },
-      { "flop": 1, "depends_on_flops": [0], "driven_flops": [], "self_dependent": false },
-      { "flop": 2, "depends_on_flops": [2], "driven_flops": [2], "self_dependent": true }
+      { "flop": 0, "depends_on_flops": [0, 5], "driven_flops": [0], "self_dependent": true }
     ]
   }
 }
 ```
 
-(flop ids illustrative: flop 0 → flop 1 is a pipeline stage; flop 2 is a
-self-feedback counter.)
+Flop 0 takes data or enable inputs from itself and flop 5. Its own output
+feeds back to itself.
 
 - The payload is a fifth `flop_dependencies` array (not `results` / `reach_results`
   / `flop_provenance` / `module_reachability`), again `skip_serializing_if`, so the
@@ -909,40 +907,39 @@ input — without recursing through its registered state, and without surfacing 
 transition/output table *values* (that is state-machine behaviour, not a relation).
 The `sel` cone is a full `SupportCone` (target `"fsm:<id>.sel"`), built by the same
 machinery `output_support` uses. The `target` is `"fsm:<id>"` (omit for every FSM).
-Pair it with `fsm_prob` high so there is an FSM:
+Print a configuration that generates an FSM. Call `analyze` with
+`query: "fsm_provenance"` and the complete printed object as `config`.
 
-```json
-{ "name": "analyze", "arguments": { "seed": 7, "config": { "fsm_prob": 1.0, "fsm_state_enum": true }, "query": "fsm_provenance" } }
+<!-- book-test: skip — the JSON output is an input to the MCP client -->
+```bash
+anvil --dump-config --seed 7 --fsm-prob 1.0 --fsm-state-enum
 ```
+
+The reply includes this relation.
 
 ```json
 {
-  "schema_version": "1.75",
-  "lane": "dut",
-  "request": { "seed": 7, "run_id": "…" },
-  "artifact": { "kind": "module", "top": "…" },
   "analysis": {
     "query": "fsm_provenance",
     "fsm_provenance": [
       {
         "fsm": 0,
-        "num_states": 4,
-        "encoding": "one_hot",
-        "state_width": 4,
+        "num_states": 3,
+        "encoding": "gray",
+        "state_width": 2,
         "state_declared_as_enum": true,
         "sel_width": 1,
-        "out_width": 2,
+        "out_width": 24,
         "is_mealy": false,
-        "sel_support": { "target": "fsm:0.sel", "support_inputs": ["s"], "support_flops": [], "support_instance_outputs": [], "cone_nodes": 1, "cone_depth": 0 }
+        "sel_support": { "target": "fsm:0.sel", "support_inputs": ["sel"], "support_flops": [], "support_instance_outputs": [], "cone_nodes": 1, "cone_depth": 0 }
       }
     ]
   }
 }
 ```
 
-(shape illustrative: a 4-state one-hot Moore FSM whose `sel` is the input `s`; a
-`binary`/`gray` encoding would report `state_width` `ceil(log2 num_states)`, and a
-Mealy output decode would set `is_mealy: true`.)
+This three-state Moore FSM uses two bits of Gray-encoded state. Its selector
+is driven directly by the `sel` input.
 
 - The payload is a seventh `fsm_provenance` array (not `results` / `reach_results`
   / `flop_provenance` / `module_reachability` / `flop_dependencies` /
@@ -1084,9 +1081,10 @@ boundary**, which is exactly why it is **design-only**: a bare module carries th
 `InstanceOutput` leaves but not the child module definitions needed to descend. The `target`
 is a child instance **name** (omit for every instance).
 
-```json
-{ "name": "analyze", "arguments": { "seed": 42, "config": { "hierarchy_depth": 1, "num_leaf_modules": 2, "num_child_instances": 2 }, "query": "instance_provenance", "target": "u0" } }
-```
+Call `analyze` with `query: "instance_provenance"`, `target: "u_0"` and the complete
+seed-42 hierarchy configuration as `config`. [Create the configuration](#module_reachability--which-modules-are-reachable-from-the-top)
+
+This excerpt shows the first of four output cones.
 
 ```json
 {
@@ -1096,11 +1094,11 @@ is a child instance **name** (omit for every instance).
     "query": "instance_provenance",
     "instance_provenance": [
       {
-        "instance": "u0",
+        "instance": "u_0",
         "module": "mod_42_0000",
         "role": "planned_child",
         "output_support": [
-          { "target": "u0.o_0", "support_inputs": ["i_0", "i_1"], "support_flops": [], "support_instance_outputs": [], "cone_nodes": 3, "cone_depth": 1 }
+          { "target": "u_0.o_0", "support_inputs": ["i_1"], "support_flops": [0], "support_instance_outputs": [], "cone_nodes": 29, "cone_depth": 8 }
         ]
       }
     ]
@@ -1108,8 +1106,8 @@ is a child instance **name** (omit for every instance).
 }
 ```
 
-(shape illustrative: instance `u0` instantiates child `mod_42_0000`; its output `o_0` is, *inside
-that child*, driven by the child's inputs `i_0`/`i_1` — the cone lives in the child's graph.)
+Inside `mod_42_0000`, the cone of `o_0` reaches the child's `i_1` input and
+flop 0.
 
 - The payload is a tenth `instance_provenance` array (not `results` / … / `node_readers`),
   again `skip_serializing_if`, so the prior nine replies stay byte-identical across the
@@ -1137,9 +1135,9 @@ child input?* (`instance_input_bindings`) → *what does that child output depen
 child?* (`instance_provenance`). The `target` is a child instance **name** (omit for every
 instance).
 
-```json
-{ "name": "analyze", "arguments": { "seed": 42, "config": { "hierarchy_depth": 1, "num_leaf_modules": 2, "num_child_instances": 2 }, "query": "instance_input_bindings", "target": "u0" } }
-```
+Call `analyze` with `query: "instance_input_bindings"`, `target: "u_0"` and
+the same complete seed-42 hierarchy configuration as `config`.
+The reply includes these bindings. [Create the configuration](#module_reachability--which-modules-are-reachable-from-the-top)
 
 ```json
 {
@@ -1149,12 +1147,14 @@ instance).
     "query": "instance_input_bindings",
     "instance_input_bindings": [
       {
-        "instance": "u0",
+        "instance": "u_0",
         "module": "mod_42_0000",
         "role": "planned_child",
         "input_bindings": [
-          { "port": "i_0", "driver": { "node": 1, "kind": "primary_input", "name": "i_1" } },
-          { "port": "i_1", "driver": { "node": 7, "kind": "instance_output", "name": "u1.o_0" } }
+          { "port": "clk", "driver": { "node": 0, "kind": "primary_input", "name": "clk" } },
+          { "port": "rst_n", "driver": { "node": 1, "kind": "primary_input", "name": "rst_n" } },
+          { "port": "i_1", "driver": { "node": 2, "kind": "primary_input", "name": "u_0__i_1" } },
+          { "port": "i_2", "driver": { "node": 30, "kind": "gate", "name": "node:30" } }
         ]
       }
     ]
@@ -1162,16 +1162,17 @@ instance).
 }
 ```
 
-(shape illustrative: child `u0`'s input `i_0` is driven by the parent's input `i_1`; its input
-`i_1` is driven by sibling instance `u1`'s output `o_0` — both resolved in the *parent's* graph.)
+The top module's input `u_0__i_1` drives the child's `i_1`, and a gate in the
+top drives its `i_2`. To walk upstream from that gate, call `analyze` with
+`query: "node_drivers"` and `target: "node:30"` using the same configuration.
+Repeat with the operand node IDs to follow the parent cone. [Node drivers](#node_drivers--per-node-immediate-1-hop-driver-adjacency)
 
 - The payload is an eleventh `instance_input_bindings` array (not `results` / … /
   `instance_provenance`), again `skip_serializing_if`, so the prior ten replies stay
   byte-identical across the `1.23 → 1.24` bump.
-- Each binding's `driver` is the **immediate (1-hop)** parent node; chain `output_support` /
-  `node_drivers` on `driver.node` (`"node:<id>"`) for the transitive parent cone. The query
-  reports **every** entry of the instance's binding table — for a clocked child the `clk` /
-  `rst_n` bindings (driven by the parent's `clk` / `rst_n`) appear alongside the data inputs.
+- Each binding's `driver` is the **immediate (1-hop)** parent node. The query reports
+  every entry of the instance's binding table, including the clock and reset bindings
+  when present.
 - Unlike `instance_provenance` (design-only), the **single-module form is non-degenerate** — the
   parent driver lives in the bare module's own graph, so it carries real bindings; only the child
   input port *name* degrades to `"port<id>"`.

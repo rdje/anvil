@@ -386,11 +386,11 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2av — review semantic introspection`
 
 - ID: `NOTHING-LEFT-HANGING.2aw`
-  Status: `pending`
+  Status: `done`
   Goal: `Make the configured analysis examples runnable.`
   Acceptance: `The module_reachability, flop_dependencies, fsm_provenance, instance_provenance and instance_input_bindings examples in the book send partial Config objects and return invalid config. Both instance examples also name u0, which returns -32602 with a complete seed-42 configuration. Document how to obtain and send complete configurations. Replay the five examples and use the real instance name and exact response excerpts. Correct the instance-input tracing instructions and verify the covered inputs and result shapes through the ordinary local tool. Run the pinned book checks.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Replayed the three printed dump-config commands, all five configured requests, and the node:30 driver lookup through local release entry points. Every response excerpt matches the tool output, including the four bindings on u_0. The parent xor has operands 20 and 29. The tools reference explains the full config and seed precedence. Pinned mdBook build/test, the three new rendered anchor targets, 390 internal link targets and the zero-citation budget passed.`
+  Commit: `NOTHING-LEFT-HANGING.2aw — fix configured analysis examples`
 
 - ID: `NOTHING-LEFT-HANGING.2ax`
   Status: `pending`
@@ -424,7 +424,6 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.49 | `NOTHING-LEFT-HANGING.2aw` | `pending` | Repair the five configured analysis examples. |
 | 2.50 | `NOTHING-LEFT-HANGING.2ax` | `pending` | Complete the analysis result reference and link its worked examples. |
 | 2.51 | `NOTHING-LEFT-HANGING.2ay` | `pending` | Correct the unknown target message for analysis queries. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
@@ -496,6 +495,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2at` | Run five focused control sets and execute two named evidence cards. Inspect the result text as well as each exit status. | All 19 candidates are accounted for. Sixty-six controls pass. The stale scope check in 0051 has an owner. |
 | `2026-12-07` | `.2au` | Execute 0051, inspect both check outputs, run three failure cases without staging their fixtures, and run the runner's self-tests. | The original passes. All three controls exit 1 with the expected reason. The staged diff is identical and all 14 runner tests pass. |
 | `2026-12-07` | `.2av` | Trace the delivered design and source records, replay fourteen queries with complete inputs, and check four flat motif configurations. | All 18 candidates are accounted for. The replay confirms three open issues with assigned fixes and verifies all five flat counters. |
+| `2026-12-07` | `.2aw` | Run the three book config exports, five analysis calls and the parent driver lookup. Compare the reply excerpts and check the rendered book. | All examples resolve, all excerpt values agree, and the pinned book and links pass. |
 
 ### Structured-emission review
 
@@ -1402,6 +1402,7 @@ Source `docs/tasks/SEMANTIC-INTROSPECTION-EXPANSION.md` at `57360955`.
 | `.2at` | `NOTHING-LEFT-HANGING.2at — finish command verification review` | Account for the remaining command records and register the reproduced evidence-card discrepancy. |
 | `.2au` | `NOTHING-LEFT-HANGING.2au — repair resume-pointer verification` | Replay both direct checks and make incomplete evidence fail. |
 | `.2av` | `NOTHING-LEFT-HANGING.2av — review semantic introspection` | Reconcile the original query records and register the current book and diagnostic repairs. |
+| `.2aw` | `NOTHING-LEFT-HANGING.2aw — fix configured analysis examples` | Use complete configurations and verified payloads for all five examples. |
 
 ## Changelog
 

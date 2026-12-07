@@ -423,6 +423,10 @@ graph traversal — relations, never behaviour (no shadow simulator). The result
 schemas are documented on [Introspection & Analysis Schemas](api-introspection.md);
 this entry covers the call surface.
 
+Omit `config` to start from the default knobs. To change knobs, pass the whole
+effective configuration object from `anvil --dump-config` or the `dump_config`
+tool. An explicit `seed` overrides the seed inside that object. [Dump config](#dump_config)
+
 **Parameters**
 
 | Name | Type | Required | Default | Notes |
