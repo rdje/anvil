@@ -16,14 +16,18 @@ there, and how do I get it back?*
 ## What completeness means here
 
 **A literal table of contents, proving every member.** The doctrine requires a
-collection front door to state this rather than imply it (*"Presence of an index file
-alone proves none of these"*), and the table below is that statement: every `*.md` in
-this directory other than this file is a descriptor and appears as a row.
+collection front door to state this (*"Presence of an index file alone proves none
+of these"*). Each tracked Markdown descriptor in this directory has exactly one
+linked row. `ENUMERATION-PARITY` checks the catalogue against those files.
+
+<!--enum:archive-descriptors-->
 
 | Descriptor | Retired surface | Retired at | Covered range |
 | --- | --- | --- | --- |
 | [`changes-md.md`](changes-md.md) | `CHANGES.md` — the per-commit change log | `2026-08-08`, `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b` | `2026-04-15` … `2026-08-08`, 718 entries |
 | [`task-tree-index-closed-rows.md`](task-tree-index-closed-rows.md) | `docs/TASK_TREE.md` — its 70 terminal-status index rows (the file itself stays live) | `2026-08-12`, `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10b` | `2026-05-14` … `2026-08-12`, 70 rows / 186,666 B |
+
+<!--/enum:archive-descriptors-->
 
 ## The contract every descriptor here carries
 

@@ -615,6 +615,10 @@ Knowledge Map. The live registry:
   identifiers from closed trees so their commits remain traceable.
   The check compares the full set of identifiers across the shards
   with the tracked definitions, catching both omissions and extras.
+
+  The archive catalogue links each tracked descriptor exactly once. If
+  the `task-tree-index-closed-rows.md` row is removed, this check reports
+  the missing filename.
 - **`README-GROWTH`** — checks that `README.md` stays within its line and
   byte limits and that the project-owned `README_POLICY.md` is present.
   A short line count can still exceed the byte limit. The check names

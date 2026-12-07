@@ -134,11 +134,11 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2l — review containment and archive ownership`
 
 - ID: `NOTHING-LEFT-HANGING.2m`
-  Status: `pending`
+  Status: `done`
   Goal: `Keep the archive descriptor catalogue complete and navigable.`
   Acceptance: `Use the existing ENUMERATION-PARITY check to compare docs/archive/README.md catalogue links against the tracked Markdown descriptors. The current driver passes after deleting the task-tree-index-closed-rows.md row, so a reader can lose the route to a retained record without a diagnostic. Prove that the new pair reports missing, extra and duplicate rows, preserves the normal retrieval check, and is registered in the current repository policy and book.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `The catalogue has a dedicated enumeration region and one row per tracked Markdown descriptor. Pair 13 checks the first-cell links, rejects repeated targets and compares exact filenames. bash -n passed and the clean enumeration check passed with both descriptors. Four scripts/negative_control.sh probes returned the expected exit 1 from check_enumeration_parity.sh: a missing closed-rows link, a link to an absent descriptor, a repeated link, and an unlinked row. The harness restored both text and mode for each probe. scripts/verify_changes_archive.sh recovered both historical files. scripts/book_gate.sh built and tested with mdBook 0.4.40 and Rust 1.98.0. The archive front-door registry entry names ENUMERATION-PARITY.`
+  Commit: `NOTHING-LEFT-HANGING.2m — verify the archive catalogue`
 
 - ID: `NOTHING-LEFT-HANGING.2n`
   Status: `pending`
@@ -165,7 +165,6 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.13 | `NOTHING-LEFT-HANGING.2m` | `pending` | Repair the reproduced archive catalogue omission. |
 | 2.14 | `NOTHING-LEFT-HANGING.2n` | `pending` | Review the third containment part from baseline line 97. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
@@ -200,6 +199,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2j` | Inspect historical delivery and the CasezMux correction, compare the live metric and example versions with the book, verify the sealed blob, and reconcile the review baseline. | 25 more reviewed. The example versions match `1.75`, and the interface/modport deferral has its existing owner. |
 | `2026-12-07` | `.2k` | Reconcile `--review-file`, run `live_doc_inventory.py --authority` and `--operations`, verify the current registry, and trace the successor owners. | 15 more reviewed. The live checks passed. The root and shards each have five reused requirements, and outstanding navigation work retains its deferred owners. |
 | `2026-12-07` | `.2l` | Check the original retirement and resolution commits, remove and restore one archive catalogue row with `scripts/negative_control.sh`, and reconcile `--review-file`. | 18 more reviewed. The doctrine driver returned 0 while the row was absent. The repair is first in sequence at `.2m`. |
+| `2026-12-07` | `.2m` | Run script syntax, clean enumeration, four archive Markdown probes, archive retrieval, and the pinned book gate. | The clean checks passed. Each missing, extra, repeated or unlinked row fails the catalogue check. Both archive descriptors still retrieve their historical files. |
 
 ### Structured-emission review
 
@@ -347,7 +347,7 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` at `57360955`.
 | 898 | Ledger overlap measured and ruled on. | `75c3f449` and decision `0090` record the measurement and choose partitioning. The remaining execution is deferred in `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.39`. |
 | 900 | Registry format chosen and checked. | The JSON registry is live. Decision `0081` and `.7a` in part two record the control-plane schema and executable validation. |
 | 903 | Projection claim holds after later collection reclassification. | The map is regenerated from canonical cards and decisions. `593efd4e` reclassifies the knowledge collection as a maintained reference. |
-| 908 | Archive catalogue check still missing. Assigned to `.2m`. | Removing only the `task-tree-index-closed-rows.md` catalogue row leaves the full doctrine driver green. The probe restores the original file and mode. Descriptor retrieval walks the files, and no existing parity pair walks the archive table. |
+| 908 | Archive catalogue check delivered at `.2m`. | Removing only the `task-tree-index-closed-rows.md` row previously left all 15 checks green. The new parity pair names the missing filename for the same change, and the retrieval check still recovers both descriptors. |
 | 921 | Ledger role and treatment settled, with execution owned. | Decision `0090` rules on containment for the rolling ledger. The registry still records that class, and the deferred execution remains with part five's `.39`. |
 
 ### Second containment part review
@@ -409,6 +409,7 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.md` at `57360955`.
 | `.2j` | `NOTHING-LEFT-HANGING.2j — review priority-chain delivery records` | Record 25 dispositions, including the later four-state selection correction. |
 | `.2k` | `NOTHING-LEFT-HANGING.2k — review bounded index adoption records` | Reconcile fifteen records with the current collection checks and successor owners. |
 | `.2l` | `NOTHING-LEFT-HANGING.2l — review containment and archive ownership` | Record 18 dispositions and schedule the reproduced archive catalogue omission. |
+| `.2m` | `NOTHING-LEFT-HANGING.2m — verify the archive catalogue` | Check that every tracked archive descriptor has exactly one link in the catalogue. |
 
 ## Changelog
 

@@ -1318,6 +1318,26 @@ if floor_or_fail 'docs/doctrines/ records' 5 "${dr_records}" &&
     'DOCTRINE_ENFORCEMENT.md §10 (linked rows)' "${dr_rows}"
 fi
 
+# Pair 13 — the archive catalogue gives each tracked descriptor one link.
+archive_members="$(git ls-files -- ':(glob)docs/archive/*.md' |
+  sed -e '/^docs\/archive\/README\.md$/d' -e 's@^docs/archive/@@' | sort -u)"
+archive_rows="$(fenced_region docs/archive/README.md archive-descriptors |
+  sed -nE '/^[[:space:]]*\|[[:space:]]*(Descriptor|:?-+:?)[[:space:]]*\|/d; /^[[:space:]]*\|/p')"
+archive_links="$(printf '%s\n' "${archive_rows}" |
+  sed -nE 's@^[[:space:]]*\|[[:space:]]*\[[^]]+\]\(([^)]+)\)[[:space:]]*\|.*@\1@p' | sort)"
+if floor_or_fail 'docs/archive/ descriptors' 1 "${archive_members}" &&
+  total_or_fail 'docs/archive/README.md catalogue links' "${archive_rows}" "${archive_links}"; then
+  archive_duplicates="$(printf '%s\n' "${archive_links}" | uniq -d)"
+  if [ -n "${archive_duplicates}" ]; then
+    note "FAIL: docs/archive/README.md catalogue repeats links to: $(printf '%s' "${archive_duplicates}" | tr '\n' ' ')"
+    fail=1
+  else
+    equal_sets 'docs/archive/README.md catalogue <-> docs/archive/ descriptors' \
+      'tracked archive descriptors' "${archive_members}" \
+      'docs/archive/README.md catalogue' "${archive_links}"
+  fi
+fi
+
 # --- verdict ----------------------------------------------------------------
 if [ "${fail}" -ne 0 ]; then
   note "one or more declared enumeration pairs are out of parity — commit blocked."

@@ -3070,6 +3070,9 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "docs/archive/*.md descriptors",
       "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": [
+        "ENUMERATION-PARITY"
+      ],
       "role": "The archive's front door — a concise index view over the descriptors beside it. It is NOT itself a terminal and holds no retired content; routing new prose here is what the doctrine forbids when it calls a descriptor a controlled terminal rather than a dump.",
       "limits": {
         "kind": "fixed_aggregate",

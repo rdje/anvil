@@ -99,4 +99,8 @@ script's `PAIRS` table. **That table is authoritative, not a shadow** — no set
 enumerates "which lists shadow which sets", so test (1) fails and the mechanism does not
 recurse. Every extraction is **count-floored**, because an extractor that silently matches
 nothing would make the gate pass vacuously — the exact failure mode the doctrine exists to
-remove
+remove.
+
+The catalogue in `docs/archive/README.md` links each tracked archive descriptor
+exactly once. The check compares the link targets with the tracked filenames
+and reports missing, extra or repeated rows.
