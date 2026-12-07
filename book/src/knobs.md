@@ -2307,6 +2307,14 @@ down-weight lowers each probed knob, because a one-sided proof is satisfied by a
 mechanism that only ever raises a probability, and a whole-category average is
 satisfied by any one member moving.
 
+The steering tests check that they reach the relevant roll sites before
+comparing rates. In the recorded replay, seed zero reaches the
+`flop_prob` attempts and all three tested hierarchy knobs in every
+steering condition. It also exceeds the emission test's floor of 100
+attempts across emission knobs, with 6,796 attempts under the unsteered
+config. The declared windows leave 39, 11 and 7 seeds of margin for these
+coverage floors. The native tests compare rates over the full windows.
+
 ### Check a category's seed window
 
 The category test collects each expected operation across seeds. The

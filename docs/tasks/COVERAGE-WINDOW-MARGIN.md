@@ -210,10 +210,25 @@ subset picked before the criterion is written is the criterion fitted to the ans
   Commit: `COVERAGE-WINDOW-MARGIN.4 — classify actual Rust sweep assertions`
 
 - ID: `COVERAGE-WINDOW-MARGIN.5`
-  Status: `pending`
+  Status: `active`
   Goal: `Account for first-hit components outside the historical measurement cohort.`
   Acceptance: `Read the three known-bit proofs, the wide-port IR test and the memory-control route test before measuring their fixed coverage floors. For the state, hierarchy and emission steering comparisons, measure only independent non-vacuity conditions and retain the whole-window rate checks. Use exact native inputs or report an unavailable measurement dependency. Do not change the existing windows.`
+  Children: `.5a` (three steering floors), `.5b` (five native coverage floors)
   Verification: `2026-12-07. The repaired partition identifies five existence sweeps that were previously unclassified and three steering comparison sweeps with independent coverage floors. This follow-up owns those eight recognized components outside the 23-entry historical cohort.`
+  Commit: `pending`
+
+- ID: `COVERAGE-WINDOW-MARGIN.5a`
+  Status: `done`
+  Goal: `Measure the independent coverage floors in the state, hierarchy and emission steering tests.`
+  Acceptance: `Use each test's native config, steering arms and live metric counters. Compare the effective CLI config. Read hierarchy attempts from the top module record, and count only the emission category's knobs in the emission sweep. Report first prefixes at declared and doubled bounds. Run each native test to retain its full-window rate comparison.`
+  Verification: `2026-12-07. Extracted the three native configs, category weights and hierarchy knob list, and verified all eight effective configs with anvil --dump-config. Read hierarchy attempts from the design's top-module metrics. The ten emission KnobId entries agree with the CLI category totals at seed zero in all three emission arms. State (unsteered, 4x), hierarchy (unsteered, 3x, 0.05x) and emission (unsteered, 2x, 0.15x) reach all measured floors at seed zero. State windows 40/80 leave 39 seeds, hierarchy 12/24 leaves 11, and emission 8/16 leaves 7 in the declared windows. Unsteered emission records 6796 attempts at seed zero versus the required >100. CLI whole-window inequalities pass at both bounds and all three native tests pass at their original bounds. Combined declared rates are 0.154569 to 0.598505 for state and 0.399113 to 0.798118 or 0.059971 for emission. Each hierarchy knob passes both directions. The book's seed-42 hierarchy example still reports zero of five unsteered and five of five steered. No generator or native test changed.`
+  Commit: `COVERAGE-WINDOW-MARGIN.5a — measure steering coverage floors`
+
+- ID: `COVERAGE-WINDOW-MARGIN.5b`
+  Status: `pending`
+  Goal: `Measure five native proof and integration coverage floors.`
+  Acceptance: `Use the three known-bit tests and the wide-port and memory-control tests directly. Read the actual fixed counts and preserve each per-sample assertion. Report the first prefix reaching all relevant floors and the measured bounds.`
+  Verification: `pending`
   Commit: `pending`
 
 ## Current Frontier
@@ -234,7 +249,9 @@ subset picked before the criterion is written is the criterion fitted to the ans
 | 1.2.2.2.2 | `COVERAGE-WINDOW-MARGIN.1b.2b.2b` | `done` | Ten native tests pass at both bounds and all 23 historical entries are accounted for. |
 | 1.2.3 | `COVERAGE-WINDOW-MARGIN.4` | `done` | Same 61 sweep identities and bounds, with 18 corrected classifications. |
 | 2 | `COVERAGE-WINDOW-MARGIN.2` | `done` | Retain declared bounds and use the probes during coverage failure diagnosis. |
-| 3 | `COVERAGE-WINDOW-MARGIN.5` | `pending` | Measure eight newly recognized first-hit components outside the original cohort. |
+| — | `COVERAGE-WINDOW-MARGIN.5` | `active` | Measure eight newly recognized first-hit components outside the original cohort. |
+| 3.1 | `COVERAGE-WINDOW-MARGIN.5a` | `done` | All three steering coverage floors reached at seed zero and all rate comparisons pass. |
+| 3.2 | `COVERAGE-WINDOW-MARGIN.5b` | `pending` | Measure five proof and integration coverage floors. |
 | — | `COVERAGE-WINDOW-MARGIN.0` | `done` | **Registered `2026-08-31`.** 50 fixed windows, 46 test functions, 11 sizes, one derivation — and it is the window that already failed. |
 
 ## Decisions
@@ -335,6 +352,7 @@ and requires projection on every forced sample.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `COVERAGE-WINDOW-MARGIN.5a` | Exact config echoes for eight steering arms, CLI metrics at declared and doubled bounds, emission category totals, three native tests and the book's seed-42 example. | State, hierarchy and emission first reach their floors at seed zero. The measured margins are 39, 11 and 7. Both window sizes preserve all tested rate inequalities. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.2` | Warmed serial release timings, 23 exact test filters, four profiles run three times, diagnostic CLI modes and pinned mdBook. | All profiles pass. Uniform doubling adds 7.064 seconds to the selected-test median. Retained the original bounds and documented when to run diagnostics. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.4` | 20 positive and negative probe controls, before/after identity and bound comparison, and source review of 18 changed labels. | The packed-struct count is recognized as full-sample, and paired comparisons retain their independent non-vacuity floors. The census remains 61 and now reports four populated buckets. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.2b.2b` | Ten checkout tests, 20 native result streams reproduced in isolated replays, CLI cross-checks, two observation-anchor controls, pinned lint and book. | All ten tests pass at both bounds. FSM encoding coverage has a one-seed margin in both tests. The full-sample packed struct count and paired reductions are reported by their actual conditions. |
@@ -350,6 +368,7 @@ and requires projection on every forced sample.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `COVERAGE-WINDOW-MARGIN.5a` | `COVERAGE-WINDOW-MARGIN.5a — measure steering coverage floors` | Read the exact state, hierarchy and emission coverage floors alongside their native rate comparisons. |
 | `COVERAGE-WINDOW-MARGIN.2` | `COVERAGE-WINDOW-MARGIN.2 — keep measured seed windows` | Record the four measured choices and name coverage-failure diagnosis as the probe step. |
 | `COVERAGE-WINDOW-MARGIN.4` | `COVERAGE-WINDOW-MARGIN.4 — classify actual Rust sweep assertions` | Repair the scope and assertion parser, document corrected counts and own the newly recognized components. |
 | `COVERAGE-WINDOW-MARGIN.1b.2b.2b` | `COVERAGE-WINDOW-MARGIN.1b.2b.2b — measure native seed sweeps` | Add an isolated native replay, record the remaining ten sweeps, and schedule the partition probe repair. |
