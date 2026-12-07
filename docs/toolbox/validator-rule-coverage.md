@@ -45,9 +45,11 @@ valid casez fixture also runs by itself, so the positive control
 remains repeatable as other library tests change. The command prints
 the scratch path for the native logs and the JSON reachability record.
 
-The recorded release baseline reached 42 registered guards in 30 tests.
+The initial release baseline reached 42 registered guards in 30 tests.
 The flop-ID control failed its expected witness and the casez control
-passed the library suite without any test reaching that guard.
+passed the library suite without any test reaching that guard at the
+time. The casez pattern and wildcard rejection tests now exercise it
+through two separate fixtures.
 
 ## Replay the observed witnesses
 

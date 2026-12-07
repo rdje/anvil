@@ -121,11 +121,11 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Children: `.2a` (casez fixture), `.2b` (remaining coverage groups)
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2a`
-  Status: `pending`
+  Status: `done`
   Goal: `Guard the casez requirement for constant pattern and wildcard operands.`
   Acceptance: `Start from a valid casez module. Exercise a non-constant pattern and a non-constant wildcard independently while preserving the other constraints. Assert the exact rejection path and verify that the isolated control is now detected.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. The two tests use the shared valid casez fixture and change one same-width operand independently. Both assert the exact constant-pattern and wildcard error. In the on-volume release control, all four tests pass with the guard active, including the valid fixture and runner registration. Both rejection tests report skipping check_gate_shape/GateArity/2 and fail when that return is disabled. The valid fixture and registration still pass. The production region is byte-identical to the prior commit. cargo check --all-targets, pinned hygiene, pinned mdBook and both frontier checks pass.`
+  Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2a — cover casez constant operands`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b`
   Status: `pending`
@@ -142,7 +142,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 | 1.1 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1a` | `done` | 115 sites inventoried and the unchanged release library baseline passes. |
 | 1.2 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1b` | `done` | Known detected and undetected controls reproduced in the isolated native runner. |
 | 1.3 | `VALIDATE-RULE-NEGATIVE-CONTROLS.1c` | `done` | 41 detected, 58 unexercised, 16 excluded. |
-| 2.1 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2a` | `pending` | Cover the casez constant-pattern and wildcard rejection relied on by the emitter. |
+| 2.1 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2a` | `done` | Two direct tests independently detect the constant-pattern and wildcard guard. |
 | 2.2 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b` | `pending` | Close other coverage gaps in bounded validator families. |
 | — | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | `done` | **Registered `2026-08-30` on a measured negative control**, not on a reading: 805 lib tests pass with the casez constant-pattern rule disabled, and the mutation was proved to have landed before the verdict was read. |
 
@@ -196,6 +196,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.2a` | Compile the isolated release binary with the new direct validator tests and run the four-test subset with and without the selected casez return. | All four pass with the guard active. Both rejection tests fail and report the selected guard skip with it disabled. Registration and the valid fixture pass in both runs. |
 | `2026-12-07` | `.1c` | Verify snapshot inputs, compare registration records, replay each selected witness and require its guard event and test outcome. | All 41 completed replays are detected. The 58 unexercised and 16 excluded sites are recorded individually by source location. |
 | `2026-12-07` | `.1b` | Exact guarded source, native test-list parity, full unselected baseline, covered witness, unknown selector, valid casez fixture and full casez selection. | 42 of 100 guards reached. The covered witness fails as expected, the casez run passes, and the unknown selector is rejected. |
 | `2026-12-07` | `.1a` | Inventory parser controls, unique site IDs, current casez location, 37 direct validator tests and one full library run with loopback. | 115 visible sites, including 100 first-cohort guards. The unchanged library passes 1180 tests with six ignored in 107.13 seconds. |
@@ -205,8 +206,9 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 The line numbers refer to `src/ir/validate.rs` at `c93341a9`. Each
 number names one distinct rejection site. The neighboring fixtures
-explain nearby coverage. The library baseline never reaches the
-identified rejection at any of these sites.
+explain nearby coverage. The initial library baseline reached none of
+the listed rejection sites.
+The casez constancy site at 1365 was subsequently covered by `.2a`.
 
 | Lines | Rejection conditions | Neighboring fixture |
 | --- | --- | --- |
@@ -240,6 +242,7 @@ its helper. The async-read and hierarchy cycle returns at 807 and
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.2a` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2a — cover casez constant operands` | Verify each operand independently and keep the valid casez fixture as a control. |
 | `.1c` | `VALIDATE-RULE-NEGATIVE-CONTROLS.1c — measure validator guard coverage` | Replay named witnesses, record the termination exclusion and schedule direct coverage fixes. |
 | `.1b` | `VALIDATE-RULE-NEGATIVE-CONTROLS.1b — calibrate isolated controls` | Verify runtime selection and test witnesses in scratch without changing the validator in the checkout. |
 | `.1a` | `VALIDATE-RULE-NEGATIVE-CONTROLS.1a — inventory validator checks` | Add the source inventory, measure the native baseline and scope the isolated runner. |

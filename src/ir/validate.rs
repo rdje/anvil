@@ -2137,8 +2137,7 @@ mod tests {
         validate(&m).expect("valid case mux must pass");
     }
 
-    #[test]
-    fn accepts_casez_mux_with_constant_patterns() {
+    fn casez_mux_fixture() -> (Module, NodeId, NodeId) {
         let mut m = empty_module();
         let (_p_sel, n_sel) = add_input(&mut m, "sel", 3);
         let (_p_a, n_a) = add_input(&mut m, "a", 8);
@@ -2171,7 +2170,47 @@ mod tests {
             deps: DepSet::from_port(0),
         });
         add_output(&mut m, "o", 8, casez);
+        (m, casez, n_sel)
+    }
+
+    #[test]
+    fn accepts_casez_mux_with_constant_patterns() {
+        let (m, _, _) = casez_mux_fixture();
         validate(&m).expect("valid casez mux must pass");
+    }
+
+    fn assert_casez_requires_constant_operand(index: usize) {
+        let (mut m, casez, selector) = casez_mux_fixture();
+        validate(&m).expect("casez fixture with constant operands must pass");
+        let Node::Gate { operands, .. } = &mut m.nodes[casez as usize] else {
+            panic!("casez fixture must contain a gate");
+        };
+        // The selector has the same width as the pattern and wildcard.
+        operands[index] = selector;
+
+        let err = validate(&m).expect_err("casez pattern and wildcard operands must be constant");
+        assert!(
+            matches!(
+                err,
+                ValidateError::GateArity {
+                    node,
+                    op: GateOp::CasezMux,
+                    ref expected,
+                    got: 7,
+                } if node == casez && expected == "constant pattern and wildcard operands"
+            ),
+            "unexpected error for casez operand {index}: {err:?}"
+        );
+    }
+
+    #[test]
+    fn rejects_casez_mux_with_nonconstant_pattern() {
+        assert_casez_requires_constant_operand(1);
+    }
+
+    #[test]
+    fn rejects_casez_mux_with_nonconstant_wildcard() {
+        assert_casez_requires_constant_operand(2);
     }
 
     #[test]

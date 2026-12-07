@@ -1106,7 +1106,10 @@ non-overlapping pattern set as the dynamic `casez` block.
 **Where enforced:** `src/gen/cone.rs` —
 `build_casez_mux_recursive`, `build_casez_mux_pool_only`,
 `make_casez_mux`, `build_casez_patterns`. Validator:
-`check_gate_shape`'s `CasezMux` arm. Emitter:
+`check_gate_shape`'s `CasezMux` arm requires both pattern and wildcard
+operands to be constant nodes of the selector width. Separate rejection
+tests replace each with a same-width input while preserving the other
+operands. Emitter:
 `src/emit/sv.rs` declares the target as `logic` and emits either one
 `always_comb begin ... casez (...) ... endcase end` block per dynamic
 casez mux or one continuous `assign` for a constant-selector casez mux.

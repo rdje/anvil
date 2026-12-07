@@ -322,12 +322,12 @@ includes checks in their local helpers. Each row points to the exact
 source location used by the library test-coverage review.
 The isolated calibration runs those library tests against selected
 single-return guards and records which tests actually reach them.
-In the recorded run, a test detected the disabled flop-ID check. The
-library tests never reached the casez constant-pattern rejection, and
-selecting that guard left all library tests green.
-The witness replay detected all 41 guards it exercised. The casez
-comparison illustrates why a valid fixture and a rejection fixture
-serve different purposes.
+The initial witness replay detected all 41 guards it exercised. The
+casez constant-pattern check had only a valid fixture at the time.
+Two direct rejection tests now replace the pattern and wildcard
+operands independently and assert the validator's error for each.
+Both tests detect the disabled check in an isolated control, and the
+valid fixture passes with the check enabled or disabled.
 
 ### Instances and designs
 
