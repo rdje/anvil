@@ -54,14 +54,12 @@ export LC_ALL=C
 fail=0
 note() { printf 'knowledge-map: %s\n' "$1" >&2; fail=1; }
 
-# SCRATCH IS REPO-DERIVED AND ON THE REPOSITORY VOLUME, never a bare `mktemp`: the OS
-# per-user temp directory is on another volume, which this project forbids for project
-# data. `.cache/` is gitignored, so nothing here can reach a commit.
-WORK="$ROOT/.cache/km-verify"
+# Keep each comparison in its own directory so overlapping runs cannot remove
+# one another's files. The explicit template works with BSD and GNU mktemp.
+mkdir -p "$ROOT/.cache/scratch"
+WORK="$(mktemp -d "$ROOT/.cache/scratch/km-verify.XXXXXXXX")"
 cleanup() { rm -rf "$WORK"; }
 trap cleanup EXIT
-rm -rf "$WORK"
-mkdir -p "$WORK"
 ids_file="$WORK/ids"
 : > "$ids_file"
 

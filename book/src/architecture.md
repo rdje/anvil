@@ -564,7 +564,8 @@ Knowledge Map. The live registry:
   The index has a root in `KNOWLEDGE_MAP.md` and bounded shards in
   `KNOWLEDGE_MAP-shards/`. The check compares the entire generated set
   with the current set, reporting missing, extra or changed files. It
-  also checks the size of each shard.
+  also checks the size of each shard. Each invocation compares files in
+  its own checkout-local scratch directory and removes it on exit.
 - **`TASK-TREE-OWNERSHIP`** — a code change co-stages its owning task file
   under `docs/tasks/`. The task leaf records the change, how it was
   verified and the measured result.
@@ -583,7 +584,8 @@ Knowledge Map. The live registry:
 - **`EVIDENCE-CITATIONS`** — every cited run has an authored record in
   `docs/evidence/` or a classification in its inventory. A record keeps
   the revision, command and observed result. Generated output stays in
-  ignored `.cache/` storage. An unclassified run name fails the check.
+  ignored `.cache/` storage. The check hashes the frozen inventory entries
+  directly from their text. An unclassified run name fails the check.
 - **`ENUMERATION-PARITY`** — each declared documentation list matches
   the set it describes. This list, for example, must contain exactly the
   checks registered in the driver.

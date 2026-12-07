@@ -85,9 +85,9 @@ TOKEN_RE='anvil-[a-z0-9][A-Za-z0-9_.-]*'
 fail=0
 note() { printf 'evidence-citations: %s\n' "$1" >&2; }
 
-sha256_of() {  # portable: macOS shasum, GNU sha256sum
-  if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | cut -d' ' -f1
-  else sha256sum "$1" | cut -d' ' -f1; fi
+sha256_stdin() {  # portable: macOS shasum, GNU sha256sum
+  if command -v shasum >/dev/null 2>&1; then shasum -a 256 | cut -d' ' -f1
+  else sha256sum | cut -d' ' -f1; fi
 }
 
 [ -f "${INVENTORY}" ] || { note "${INVENTORY} is missing — the classification cannot be read"; exit 1; }
@@ -101,8 +101,10 @@ not_evidence="$(awk '/^## 2\./{s=1} s' "${INVENTORY}" \
 
 # ── Leg 1: §1 is frozen ─────────────────────────────────────────────────────
 g_count=$(printf '%s\n' "${grandfathered}" | grep -c . || true)
-g_tmp="$(mktemp)"; printf '%s\n' "${grandfathered}" > "${g_tmp}"
-g_sha="$(sha256_of "${g_tmp}")"; rm -f "${g_tmp}"
+g_sha="$(printf '%s\n' "${grandfathered}" | sha256_stdin)" || {
+  note "could not hash the grandfathered list"
+  exit 1
+}
 
 if [ "${g_count}" -ne "${GRANDFATHERED_COUNT}" ] || [ "${g_sha}" != "${GRANDFATHERED_SHA256}" ]; then
   fail=1

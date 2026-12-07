@@ -273,5 +273,26 @@ row O silent "$(check)" "a compliant fixture passes check 5 and the OK line repo
 grep -q 'id(s) resolve uniquely' "$SANDBOX/.out" \
   || { printf '  O2   FAIL  the OK line does not report how many ids were examined\n'; fail=$((fail+1)); }
 
+# P — Complete a second comparison while the first is paused at regeneration.
+# This interleaving is deterministic and uses the same workspace and fact set.
+bundle="$SANDBOX/knowledge-map/scripts"
+mv "$bundle/gen_knowledge_map.sh" "$bundle/gen-original.sh" || exit 2
+cat > "$bundle/gen_knowledge_map.sh" <<'SH'
+#!/usr/bin/env bash
+if [[ ${KM_OVERLAP_FIRST:-} == yes ]]; then
+  (
+    unset KM_OVERLAP_FIRST KM_OUTPUT KM_SHARD_DIR
+    bash "${BASH_SOURCE[0]%/*}/check_knowledge_map.sh"
+  ) || exit 2
+fi
+exec bash "${BASH_SOURCE[0]%/*}/gen-original.sh"
+SH
+row P silent "$(KM_OVERLAP_FIRST=yes check)" "overlapping comparisons finish independently"
+scratch="$SANDBOX/.cache/scratch"
+if [[ ! -d "$scratch" || -n $(find "$scratch" -mindepth 1 -print) ]]; then
+  printf '  P2   FAIL  expected an empty scratch parent after both comparisons\n'
+  fail=$((fail+1))
+fi
+
 printf '\ncontrol_knowledge_map_shards: %s passed, %s failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ] || exit 1

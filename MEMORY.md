@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `UNGATED-PRACTICE-AUDIT`
-- next_action: `UNGATED-PRACTICE-AUDIT.11` — recheck and repair registered script temporary paths.
+- next_action: `UNGATED-PRACTICE-AUDIT.11b` — keep Action release staging in the workflow checkout.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.

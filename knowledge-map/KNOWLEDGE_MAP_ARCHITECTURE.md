@@ -153,6 +153,8 @@ Two portable scripts (POSIX shell + awk; work on BSD/macOS and GNU/Linux):
   field, if two facts share an `id`, if the local **set** differs from a fresh
   regeneration in **either direction**, if any emitted file exceeds the per-shard bound, or
   if §5.2's resolution rule is not total and injective. This is what the hook and CI run.
+  Each check regenerates in a private directory under `.cache/scratch/` and removes that
+  directory on exit, so overlapping checks can compare the same local map independently.
 
 Config precedence (`scripts/knowledge_map.conf`, all `:=` assignments): **environment >
 repo-root `.knowledge_map.conf` > bundle default**. Knobs: `KM_SCAN_DIRS`, `KM_OUTPUT`,

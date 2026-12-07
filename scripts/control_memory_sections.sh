@@ -65,8 +65,13 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT}"
 
 CHECK="scripts/check_memory_architecture.sh"
-LOG="$(mktemp)"
-trap 'rm -f "${LOG}"' EXIT
+mkdir -p "${ROOT}/.cache/scratch" || exit 2
+scratch="$(mktemp -d "${ROOT}/.cache/scratch/memory-sections.XXXXXXXX")" || exit 2
+trap 'rm -rf -- "${scratch}"' EXIT
+LOG="${scratch}/stdout"
+ERRLOG="${scratch}/stderr"
+BASELINE="${scratch}/baseline-stdout"
+BASE_ERR="${scratch}/baseline-stderr"
 
 pass=0; fail=0; floored=0
 
@@ -141,10 +146,6 @@ run() {
 # EVERY DERIVATION IS FLOORED at exit 2. A sweep computed from an empty read would produce
 # rows that pass or fail for reasons unrelated to their subject, which is the failure mode
 # this whole block exists to remove.
-BASELINE="$(mktemp)"
-ERRLOG="$(mktemp)"
-BASE_ERR="$(mktemp)"
-trap 'rm -f "${LOG}" "${BASELINE}" "${ERRLOG}" "${BASE_ERR}"' EXIT
 bash "${CHECK}" > "${BASELINE}" 2> "${BASE_ERR}" || {
   echo "control_memory_sections: BROKEN — the check is not silent on the real repository," >&2
   echo "  so every derivation below reads a breach report rather than a compliant one." >&2

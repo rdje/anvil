@@ -9,7 +9,7 @@ whether `KNOWLEDGE-MAP`'s **set-wide** derive-and-diff can fire, and — the hal
 more — whether it stays silent on every near miss. When the map became a bounded root index
 over a trie of shards, the gate's subject went from ONE file to a SET, and a check still
 comparing one file would leave every shard ungated **while printing the same reassuring
-line**. **15 rows on a constructed filesystem fixture**. Its own fact cards
+line**. **16 rows on a constructed filesystem fixture**. Its own fact cards
 and bundle copy live under `.cache/scratch/`. The control prevents Git discovery
 above the fixture and uses the bundle's filesystem scan. It distinguishes
 exit codes (`1` fired · `0` silent ·
@@ -24,8 +24,9 @@ describing it**: the split divides a node whose ROWS exceed the bound and has **
 for an index node that is too WIDE**, so the same 12 facts that are silent at 1,500 B fire
 at 700 B — on the ROOT INDEX and on no shard, which `J2`/`J3` assert separately. Owner
 `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b3`; live headroom **3,281 B of 32,768** over 45
-entries
+entries. Row `P` runs a second comparison while the first is paused. Both
+finish successfully and leave the fixture's scratch parent empty.
 
 ## Output
 
-15 rows and an exit status. The control removes its private fixture on exit.
+16 rows and an exit status. The control removes its private fixture on exit.

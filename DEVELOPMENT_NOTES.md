@@ -29299,3 +29299,11 @@ Use the part's previous revision to measure its ordinary update size. This
 keeps the staged and clean-tip decisions comparable. The capacity check can
 allow a real same-change successor while the existing ceiling and task
 adoption checks still validate the rollover.
+
+## 2026-12-07 — UNGATED-PRACTICE-AUDIT.11a isolated documentation checks
+
+The knowledge-map check previously cleared one shared checkout-local directory.
+Pausing a check during regeneration and letting a second one run removed the
+first check's fact IDs. Each check now owns a private directory and removes it
+on exit. The memory control also uses one private directory per invocation.
+The evidence check streams the frozen entries into the same digest algorithm.
