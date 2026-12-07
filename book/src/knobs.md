@@ -959,6 +959,16 @@ Yosys lists `mod_42_0000/or_0` for this example.
 - `gate_shift_weight` — relative weight for the shifts bucket (Shl,
   Shr) in `pick_gate`. Default `1`. Shifts are disabled at width 1.
 
+The coefficient, constant-shift, and variable-shift tests each find their
+requested form at seed zero. Their declared windows leave 15, 31, and 31
+seeds of margin, respectively. Run the measurement from the repository
+root with the release binary built.
+
+<!-- book-test: skip — runs a repository probe using the prebuilt release binary -->
+```bash
+python3 scripts/category_coverage_margin.py --motifs --seeds 64
+```
+
 ### Comparand motif
 
 - `const_comparand_prob` — per-comparison probability the RHS is a

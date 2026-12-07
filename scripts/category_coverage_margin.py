@@ -31,6 +31,7 @@ margin, which that oracle cannot do.
 
     python3 scripts/category_coverage_margin.py            # every category
     python3 scripts/category_coverage_margin.py --seeds 256
+    python3 scripts/category_coverage_margin.py --motifs --seeds 64
     python3 scripts/category_coverage_margin.py --json
     python3 scripts/category_coverage_margin.py --self-test
 """
@@ -64,6 +65,11 @@ WEIGHT_KNOBS = (
 )
 
 TEST_FN = "fn gate_categories_are_exercisable_end_to_end()"
+MOTIF_TESTS = {
+    "coefficient": "coefficient_motif_emits_compound_shapes",
+    "constant-shift": "const_shift_amount_appears_in_output",
+    "variable-shift": "variable_shift_amount_appears_in_output",
+}
 
 
 class ProbeError(RuntimeError):
@@ -77,19 +83,45 @@ def _run(cmd: list[str], timeout: int | None = None) -> subprocess.CompletedProc
 # --------------------------------------------------------------------------- parse
 
 
-def category_test_body(source: str) -> str:
-    _, marker, body = source.partition(TEST_FN)
+def test_body(source: str, signature: str) -> str:
+    _, marker, body = source.partition(signature)
     if not marker:
-        raise ProbeError(
-            f"{TEST_FN} is not in tests/pipeline.rs — the test this instrument "
-            "measures the margin of has been renamed or removed"
-        )
+        raise ProbeError(f"{signature} is absent from tests/pipeline.rs")
     return body.split("\n#[test]", 1)[0]
+
+
+def parse_config_fields(fields: str, name: str) -> dict:
+    fields = fields.strip()
+    defaults = "..Config::default()"
+    if not fields.endswith(defaults):
+        raise ProbeError(f"{name}: Config must extend Config::default()")
+    overrides = {}
+    for line in fields.removesuffix(defaults).splitlines():
+        line = line.partition("//")[0].strip()
+        if not line:
+            continue
+        field = re.fullmatch(r"([a-z_][a-z_0-9]*):\s*(.+),", line)
+        if field is None:
+            raise ProbeError(f"{name}: unsupported Config field {line!r}")
+        key, literal = field.groups()
+        if key == "construction_strategy" and literal == "ConstructionStrategy::GraphFirst":
+            value = "graph-first"
+        else:
+            try:
+                value = json.loads(literal)
+            except json.JSONDecodeError as exc:
+                raise ProbeError(f"{name}: unsupported Config value for {key}: {literal}") from exc
+            if type(value) not in (int, float, bool):
+                raise ProbeError(f"{name}: unsupported Config value for {key}: {literal}")
+        if key in overrides:
+            raise ProbeError(f"{name}: repeated Config field {key}")
+        overrides[key] = value
+    return overrides
 
 
 def parse_categories(source: str) -> list[dict]:
     """Read the categories, literal config overrides and expected ops from the test."""
-    body = category_test_body(source)
+    body = test_body(source, TEST_FN)
     table_match = re.search(r"let category_runs = \[(.*?)\n    \];", body, re.S)
     if table_match is None:
         raise ProbeError(f"category_runs table not found inside {TEST_FN}")
@@ -105,26 +137,7 @@ def parse_categories(source: str) -> list[dict]:
             raise ProbeError("unrecognized entry in the category_runs table")
         previous_end = match.end()
         name, fields, op_text = match.groups()
-        fields = fields.strip()
-        defaults = "..Config::default()"
-        if not fields.endswith(defaults):
-            raise ProbeError(f"category {name}: Config must extend Config::default()")
-        overrides = {}
-        for line in fields.removesuffix(defaults).splitlines():
-            line = line.partition("//")[0].strip()
-            if not line:
-                continue
-            field = re.fullmatch(r"([a-z_][a-z_0-9]*):\s*(.+),", line)
-            if field is None:
-                raise ProbeError(f"category {name}: unsupported Config field {line!r}")
-            key, literal = field.groups()
-            try:
-                value = json.loads(literal)
-            except json.JSONDecodeError as exc:
-                raise ProbeError(f"category {name}: unsupported Config value for {key}: {literal}") from exc
-            if type(value) not in (int, float, bool) or key in overrides:
-                raise ProbeError(f"category {name}: unsupported or repeated Config field {key}")
-            overrides[key] = value
+        overrides = parse_config_fields(fields, f"category {name}")
         if not all(key in overrides for key in (*WEIGHT_KNOBS, "min_width", "max_width")):
             raise ProbeError(f"category {name}: weights and both widths must be explicit")
         live = [key for key in WEIGHT_KNOBS if overrides[key] != 0]
@@ -151,7 +164,7 @@ def parse_categories(source: str) -> list[dict]:
 
 def parse_seed_window(source: str) -> int:
     """The window the test actually declares — the figure every margin is against."""
-    m = re.search(r"const SEED_WINDOW: u64 = (\d+);", category_test_body(source))
+    m = re.search(r"const SEED_WINDOW: u64 = (\d+);", test_body(source, TEST_FN))
     if m is None:
         raise ProbeError(
             "no `const SEED_WINDOW: u64 = N;` in tests/pipeline.rs — the window is "
@@ -159,6 +172,26 @@ def parse_seed_window(source: str) -> int:
             "measured against"
         )
     return int(m.group(1))
+
+
+def parse_motif_sweeps(source: str) -> list[dict]:
+    sweeps = []
+    for name, function in MOTIF_TESTS.items():
+        body = test_body(source, f"fn {function}()")
+        matches = re.findall(
+            r"for seed in 0\.\.(\d+)u64 \{\s*let cfg = Config\s*\{\s*seed,\s*([^}]+)\};",
+            body,
+        )
+        if len(matches) != 1:
+            raise ProbeError(f"{function}: expected a single literal seed loop and Config")
+        window, fields = matches[0]
+        sweeps.append({
+            "name": name,
+            "test": function,
+            "window": int(window),
+            "overrides": parse_config_fields(fields, function),
+        })
+    return sweeps
 
 
 # ----------------------------------------------------------------------- measuring
@@ -204,6 +237,19 @@ def config_for(cat: dict, base: dict, scratch: Path) -> Path:
     return path
 
 
+def generate_seed(path: Path, seed: int, name: str) -> tuple[str, dict]:
+    try:
+        res = _run(
+            [str(BINARY), "--seed", str(seed), "--config", str(path), "--metrics"],
+            timeout=BINARY_TIMEOUT_S,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise ProbeError(f"{name}: seed {seed} exceeded the {BINARY_TIMEOUT_S}s deadline") from exc
+    if res.returncode:
+        raise ProbeError(f"{name}: seed {seed} exited {res.returncode}: {res.stderr.strip()[-300:]}")
+    return res.stdout, json.loads(res.stderr)
+
+
 def measure(cat: dict, base: dict, seeds: int, scratch: Path) -> dict:
     path = config_for(cat, base, scratch)
     first: dict[str, int] = {}
@@ -211,23 +257,8 @@ def measure(cat: dict, base: dict, seeds: int, scratch: Path) -> dict:
     scanned = 0
     for seed in range(seeds):
         scanned = seed + 1
-        try:
-            res = _run(
-                [str(BINARY), "--seed", str(seed), "--config", str(path), "--metrics"],
-                timeout=BINARY_TIMEOUT_S,
-            )
-        except subprocess.TimeoutExpired as exc:
-            raise ProbeError(
-                f"category {cat['name']}: anvil did not finish within "
-                f"{BINARY_TIMEOUT_S}s at seed {seed} — the sweep is incomplete, so "
-                f"every figure below it is a FLOOR and not a count ({exc})"
-            ) from exc
-        if res.returncode != 0:
-            raise ProbeError(
-                f"category {cat['name']}: anvil exited {res.returncode} at seed "
-                f"{seed}: {res.stderr.strip()[-300:]}"
-            )
-        by_kind = json.loads(res.stderr)["gates_by_kind"]
+        _, metrics = generate_seed(path, seed, cat["name"])
+        by_kind = metrics["gates_by_kind"]
         gates += sum(by_kind.values())
         for op in cat["ops"]:
             if by_kind.get(op, 0) > 0 and op not in first:
@@ -246,6 +277,46 @@ def measure(cat: dict, base: dict, seeds: int, scratch: Path) -> dict:
         "first_hit": first,
         "missing": missing,
         "worst_first_hit": max(first.values()) if not missing else None,
+    }
+
+
+def motif_present(name: str, rtl: str, metrics: dict) -> bool:
+    lines = rtl.splitlines()
+    if name == "coefficient":
+        for line in lines:
+            assignment = line.strip()
+            rhs = assignment.partition("=")[2].lstrip()
+            if assignment.startswith("assign ") and rhs.count(" * ") >= 2:
+                if re.match(r"[0-9]", rhs) and "'h" in rhs:
+                    return True
+        return False
+    shifts = (" << ", " >> ")
+    if name == "constant-shift":
+        return any("'h" in line and any(op in line for op in shifts) for line in lines)
+    if metrics["gates_by_kind"].keys() & {"ashl", "ashr"}:
+        raise ProbeError("variable-shift: metrics include signed shifts outside the test predicate")
+    return metrics["num_variable_shift_gates"] > 0 and any(
+        op in line and "'h" not in line.split(op, 1)[1] for line in lines for op in shifts
+    )
+
+
+def measure_motif(test: dict, base: dict, seeds: int, scratch: Path) -> dict:
+    name = test["name"]
+    path = config_for(test, base, scratch)
+    first_hit = None
+    scanned = 0
+    for seed in range(seeds):
+        scanned = seed + 1
+        rtl, metrics = generate_seed(path, seed, name)
+        if motif_present(name, rtl, metrics):
+            first_hit = seed
+            break
+    return {
+        "test": test["test"],
+        "seed_window": test["window"],
+        "seeds_scanned": scanned,
+        "first_hit": first_hit,
+        "margin": None if first_hit is None else test["window"] - scanned,
     }
 
 
@@ -335,6 +406,19 @@ def self_test() -> int:
     except ProbeError as exc:
         row("T11 duplicate names cannot overwrite a result", "duplicate category names" in str(exc))
 
+    motifs = parse_motif_sweeps(source)
+    row("T12 the three motif tests supply their own windows and strategy",
+        [test["window"] for test in motifs] == [16, 32, 32]
+        and all(test["overrides"]["construction_strategy"] == "graph-first" for test in motifs))
+
+    variable = "assign shl_0 = i_0 << i_1;"
+    constant = "assign shl_0 = i_0 << 2'h1;"
+    metrics = {"gates_by_kind": {"shl": 1}, "num_variable_shift_gates": 1}
+    row("T13 variable shifts need both the IR count and the RTL form",
+        motif_present("variable-shift", variable, metrics)
+        and not motif_present("variable-shift", constant, metrics)
+        and not motif_present("variable-shift", variable, {**metrics, "num_variable_shift_gates": 0}))
+
     failed = sum(1 for _, ok, _ in rows if not ok)
     for name, ok, note in rows:
         print(f"  [{'ok' if ok else 'FAIL'}] {name}{(' — ' + note) if note else ''}")
@@ -349,9 +433,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--seeds", type=int, default=128,
                     help="how far to scan for a first hit (default 128)")
-    ap.add_argument("--only", help="measure just the category whose name contains this")
+    ap.add_argument("--only", help="measure only probes whose names contain this text")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--motifs", action="store_true", help="measure the coefficient and shift tests")
     args = ap.parse_args()
 
     if args.self_test:
@@ -359,24 +444,39 @@ def main() -> int:
 
     try:
         source = PIPELINE_RS.read_text(encoding="utf-8")
-        cats = parse_categories(source)
-        window = parse_seed_window(source)
+        cases = parse_motif_sweeps(source) if args.motifs else parse_categories(source)
         if args.only:
-            cats = [c for c in cats if args.only in c["name"]]
-            if not cats:
-                raise ProbeError(f"--only {args.only!r} matched no category")
+            cases = [case for case in cases if args.only in case["name"]]
+            if not cases:
+                raise ProbeError(f"--only {args.only!r} matched no probe")
         base = default_config()
-        out = {"seed_window": window, "seeds_scanned_max": args.seeds, "categories": {}}
         SCRATCH.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=SCRATCH) as scratch:
-            for cat in cats:
-                out["categories"][cat["name"]] = measure(cat, base, args.seeds, Path(scratch))
+            directory = Path(scratch)
+            if args.motifs:
+                out = {"seeds_scanned_max": args.seeds, "motifs": {
+                    case["name"]: measure_motif(case, base, args.seeds, directory) for case in cases
+                }}
+            else:
+                out = {"seed_window": parse_seed_window(source), "seeds_scanned_max": args.seeds,
+                       "categories": {
+                           case["name"]: measure(case, base, args.seeds, directory) for case in cases
+                       }}
     except ProbeError as exc:
         print(f"category-coverage-margin: FLOOR — {exc}", file=sys.stderr)
         return 2
 
     if args.json:
         print(json.dumps(out, indent=2, sort_keys=True))
+        return 0
+
+    if args.motifs:
+        for name, result in out["motifs"].items():
+            if result["first_hit"] is None:
+                print(f"{name}: no hit in {result['seeds_scanned']} seeds")
+            else:
+                print(f"{name}: first hit at seed {result['first_hit']}, "
+                      f"margin {result['margin']} in the {result['seed_window']}-seed window")
         return 0
 
     print(f"seed window declared by the test: {out['seed_window']}")

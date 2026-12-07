@@ -97,7 +97,7 @@ subset picked before the criterion is written is the criterion fitted to the ans
 - ID: `COVERAGE-WINDOW-MARGIN`
   Status: `active`
   Goal: `Every fixed seed window in the test suite either has a measured margin or is known not to need one.`
-  Children: `COVERAGE-WINDOW-MARGIN.0`, `COVERAGE-WINDOW-MARGIN.1`, `COVERAGE-WINDOW-MARGIN.2`
+  Children: `COVERAGE-WINDOW-MARGIN.0`, `COVERAGE-WINDOW-MARGIN.1`, `COVERAGE-WINDOW-MARGIN.2`, `COVERAGE-WINDOW-MARGIN.3`
 
 - ID: `COVERAGE-WINDOW-MARGIN.0`
   Status: `done`
@@ -137,9 +137,24 @@ subset picked before the criterion is written is the criterion fitted to the ans
   Commit: `COVERAGE-WINDOW-MARGIN.1b.1 — verify category seed margins`
 
 - ID: `COVERAGE-WINDOW-MARGIN.1b.2`
-  Status: `pending`
+  Status: `active`
   Goal: `Measure the other 22 existence sweeps in the historical population.`
   Acceptance: `Use the historical partition's file and test-function identity to match every sweep. Record each measured window and any sweep whose exact configuration or condition cannot be observed. Keep the per-sweep floors and avoid changing the test windows.`
+  Children: `.1b.2a` (coefficient and shift probes), `.1b.2b` (remaining 19 sweeps)
+  Verification: `2026-12-07. The 22 remaining test identities match the historical cohort. Separate the three local emitted-shape tests from the more varied predicates so each measurement can check its configuration and observable directly.`
+  Commit: `pending`
+
+- ID: `COVERAGE-WINDOW-MARGIN.1b.2a`
+  Status: `done`
+  Goal: `Measure the coefficient, constant shift and variable shift existence windows.`
+  Acceptance: `Use the test's seed window and reconstruct each literal Config without guessing. Check the exact effective config through the live CLI, including the deprecated GraphFirst alias. Measure the same RTL predicates as the tests, including the variable shift's independent IR fact. Check first hits through the declared and extended bounds, keep the windows unchanged, and run the three native tests.`
+  Verification: `2026-12-07. The instrument reads each test's literal config and seed loop and round-trips the graph-first strategy through the real CLI. The coefficient, constant-shift and variable-shift tests all complete at seed zero with margins of 15, 31 and 31. Declared runs at 16, 32 and 32 seeds and extended runs at 32, 64 and 64 seeds give the same reports. Each pair takes 0.072, 0.212 and 0.016 s on this host. The variable-shift probe requires both the IR metric and emitted RTL, and its control omits each condition in turn. The current native constant-shift text predicate accepts a literal on the left of a variable shift. An independent RHS check on the seed-zero artifact confirms a real constant amount, so the first-hit result stands. The native tests, all 13 probe controls and pinned book pass. The false positive is owned by .3 and the 19 other sweeps by .1b.2b.`
+  Commit: `COVERAGE-WINDOW-MARGIN.1b.2a — measure coefficient and shift windows`
+
+- ID: `COVERAGE-WINDOW-MARGIN.1b.2b`
+  Status: `pending`
+  Goal: `Account for the remaining 19 existence sweeps after coefficient and shift coverage.`
+  Acceptance: `Keep every remaining historical test in the measurement record. Split by the actual conditions and reachable configuration surfaces as needed. Record a precise reason for each unmeasured condition and preserve the declared windows.`
   Verification: `pending`
   Commit: `pending`
 
@@ -150,6 +165,13 @@ subset picked before the criterion is written is the criterion fitted to the ans
   Verification: `pending`
   Commit: `pending`
 
+- ID: `COVERAGE-WINDOW-MARGIN.3`
+  Status: `pending`
+  Goal: `Require a literal shift amount in the constant-shift test and its measurement.`
+  Acceptance: `The current test sees a shift operator and a hexadecimal token anywhere on the same line. The harmless control assign shl_0 = 4'h1 << i_0; passes even though the RHS is a signal. Seed zero of the real test contains a literal shift amount, so the .1b.2a measurement is sound. Check the RHS in both the native test and the diagnostic. Exercise the false-positive control and a real constant-RHS control. Keep the 32-seed test window and normal generation behavior.`
+  Verification: `Owned 2026-12-07. The two conditions were compared directly on the control in .1b.2a. Fix next before measuring the other 19 windows.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -158,7 +180,10 @@ subset picked before the criterion is written is the criterion fitted to the ans
 | — | `COVERAGE-WINDOW-MARGIN.1a` | `done` | **Landed `2026-08-31`.** Criterion written first, then the partition: **56** sweeps over 4 files — **23 EXISTENCE** (have a margin) · **25 INVARIANT** · **4 statistical** · **4 unclassified**, the last ruled by reading into 3 *saturating* and 1 *fraction*, a **fourth shape** the criterion did not name. Ruled: **23 have a margin, 28 do not, 5 are statistical**. |
 | — | `COVERAGE-WINDOW-MARGIN.1b` | `active` | Measure the 23 historically registered existence windows. |
 | 1.1 | `COVERAGE-WINDOW-MARGIN.1b.1` | `done` | All six exact configs reproduce the recorded first-hit seeds. |
-| 1.2 | `COVERAGE-WINDOW-MARGIN.1b.2` | `pending` | Measure and account for the remaining 22 existence windows. |
+| — | `COVERAGE-WINDOW-MARGIN.1b.2` | `active` | Measure and account for the remaining 22 existence windows. |
+| 1.2.1 | `COVERAGE-WINDOW-MARGIN.1b.2a` | `done` | All three motifs first appear at seed zero. |
+| 1.2.1.5 | `COVERAGE-WINDOW-MARGIN.3` | `pending` | Repair the false positive exposed by the constant-shift measurement. |
+| 1.2.2 | `COVERAGE-WINDOW-MARGIN.1b.2b` | `pending` | Measure the other 19 windows by their actual conditions. |
 | 2 | `COVERAGE-WINDOW-MARGIN.2` | `pending` | Rule the treatment on `.1`'s numbers, with the wall-clock cost of a widened window measured per option rather than asserted. |
 | — | `COVERAGE-WINDOW-MARGIN.0` | `done` | **Registered `2026-08-31`.** 50 fixed windows, 46 test functions, 11 sizes, one derivation — and it is the window that already failed. |
 
@@ -199,6 +224,7 @@ subset picked before the criterion is written is the criterion fitted to the ans
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.2a` | Exact test config round trips, declared and doubled seed bounds, native motif tests, probe controls, independent literal shift RHS check and pinned mdBook. | Three windows measured at seed zero with margins 15, 31 and 31. The textual false-positive control is scheduled under `.3`. |
 | `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.1` | Both probe self-tests, altered and mismatching live config controls, 128 and 256 seed bounds, native category test and pinned mdBook. | The probe checks the effective config and reproduces all six first hits. Compare and reduce leave margins of 113 and 89 seeds. The other four leave 127 each. |
 | `2026-08-31` | `COVERAGE-WINDOW-MARGIN.1a` | **Write the criterion, then apply it — and re-derive the population first.** `python3 scripts/seed_window_partition.py --self-test` (**11 rows**, two of them against the LIVE tree); the partition itself; `cargo check --all-targets`; `bash scripts/check_doctrines.sh`; `scripts/frontier_integrity.py`; `scripts/index_frontier_agreement.py`. No `src/` change, **no window widened**. | **56 sweeps over 4 files, not 50 over 1** — `for seed in 0..W` over every tracked `*.rs` finds **52** in `tests/pipeline.rs` and **4** in `src/`, closing the lower bound `.0`'s own Open Questions predicted. **Two named windows, not one** (`SEEDS = 24`, `SEED_WINDOW = 128`), both resolved from their own `const` — `.0`'s *exactly one* is corrected additively, while its second half survives because `SEEDS` carries no derivation. **Mechanical partition: 23 EXISTENCE · 25 INVARIANT · 4 statistical · 4 unclassified · 0 assertion-free.** The four unclassified are **a fourth shape the criterion did not name** — a post-loop threshold that is a *function of `N`*, where both sides shrink together — ruled by reading into **3 saturating** invariants written as counts and **1 fraction**. **Ruled totals: 23 have a margin, 28 do not, 5 are statistical**, and the producer is deliberately **not** tuned to reproduce that ruling. **Three defects found by running it**, each fixed only because it was provable without the counts: innermost-`fn` attribution against a criterion that says `#[test] fn`; a `\b` before an alternation branch beginning with `>`, which cannot match `total_fires > 0` at all (**+9** sweeps once repaired); and an after-region that swallowed the second loop in the four test `fn`s holding two. |
 | `2026-08-31` | `COVERAGE-WINDOW-MARGIN.0` | **Register the class, and re-derive its size at the moment of writing.** The population counted over the landed tree (`for seed in 0..<literal>u64` across `tests/*.rs`, attributed to its enclosing `fn`); `scripts/category_coverage_margin.py --self-test` (8/8); `scripts/check_doctrines.sh`. No `src/` change. | **50 sweeps, 46 test functions, 11 window sizes, one derivation.** The single derived window is the one that already failed. **An earlier reading of 51 was stale on arrival** — taken before the same slice replaced one literal with the named constant — and is corrected additively where it was published, rather than rewritten. What is measured is the population; what is **not** measured is how much of it samples for existence at all, which is `.1`'s partition and is deliberately left open rather than estimated here. |
@@ -207,6 +233,7 @@ subset picked before the criterion is written is the criterion fitted to the ans
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `COVERAGE-WINDOW-MARGIN.1b.2a` | `COVERAGE-WINDOW-MARGIN.1b.2a — measure coefficient and shift windows` | Measure three native tests through the CLI and track the shift predicate repair. |
 | `COVERAGE-WINDOW-MARGIN.1b.1` | `COVERAGE-WINDOW-MARGIN.1b.1 — verify category seed margins` | Check exact test configs through the live CLI and record the measured window. |
 | `COVERAGE-WINDOW-MARGIN.1a` | `COVERAGE-WINDOW-MARGIN.1a — the criterion first, and the population was not the one the tree was written against` | Splits `.1`; adds `scripts/seed_window_partition.py` + record + row. **No `src/` change.** |
 | `COVERAGE-WINDOW-MARGIN.0` | `COVERAGE-WINDOW-MARGIN.0 — a fixed seed window is a margin, and nobody measured one` | Registers this tree from a near-miss measured while landing `POOL-INDEX-STALENESS.3`. Corrects the stale `51` additively at both sites that published it. **No `src/` change.** |

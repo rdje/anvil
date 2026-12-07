@@ -98,12 +98,26 @@ cargo build --release
 python3 scripts/category_coverage_margin.py            # every category, 128 seeds
 python3 scripts/category_coverage_margin.py --seeds 256
 python3 scripts/category_coverage_margin.py --only reduce
+python3 scripts/category_coverage_margin.py --motifs --seeds 64
 python3 scripts/category_coverage_margin.py --json
-python3 scripts/category_coverage_margin.py --self-test # 11 rows, no binary
+python3 scripts/category_coverage_margin.py --self-test # 13 rows, no binary
 ```
 
-## Known limit
+## Coefficients and shift amounts
 
-This probe measures the category test. The historical partition found 23
-existence sweeps across the repository. The other 22 are owned by
-[`COVERAGE-WINDOW-MARGIN.1b.2`](../tasks/COVERAGE-WINDOW-MARGIN.md).
+`--motifs` reads the coefficient and shift test configs and their declared
+seed windows. It checks them through the same CLI config echo. The
+variable-shift check uses the IR's variable-shift count and looks for a
+variable amount in the emitted RTL. The constant-shift measurement follows
+the native test's current text check. A separate check at seed zero
+confirmed that an actual constant amount is present on the right of a shift.
+
+| Test | Declared window | First hit | Margin |
+| --- | ---: | ---: | ---: |
+| Coefficient | 16 | 0 | 15 |
+| Constant shift | 32 | 0 | 31 |
+| Variable shift | 32 | 0 | 31 |
+
+The probe now accounts for four of the historically recorded 23 sweeps.
+The remaining 19 and the constant-shift predicate repair are tracked in
+the [coverage window task tree](../tasks/COVERAGE-WINDOW-MARGIN.md).
