@@ -449,9 +449,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2bf — fix local app replay expectations`
 
 - ID: `NOTHING-LEFT-HANGING.2bg`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the book paragraph containment records.`
   Acceptance: `Review the 16 candidates starting at line 70 of BOOK-PARAGRAPH-BLOBS.md at baseline 57360955. Trace the delivered readability rules and current checks, verify the current contract with focused controls, and reconcile the census.`
+  Verification: `Reviewed all 16 candidates and confirmed baseline blob identity. Nine sentence-boundary controls, ten link controls and the live citation check pass. The ANVIL book registry uses an unbounded maintained reference and applies chapter link and enumeration checks. The current diagnostic reports six hits among 3,462 breaks in 31 chapters. Every hit precedes a single-line book-test annotation immediately followed by a code fence. .2bh owns the diagnostic correction. .4 owns the stale .3 split status. Census reports 953 reviewed, 944 remaining and PHASE-6-ADVANCED-MOTIFS.md baseline line 33 after .2bh.`
+  Commit: `NOTHING-LEFT-HANGING.2bg — review book paragraph records`
+
+- ID: `NOTHING-LEFT-HANGING.2bh`
+  Status: `pending`
+  Goal: `Correct false detections of sentence splits before annotated code examples.`
+  Acceptance: `Reproduce six false positives with reverify_paragraph_split.py. Recognize a single-line HTML comment followed immediately by a code fence as a block start. Prove ordinary comments cannot hide a suspicious prose break, preserve the existing controls, and rerun the current book scan. Record the correction in the fact card and explain the diagnostic scope with the book's authoring checks.`
   Verification: `pending`
   Commit: `pending`
 
@@ -472,7 +479,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 - ID: `NOTHING-LEFT-HANGING.4`
   Status: `pending`
   Goal: `Find the leaves whose status disagrees with their own record.`
-  Acceptance: `A scan reports KNOB-ERGONOMICS-AND-PRESETS.2, SEMANTIC-INTROSPECTION-EXPANSION.12b and .13b, and STRUCTURED-EMISSION-EXPANSION.10 as marked pending while a Result field says they are done, and the four presets KNOB-ERGONOMICS-AND-PRESETS.2 describes do ship. The opposite direction matters more: done with nothing behind it. Measure both over every tree, correct additively, and tell frontier_integrity.py about it if the shape is mechanical. A status that lies makes every count of open work wrong.`
+  Acceptance: `A scan reports KNOB-ERGONOMICS-AND-PRESETS.2, SEMANTIC-INTROSPECTION-EXPANSION.12b and .13b, and STRUCTURED-EMISSION-EXPANSION.10 as marked pending while a Result field says they are done, and the four presets KNOB-ERGONOMICS-AND-PRESETS.2 describes do ship. BOOK-PARAGRAPH-BLOBS.3 still describes .3b as pending despite .3a, .3b and .3c being done. The opposite direction matters more: done with nothing behind it. Measure both over every tree, correct additively, and tell frontier_integrity.py about it if the shape is mechanical. A status that lies makes every count of open work wrong.`
   Verification: `pending`
   Commit: `pending`
 
@@ -480,7 +487,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.59 | `NOTHING-LEFT-HANGING.2bg` | `pending` | Review the book paragraph records and their current checks. |
+| 2.60 | `NOTHING-LEFT-HANGING.2bh` | `pending` | Repair the sentence-boundary diagnostic at annotated examples. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -560,6 +567,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2bd` | Verify sixteen dispositions, run twelve focused tests, compare book RTL and exercise the live tool paths. | Both variants elaborate, the enabled variant emits one cone function, and all 4,096 input combinations agree. |
 | `2026-12-07` | `.2be` | Trace sixteen records and compare current ordinary and preview stdio responses with the CLI. Run the existing host verifier against the ordinary result. | Both local server paths agree with the CLI. The replay verifier and the preview walkthrough use old IDs and have a repair owner. |
 | `2026-12-07` | `.2bf` | Check the current reference and four failure controls, run the three installed client fixtures, replay the preview and verify the book. | All three client trials and both byte comparisons pass. The book uses the returned URI. |
+| `2026-12-07` | `.2bg` | Check the baseline blob and closure commits. Run the boundary, link and citation diagnostics and inspect the book registry and the six flagged passages. | Six report hits are complete paragraphs before code annotations. The unbounded book contract is in place and the diagnostic correction has an owner. |
 
 ### Structured-emission review
 
@@ -1508,6 +1516,35 @@ Source `docs/tasks/AGENT-APP-INTEGRATION.md` at `57360955`.
 | 231 | Failure diagnostic path was delivered and verified. | `cb82683a` records both revisions and workspace cleanup. `2330e830` and `53b0595a` extend the result through the descendant cases. |
 | 246 | Original milestone commit resolves. | `f667c3fb` is present in the current history and joins to the completed `.9` leaf. |
 
+### Book paragraph record review
+
+Source `docs/tasks/BOOK-PARAGRAPH-BLOBS.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 70 | The original readability change and later book test repair landed. | `df7bc6e7` records whitespace-normalized proof and `CI-GATE-HEALTH.3` owns the two unlabelled example fences. The current pinned book gate built the book during `.2bf`. |
+| 107 | The three successor repairs are complete. | `a385b763`, `afb98473` and `d825eb46` implement `.3a`, `.3b` and `.3c`. The old split status still names `.3b` as pending. `NOTHING-LEFT-HANGING.4` owns this discrepancy. |
+| 115 | The removed duplicate registers have canonical destinations. | `a385b763` checks bank IDs, coverage names and rendered list membership. `0048` owns the link exception. |
+| 266 | The list-continuation regression has its own check. | `df7bc6e7` repairs the indent. `d25bbe73` makes the rendered list signature and word-preservation tools reproducible. |
+| 440 | The splittable IR paragraph was fixed inside its list item. | `afb98473` checks preserved words and unchanged list membership in `ir.md`. |
+| 579 | The relative Markdown rewrite is covered. | `0046` documents the rewrite. The current link controls reject a relative escape and allow absolute URLs. |
+| 604 | Absolute-link checking scope is recorded. | `0048` documents the accepted dependence on repository URLs. The local link controls treat the URLs as external. The historical HTTP checks are dated evidence. |
+| 628 | The old convention claim was corrected. | `30a03464` records the narrow subsequent exception and leaves the incidental-reference rule in effect. |
+| 656 | The paragraph-size decision is settled. | `9090ed89` records the owner's unbounded-content decision. The prose census is available on demand. |
+| 660 | The print page follows chapter edits. | `scripts/book_prose_census.py` excludes the generated `print.html`. Its source chapters carry the readability repairs. |
+| 663 | The two metric cells and query descriptions were accounted for. | `afb98473` accepts the metric lookup cells. `d825eb46` moves the query prose out of its table cell. |
+| 669 | The remaining roll-calls received structural repairs. | `afb98473` converts the architecture roll-call. `d825eb46` restructures the analysis reference. |
+| 676 | The source check remains useful with a scoped correction. | `reverify_paragraph_split.py --self-test` passes its nine controls. Six of 3,462 current breaks are flagged solely because the next line is an annotation before a fence. `.2bh` owns the correction. |
+| 751 | The historical before-and-after proof is retained. | `df7bc6e7` reports the original measurements. `afb98473` then corrects four sentence breaks and verifies list membership. |
+| 814 | Linking and list conversion followed the measured case. | `a385b763` removes three duplicate blocks. `afb98473` preserves the unique clause sequence in the remaining roll-calls. |
+| 849 | The baseline instrument and follow-ups are accounted for. | `d25bbe73` promotes the corrected rendered census and list controls. `afb98473` fixes the original sentence splits. `CI-GATE-HEALTH.3` records the two code-fence repairs. |
+
+The adopted containment policy describes the shared registry's `shipped_behavior`
+record. ANVIL's local `book` record uses `maintained_reference` and
+`fixed_aggregate_target: inapplicable`, with an explicitly unbounded prose
+role. `POLICY-SOURCE-SYNC.3` owns checking the local registry mapping when the
+deferred containment obligations resume.
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1571,6 +1608,7 @@ Source `docs/tasks/AGENT-APP-INTEGRATION.md` at `57360955`.
 | `.2bd` | `NOTHING-LEFT-HANGING.2bd — review cone function delivery` | Trace the historical proposal to the shipped cone, its controls and the later surfaces. |
 | `.2be` | `NOTHING-LEFT-HANGING.2be — review local app integration` | Verify both current local routes and own the reproduced replay expectation drift. |
 | `.2bf` | `NOTHING-LEFT-HANGING.2bf — fix local app replay expectations` | Derive the seed-42 artifact from the CLI that shipped with the server and verify all local clients. |
+| `.2bg` | `NOTHING-LEFT-HANGING.2bg — review book paragraph records` | Account for the original readability work and schedule the reproduced diagnostic correction. |
 
 ## Changelog
 
