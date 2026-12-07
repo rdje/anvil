@@ -2,8 +2,8 @@
 
 This page documents the **document shapes** the [`introspect`](api-tools.md#introspect)
 and [`analyze`](api-tools.md#analyze) tools return (and that
-`anvil --introspect` prints): the introspection envelope, the four `analyze`
-query result schemas, and the `schema_version` stability contract. The exact,
+`anvil --introspect` prints): the introspection envelope, the fourteen `analyze`
+query result arrays, and the `schema_version` stability contract. The exact,
 field-by-field wire contract is
 [`docs/AGENT_INTROSPECTION_SCHEMA.md`](https://github.com/rdje/anvil/blob/main/docs/AGENT_INTROSPECTION_SCHEMA.md);
 this page is the navigable summary.
@@ -389,11 +389,31 @@ document stays byte-stable.
 
 ## `analyze` result schemas
 
-`analyze` returns a `DerivedAnalysisDocument` — the **same envelope** as
-`introspect`, but with an `analysis` payload instead of `introspection`. The
-payload's array key depends on the `query` kind (each is `skip_serializing_if`,
-so a reply for one query is byte-identical to before the others were added — the
-additive-MINOR discipline).
+`analyze` returns a `DerivedAnalysisDocument` with the same envelope as
+`introspect` and an `analysis` body. Read `analysis.query` to choose the
+result array. `analysis.results` is always present and contains the
+`output_support` rows. The other arrays appear only when they have rows.
+For example, `memory_provenance` on the default seed-7 module returns
+`{"analysis":{"query":"memory_provenance","results":[]}}` inside the envelope.
+An explicitly requested target that cannot be found gets error `-32602`.
+[Tool parameters](api-tools.md#analyze)
+
+| Worked example | Array in `analysis` | What each row describes |
+| --- | --- | --- |
+| [`output_support`](agent-mcp.md#derived-relation-queries-analyze) | `results` | The transitive fan-in of an output or flop input |
+| [`input_reach`](agent-mcp.md#input_reach--the-dual-fan-out) | `reach_results` | The outputs and flop inputs reached by a named source |
+| [`flop_reset_provenance`](agent-mcp.md#flop_reset_provenance--per-flop-resetdata-provenance) | `flop_provenance` | A flop's reset, data selection and enable |
+| [`module_reachability`](agent-mcp.md#module_reachability--which-modules-are-reachable-from-the-top) | `module_reachability` | A module's minimum hierarchy depth and direct children |
+| [`flop_dependencies`](agent-mcp.md#flop_dependencies--the-register-to-register-dependency-graph) | `flop_dependencies` | A flop's register predecessors, successors and feedback |
+| [`memory_provenance`](agent-mcp.md#memory_provenance--per-memory-port-provenance) | `memory_provenance` | A memory's shape and the fan-in of its input ports |
+| [`fsm_provenance`](agent-mcp.md#fsm_provenance--per-fsm-provenance) | `fsm_provenance` | An FSM's shape and the fan-in of its selector |
+| [`node_drivers`](agent-mcp.md#node_drivers--per-node-immediate-1-hop-driver-adjacency) | `node_drivers` | An IR node's immediate operands |
+| [`node_readers`](agent-mcp.md#node_readers--per-node-immediate-1-hop-reader-adjacency) | `node_readers` | The IR nodes that immediately read it |
+| [`instance_provenance`](agent-mcp.md#instance_provenance--per-child-instance-descent-design-only) | `instance_provenance` | The fan-in of each child output within its module |
+| [`instance_input_bindings`](agent-mcp.md#instance_input_bindings--per-child-instance-input-bindings-the-parent-side-dual) | `instance_input_bindings` | The parent node driving each bound child input |
+| [`longest_path`](agent-mcp.md#longest_path--the-deepest-dependency-chain-the-witness-for-cone_depth) | `longest_path` | One deepest combinational fan-in path to the target |
+| [`node_reach`](agent-mcp.md#node_reach--a-nodes-transitive-fan-out-the-transitive-complement-to-node_readers) | `node_reach` | The outputs and flop inputs reached by an IR node |
+| [`reach_path`](agent-mcp.md#reach_path--a-nodes-longest-fan-out-path-the-path-witness-for-node_reach) | `reach_path` | One deepest combinational path from an IR node to a sink |
 
 ### `output_support` — an output's fan-in cone
 
@@ -466,7 +486,8 @@ A direct projection of each `Flop` (no graph walk). Payload key:
 | `has_d` | whether a `D` cone is present |
 | `enable_node` | one-bit capture condition node ID, included for an explicitly enabled flop |
 
-A flopless module yields an empty result, not an error.
+When a module has no flops and the query omits `target`, the call succeeds
+with `results: []` and no `flop_provenance` key.
 
 ### `module_reachability` — the design module tree
 

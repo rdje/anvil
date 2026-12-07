@@ -589,6 +589,10 @@ simulation (anvil has no shadow simulator by doctrine).
   which sinks, `reach_path` = the longest chain to one), structural gate-depth
   not timing.
 
+The `analysis.query` value identifies which result array to read.
+The schema reference lists every array and when empty fields are omitted.
+[Analysis result schemas](api-introspection.md#analyze-result-schemas)
+
 The first query kind, `output_support` (the default), returns each target's
 transitive **combinational fan-in support cone**:
 
@@ -666,9 +670,6 @@ source):
 }
 ```
 
-- The payload is a separate `reach_results` array (not `results`), so an
-  `output_support` reply is byte-identical to before the `1.4 → 1.5` bump — the
-  `reach_results` key is simply absent there.
 - `reaches_outputs` / `reaches_flops` are the outputs and flop `D`-cones the
   source reaches; `fanout_targets` is their total. It is computed by **inverting**
   the support cones, so a source reaches a target exactly when that target's
@@ -714,9 +715,6 @@ for every flop):
 }
 ```
 
-- The payload is a third `flop_provenance` array (not `results` / `reach_results`),
-  again `skip_serializing_if`, so `output_support` / `input_reach` replies stay
-  byte-identical across the `1.5 → 1.6` bump.
 - `reset_kind` is `none` / `sync` / `async`; `default_behavior` is `zero`
   (load 0 when no select asserted) or `hold` (keep `Q`); `mux_kind` is `none` /
   `one_hot` / `encoded` with `mux_arms` the arm count; `reset_value` is the reset
@@ -729,8 +727,8 @@ for every flop):
   and enable cones. Set `flop_enable_prob` in the same full config used
   for `generate` and `analyze` to query an enabled generated DUT.
 - Served as `anvil://artifact/<run_id>/analysis/flop_reset_provenance`; an unknown
-  `"flop:<id>"` → `-32602`. A flopless module yields an empty result (no flops to
-  report), not an error.
+  `"flop:<id>"` → `-32602`. A query without `target` on a flopless module succeeds
+  with `results: []` and no `flop_provenance` array.
 
 #### `module_reachability` — which modules are reachable from the top
 
@@ -785,9 +783,6 @@ as `defparam` statements. The SystemVerilog resource contains the scalar
 instance paths, and introspection reports `num_emitted_defparam_overrides`.
 See [Defparam width overrides](hierarchy.md#defparam-width-overrides).
 
-- The payload is a fourth `module_reachability` array (not `results` /
-  `reach_results` / `flop_provenance`), again `skip_serializing_if`, so the prior
-  three replies stay byte-identical across the `1.6 → 1.7` bump.
 - Each entry is one module: `reachable` (from the top), `depth` (the minimum
   instance-graph distance from the top — `0` for the top; present only when
   reachable), `instantiates` (the distinct child module names it directly
@@ -834,9 +829,6 @@ The reply includes this relation.
 Flop 0 takes data or enable inputs from itself and flop 5. Its own output
 feeds back to itself.
 
-- The payload is a fifth `flop_dependencies` array (not `results` / `reach_results`
-  / `flop_provenance` / `module_reachability`), again `skip_serializing_if`, so the
-  prior four replies stay byte-identical across the `1.17 → 1.18` bump.
 - Every datum is derivable from `output_support` / `input_reach` on a `"flop:<id>"`
   target, but `flop_dependencies` returns the **whole register graph in one query**
   (the agent-audience completeness rule) — a relation over the IR, never behaviour.
@@ -884,15 +876,11 @@ get a `port_b` object with the second address, write data and enable cones.
 (ports illustrative: the write data is `wd ^ Q0`, so its cone carries both the input
 `wd` and flop 0; the write enable is a constant, so its cone has no support source.)
 
-- The payload is a sixth `memory_provenance` array (not `results` / `reach_results`
-  / `flop_provenance` / `module_reachability` / `flop_dependencies`), again
-  `skip_serializing_if`, so the prior five replies stay byte-identical across the
-  `1.18 → 1.19` bump.
 - For a `single_port` memory the read and write address cones carry identical
   support (one shared address node) — `single_port` flags it.
 - Served as `anvil://artifact/<run_id>/analysis/memory_provenance`; an unknown or
-  out-of-range `"mem:<id>"` → `-32602`. With `memory_prob` default-off (no memory),
-  the array is empty.
+  out-of-range `"mem:<id>"` → `-32602`. With no memories and no target, the
+  reply contains `results: []` and omits `memory_provenance`.
 
 #### `fsm_provenance` — per-FSM provenance
 
@@ -941,16 +929,12 @@ The reply includes this relation.
 This three-state Moore FSM uses two bits of Gray-encoded state. Its selector
 is driven directly by the `sel` input.
 
-- The payload is a seventh `fsm_provenance` array (not `results` / `reach_results`
-  / `flop_provenance` / `module_reachability` / `flop_dependencies` /
-  `memory_provenance`), again `skip_serializing_if`, so the prior six replies stay
-  byte-identical across the `1.19 → 1.20` bump.
 - An FSM has exactly one generated input cone (`sel`) — its transition/output tables
   are construction-time constants, so the query reports the FSM's shape, not its
   behaviour.
 - Served as `anvil://artifact/<run_id>/analysis/fsm_provenance`; an unknown or
-  out-of-range `"fsm:<id>"` → `-32602`. With `fsm_prob` default-off (no FSM), the
-  array is empty.
+  out-of-range `"fsm:<id>"` → `-32602`. With no FSMs and no target, the reply
+  contains `results: []` and omits `fsm_provenance`.
 
 #### `node_drivers` — per-node immediate (1-hop) driver adjacency
 
@@ -999,10 +983,6 @@ every node; a leaf node is a known-but-empty entry, not an error):
 (shape illustrative: node 4 is an `or` gate whose operands are the interior gate
 `node:3` and the input `c`, in operand order.)
 
-- The payload is an eighth `node_drivers` array (not `results` / `reach_results` /
-  `flop_provenance` / `module_reachability` / `flop_dependencies` /
-  `memory_provenance` / `fsm_provenance`), again `skip_serializing_if`, so the prior
-  seven replies stay byte-identical across the `1.20 → 1.21` bump.
 - `drivers` are in **operand order** (not sorted) — operand order is semantically
   meaningful (`a - b` ≠ `b - a`) and still deterministic.
 - `target = None` returns the **whole node-level adjacency** in one reply (every node,
@@ -1053,12 +1033,8 @@ every node; a node no gate reads is a known-but-empty entry, not an error):
 ```
 
 (shape illustrative: the interior gate `node:3` is read by gates `node:4` and `node:5`,
-in ascending node-id order. Readers are always gates — only a gate has operands.)
+in ascending node-id order.)
 
-- The payload is a ninth `node_readers` array (not `results` / `reach_results` /
-  `flop_provenance` / `module_reachability` / `flop_dependencies` /
-  `memory_provenance` / `fsm_provenance` / `node_drivers`), again `skip_serializing_if`,
-  so the prior eight replies stay byte-identical across the `1.21 → 1.22` bump.
 - `readers` are **sorted + deduplicated** (a node's readers are a set), unlike
   `node_drivers`' operand order. Only node-to-node operand fan-out is reported — a node
   that only drives an output port or a flop `D` has an empty `readers` (use `input_reach`
@@ -1109,9 +1085,6 @@ This excerpt shows the first of four output cones.
 Inside `mod_42_0000`, the cone of `o_0` reaches the child's `i_1` input and
 flop 0.
 
-- The payload is a tenth `instance_provenance` array (not `results` / … / `node_readers`),
-  again `skip_serializing_if`, so the prior nine replies stay byte-identical across the
-  `1.22 → 1.23` bump.
 - Each cone's `target` is `"<instance>.<child-output-port>"` — the exact name the other
   queries give that leaf — and its support leaves are **child-internal**. The cone descends
   exactly one level (a grand-child instance output is a leaf, not recursed); chain by
@@ -1167,9 +1140,6 @@ top drives its `i_2`. To walk upstream from that gate, call `analyze` with
 `query: "node_drivers"` and `target: "node:30"` using the same configuration.
 Repeat with the operand node IDs to follow the parent cone. [Node drivers](#node_drivers--per-node-immediate-1-hop-driver-adjacency)
 
-- The payload is an eleventh `instance_input_bindings` array (not `results` / … /
-  `instance_provenance`), again `skip_serializing_if`, so the prior ten replies stay
-  byte-identical across the `1.23 → 1.24` bump.
 - Each binding's `driver` is the **immediate (1-hop)** parent node. The query reports
   every entry of the instance's binding table, including the clock and reset bindings
   when present.
@@ -1220,10 +1190,8 @@ model). `target` is an output port name or `"flop:<id>"` — the same namespace 
 (shape illustrative: output `o_0`'s deepest combinational chain is 3 gates — `or` → `and` → `xor` —
 terminating at primary input `i_1`; `depth` equals `output_support("o_0").cone_depth`.)
 
-- The payload is a twelfth `longest_path` array, again `skip_serializing_if`, so the prior eleven
-  replies stay byte-identical across the `1.24 → 1.25` bump.
-- `path` is the interior-gate chain ordered from the target's driver toward the leaf; every step is
-  a `Gate`, so `op` is always present. `leaf` is the terminal boundary leaf (a primary input, flop
+- `path` runs from the target's driver toward the leaf. Each step has a gate operation
+  or `async_read` in `op`. `leaf` is the terminal boundary leaf (a primary input, flop
   `"flop:<id>"`, instance output, `"mem:<id>"`, `"fsm:<id>"`, or constant), omitted only when the
   target is undriven. The chain is unique + byte-stable (at each gate, descend the max-depth
   operand, ties broken by smallest node id).
@@ -1274,8 +1242,6 @@ records a reached data or enable input and stops at that flop boundary. `target`
 `o_0` and `o_1` and the `D` cone of flop 2; `fanout_targets = 2 + 1 = 3`. The same reply for input
 `i_1` comes from `input_reach`, by construction.)
 
-- The payload is a thirteenth `node_reach` array, again `skip_serializing_if`, so the prior twelve
-  replies stay byte-identical across the `1.25 → 1.26` bump.
 - The reach sinks are output ports and flop data or enable inputs, as in `input_reach`. A node
   that only feeds a child-instance input reaches nothing here — chain `instance_input_bindings` →
   `instance_provenance` to follow a signal across the module boundary.
@@ -1323,13 +1289,12 @@ target namespace (an output port name, or `"flop:<id>"`), so it chains straight 
 (shape illustrative: from node 4, the longest forward gate-chain is `and(11) → or(17)`, ending at the
 gate that drives output `o_0` — so `depth = 2 = path.len()` and `sink = "o_0"`.)
 
-- The payload is a fourteenth `reach_path` array, again `skip_serializing_if`, so the prior thirteen
-  replies stay byte-identical across the `1.26 → 1.27` bump.
 - Provable consistency with `node_reach`: `reach_path(n).sink` is present **iff**
   `node_reach(n).fanout_targets > 0`, and the chosen `sink` is one of `node_reach(n)`'s sinks. The
   register boundary is automatic (a flop is not a gate), and it is **structural gate-depth, not
-  timing** (the `longest_path` honesty boundary). A node that reaches no sink has an empty `path` and
-  `sink: null`.
+  timing** (the `longest_path` honesty boundary). A node that reaches no sink
+  has an empty `path`, `depth: 0` and no `sink` field. Try `target: "node:0"`
+  with the seed-42 hierarchy configuration. [Create the configuration](#module_reachability--which-modules-are-reachable-from-the-top)
 - `target = None` returns one entry per IR node (ascending id). Served as
   `anvil://artifact/<run_id>/analysis/reach_path`; an unknown / out-of-range target → `-32602`.
 

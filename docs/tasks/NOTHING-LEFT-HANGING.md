@@ -393,16 +393,30 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2aw — fix configured analysis examples`
 
 - ID: `NOTHING-LEFT-HANGING.2ax`
-  Status: `pending`
+  Status: `done`
   Goal: `Complete the book's analysis schema navigation.`
   Acceptance: `The schema reference documents four result shapes while the tool exposes fourteen and the tutorial carries examples of all fourteen. Add a table of the live query-to-payload mapping with links to the existing examples, document the serialized empty-array rules, and correct the reach_path missing-sink description. Verify against the live response keys, an empty payload and an unreachable node. Run the pinned book checks.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `The fourteen table rows exactly match tools/list and the nonempty live arrays. The enabled continuous-read example reports mem_read as a reader of its address and async_read in a path step. A default seed-7 memory query returns query plus results: [] with no memory_provenance key. The seed-42 hierarchy node:0 returns an empty path, zero depth and no sink, agreeing with node_reach. The book and maintained wire schema now describe these rules in one place each. Fourteen rendered examples resolve, all 406 internal link targets pass, and the pinned book build and tests pass. .2ba owns stale copies in the two knowledge cards.`
+  Commit: `NOTHING-LEFT-HANGING.2ax — document all analysis result arrays`
 
 - ID: `NOTHING-LEFT-HANGING.2ay`
   Status: `pending`
   Goal: `Make the unknown analysis target error relevant to its query.`
   Acceptance: `Request instance_input_bindings for u0 using the complete book seed-42 hierarchy configuration. The server correctly returns -32602 but adds output_support and input_reach target guidance unrelated to the requested query. Keep the error code and the rejected target and query. Remove the unrelated guidance and verify the exact error text for an instance query and the established output_support case. Update the book's API reference with a checked error example.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING.2az`
+  Status: `pending`
+  Goal: `Finish reviewing existing unused-signal-bit records.`
+  Acceptance: `Resume at UNUSED-BITS-OF-SIGNAL.md baseline line 271. Trace the remaining candidates in that file, run focused controls that do not need a compiler rebuild while the host is reserved for a peer, and reconcile the census.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING.2ba`
+  Status: `pending`
+  Goal: `Correct two knowledge cards describing analysis wire results.`
+  Acceptance: `The reach-path card says absent sink serializes as null, and the node-readers card limits readers to gates. Live examples at .2ax show an omitted sink on seed-42 hierarchy node:0 and a continuous memory read among the address's readers. Amend both records with these results and correct their related payload compatibility wording. Run both staged commands after the current analysis compiler slot becomes available.`
   Verification: `pending`
   Commit: `pending`
 
@@ -424,8 +438,9 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.50 | `NOTHING-LEFT-HANGING.2ax` | `pending` | Complete the analysis result reference and link its worked examples. |
-| 2.51 | `NOTHING-LEFT-HANGING.2ay` | `pending` | Correct the unknown target message for analysis queries. |
+| 2.51 | `NOTHING-LEFT-HANGING.2az` | `pending` | Resume the unused-signal-bit audit during the peer's build. |
+| 2.52 | `NOTHING-LEFT-HANGING.2ay` | `pending` | Correct the unknown target message in the coordinated Rust slot. |
+| 2.53 | `NOTHING-LEFT-HANGING.2ba` | `pending` | Reconcile the two stale knowledge cards and re-run their evidence. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -496,6 +511,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2au` | Execute 0051, inspect both check outputs, run three failure cases without staging their fixtures, and run the runner's self-tests. | The original passes. All three controls exit 1 with the expected reason. The staged diff is identical and all 14 runner tests pass. |
 | `2026-12-07` | `.2av` | Trace the delivered design and source records, replay fourteen queries with complete inputs, and check four flat motif configurations. | All 18 candidates are accounted for. The replay confirms three open issues with assigned fixes and verifies all five flat counters. |
 | `2026-12-07` | `.2aw` | Run the three book config exports, five analysis calls and the parent driver lookup. Compare the reply excerpts and check the rendered book. | All examples resolve, all excerpt values agree, and the pinned book and links pass. |
+| `2026-12-07` | `.2ax` | Match all array keys and anchors to live replies, query an absent memory and an unreachable node, and check continuous-read adjacency and path steps. | The fourteen result rows agree. Empty optional arrays and absent sinks are omitted, and the continuous read appears in both relations. The pinned book checks pass. |
 
 ### Structured-emission review
 
@@ -1403,6 +1419,7 @@ Source `docs/tasks/SEMANTIC-INTROSPECTION-EXPANSION.md` at `57360955`.
 | `.2au` | `NOTHING-LEFT-HANGING.2au — repair resume-pointer verification` | Replay both direct checks and make incomplete evidence fail. |
 | `.2av` | `NOTHING-LEFT-HANGING.2av — review semantic introspection` | Reconcile the original query records and register the current book and diagnostic repairs. |
 | `.2aw` | `NOTHING-LEFT-HANGING.2aw — fix configured analysis examples` | Use complete configurations and verified payloads for all five examples. |
+| `.2ax` | `NOTHING-LEFT-HANGING.2ax — document all analysis result arrays` | Link all fourteen worked examples and clarify the serialized result and path fields. |
 
 ## Changelog
 

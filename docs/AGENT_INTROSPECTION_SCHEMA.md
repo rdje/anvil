@@ -573,7 +573,7 @@ call with a different target replaces the value at the same URI.
 | --- | --- |
 | **JSON** | the introspection **envelope** (`schema_version` / `anvil_version` / `lane` / `request` / `artifact` / `warnings`, §4) with `introspection` replaced by an `analysis` payload |
 | **Source struct** | `DerivedAnalysisDocument { …envelope…, analysis: DerivedAnalysis }` |
-| **File** | `src/introspect/mod.rs` (envelope) + `src/introspect/analyze.rs` (`DerivedAnalysis` / `SupportCone` / `ReachResult` / `FlopProvenance` / `ModuleReachability` / `FlopDependencies` / `MemoryProvenance` / `FsmProvenance` / `NodeDrivers` / `NodeReaders` / `InstanceProvenance` / `InstanceInputBindings` / `InstanceInputBinding` / `LongestPath` / `PathStep` / `NodeReach` / `NodeRef`) |
+| **File** | `src/introspect/mod.rs` (envelope) + `src/introspect/analyze.rs` (`DerivedAnalysis` / `SupportCone` / `ReachResult` / `FlopProvenance` / `ModuleReachability` / `FlopDependencies` / `MemoryProvenance` / `FsmProvenance` / `NodeDrivers` / `NodeReaders` / `InstanceProvenance` / `InstanceInputBindings` / `InstanceInputBinding` / `LongestPath` / `PathStep` / `NodeReach` / `ReachPath` / `NodeRef`) |
 | **Producer** | `output_support`: `module_support_cones` / `design_support_cones`; `input_reach`: `module_input_reach` / `design_input_reach`; `flop_reset_provenance`: `module_flop_provenance` / `design_flop_provenance`; `module_reachability`: `module_module_reachability` / `design_module_reachability`; `flop_dependencies`: `module_flop_dependencies` / `design_flop_dependencies`; `memory_provenance`: `module_memory_provenance` / `design_memory_provenance`; `fsm_provenance`: `module_fsm_provenance` / `design_fsm_provenance`; `node_drivers`: `module_node_drivers` / `design_node_drivers`; `node_readers`: `module_node_readers` / `design_node_readers`; `instance_provenance`: `module_instance_provenance` / `design_instance_provenance`; `instance_input_bindings`: `module_instance_input_bindings` / `design_instance_input_bindings`; `longest_path`: `module_longest_path` / `design_longest_path`; `node_reach`: `module_node_reach` / `design_node_reach`; `reach_path`: `module_reach_path` / `design_reach_path` — all pure (`introspect::analyze::*`) over the already-emitted `Module` / `Design`; wrapped by `introspect::derived_analysis_document` |
 | **Serde guarantee** | exact serde projection of `DerivedAnalysis`; `BTreeSet` → sorted `Vec` ⇒ byte-stable |
 
@@ -594,7 +594,12 @@ the `query` kind (`output_support`, `input_reach`, `flop_reset_provenance`, and
 `node_reach`, the **thirteenth**, and `reach_path`, the **fourteenth**, all added
 under the lane's open-ended-breadth clause) + **one of fourteen parallel result vecs**,
 the one the query kind populates (the others are empty and, except for the
-always-present `results`, omitted via `skip_serializing_if`):
+always-present `results`, omitted via `skip_serializing_if`). If the selected
+array is empty, the same serialization rule applies. A successful response
+without matching rows has `analysis.query` and `analysis.results: []`.
+The envelope carries the current schema version and its content address.
+
+The result arrays are:
 
 - **`results: Vec<SupportCone>`** — the `output_support` payload. A `SupportCone`
   is the transitive **combinational** fan-in support of one target — an output
@@ -613,11 +618,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   port names whose support cone contains it, `reaches_flops` are the flop ids
   whose `D` cone contains it, and `fanout_targets` is their total. It is computed
   by **inverting** the support cones, so `X` reaches `Y` iff `Y`'s `SupportCone`
-  lists `X` — the two queries cannot drift. `reach_results` carries
-  `#[serde(default, skip_serializing_if = "Vec::is_empty")]`, so an
-  `output_support` document never serializes the key and stays byte-identical
-  across the `1.4 → 1.5` bump; an `input_reach` document carries it with
-  `results: []`.
+  lists `X` — the two queries cannot drift.
 - **`flop_provenance: Vec<FlopProvenance>`** (schema `1.6`, `SEMANTIC-INTROSPECTION-EXPANSION.4b.2`)
   — the `flop_reset_provenance` payload: per-flop **reset/data provenance** (*is
   this register reset-defined or data-driven, and how is its next state built?*).
@@ -627,10 +628,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   consumer), `default_behavior` (`"zero"` for `ZeroDefault`, `"hold"` for
   `QFeedback` — what `D` becomes when no mux select is asserted), `mux_kind`
   (`"none"`/`"one_hot"`/`"encoded"`), `mux_arms` (arm/data-slot count), and
-  `has_d`. It is a direct read of `Module.flops` (no graph walk). `flop_provenance`
-  carries the same `skip_serializing_if`, so `output_support`/`input_reach`
-  documents stay byte-identical across the `1.5 → 1.6` bump; a
-  `flop_reset_provenance` document carries it with `results: []`.
+  `has_d`. It is a direct read of `Module.flops` (no graph walk).
 - **`module_reachability: Vec<ModuleReachability>`** (schema `1.7`, `SEMANTIC-INTROSPECTION-EXPANSION.5b.2`)
   — the `module_reachability` payload: which modules in a design are reachable from
   `design.top` via the instance graph. A `ModuleReachability` is a projection of the
@@ -641,9 +639,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   instantiates, sorted), and `instance_count` (its direct-instance count, `>=
   instantiates.len()`). Computed by a min-depth BFS from `design.top` — a pure
   projection of `Design.modules` + the instance edges, no gate-graph walk; one entry
-  per module, sorted by module name. `module_reachability` carries the same
-  `skip_serializing_if`, so the prior three documents stay byte-identical across the
-  `1.6 → 1.7` bump; a `module_reachability` document carries it with `results: []`.
+  per module, sorted by module name.
   Unlike the prior three queries, `target` is a **module name** (not a port name or
   `"flop:<id>"`), the natural identifier for a module-level query.
 - **`flop_dependencies: Vec<FlopDependencies>`** (schema `1.18`, `SEMANTIC-INTROSPECTION-EXPANSION.6b.2`)
@@ -661,9 +657,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   `"flop:<id>"` target, but no single one of those returns the whole register graph;
   per the agent-audience completeness rule this is the complete graph **view** in one
   query — a relation, never behaviour. `target` is `"flop:<id>"` (omit for every
-  flop). `flop_dependencies` carries the same `skip_serializing_if`, so the prior
-  four documents stay byte-identical across the `1.17 → 1.18` bump; a
-  `flop_dependencies` document carries it with `results: []`.
+  flop).
 - **`memory_provenance: Vec<MemoryProvenance>`** (schema `1.19`, `SEMANTIC-INTROSPECTION-EXPANSION.7b.2`)
   — the `memory_provenance` payload: per inferrable memory block, its **port
   provenance**. A `MemoryProvenance` is, per memory: `mem` (id, addressed
@@ -683,11 +677,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   recursing *through* the memory's stored contents (a register boundary). For a
   `SinglePort` memory the read and write addresses are the same node, so the two
   address cones carry identical support (`single_port` flags this). It is a pure read
-  of `Module.memories` + the per-port cones — no IR field, no generator change.
-  `memory_provenance` carries the same `skip_serializing_if`, so the prior five
-  documents stay byte-identical across the `1.18 → 1.19` bump; a `memory_provenance`
-  document carries it with `results: []`. `target` is `"mem:<id>"` (omit for every
-  memory).
+  of `Module.memories` and the per-port cones. Use `"mem:<id>"` to select one memory.
 - **`fsm_provenance: Vec<FsmProvenance>`** (schema `1.20`, `SEMANTIC-INTROSPECTION-EXPANSION.8b.2`)
   — the `fsm_provenance` payload: per generated-encoding FSM block, its **provenance**.
   An `FsmProvenance` is, per FSM: `fsm` (id, addressed `"fsm:<id>"`), the structural
@@ -705,10 +695,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   construction-time-resolved state-machine behaviour, deliberately out of scope — a
   relation, never behaviour). An FSM has exactly one generated input cone (`sel`); the
   table values are construction-time constants, not cones. It is a pure read of
-  `Module.fsms` + the `sel` cone — no IR field, no generator change. `fsm_provenance`
-  carries the same `skip_serializing_if`, so the prior six documents stay byte-identical
-  across the `1.19 → 1.20` bump; a `fsm_provenance` document carries it with `results:
-  []`. `target` is `"fsm:<id>"` (omit for every FSM).
+  `Module.fsms` and the `sel` cone. Use `"fsm:<id>"` to select one FSM.
   Schema `1.58` adds `state_declared_as_enum`, which specifies how the
   state and next-state variables are declared.
 
@@ -730,9 +717,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   each node's `GateOp` — genuinely new information no prior query carries. An agent can
   re-issue it per operand, walking the DAG hop by hop. It is a pure
   single one-hop pass over `Module.nodes` (no transitive walk) — no IR field, no
-  generator change. `node_drivers` carries the same `skip_serializing_if`, so the prior
-  seven documents stay byte-identical across the `1.20 → 1.21` bump; a `node_drivers`
-  document carries it with `results: []`. `drivers` are in operand order, **not** sorted
+  generator change. `drivers` are in operand order, **not** sorted
   (operand order is semantically meaningful; it stays deterministic). `target` is
   `"node:<id>"` (omit for every node); a leaf node is a known-but-empty entry, not an
   error.
@@ -753,9 +738,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   node-to-node operand fan-out is reported: a node that drives a module output port or a
   flop `D` and has no node operands consuming it has an **empty `readers`**.
   Use `input_reach` for the cone-level fan-out. It is a pure one-pass transpose of
-  the node-operand relation — no IR field, no generator change. `node_readers` carries the
-  same `skip_serializing_if`, so the prior eight documents stay byte-identical across the
-  `1.21 → 1.22` bump; a `node_readers` document carries it with `results: []`. `target` is
+  the node-operand relation — no IR field, no generator change. `target` is
   `"node:<id>"` (omit for every node); a node with no readers is a known-but-empty entry, not
   an error.
 
@@ -775,10 +758,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   queries give that leaf) and child-**internal** support leaves (the child's input ports, flops,
   and grand-child instance outputs). Each cone is built by the **same** `build_cone` machinery
   `output_support` uses — only the walked `Module` is the child, not the analyzed top — so it is
-  a pure projection, no IR field, no generator change. `instance_provenance` carries the same
-  `skip_serializing_if`, so the prior nine documents stay byte-identical across the
-  `1.22 → 1.23` bump; an `instance_provenance` document carries it with `results: []`. `target`
-  is a child instance **name** (omit for every instance); a child with no output ports is a
+  a pure projection. `target` is a child instance **name** (omit for every instance). A child with no output ports is a
   known-but-empty entry, an unknown instance name is an error. The single-module
   (`module_instance_provenance`) variant is the degenerate no-child-definitions case (instances
   with empty cones). Scope boundary (future): no input-binding chaining; descends exactly one
@@ -799,11 +779,9 @@ always-present `results`, omitted via `skip_serializing_if`):
   `"port<id>"` fallback in a bare module); `driver` is the parent node as a `NodeRef` (`node` /
   `kind` / resolved `name` — a parent input name, a parent `"flop:<id>"`, a sibling
   `"<sibling>.<port>"`, or a parent `"node:<id>"`), resolved in the parent's graph by the **same**
-  `node_ref_of` helper `node_drivers` uses — a pure read, no IR field, no generator change.
-  `instance_input_bindings` carries the same `skip_serializing_if`, so the prior ten documents stay
-  byte-identical across the `1.23 → 1.24` bump; an `instance_input_bindings` document carries it
-  with `results: []`. `target` is a child instance **name** (omit for every instance); an instance
-  with no data bindings is a known-but-empty entry, an unknown instance name is an error. Unlike
+  `node_ref_of` helper `node_drivers` uses. `target` is a child instance **name** (omit for every
+  instance). An instance with no input bindings is a known-but-empty entry. An unknown instance
+  name is an error. Unlike
   `instance_provenance`, the single-module (`module_instance_input_bindings`) variant is
   **non-degenerate** — the parent driver lives in the bare module's own graph, so it carries real
   bindings; only the child input port *name* degrades to `"port<id>"`. Scope boundary (the
@@ -824,9 +802,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   a deterministic tie-break that chooses the smallest operand node id when depths match.
   Gates use their operation names and a continuous read uses `"async_read"`. The depth is
   structural and uses no delay model. A pure two-pass walk of the existing node graph — no IR field, no
-  generator change. `longest_path` carries the same `skip_serializing_if`, so the prior eleven
-  documents stay byte-identical across the `1.24 → 1.25` bump; a `longest_path` document carries it
-  with `results: []`. `target` is an output port name or `"flop:<id>"` (omit for every output); a
+  generator change. `target` is an output port name or `"flop:<id>"` (omit for every output); a
   resolvable-but-undriven target is a known-but-empty entry (empty `path`, no `leaf`), an unknown
   target is an error.
 - **`node_reach: Vec<NodeReach>`** (schema `1.26`,
@@ -847,9 +823,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   `instance_provenance` to cross the module boundary). Provable consistency:
   `node_reach("node:<PrimaryInput-of-i>").{reaches_outputs, reaches_flops} ==
   input_reach(i).{reaches_outputs, reaches_flops}`. A pure walk of the existing node graph — no IR
-  field, no generator change. `node_reach` carries the same `skip_serializing_if`, so the prior
-  twelve documents stay byte-identical across the `1.25 → 1.26` bump; a `node_reach` document carries
-  it with `results: []`. `target` is `"node:<id>"` (omit for every node); a node that reaches no
+  field, no generator change. `target` is `"node:<id>"` (omit for every node); a node that reaches no
   sink is a known-but-empty entry, an out-of-range / malformed target is an error.
 
 - **`reach_path: Vec<ReachPath>`** (schema `1.27`,
@@ -870,10 +844,9 @@ always-present `results`, omitted via `skip_serializing_if`):
   `reach_path(n).sink.is_some() == (node_reach(n).fanout_targets > 0)`, the chosen `sink ∈
   node_reach(n)`'s sink set, and `depth == path.len()`. The depth is structural, as in
   `longest_path`. A pure walk of the existing node graph — no IR field, no
-  generator change. `reach_path` carries the same `skip_serializing_if`, so the prior thirteen
-  documents stay byte-identical across the `1.26 → 1.27` bump; a `reach_path` document carries it with
-  `results: []`. `target` is `"node:<id>"` (omit for every node); a node that reaches no sink is a
-  known-but-empty entry (empty `path`, `sink: null`), an out-of-range / malformed target is an error.
+  generator change. `target` is `"node:<id>"` (omit for every node); a node that reaches no sink is a
+  known target with `depth: 0`, an empty `path`, and the `sink` field omitted. An out-of-range
+  or malformed target is an error.
 
 `target = None` ⇒ all targets/sources/flops/modules/memories/FSMs/nodes/instances (per the
 agent-audience completeness rule); an unknown `query` or `target` is rejected with
