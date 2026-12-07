@@ -443,10 +443,10 @@ actual length when the expected size fits.
 A generated FSM (the Phase-6 `fsm_prob` motif) is a **Moore** machine by
 default: its output is decoded from the current state alone. The opt-in
 `fsm_mealy_prob` knob turns the output **Mealy** — it then depends on the
-current *input* as well as the current state. Only the output decode
-changes; the state register stays Moore-clocked (async reset to state 0,
-next-state from the transition table). Default-off ⇒ the Moore path is
-byte-identical.
+current *input* as well as the current state. Both modes use the current
+state and input selector to look up the next state. Both asynchronously
+reset the state register to state 0. The mode controls the output decode.
+Leaving the knob off preserves the default Moore RTL.
 
 ```bash
 cargo run --release -- --seed 3 --fsm-prob 1.0 --fsm-mealy-prob 1.0 \
@@ -474,7 +474,7 @@ cargo run --release -- --seed 3 --fsm-prob 1.0 --fsm-mealy-prob 1.0 \
         endcase
     end
 
-    // State register: Moore-clocked (async reset to state 0)
+    // State register: asynchronous reset to state 0 in either mode
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) fsm_state_0 <= FSM0_S0;
         else fsm_state_0 <= fsm_next_0;
@@ -499,24 +499,30 @@ cargo run --release -- --seed 3 --fsm-prob 1.0 --fsm-mealy-prob 1.0 \
 The Mealy output is a per-`(state, sel)` constant table that mirrors the
 transition table — the same nested-`case` form ANVIL already proves
 synthesizable for the next-state decode, so a Mealy FSM stays inside the
-synthesizable subset (the example above is Verilator `-Wall`
-1800-2012/2017/2023 + Yosys both modes + Icarus clean). It is a
-behaviour-preserving extension of the `Fsm` block: no new IR node (the
-output is still the opaque `Node::FsmOut`), rules-first /
-valid-by-construction, and a Mealy FSM is conservatively excluded from
-FSM dedup so nothing is over-merged (nothing retired). Emission is
+synthesizable subset. The example passed Verilator `-Wall` in 1800-2012,
+2017 and 2023 modes, both Yosys modes, and Icarus. The output uses the
+existing `Node::FsmOut` in both modes. The generator builds the selected
+table during construction and skips Mealy FSMs during FSM dedup. Emission is
 counted by `num_mealy_fsm_modules` (introspection schema `1.13`,
 `<= num_fsm_modules`) and gated downstream-clean by the repo-owned
 `phase6_mealy_fsm` `tool_matrix` scenario (`saw_mealy_fsm_design`). See
 [Knobs](knobs.md#opt-in-capability-knobs-default-off-cli-and---config-settable).
 
-Both of those count **modules**, so they live on `DesignMetrics` and a
-non-hierarchical run — which produces a `Module`, not a `Design` — carries
-neither. Since introspection schema `1.29` the per-module counterparts
-`num_fsms` and `num_mealy_fsms` sit on `Metrics`, so a flat
-`--seed N --fsm-prob 1.0` run reports the FSM it actually built. Do not read
-`fsms_merged` as a presence count: it counts FSM blocks the state-sharing
-pass merged **away**, and reads `0` on a module carrying a real FSM. See
+`num_fsm_modules` and `num_mealy_fsm_modules` count **module definitions**
+in a design. The per-module `num_fsms` and `num_mealy_fsms` count FSM blocks
+within a module. A flat run reports them under `introspection.module_metrics`.
+Add `--introspect` to the seed-3 command to see `num_mealy_fsms` equal to `1`.
+The depth-one example below reports one Mealy module definition in
+`introspection.design_metrics.num_mealy_fsm_modules`. The wrapper instantiates
+that definition twice, so `num_instances` is `2`.
+
+```bash
+cargo run --release -- --seed 7 --min-hierarchy-depth 1 --max-hierarchy-depth 1 \
+      --min-child-instances-per-module 2 --max-child-instances-per-module 2 \
+      --fsm-prob 1 --fsm-mealy-prob 1 --introspect
+```
+
+`fsms_merged` measures how many blocks the state-sharing pass removed. See
 [Knobs](knobs.md#per-module-and-per-design-motif-metrics-are-different-questions).
 
 ## K=1 clock and reset shape

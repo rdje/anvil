@@ -17,8 +17,8 @@ answers:
 date: 2026-06-22
 status: current
 tags: [fsm, mealy, moore, sequential, knob, emission, downstream, valid-by-construction, rules-first, matrix-gate, introspection]
-evidence: src/config.rs (fsm_mealy_prob + --fsm-mealy-prob + config_category "fsm"); src/gen/module.rs (build_fsm_block rolls mealy_outputs); src/ir/types.rs (Fsm.mealy_outputs + is_mealy); src/ir/validate.rs (mealy_outputs shape/mask check); src/ir/compact.rs (Mealy FSMs excluded from merge_equivalent_fsms); src/emit/sv.rs (nested case(state)->case(sel) Mealy output decode); src/metrics.rs (num_mealy_fsm_modules); src/bin/tool_matrix.rs (phase6_mealy_fsm scenario, saw_mealy_fsm_design, --phase4-hierarchy-gate); book/src/sequential.md "FSM outputs: Moore vs Mealy"; docs/decisions/0024-mealy-fsm-outputs.md
-reverify: 'mkdir -p .cache/anvil-sandbox && cargo run --quiet -- --seed 3 --fsm-prob 1.0 --fsm-mealy-prob 1.0 --min-width 2 --max-width 4 --flop-prob 0.0 --constant-prob 0.0 --max-depth 1 | tee .cache/anvil-sandbox/mealy.sv | grep -c "case (sel" && verilator --lint-only .cache/anvil-sandbox/mealy.sv && echo CLEAN'
+evidence: src/config.rs (fsm_mealy_prob + --fsm-mealy-prob + config_category "fsm"); src/gen/module.rs (build_fsm_block rolls mealy_outputs); src/ir/types.rs (Fsm.mealy_outputs + is_mealy); src/ir/validate.rs (mealy_outputs shape/mask check); src/ir/compact.rs (Mealy FSMs excluded from merge_equivalent_fsms); src/emit/sv.rs (next-state and Mealy output decodes); src/metrics.rs (num_mealy_fsms and num_mealy_fsm_modules); src/matrix_scenarios.rs (phase6_mealy_fsm scenario); src/matrix_runner.rs (saw_mealy_fsm_design and gate); book/src/sequential.md "FSM outputs: Moore vs Mealy"; docs/decisions/0024-mealy-fsm-outputs.md
+reverify: 'args=(--seed 3 --fsm-prob 1 --min-width 2 --max-width 4 --flop-prob 0 --constant-prob 0 --max-depth 1); mkdir -p .cache/scratch && run=$(mktemp -d .cache/scratch/mealy-fsm.XXXXXXXX) && cargo run --quiet -- "${args[@]}" --fsm-mealy-prob 1 > "$run/mod_3_0000.sv" && verilator --lint-only "$run/mod_3_0000.sv" && cargo run --quiet -- "${args[@]}" --introspect > "$run/moore.json" && cargo run --quiet -- "${args[@]}" --fsm-mealy-prob 1 --introspect > "$run/mealy.json" && python3 -c "import json,sys; counts=[json.load(open(p))[\"introspection\"][\"module_metrics\"][\"num_mealy_fsms\"] for p in sys.argv[1:]]; assert counts == [0, 1], counts; print(\"Mealy FSM counts for default and enabled:\", *counts)" "$run/moore.json" "$run/mealy.json"'
 ---
 
 # `CAPABILITY-BREADTH-EXPANSION.2b` — the Mealy FSM output extension
@@ -47,24 +47,25 @@ default: its output is decoded from the current state alone. The opt-in
   byte-identical path). `Fsm::is_mealy()` is `mealy_outputs.is_some()`.
 - **What it emits (`src/emit/sv.rs`):** a second nested decode —
   `case (state)` → `case (sel)` — driving the **opaque** `Node::FsmOut` leaf, so
-  the output reads the input-dependent `sel` cone. The state register stays
-  Moore-clocked (async reset to state 0, next-state from the transition table);
-  only the output decode is new.
+  the Mealy output reads the input-dependent `sel` cone. Both modes use `sel`
+  to look up the next state and reset the state register asynchronously to
+  state 0.
 - **Valid-by-construction / nothing retired:** no new IR node (the output is
   still `Node::FsmOut`), rules-first (selection at construction time, no
   generate-then-filter), `validate.rs` checks the table shape (one row per state,
   `1<<sel_width` entries, masked to the output width), and a Mealy FSM is
   conservatively excluded from `merge_equivalent_fsms` (sound — the Moore-only
   dedup keying does not cover the Mealy table yet).
-- **Introspection:** `DesignMetrics::num_mealy_fsm_modules` (a filter over
-  `Module::fsms` for `is_mealy()`; `<= num_fsm_modules`) surfaces in the
-  `--introspect` `design_metrics` at schema **`1.13`**; default-off reads `0`.
+- **Introspection:** `num_mealy_fsms` counts Mealy blocks inside a module.
+  The flat `--introspect` example reports it under `introspection.module_metrics`.
+  In a design, `introspection.design_metrics.num_mealy_fsm_modules` counts
+  module definitions with at least one such block. These fields first shipped
+  in schema `1.29` and `1.13` respectively. Both counts are zero by default.
 - **Downstream gate:** `tool_matrix`'s `phase6_mealy_fsm` scenario
   (`fsm_mealy_prob = 1.0`, folded into the `Phase4Hierarchy` set under
   `--phase4-hierarchy-gate`) lights `saw_mealy_fsm_design` only when a Mealy FSM
-  design is downstream-clean. Mealy is universally synthesizable, so it takes the
-  full tool plan (Verilator + both Yosys modes + Icarus) — no Verilator-only
-  carve-out like the `union soft` up-opt.
+  design passes the configured tool plan. It uses Verilator, both Yosys modes
+  and Icarus.
 
 See [[mealy-fsm-outputs]] for the design decision (the `(state_q, sel)` output
 model, why `.2` advanced ahead of the SV-up-opt strand) and

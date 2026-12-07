@@ -1714,25 +1714,21 @@ other five remain `active` with a design-first `.1` ADR frontier:
    in-generator adaptive schedule remains an open-ended follow-up (decision `0023`'s
    Rejected alternatives) that lands as an optional new `.N` leaf without reopening
    the closed `.1`/`.2` scope.
-7. `CAPABILITY-BREADTH-EXPANSION` — two strands. (`.2`) **Mealy FSM outputs**
+7. `CAPABILITY-BREADTH-EXPANSION` — three strands. (`.2`) **Mealy FSM outputs**
    (extending the Phase-6 Moore-only `Fsm`) are **delivered** (decision
    [`0024`](docs/decisions/0024-mealy-fsm-outputs.md)): the default-off
    `fsm_mealy_prob` knob adds a second nested `case (state)` → `case (sel)`
    input-dependent output decode driving the opaque `Node::FsmOut`
    (`num_mealy_fsm_modules`, introspection schema `1.13`, the `phase6_mealy_fsm`
-   `tool_matrix` scenario + `saw_mealy_fsm_design` gate); the state register stays
-   Moore-clocked. (`.1`) more SV-2017/2023 up-opts (enum/typedef, packed multidim
-   arrays, more 2023 constructs continuing the `union soft` pattern) stays a
-   **deferred-not-retired** future strand — deferred twice on measurement (the `.2a`
-   probe found the named candidates not version-distinctive; the `2026-08-01` probe
-   added the structural reason, that post-2012 SV additions are overwhelmingly
-   *verification* features a synthesizable generator cannot emit, leaving essentially
-   `union soft`). (`.3`) A **third strand** opened `2026-08-01` (decision
+   `tool_matrix` scenario + `saw_mealy_fsm_design` gate). Both modes use the input
+   selector in the next-state logic and reset the state register asynchronously.
+   (`.1`) The proposal for another version-distinctive SV-2017/2023 option was
+   superseded by `.6d` under decision `0134`. The probes accepted enum and packed
+   multidimensional arrays in all tested modes. The 2012-legal variants were
+   accepted under `.7`. (`.3`) A **third strand** opened `2026-08-01` (decision
    [`0044`](docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md))
-   for **2012-legal synthesizable breadth** — constructs the emitter does not produce at
-   all — deliberately *beside* `.1` rather than a reframing of it, because *"which
-   post-2012 construct is distinctive"* and *"which 2012-legal construct is missing"* are
-   different questions and `.1` is the only place the repo asks the first. First pick: the
+   for **2012-legal synthesizable breadth**, covering constructs missing from
+   the emitter at the time. The first addition was the
    default-off `unique` / `priority` **case qualifiers** on `CaseMux` / `CasezMux`
    (`unique_case_prob` / `priority_case_prob`, `num_emitted_{unique,priority}_cases` at
    introspection schema `1.27 → 1.28`, a `tool_matrix --case-qualifier-gate` with
@@ -1740,8 +1736,8 @@ other five remain `active` with a design-first `.1` ADR frontier:
    because both asserted properties are free from the emitter — the always-present
    `default:` arm gives FULL and the sequential arm indices give PARALLEL — measured over
    **50,761** emitted `case`/`casez` blocks (100 % both, 0 violations) and runtime-proven
-   by `verilator --assert` (zero violations; the negative control fires). `.3` design done;
-   **`.4` in progress** — `.4a` (impl design-detail, `2026-08-01`) resolved `0044`'s five Open
+   by `verilator --assert` (zero violations; the negative control fires). `.3` and
+   `.4` are done. `.4a` (impl design-detail, `2026-08-01`) resolved `0044`'s five Open
    Questions and pinned every impl point; `.4b.1` (`2026-08-01`) shipped **the live surface**
    (the annotation pass + the two default-off knobs + the emitter prefix, in a new `qualifiers`
    steering category), and `.4b.2a` (`2026-08-01`) made it **queryable** —

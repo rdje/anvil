@@ -2050,13 +2050,12 @@ that set is exactly the drift this section just paid for.
   is built (so pair it with `fsm_prob > 0`). When it fires, the emitter
   adds a second nested decode — `case (state)` → `case (sel)` — driving
   the opaque `Node::FsmOut` leaf, so the output is a per-`(state, sel)`
-  constant table mirroring the transition table. The state register
-  stays Moore-clocked (async reset to state 0); only the *output* reads
-  the input-dependent `sel` cone. It is a behaviour-preserving extension
-  of the existing `Fsm` block — no new IR node, rules-first /
-  valid-by-construction, and Mealy FSMs are conservatively excluded from
-  FSM dedup (nothing retired). Default-off ⇒ the Moore path is
-  byte-identical. Set it with `--fsm-mealy-prob` or a config value.
+  constant table shaped like the transition table. Both modes use `sel`
+  to look up the next state and reset the state register asynchronously
+  to state 0. Mealy output logic also reads `sel`. The existing `FsmOut`
+  node carries the output in both modes. FSM dedup skips Mealy blocks.
+  Leaving the knob off preserves the default Moore RTL. Set it with
+  `--fsm-mealy-prob` or a config value.
   The `phase6_mealy_fsm` scenario checks Verilator, both Yosys modes and
   Icarus and records `saw_mealy_fsm_design` on acceptance.
   [FSM outputs](sequential.md#fsm-outputs-moore-vs-mealy)
