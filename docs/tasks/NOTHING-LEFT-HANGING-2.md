@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -147,9 +147,23 @@ lookup. Its frontier records the state at the seal.
   Commit: `pending`
 
 - ID: `NOTHING-LEFT-HANGING-2.1q`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the downstream acceptance comparison records.`
   Acceptance: `Review the eleven outstanding candidates in ACCEPTANCE-DIVERGENCE-HUNTING.md at baseline 57360955, starting at line 60. Trace the delivered comparison and diagnostics using the normal test entry points and supported RTL examples, and reconcile both review parts.`
+  Verification: `The baseline blob matches. Twenty focused library, matrix and MCP tests, the portable integration test and both real-tool tests pass. Across three seeds, Verilator 5.054 and both Yosys 0.68+post plans record clean acceptance. The ordinary MCP tool call returns all three verdicts and no disagreement. The current book API and fact card claim every disagreement is a tool defect and retain an incomplete description of verdicts. The main book chapter already calls out language-mode and supported-subset differences. .1r owns this wording and evidence correction. The optional version-selection registry stays deferred under .1s. Census: 1,067 reviewed and 830 remaining.`
+  Commit: `NOTHING-LEFT-HANGING-2.1q — review tool acceptance comparison`
+
+- ID: `NOTHING-LEFT-HANGING-2.1r`
+  Status: `pending`
+  Goal: `Explain what a tool-acceptance disagreement establishes.`
+  Acceptance: `Correct the book API, acceptance narrative and fact card so a report describes differing tool results and the reader checks the configured language mode and supported subset before assigning a cause. Describe the three disagreement classes and the treatment of incomplete operations. Reverify against current classified fixtures and ordinary completed tool runs.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING-2.1s`
+  Status: `deferred`
+  Goal: `Retain the optional tool-version selection proposal.`
+  Acceptance: `Decision 0019 keeps version comparison as a library feature. Revisit an operator-managed tool-version registry for the CLI or MCP only when the agreed product work needs it. Keep the existing fixed tool choices as delivered.`
   Verification: `pending`
   Commit: `pending`
 
@@ -192,7 +206,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.12 | `NOTHING-LEFT-HANGING-2.1q` | `pending` | Review the downstream acceptance comparison records. |
+| 1.13 | `NOTHING-LEFT-HANGING-2.1r` | `pending` | Explain how to interpret reported tool disagreements. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -200,6 +214,7 @@ lookup. Its frontier records the state at the seal.
 | — | `NOTHING-LEFT-HANGING-2.1i` | `deferred` | Consider a new tool-reported fact category after the product lanes. |
 | — | `NOTHING-LEFT-HANGING-2.1n` | `deferred` | Retain optional workload control proposals until a workload needs them. |
 | — | `NOTHING-LEFT-HANGING-2.1p` | `deferred` | Reject the reproduced steering typo when the shared Rust build window is available. |
+| — | `NOTHING-LEFT-HANGING-2.1s` | `deferred` | Retain the optional tool-version registry proposal. |
 
 ## Decisions
 
@@ -232,6 +247,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1l` | Trace workload history and exercise both DUT output branches with a bounded batch, a forced checkpoint stop and explicit node budgets. | Both manifests close with the records for completed RTL. `.1m` owns the stale guide claim and `.1n` retains the optional extensions. |
 | `2026-12-07` | `.1m` | Exercise both manifest shapes at the first and second checkpoints. Try an unavailable manifest destination and build the book. | All four sampled stops return valid manifests and exit 99. Manifest creation failures report the I/O error. Both chapters render the verified behavior. |
 | `2026-12-07` | `.1o` | Compare guide heads and Config fields, then generate seed 42 through CLI overrides and equivalent JSON. | Both settings and RTL match. A top-level misspelling is rejected. The reproduced nested steering omission moves to `.1p`. |
+| `2026-12-07` | `.1q` | Trace the historical closure and run focused classifier, matrix, MCP and end-to-end checks on the cached build. | The ordinary tool calls and fixture classifications agree with current code. `.1r` owns corrections to how the documentation describes the result. |
 
 ### Direct case-qualifier decision review
 
@@ -368,6 +384,23 @@ Source `docs/tasks/WORKLOAD-MEMORY-SAFETY.md` at `57360955`.
 | 216 | The previously pending commit locator is recoverable. | `9e906f76` is the closeout commit; `00e13178` updates its resume pointer. |
 | 224 | The original tree closed with explicit boundaries. | Closure is `9e906f76`. The original boundaries are retained in `.1n`, and the reproduced documentation defect has a focused repair in `.1m`. |
 
+### Downstream acceptance comparison review
+
+Source `docs/tasks/ACCEPTANCE-DIVERGENCE-HUNTING.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 60 | The design record and roadmap entry shipped. | `e7a3de82` records decision 0019. Roadmap lane 2 is done. |
+| 104 | The shared comparison path shipped and still has focused checks. | `7142fd7f` integrates the comparison. The portable classification and ordinary clean CLI tests pass. |
+| 110-112 | The matrix comparison is a projection of existing results. | `2fa2cc3f` delivered it. `src/matrix_runner.rs` now owns `unit_divergence`; the existing test verifies the off state and the enabled comparison from two recorded verdicts. |
+| 126 | The version comparison shipped in the library. | `0836655f` added labelled version comparisons. The focused tests cover agreement, differing verdicts, a missing tool and observed versions. |
+| 134 | The original comparison gate and user surfaces are traceable. | `5d3c4303` closes the tree. The three end-to-end tests pass, and the current MCP run reports the same three clean verdicts. `.1r` owns terminology corrections. |
+| 172 | The original question has a delivered answer. | `0836655f` supplies the library version axis and decision 0019 keeps it there. The optional registry remains owned by `.1s`. |
+| 195 | The comparison shipped on all three original surfaces. | `7142fd7f`, `2fa2cc3f` and `4d17fc23` connect the shared classification to the CLI, matrix and MCP surfaces. |
+| 215 | The matrix coverage behavior is still explicit. | `unit_divergence` uses completed invocations and `saw_acceptance_divergence` remains an observational coverage fact. |
+| 227 | The pending status was historical. | `59f248c9` registered the tree and `e7a3de82` completed the design leaf. |
+| 325 | The historical pointer was superseded by completed integration. | `2fa2cc3f` lands the matrix column and `5d3c4303` closes the tree. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -385,6 +418,7 @@ Source `docs/tasks/WORKLOAD-MEMORY-SAFETY.md` at `57360955`.
 | `.1l` | `NOTHING-LEFT-HANGING-2.1l — review bounded workload behavior` | Account for the original closeout and assign the manifest explanation repair. |
 | `.1m` | `NOTHING-LEFT-HANGING-2.1m — document checkpoint manifests` | Document valid JSON for completed DUT records when a memory checkpoint stops a run. |
 | `.1o` | `NOTHING-LEFT-HANGING-2.1o — explain JSON knob keys` | Teach verified flag mappings and assign the nested steering validation defect. |
+| `.1q` | `NOTHING-LEFT-HANGING-2.1q — review tool acceptance comparison` | Trace the three delivered surfaces, check current reports, and assign documentation corrections. |
 
 ## Changelog
 
