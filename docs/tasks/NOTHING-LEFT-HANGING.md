@@ -42,9 +42,24 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.1 — measure unfinished-record candidates`
 
 - ID: `NOTHING-LEFT-HANGING.2`
-  Status: `pending`
+  Status: `active`
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `NOTHING-LEFT-HANGING.2a`
+  Status: `done`
+  Goal: `Review the first five blocks in the largest baseline record, with durable source locators and evidence for each disposition.`
+  Acceptance: `Use baseline 57360955 and the 133 candidates in STRUCTURED-EMISSION-EXPANSION.md. Read the five blocks and the current leaf or product evidence they name. Preserve the sealed source. Record reviewed blocks by baseline line and give each one an evidence-backed disposition. Use the same unit for the next group.`
+  Verification: `Reviewed all five selected blocks against their completion records and the current book. Four historical documentation commits touched both chapters. All 18 JSON schema_version fields across agent-mcp.md and api-tools.md match the current 1.75 constant. The old analyze example version changed at fd8aa7c6. Nested generate shipped in the successor. The interface and modport choice retains its recorded deferred owner. The sealed source blob matches the baseline. Five of 133 blocks in the first record are reviewed, leaving 128 there and 1,892 across the baseline. The next block begins on line 462.`
+  Commit: `NOTHING-LEFT-HANGING.2a — review the first structured-emission records`
+
+- ID: `NOTHING-LEFT-HANGING.2b`
+  Status: `pending`
+  Goal: `Continue the structured-emission record review from the next baseline block.`
+  Acceptance: `Resume after .2a's last source line. Pick a bounded group small enough to verify all statements within each selected block, and record durable outcomes. Reconcile this record's reviewed and remaining counts.`
   Verification: `pending`
   Commit: `pending`
 
@@ -66,13 +81,14 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2 | `NOTHING-LEFT-HANGING.2` | `pending` | The actual work of the directive. |
+| 2.2 | `NOTHING-LEFT-HANGING.2b` | `pending` | Continue from the next baseline block in the same record. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
 ## Decisions
 
 - `2026-11-06`: **Census before triage.** Reading 1,700 hits by hand with loose patterns would waste the effort.
+- `2026-12-07` (`.2a`): Cite the baseline revision, repository-relative source and beginning line for each reviewed block. Check each concrete item against a completion, an owner or a recorded scope decision. Keep review notes with this task when the source is sealed.
 
 ## Open Questions
 
@@ -87,12 +103,26 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
 | `2026-12-07` | `.1` | `python3 -B scripts/hanging_item_census.py --self-test` and `--revision 57360955 --json`. | 13 controls passed. 1,897 candidates in 263 records. Eight of 24 sampled blocks identify a concrete action or question. |
+| `2026-12-07` | `.2a` | Verify five baseline locators, the corresponding Git changes, current book versions, and the sealed source object. | Five reviewed. All 18 example versions match `1.75`. The next baseline block starts at line 462. |
+
+### Structured-emission review
+
+Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 26 | Example refresh resolved. Later feature choices have owners. | `.19b.3` at `715209f1` refreshed both book chapters. `STRUCTURED-EMISSION-EXPANSION-2.1b.3` closed the nested generate documentation. `STRUCTURED-EMISSION-EXPANSION-2.2` records the deferred interface and modport choice. |
+| 104 | Example refresh, stale analyze version and masked CasezMux work resolved. | `.17b.3` at `ee34e4c6` refreshed the examples, `SEMANTIC-INTROSPECTION-EXPANSION.6b.2` at `fd8aa7c6` updated the old analyze examples, and `.19b.3` documented the masked chain. The successor covers the remaining feature choices as above. |
+| 163 | Both deferred example refreshes and the recorded CasezMux follow-up resolved. | `.17b.3` and `.15b.3` at `470699ef` updated the two chapters. `.19b.3` documented the masked chain. |
+| 261 | Seventh-surface examples and CaseMux chain resolved. Later feature choices have owners. | `.15b.3` updated the examples, `.17b.3` documented the priority chain, and the successor's `.1b.3` and `.2` carry the other two choices. |
+| 354 | Sixth-surface examples and wider task documentation resolved. | `.12b.3` at `ca2ffb79` updated the examples. `.13c` at `f6c9c1a0` documented wider groups. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
 | `.1` | `NOTHING-LEFT-HANGING.1 — measure unfinished-record candidates` | Add a repeatable census and bounded manual measurement as the input to triage. |
+| `.2a` | `NOTHING-LEFT-HANGING.2a — review the first structured-emission records` | Record five dispositions against the pinned source and preserve the sealed record. |
 
 ## Changelog
 

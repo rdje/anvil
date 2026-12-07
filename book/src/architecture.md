@@ -506,6 +506,9 @@ report lists records with the most candidates first. Use `--json` for the
 source lines and recognized leaf references. A terminal reference or an absent
 reference still needs review in context before marking an item resolved or
 giving it an owner.
+For a sealed record, the review cites the original revision, file and line in
+the owning review task. A historical follow-up can then point to the commit
+that resolved it or to the task that owns any remaining work.
 
 Before publishing, ANVIL checks outgoing commits for generated artifacts and
 verifies attribution. When a pending commit needs repair, the audit also
