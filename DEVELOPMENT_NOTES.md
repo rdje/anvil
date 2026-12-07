@@ -29285,3 +29285,10 @@ Finished descendants identify a container worth reviewing. The container's
 own goal and acceptance determine closure. Open-ended roots may still
 own future work. The node digest reads the authored status, and the task
 index uses tree metadata for the status shown at the collection level.
+
+## 2026-12-07 — UNGATED-PRACTICE-AUDIT.9a scratch hook boundaries
+
+The checkout and its scratch directory share a filesystem device. The
+harness's runtime scratch directory on this host uses another device.
+Claude Code provides file paths for Write and Edit and command text for
+Bash. Use a shared device comparison with separate readers for those inputs.

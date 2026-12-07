@@ -563,6 +563,9 @@ Knowledge Map. The live registry:
 - **`NO-BOOT-VOLUME-REFS`** — checks tracked files for absolute paths to
   the operating system's scratch directories. The runtime path resolver
   is the only code allowed to call `std::env::temp_dir()`.
+  Keep agent-created scratch under `.cache/scratch/`. Claude Code exposes
+  agent-requested file destinations to project hooks before the tool runs.
+  Claude Code manages its own session files separately.
 - **`EVIDENCE-CITATIONS`** — every cited run has an authored record in
   `docs/evidence/` or a classification in its inventory. A record keeps
   the revision, command and observed result. Generated output stays in
