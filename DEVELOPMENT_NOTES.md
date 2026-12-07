@@ -29341,3 +29341,10 @@ The census resolves references against a selected committed revision. Its
 candidate counts help order the review. The hand-read sample found concrete
 actions and questions mixed with historical resolutions, scope notes and
 measurements, so triage uses contextual evidence for each disposition.
+
+## 2026-12-07 — NOTHING-LEFT-HANGING.2c reviewed candidate counts
+
+A review identifies a block by file and starting line in a specific commit.
+The census now compares the authored tables with the baseline candidates,
+so duplicate locators, stale baselines and lines without candidates cannot
+inflate the number reviewed.

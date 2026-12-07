@@ -26,3 +26,11 @@ group of `n` blocks, read zero-based indices `(2 * i + 1) * n // 16` for `i`
 from `0` to `7`. Eight of the 24 selected blocks state a concrete future action
 or unanswered question. This sample measures the text's specificity. Later
 closure and unrecognized phrasing require separate review.
+
+To reconcile the review with that baseline, run
+`python3 -B scripts/hanging_item_census.py --revision 57360955 --review-file docs/tasks/NOTHING-LEFT-HANGING.md`.
+Each review table starts with `Source` followed by the backticked source path,
+`at` and the backticked revision, ending in a period. The columns are **Line**,
+**Disposition** and **Evidence**. The report counts exact candidate matches
+and gives the first remaining line in the record with the most candidates
+left. A duplicate review, mismatched revision or unknown line exits `2`.

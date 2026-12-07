@@ -509,6 +509,9 @@ giving it an owner.
 For a sealed record, the review cites the original revision, file and line in
 the owning review task. A historical follow-up can then point to the commit
 that resolved it or to the task that owns any remaining work.
+Run the census with `--review-file` and the same baseline revision to count
+recorded dispositions and find where to resume. The report verifies that each
+review cites a distinct candidate in that revision.
 
 Before publishing, ANVIL checks outgoing commits for generated artifacts and
 verifies attribution. When a pending commit needs repair, the audit also

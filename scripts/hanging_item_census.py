@@ -37,6 +37,10 @@ FULL_NODE = re.compile(r"(?<![\w.-])[A-Z][A-Z0-9-]*(?:\.[0-9][A-Za-z0-9]*)+(?![\
 LOCAL_NODE = re.compile(r"`((?:\.[0-9][A-Za-z0-9]*)+)`")
 EMPTY_ENTRY = re.compile(r"[\s\-*+_`().]+")
 BUCKETS = ("open-reference", "terminal-reference", "unresolved-reference", "no-reference")
+REVIEW_SOURCE = re.compile(r"Source `([^`]+)` at `([0-9a-f]{8,64})`\.")
+REVIEW_HEADER = "| Line | Disposition | Evidence |"
+REVIEW_SEPARATOR = "| --- | --- | --- |"
+REVIEW_ROW = re.compile(r"\|\s*([1-9][0-9]*)\s*\|\s*(\S[^|]*?)\s*\|\s*(\S.*?)\s*\|")
 
 
 @dataclass(frozen=True)
@@ -169,6 +173,69 @@ def census(sources: dict[str, str]) -> dict:
     }
 
 
+def reviewed_entries(review: str, revision: str) -> Iterator[tuple[str, int]]:
+    lines = review.splitlines()
+    found = False
+    for locator_line, line in enumerate(lines, 1):
+        locator = REVIEW_SOURCE.fullmatch(line)
+        if locator is None:
+            continue
+        found = True
+        path, recorded_revision = locator.groups()
+        if not revision.startswith(recorded_revision):
+            raise ValueError(f"review line {locator_line} names revision {recorded_revision}, "
+                             f"expected {revision[:12]}")
+
+        index = locator_line
+        while index < len(lines) and not lines[index].strip():
+            index += 1
+        if lines[index:index + 2] != [REVIEW_HEADER, REVIEW_SEPARATOR]:
+            raise ValueError(f"missing review table after locator on line {locator_line}")
+        index += 2
+        if index == len(lines) or not lines[index].startswith("|"):
+            raise ValueError(f"empty review table for {path}")
+        while index < len(lines) and lines[index].startswith("|"):
+            row = REVIEW_ROW.fullmatch(lines[index])
+            if row is None:
+                raise ValueError(f"malformed review row on line {index + 1}")
+            yield path, int(row[1])
+            index += 1
+    if not found:
+        raise ValueError("review document contains no source locators")
+
+
+def review_progress(result: dict, reviews: list[str], revision: str) -> dict:
+    by_locator = {(row["path"], row["line"]): row for row in result["candidates"]}
+    reviewed = set()
+    for review in reviews:
+        for key in reviewed_entries(review, revision):
+            path, line = key
+            if key not in by_locator:
+                raise ValueError(f"review locates no candidate at {path}:{line}")
+            if key in reviewed:
+                raise ValueError(f"duplicate review for {path}:{line}")
+            reviewed.add(key)
+
+    remaining = [key for key in by_locator if key not in reviewed]
+    counts = Counter(path for path, _ in remaining)
+    ordered = dict(sorted(counts.items(), key=lambda row: (-row[1], row[0])))
+    next_candidate = None
+    if ordered:
+        path = next(iter(ordered))
+        next_candidate = {"path": path, "line": min(line for member, line in remaining if member == path)}
+    return {
+        "reviewed": len(reviewed), "remaining": len(remaining),
+        "remaining_by_file": ordered, "next": next_candidate,
+    }
+
+
+def load_review(path: str) -> str:
+    location = (ROOT / path).resolve()
+    if Path(path).is_absolute() or not location.is_relative_to(ROOT):
+        raise ValueError(f"review file must be repository-relative: {path}")
+    return location.read_text(encoding="utf-8")
+
+
 def self_test() -> int:
     task = """# Fixture
 
@@ -259,6 +326,27 @@ Unrelated text.
         "record totals sort by frequency": list(result["counts_by_file"].items())
         == [(task_path, 6), (decision_path, 2)],
     }
+    fixture_revision = "123456789" * 4 + "1234"
+    ledger = f"Source `{task_path}` at `12345678`.\n\n{REVIEW_HEADER}\n{REVIEW_SEPARATOR}\n"
+    ledger += "| 19 | Resolved | Fixture evidence. |\n"
+    progress = review_progress(result, [ledger], fixture_revision)
+    checks["reviewed candidates leave the next baseline line"] = (
+        progress["reviewed"] == 1 and progress["remaining"] == 7
+        and progress["next"] == {"path": task_path, "line": 21}
+    )
+    for label, inputs in (
+        ("duplicate reviews outside the first table are rejected", [ledger, ledger]),
+        ("a different review revision is rejected", [ledger.replace("12345678", "11111111")]),
+        ("an unknown review line is rejected", [ledger.replace("| 19 |", "| 20 |")]),
+        ("a missing review header is rejected", [ledger.replace(REVIEW_HEADER, "")]),
+        ("an empty review table is rejected", [ledger.rsplit("| 19 |", 1)[0]]),
+    ):
+        try:
+            review_progress(result, inputs, fixture_revision)
+        except ValueError:
+            checks[label] = True
+        else:
+            checks[label] = False
     for label, passed in checks.items():
         print(f"{'PASS' if passed else 'FAIL'} {label}")
     passes = sum(checks.values())
@@ -269,6 +357,8 @@ Unrelated text.
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", default="HEAD", help="Git revision at which to read the records")
+    parser.add_argument("--review-file", action="append", default=[], metavar="PATH",
+                        help="compare the census with an authored repository-relative review table")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--json", action="store_true", help="include line-level candidates")
     mode.add_argument("--self-test", action="store_true", help="check constructed task and decision text")
@@ -278,6 +368,8 @@ def main() -> int:
     try:
         revision = git("rev-parse", "--verify", "--end-of-options", f"{args.revision}^{{commit}}").strip()
         result = census(documents(revision))
+        if args.review_file:
+            result["review"] = review_progress(result, [load_review(path) for path in args.review_file], revision)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"hanging-item-census: could not read records: {error}", file=sys.stderr)
         return 2
@@ -292,8 +384,17 @@ def main() -> int:
             print(f"Records with {kind} entries: {len(paths)}")
         for kind in BUCKETS:
             print(f"{kind:>21} {result['counts'].get(kind, 0):>5}")
-        print("\nCandidates per record:")
-        for path, count in result["counts_by_file"].items():
+        if args.review_file:
+            review = result["review"]
+            print(f"\nReview status: {review['reviewed']} reviewed, {review['remaining']} remaining")
+            if next_candidate := review["next"]:
+                print(f"Next candidate: {next_candidate['path']}:{next_candidate['line']}")
+            counts_by_file = review["remaining_by_file"]
+            print("\nRemaining candidates per record:")
+        else:
+            counts_by_file = result["counts_by_file"]
+            print("\nCandidates per record:")
+        for path, count in counts_by_file.items():
             print(f"{count:>5}  {path}")
     return 0
 

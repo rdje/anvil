@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -64,9 +64,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2b — review function and loop follow-ups`
 
 - ID: `NOTHING-LEFT-HANGING.2c`
-  Status: `pending`
+  Status: `done`
   Goal: `Count reviewed blocks against the selected baseline through the census entry point.`
   Acceptance: `Use the authored source and line locators already recorded. Report valid distinct reviews and remaining candidates, with the highest-count unfinished record and its next line. Reject duplicate reviews, wrong revisions and unknown source lines. Check the real baseline against the 17 recorded reviews and keep the census diagnostic.`
+  Verification: `The census accepts authored review tables through --review-file. It checks revision prefixes, exact candidate identities, distinct reviews and required table cells. The self-test passed 19/19. Text and JSON runs at 57360955 both found 17 reviewed and 1,880 remaining, with 116 in the sealed structured-emission record and next line 867. Navigation counts come from the successfully reconciled rows. The census remains diagnostic.`
+  Commit: `NOTHING-LEFT-HANGING.2c — reconcile authored reviews with the census`
+
+- ID: `NOTHING-LEFT-HANGING.2d`
+  Status: `pending`
+  Goal: `Review the next bounded group in the sealed structured-emission record.`
+  Acceptance: `Use the reconciled next locator at 57360955 line 867. Verify current evidence for each concrete issue in the selected group and append one disposition per baseline block. Recheck the overall and per-record counts through --review-file.`
   Verification: `pending`
   Commit: `pending`
 
@@ -88,7 +95,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.3 | `NOTHING-LEFT-HANGING.2c` | `pending` | Reconcile the authored reviews and remaining candidates through the census. |
+| 2.4 | `NOTHING-LEFT-HANGING.2d` | `pending` | Review the next structured-emission blocks from baseline line 867. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -112,6 +119,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.1` | `python3 -B scripts/hanging_item_census.py --self-test` and `--revision 57360955 --json`. | 13 controls passed. 1,897 candidates in 263 records. Eight of 24 sampled blocks identify a concrete action or question. |
 | `2026-12-07` | `.2a` | Verify five baseline locators, the corresponding Git changes, current book versions, and the sealed source object. | Five reviewed. All 18 example versions match `1.75`. The next baseline block starts at line 462. |
 | `2026-12-07` | `.2b` | Verify twelve baseline locators, the cited feature commits, the Slice predicate and the successor task record. | Twelve more reviewed. One proposal gained an owning leaf. The next baseline block starts at line 867. |
+| `2026-12-07` | `.2c` | Run `python3 -B scripts/hanging_item_census.py --self-test` and the `--review-file` comparison in text and JSON. | 19 controls passed. Seventeen reviewed, 1,880 remaining. The largest unfinished record has 116 rows left and starts at line 867. |
 
 ### Structured-emission review
 
@@ -144,6 +152,7 @@ Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md` at `57360955`.
 | `.1` | `NOTHING-LEFT-HANGING.1 — measure unfinished-record candidates` | Add a repeatable census and bounded manual measurement as the input to triage. |
 | `.2a` | `NOTHING-LEFT-HANGING.2a — review the first structured-emission records` | Record five dispositions against the pinned source and preserve the sealed record. |
 | `.2b` | `NOTHING-LEFT-HANGING.2b — review function and loop follow-ups` | Review twelve more blocks and assign the slice-aware function proposal. |
+| `.2c` | `NOTHING-LEFT-HANGING.2c — reconcile authored reviews with the census` | Join authored reviews to exact baseline locators and derive the next remaining row. |
 
 ## Changelog
 
