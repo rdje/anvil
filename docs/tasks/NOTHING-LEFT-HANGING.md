@@ -435,9 +435,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2bd — review cone function delivery`
 
 - ID: `NOTHING-LEFT-HANGING.2be`
-  Status: `pending`
+  Status: `done`
   Goal: `Reconcile the historical app-integration records.`
   Acceptance: `Review the 16 candidates beginning at line 73 of AGENT-APP-INTEGRATION.md at baseline 57360955. Trace the delivered local routes and explicit rollout deferrals against their current owners and the book. Verify a bounded local path while preserving hosted and directory holds, and reconcile the census.`
+  Verification: `Reviewed all 16 candidates and confirmed baseline blob identity. The current ordinary stdio server advertises fourteen tools and returns seed-42 ID 520b57b37baca40a at schema 1.75. Its SV resource matches all 72,103 CLI bytes. The local preview advertises generate, introspect and analyze. Its seed-42 result is 8b0c20ffe2bae638 and matches all 220 CLI bytes with the preview's effective config. The installed-client regression helper rejects the correct ordinary descriptor because its ID and URI are pinned to 494072a81212846d. The preview walkthrough also cites an older ID. .2bf owns both repairs. The deferred rollout owners remain unchanged. Census reports 937 reviewed, 960 remaining and BOOK-PARAGRAPH-BLOBS.md baseline line 70 after the repair.`
+  Commit: `NOTHING-LEFT-HANGING.2be — review local app integration`
+
+- ID: `NOTHING-LEFT-HANGING.2bf`
+  Status: `pending`
+  Goal: `Derive the local app replay expectation from the current release binaries.`
+  Acceptance: `Reproduce the verifier rejection using a normal generate seed 42 response from the current anvil-mcp and the older fixed ID in check_local_mcp_hosts.py. Derive the expected descriptor and artifact URI from the corresponding local CLI introspection, then pass the expectation to each client check. Preserve independent descriptor validation and prove a different artifact is rejected. Run the installed local fixtures where available and compare the ordinary CLI and server outputs. Explain the current-run expectation in the book and revise its preview example to use the returned run ID. Verify the preview by replaying its effective configuration. Hosted and directory work stays deferred.`
   Verification: `pending`
   Commit: `pending`
 
@@ -466,7 +473,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.57 | `NOTHING-LEFT-HANGING.2be` | `pending` | Review the local app delivery records and the remaining rollout owners. |
+| 2.58 | `NOTHING-LEFT-HANGING.2bf` | `pending` | Repair the reproduced stale local app replay expectation. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -544,6 +551,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2bb` | Reconcile seventeen records and check the memory, table and task status. Try both versions of the overflow row against the current checker. | Historical work and the pause have durable owners. The row check ignores the tree status and .2bc owns the correction. |
 | `2026-12-07` | `.2bc` | Run the frontier self-tests, the live check, a stale-row control, memory verification and the pinned book. | All twenty controls and the live rows pass. The stale row fails and the deferred task file is byte-identical. |
 | `2026-12-07` | `.2bd` | Verify sixteen dispositions, run twelve focused tests, compare book RTL and exercise the live tool paths. | Both variants elaborate, the enabled variant emits one cone function, and all 4,096 input combinations agree. |
+| `2026-12-07` | `.2be` | Trace sixteen records and compare current ordinary and preview stdio responses with the CLI. Run the existing host verifier against the ordinary result. | Both local server paths agree with the CLI. The replay verifier and the preview walkthrough use old IDs and have a repair owner. |
 
 ### Structured-emission review
 
@@ -1469,6 +1477,29 @@ Source `docs/decisions/0016-structured-emission-fifth-surface-cone-function.md` 
 | 271 | Dedicated gate and telemetry delivered. | `015a09b7` adds `--cone-function-gate` and `num_emitted_cone_functions`. The switch and live schema 1.75 counter still reproduce. |
 | 302 | Precedents and follow-up scope remain navigable. | The current book connects the two function surfaces and describes the retained single-use, shared-use, and sibling boundary rules. |
 
+### App integration record review
+
+Source `docs/tasks/AGENT-APP-INTEGRATION.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 73 | Local Kimi Code CLI trial recorded. | `275a8438` retains the tested version, stdio configuration, seed and validation result. The current book distinguishes the installed CLI proof from desktop UI verification. |
+| 87 | Native package trials completed. | `2af794f7` records the macOS and Linux archives, versions and extracted commands. The book explains source installation and tagged archive selection. |
+| 121 | Public distribution stays deferred. | `.5` retains the publisher and route prerequisites. The current roadmap says the same. |
+| 141 | Bounded validator diagnostics delivered. | `cb82683a` supplies the ordinary failure diagnostic. `2330e830` preserves captured output when a pipe stays open. The API reference describes the diagnostic in the tool entry. |
+| 149 | Local milestone and subsequent repairs completed. | `f667c3fb` records the pinned verification. `2330e830`, `53b0595a` and `261a1b41` close its launcher follow-ups. |
+| 176 | Pinned local post-repair results are historical. | `261a1b41` records the named continuation after the time cap and the completed local checks. The present scope verifies the release server without claiming a fresh desktop trial. |
+| 192 | Hosted trial has a named deferred owner. | `.4.1` and decision `0144` retain the concrete hosted need as the trigger. The local preview continues to emit the documented example. |
+| 193 | Publication route decision is still deferred. | `.5` remains deferred in the task and generated index. No public trial was part of this review. |
+| 210 | Web and mobile coverage remain scoped questions. | The task distinguishes these installation questions from the verified local Kimi Code CLI route, and the book preserves the distinction. |
+| 211 | Hosted operation and policy decision tracked. | `af94379c` and decision `0144` define the generation-only profile. The tree elects local delivery pending a concrete hosted need. |
+| 212 | Desktop scope discussion retained. | `f667c3fb` records the four routes, the shared circuit view, and what an actual desktop trial would prove. The book marks desktop UI verification pending. |
+| 213 | Visual-controls discussion retained. | `2330e830` records first-run controls, searchable expansion and per-knob explanations in the owning work record. |
+| 217 | Local completion and rollout prerequisites remain separate. | The task records both completed local milestones and names both rollout leaves. The generated index shows the parent as deferred. |
+| 226 | Local status and follow-up are reconciled. | `f667c3fb` records the 1,437-test run and the three client trials. `.10` later closes the two launcher issues. The ordinary current server and CLI agree on the seed-42 artifact. |
+| 231 | Failure diagnostic path was delivered and verified. | `cb82683a` records both revisions and workspace cleanup. `2330e830` and `53b0595a` extend the result through the descendant cases. |
+| 246 | Original milestone commit resolves. | `f667c3fb` is present in the current history and joins to the completed `.9` leaf. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1530,6 +1561,7 @@ Source `docs/decisions/0016-structured-emission-fifth-surface-cone-function.md` 
 | `.2bb` | `NOTHING-LEFT-HANGING.2bb — review overflow records` | Reconcile the historical records and schedule the reproduced pause-status mismatch. |
 | `.2bc` | `NOTHING-LEFT-HANGING.2bc — honor tree pauses in the task index` | Resolve frontier claims against both the tree pause and its leaf records. |
 | `.2bd` | `NOTHING-LEFT-HANGING.2bd — review cone function delivery` | Trace the historical proposal to the shipped cone, its controls and the later surfaces. |
+| `.2be` | `NOTHING-LEFT-HANGING.2be — review local app integration` | Verify both current local routes and own the reproduced replay expectation drift. |
 
 ## Changelog
 
