@@ -45,10 +45,16 @@ import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 EXIT_CLEAN, EXIT_REJECTED, EXIT_CANNOT_RUN, EXIT_NO_RUN = 0, 1, 2, 9
+
+
+class CannotRun(RuntimeError):
+    """The hook or one of its required checks could not complete."""
+
 
 # Each hook: the env var that arms it, the `cargo test --lib` filter, and the card it backs.
 HOOKS = {
@@ -67,23 +73,23 @@ HOOKS = {
 # One entry per downstream invocation. Yosys appears TWICE on purpose: `synth` runs ABC and
 # `synth -noabc` does not, and the cards claim BOTH modes — collapsing them to one would
 # quietly drop half the claim.
-def tool_commands(sv: str) -> list[tuple[str, str, list[str]]]:
+def tool_commands(filename: str) -> list[tuple[str, str, list[str]]]:
     return [
         ("verilator", "verilator",
-         ["verilator", "--lint-only", "-Wall", "-Wno-DECLFILENAME", sv]),
+         ["verilator", "--lint-only", "-Wall", "-Wno-DECLFILENAME", filename]),
         ("yosys-noabc", "yosys",
-         ["yosys", "-p", f"read_verilog -sv {sv}; synth -noabc"]),
+         ["yosys", "-p", f"read_verilog -sv {filename}; synth -noabc"]),
         ("yosys-with-abc", "yosys",
-         ["yosys", "-p", f"read_verilog -sv {sv}; synth"]),
+         ["yosys", "-p", f"read_verilog -sv {filename}; synth"]),
         ("iverilog", "iverilog",
-         ["iverilog", "-g2012", "-o", os.devnull, sv]),
+         ["iverilog", "-g2012", "-o", os.devnull, filename]),
     ]
 
 
 PRINTED_PATH = re.compile(r"^(?P<env>ANVIL_DUMP_[A-Z_]+): wrote (?P<path>.+)$", re.M)
 
 
-def run_hook(hook: str) -> str:
+def run_hook(hook: str) -> Path:
     """Arm the hook, run its one test, and return the path the test PRINTED.
 
     The path is read from the hook's own output rather than reconstructed: the sandbox
@@ -98,31 +104,29 @@ def run_hook(hook: str) -> str:
         cwd=ROOT, env=env, capture_output=True, text=True,
     )
     if proc.returncode != 0:
-        raise SystemExit(f"downstream-dump: CANNOT RUN: `cargo test --lib {spec['test']}` "
-                         f"exited {proc.returncode}. This is exit 2 and NOT a rejected "
-                         f"artifact.\n{proc.stderr.strip()[-800:]}")
+        raise CannotRun(f"`cargo test --lib {spec['test']}` exited {proc.returncode}.\n"
+                        f"{proc.stderr.strip()[-800:]}")
     hits = [m for m in PRINTED_PATH.finditer(proc.stderr + proc.stdout)
             if m.group("env") == spec["env"]]
     if not hits:
-        raise SystemExit(f"downstream-dump: CANNOT RUN: the test ran but {spec['env']} "
-                         "printed no path. The hook is the only thing that knows where it "
-                         "wrote, so there is nothing to lint — see DUMP-HOOK-SANDBOX-PARITY.")
-    path = hits[-1].group("path").strip()
-    if not os.path.isfile(path) or os.path.getsize(path) == 0:
-        raise SystemExit(f"downstream-dump: CANNOT RUN: {path} is missing or empty — "
-                         "linting nothing would report clean.")
+        raise CannotRun(f"the test ran but {spec['env']} printed no path.")
+    path = Path(ROOT, hits[-1].group("path"))
+    if not path.is_file() or path.stat().st_size == 0:
+        raise CannotRun(f"{path} is missing or empty.")
     return path
 
 
-def lint(sv: str) -> tuple[int, list[tuple[str, str, int, str]]]:
-    """Every tool over one file. Returns (rejections, rows); a missing tool RAISES."""
+def lint(sv: Path) -> tuple[int, list[tuple[str, str, int, str]]]:
+    """Run each downstream tool on the hook's file and collect its verdict."""
     rows, bad = [], 0
-    for label, binary, argv in tool_commands(sv):
-        if shutil.which(binary) is None:
-            raise SystemExit(f"downstream-dump: CANNOT RUN: `{binary}` is not on PATH, so "
-                             f"the {label} leg cannot run. This is exit 2 and NOT a clean "
-                             "verdict — a lint that does not happen reports as clean.")
-        r = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True)
+    # Both hooks use fixed filenames. Set the directory separately so Yosys
+    # only receives the filename in its read_verilog command.
+    for label, binary, argv in tool_commands(sv.name):
+        executable = shutil.which(binary)
+        if executable is None:
+            raise CannotRun(f"`{binary}` is missing from PATH for the {label} check.")
+        argv[0] = os.path.abspath(executable)
+        r = subprocess.run(argv, cwd=sv.parent, capture_output=True, text=True)
         tail = (r.stderr or r.stdout).strip().splitlines()
         rows.append((label, "accept" if r.returncode == 0 else "REJECT", r.returncode,
                      tail[-1][:160] if tail and r.returncode != 0 else ""))
@@ -130,11 +134,11 @@ def lint(sv: str) -> tuple[int, list[tuple[str, str, int, str]]]:
     return bad, rows
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="run a dump hook and lint what it wrote")
     ap.add_argument("--hook", choices=sorted(HOOKS))
     ap.add_argument("--self-test", action="store_true")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     if args.self_test:
         return self_test()
@@ -144,10 +148,14 @@ def main() -> int:
               file=sys.stderr)
         return EXIT_NO_RUN
 
-    sv = run_hook(args.hook)
-    print(f"dump {args.hook}: {sv} ({os.path.getsize(sv)} B, "
-          f"{len(re.findall(r'^module ', open(sv).read(), re.M))} module(s))")
-    bad, rows = lint(sv)
+    try:
+        sv = run_hook(args.hook)
+        modules = len(re.findall(r"^module ", sv.read_text(encoding="utf-8"), re.M))
+        print(f"dump {args.hook}: {sv} ({sv.stat().st_size} B, {modules} module(s))")
+        bad, rows = lint(sv)
+    except (CannotRun, OSError) as exc:
+        print(f"downstream-dump: CANNOT RUN: {exc}", file=sys.stderr)
+        return EXIT_CANNOT_RUN
     for label, verdict, code, detail in rows:
         print(f"  {verdict:6s} {label:15s} exit={code} {detail}")
     print(f"downstream-dump: {len(rows)} tool invocation(s); {bad} rejection(s)")
@@ -155,6 +163,10 @@ def main() -> int:
 
 
 def self_test() -> int:
+    from contextlib import redirect_stderr, redirect_stdout
+    from io import StringIO
+    from unittest.mock import patch
+
     passed = failed = 0
 
     def row(label: str, ok: bool, detail: str = "") -> None:
@@ -200,6 +212,29 @@ def self_test() -> int:
                        capture_output=True, text=True)
     row("S6 a bare invocation is NO-RUN (exit 9), not a failure",
         r.returncode == EXIT_NO_RUN, f"exit={r.returncode}")
+
+    args = ["--hook", "bisim"]
+    stderr = StringIO()
+    with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess(
+        args, 0, "test result: ok. 1 passed\n", "",
+    )), redirect_stderr(stderr):
+        code = main(args)
+    row("S7 a missing dump path yields exit 2",
+        code == EXIT_CANNOT_RUN and "printed no path" in stderr.getvalue())
+
+    stderr = StringIO()
+    with patch(f"{__name__}.run_hook", return_value=Path(__file__)), redirect_stdout(StringIO()):
+        with patch.object(shutil, "which", return_value=None), redirect_stderr(stderr):
+            code = main(args)
+        missing_tool = code == EXIT_CANNOT_RUN and "missing from PATH" in stderr.getvalue()
+
+        result = subprocess.CompletedProcess(args, 1, "", "fixture rejected")
+        with patch.object(shutil, "which", return_value="verilator"), patch.object(
+            subprocess, "run", return_value=result,
+        ):
+            code = main(args)
+    row("S8 a missing tool yields exit 2", missing_tool)
+    row("S9 a downstream rejection yields exit 1", code == EXIT_REJECTED)
 
     print(f"downstream-dump --self-test: {passed} passed, {failed} failed")
     return EXIT_CLEAN if failed == 0 else EXIT_CANNOT_RUN

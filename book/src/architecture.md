@@ -840,6 +840,10 @@ flop merge fixture, or use `--hook seq` for the sequential module fixture.
 Each test writes its opt-in SystemVerilog dump to a process-specific directory
 under `.cache/anvil-sandbox/` by default. The helper uses the path printed by
 the test and runs Verilator, Yosys with and without ABC, and Icarus on that file.
+You can set `ANVIL_SANDBOX_ROOT='.cache/scratch/fixture dumps'` to keep these
+files in a separate checkout-local directory. The helper returns `0` when
+every tool accepts the file, `1` for a rejection, `2` when a prerequisite
+prevents the check, and `9` when invoked without a hook or `--self-test`.
 
 Check the locked crates.io versions against a local OSV advisory snapshot.
 On macOS or Linux, the refresh command uses `curl`, `shasum` and `unzip`.

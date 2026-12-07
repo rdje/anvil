@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `DUMP-HOOK-SANDBOX-PARITY`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: Quality / data locality + path portability (cross-cutting; no phase reopened)
 - Created: `2026-08-29`
 - Last updated: `2026-12-07`
@@ -39,7 +39,7 @@ exactly as it found it.
 ## Task Tree
 
 - ID: `DUMP-HOOK-SANDBOX-PARITY`
-  Status: `active`
+  Status: `done`
   Goal: `Every test-only dump hook writes into a process-scoped sandbox under the repository root and prints the path.`
   Children: `.0` (register the tree), `.1` (repair the one instance), `.2` (choose coverage), `.3` (repair the helper)
 
@@ -65,17 +65,15 @@ exactly as it found it.
   Commit: `DUMP-HOOK-SANDBOX-PARITY.2 — verify dump destinations`
 
 - ID: `DUMP-HOOK-SANDBOX-PARITY.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Keep the dump re-verification outcomes distinct and support an on-volume sandbox directory with spaces.`
   Acceptance: `Exercise the helper's real entry point for acceptance, a downstream rejection, an unavailable prerequisite, and a bare invocation (0, 1, 2 and 9). Run both hooks with tools installed and ANVIL_SANDBOX_ROOT set to a checkout-local path containing spaces. Require four accepting invocations per hook and unchanged Git porcelain. Preserve the existing hook names, printed path and tool modes.`
-  Verification: `Before repair, substitute a successful Cargo result with no dump line or make shutil.which return None for a downstream tool. Both branches raise SystemExit with a message, producing status 1 instead of the documented 2. A caller cannot distinguish an unavailable check from a rejected circuit by its status. Separately, set ANVIL_SANDBOX_ROOT to .cache/scratch/dump-hook-sandbox-parity.2/sandbox with spaces, generate the bisim dump and pass its printed path to lint. Verilator and Icarus accepted, but both Yosys invocations returned 1 because the directory was inserted literally into the read_verilog command. Each failure makes the fixture appear rejected even though all four tools accept it under the default directory.`
-  Commit: `pending`
+  Verification: `Before repair, a successful Cargo stub with no dump line and a missing-tool stub each produced exit 1 through SystemExit(message). For the real bisim fixture in a directory with spaces, both Yosys commands also exited 1 because the directory was embedded in read_verilog. The entry point now maps prerequisite and OS errors to 2. It resolves relative dump paths against the Cargo working directory and runs the tools in the fixture directory with the hook's fixed filename. --self-test passed 9 checks including the missing path and tool (2), a downstream rejection (1), and no requested hook (9). With ANVIL_SANDBOX_ROOT set to the repo-relative .cache/scratch/dump-hook-sandbox-parity.2/sandbox with spaces, invoked --hook bisim and --hook seq from .cache/scratch/dump-hook-sandbox-parity.2. Both returned 0 with four accepting tool invocations and unchanged Git porcelain.`
+  Commit: `DUMP-HOOK-SANDBOX-PARITY.3 — fix dump check outcomes`
 
 ## Current Frontier
 
-| Order | Leaf | Status | Why next |
-| --- | --- | --- | --- |
-| 1 | `DUMP-HOOK-SANDBOX-PARITY.3` | `pending` | Fix the published helper's status and whitespace handling so it can reliably check both scratch hooks. |
+None. Both hooks and their shared helper are verified.
 
 ## Write-site census
 
@@ -151,6 +149,7 @@ PY
 | `2026-08-29` | `.0` | `REPRODUCED, not read: running the fact card's own published command leaves a 963-byte untracked anvil-seq-module-merged.sv in the repository root, matched by no .gitignore rule. Population measured over tracked .rs under src/, tests/ and examples/: 54 write call sites across 69 files, exactly 1 with a bare relative literal (src/ir/dedup.rs:1047), and 2 declared ANVIL_DUMP_* hooks of which the sibling is already correct.` | `Registered. The class is one instance with an in-tree correct pattern to copy. VOLUME-DATA-LOCALITY is done and its goal is off-volume writes, which this is not, so a new tree rather than a reopened one. NO-BOOT-VOLUME-REFS is structurally blind to it. Registration only — no src/ changed, so the DUT is byte-identical.` |
 | `2026-08-29` | `.1` | `Reproduced before the edit (963-byte untracked file in the repo root) and verified after it at the TREE: git status --porcelain --untracked-files=all either side of a run shows an EMPTY diff. cargo check --all-targets exit 0; cargo test exit 0 with tests/snapshots.rs byte-identical; scripts/hygiene.sh EXIT 0 on 1.98.0, the toolchain ci.yml pins; check_doctrines.sh 12/12 PASS.` | `The hook now writes a per-process anvil-seq-module-dump directory under .cache/anvil-sandbox/ and prints it, matching its sibling exactly. hygiene.sh went RED on the first draft of the doc comment — 4 clippy doc list item without indentation, a lint absent from this workstation's default set — which is 0107's pin earning its keep. Population 1 of 54 to 0 of 54. REVERIFY-EXECUTABILITY.4c2 is unblocked.` |
 | `2026-12-07` | `.2` | Write-site census and controls above, `python3 scripts/reverify_downstream_dump.py --self-test` and `--hook bisim` / `--hook seq`, with `git status --porcelain --untracked-files=all` before and after both hooks. | Zero bare literals in 98 calls, six self-checks passed, four tool accepts for each hook and empty Git status at both boundaries. |
+| `2026-12-07` | `.3` | `--self-test` covers exit codes 1, 2 and 9. Run `--hook bisim` with empty `PATH` using the absolute Python executable to check missing Cargo. Both real `--hook` runs from scratch exercise a directory with spaces and compare before and after Git porcelain. | Nine self-checks passed, missing Cargo exited 2, both real tool runs exited 0 with four accepts each, and Git porcelain was unchanged. |
 
 ## Commit Log
 
@@ -159,6 +158,7 @@ PY
 | `.0` (registration) | `DUMP-HOOK-SANDBOX-PARITY.0 — one hook went to the sandbox and its sibling did not` | Registration only; found by `REVERIFY-EXECUTABILITY.4c2` by reproduction. |
 | `.1` | `DUMP-HOOK-SANDBOX-PARITY.1 — the dump goes to the sandbox, like its sibling` | One `src/ir/dedup.rs` hook plus its doc comment. Unblocks [`REVERIFY-EXECUTABILITY.4c2`](REVERIFY-EXECUTABILITY.md). |
 | `.2` | `DUMP-HOOK-SANDBOX-PARITY.2 — verify dump destinations` | Keep the runtime checks and schedule the two helper repairs in `.3`. |
+| `.3` | `DUMP-HOOK-SANDBOX-PARITY.3 — fix dump check outcomes` | Return the documented prerequisite status and run tools in the fixture directory. |
 
 ## Changelog
 

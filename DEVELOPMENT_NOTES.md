@@ -29248,3 +29248,11 @@ Run the two published fixture checks on a quiet checkout and compare Git
 status before and after. A source scan found the repaired literal from the
 old sequential fixture, but missed the same filename assigned to a variable.
 The runtime check covers actual paths and is the verification for both hooks.
+
+## 2026-12-07 — DUMP-HOOK-SANDBOX-PARITY.3 dump helper outcomes
+
+Yosys parses its `-p` argument as a command program. The dump helper runs
+the tools in the directory reported by the hook so it can pass the fixed
+filename to `read_verilog` even when the directory contains spaces. The CLI
+boundary returns exit 2 for an unavailable check, leaving exit 1 for a
+tool's ordinary rejection of the cited fixture.
