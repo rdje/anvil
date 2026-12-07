@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -274,9 +274,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2af — review CI gate follow-ups`
 
 - ID: `NOTHING-LEFT-HANGING.2ag`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the remaining second-part containment records.`
   Acceptance: `Resume at baseline line 880 of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md. Trace declared ceilings, change controls and deferred work to their current checks and owners. Preserve the baseline source and reconcile the census.`
+  Verification: `Reviewed the remaining 29 candidates from the second containment part and verified its baseline identity. All six delegated containment modes passed. The current task index reproduces 69 shards and frontier agreement reports zero drift. The catalogue, index-bound, lane census and rollover self-tests pass 16, 18, 16 and 7 cases. The census reports 642 reviewed, 1,255 remaining and SHADOW-ENUMERATION-SWEEP.md baseline line 227 next.`
+  Commit: `NOTHING-LEFT-HANGING.2ag — finish second containment review`
+
+- ID: `NOTHING-LEFT-HANGING.2ah`
+  Status: `pending`
+  Goal: `Review the shadow enumeration sweep records.`
+  Acceptance: `Resume at baseline line 227 of SHADOW-ENUMERATION-SWEEP.md. Confirm prior repairs against the maintained enumeration and verify the owners or reasons for remaining items. Preserve the baseline source and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -298,7 +305,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.33 | `NOTHING-LEFT-HANGING.2ag` | `pending` | Review the second containment part from baseline line 880. |
+| 2.34 | `NOTHING-LEFT-HANGING.2ah` | `pending` | Review the shadow enumeration sweep from baseline line 227. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -352,6 +359,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2ad` | Compare the Mealy book example and readout, run five focused tests, restore two historical Yosys cases and check the remaining shift with SAT. | All 32 candidates accounted for. The guide correction and the remaining shift warning have named owners. |
 | `2026-12-07` | `.2ae` | Compare both output modes, verify the current fact card and the bounded hierarchy example, then run the pinned book and link checks. | The selector feeds next-state logic in both modes. One Mealy definition is counted even when instantiated twice. |
 | `2026-12-07` | `.2af` | Reconcile historical CI records, run the four focused control suites, check live fixture paths and verify the baseline blob. | All 30 cases reviewed, 89 controls pass, and the fixture census finds zero fixed names. |
+| `2026-12-07` | `.2ag` | Verify containment declarations, index reproduction, frontier agreement and the catalogue, bounds, lane and rollover controls. | The second containment part is complete. All live checks and 57 controls pass. |
 
 ### Structured-emission review
 
@@ -900,6 +908,37 @@ Source `docs/tasks/CI-GATE-HEALTH.md` at `57360955`.
 | 570 | Test-profile choice remains in effect. | `8928e055` records the compared profiles. The current manifest retains the selected test profile. |
 | 659 | Book test failure repaired at the source. | `74f0979e` marks both prose fences as text. The current pinned book gate passes its build and tests. |
 
+### Second containment part follow-up review
+
+Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 880 | Historical promotion question settled. | `211961d8` registers the question. `79274a7e` measures the longer history and retains the original order. `921dc998` subsequently delivers the shorter resume pointer. |
+| 899 | Shared host and separate owners were delivered. | Decision `0065` records the division. `2763e617` adds the change-basis check and the original workflow audit tracks its own follow-up. |
+| 920 | Registry precondition delivered and adopted compliance work completed. | `3591653f` supplies the validated declarations. `97bb4702` adds the compliance legs in part three. The current checker passes all six delegated modes. |
+| 996 | Mandatory knowledge front door cleared the measured blocker. | `01315b15` records decision `0078`, and `084c2864` removes the duplicate catalogue and installs the rule. |
+| 1071 | Control-plane floor and owner resolution delivered. | `3591653f` records the blocker's failed first run and its corrected subject. The current checker validates the declared surface domains and owners. |
+| 1073-1075 | Task index readers updated for the distributed lookup set. | `ac709587` inventories the reader shapes and `742252e8` delivers the lookup split. `ae225a17` moves derived indexes out of tracking. The current 69 shards regenerate. |
+| 1080 | Lookup facts received the appropriate scope ruling. | `593efd4e` records the known-fact collection classification and the bounded lookup role. The current containment modes derive the declared classes. |
+| 1083-1085 | Duplicate catalogue measured and later removed under its rule. | `6a86abf4`, `d64ff66a`, `01315b15` and `084c2864` cover the measured distinction, corrected probe and removal. The current catalogue probe passes 16 controls. |
+| 1086 | Resolvable-quantity proposal has a deferred owner. | `163c7891` registers it. The adoption chain goes through part three's `.23` and part four's `.18` to part five's `.17`. |
+| 1087-1088 | Original index evidence and additive correction are preserved. | `48248300` delivers the scope ruling and `653f3f4c` corrects two claimed figures. The current bound probe passes all 18 controls. |
+| 1089 | Sharded knowledge projection delivered. | `32c0385c` and `1d688f00` record the bound and emission. `ae225a17` records the current regenerated destinations. |
+| 1093 | Lane portfolio census and scope correction delivered. | `5e15c748` measures the initial window and `814e1823` corrects its overclaims. The current census passes all 16 controls. |
+| 1094 | Index and frontier now agree at the maintained entry point. | `c15bc008` adds the comparison and `5d370217` records the separate placement issue. Its surviving duplicate-heading question stays with part five's `.13`. |
+| 1097 | Control lifetime investigation retains a deferred owner. | `7322157b` registers the measured scope. Adoption through part three's `.18` and part four's `.13` ends at part five's `.12`. |
+| 1098 | Redundant projection removed by changing its generator. | `0d446125` records the edit and measured reduction. The later artifact policy routes its derived output to ignored storage. |
+| 1100-1101 | Evidence and decision collection rulings delivered. | `b32e29fb` and `ade03451` record their distinct authority contracts. The current declaration and retrieval checks pass. |
+| 1107 | Original rollover measurement and execution recorded. | `fd875535` records the measured first split under decision `0064`. All seven current rollover probe controls pass. |
+| 1128 | Knowledge lookup shard boundaries delivered. | `1d688f00` implements decision `0076`. Current generation follows the artifact-rule destinations established in `ae225a17`. |
+| 1140 | The rejected operation premise has all three dispositions. | `0e87d1b5` records decision `0068`. The decision, evidence and knowledge successors are `.4a`, `.4c` and `.4b2`. |
+| 1313 | Catalogue follow-up delivered and cross-link proposal transferred. | `01315b15` and `084c2864` settle the catalogue. The distinct cross-link work follows part three's `.25` and part four's `.20` to part five's deferred `.19`. |
+| 1427 | Historical portfolio numbers are dated and later corrected. | `5e15c748` records the original window and `814e1823` adds the scope corrections. |
+| 1480 | Registration capacity treatment delivered. | `b68cb705` records decision `0069` and `f2c2617e` separates the workflow standard and view. Later gate history supersedes the earlier numerical ceiling. |
+| 1531 | The archival-member-bound finding received separate owners. | Decision `0068` and the three `.4` successors give each collection its measured disposition. |
+| 1549 | Historical target remeasurement and residue were recorded. | Decision `0066` carries the derivation. `0c82c721` repairs the owner fields. Part five's `.11` retains the deferred multiplicand issue. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -937,6 +976,7 @@ Source `docs/tasks/CI-GATE-HEALTH.md` at `57360955`.
 | `.2ad` | `NOTHING-LEFT-HANGING.2ad — review capability breadth` | Account for 32 records and own the reproduced guidance and shift-warning findings. |
 | `.2ae` | `NOTHING-LEFT-HANGING.2ae — clarify Mealy FSM guidance` | Document the two consumers of the selector and the distinction between definition and instance counts. |
 | `.2af` | `NOTHING-LEFT-HANGING.2af — review CI gate follow-ups` | Review 30 records and verify the current pin and scratch controls. |
+| `.2ag` | `NOTHING-LEFT-HANGING.2ag — finish second containment review` | Reconcile 29 historical records with delivered checks and continuing owners. |
 
 ## Changelog
 
