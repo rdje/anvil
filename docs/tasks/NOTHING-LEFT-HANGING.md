@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks), `.2am` (finish the fourth containment part), `.2an` (review coverage steering)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks), `.2am` (finish the fourth containment part), `.2an` (review coverage steering), `.2ao` (correct steering guidance)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -323,9 +323,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2am — finish fourth-part containment review`
 
 - ID: `NOTHING-LEFT-HANGING.2an`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the coverage-steered generation records.`
   Acceptance: `Resume at baseline line 51 of COVERAGE-STEERED-GENERATION.md. Verify claimed steering and coverage behavior through the focused current entry points. Identify owners for outstanding observations, preserve the baseline evidence and reconcile the census.`
+  Verification: `Reviewed all 22 candidates and confirmed the baseline blob matches. Twenty-nine current focused tests pass across config, knob rolls, coverage, CLI and snapshots, with one pre-existing ignored snapshot test. CLI seed 42 confirms byte-identical neutral output and reproduces the hierarchy example at 0 of 5 versus 5 of 5 fires. A memory_prob weight of 2.0 at seed 1 changes motif fires from 0 to 1 in one attempt. The same setup at seed 42 produces equal observed counts. The current schema is 1.75 and the steering table has 51 unique rows in nine categories. .2ao owns the documentation discrepancies. The census reports 795 reviewed, 1,102 remaining and LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md baseline line 1000 after the correction.`
+  Commit: `NOTHING-LEFT-HANGING.2an — review coverage-steered generation`
+
+- ID: `NOTHING-LEFT-HANGING.2ao`
+  Status: `pending`
+  Goal: `Correct steering guidance and explain the scope of its observed rates.`
+  Acceptance: `Correct the stale memory_prob rejection and unfinished motif scope in book/src/algorithm.md and the historical coverage_readout schema wording in book/src/agent-mcp.md and book/src/knobs.md. Verify the seed-1 memory example and the seed-42 equal outcome. Treat rates as observations over eligible rolls. Explain that hierarchy parent-flop sites share the same steering key and pooled counts. Align corresponding USER_GUIDE.md wording and date the Roadmap's historical closure count. Preserve the compiler-enforced common primitive and current CLI behavior. Run the runnable examples, pinned book gate and enumeration parity, then return to the census at first containment part baseline line 1000.`
   Verification: `pending`
   Commit: `pending`
 
@@ -347,7 +354,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.40 | `NOTHING-LEFT-HANGING.2an` | `pending` | Review coverage steering from baseline line 51. |
+| 2.41 | `NOTHING-LEFT-HANGING.2ao` | `pending` | Correct the book on steering keys and observed rates. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -408,6 +415,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2ak` | Run focused adoption and card-runner controls, compare the policy body byte for byte, and execute the containment checker. | All 24 candidates are accounted for. Fifty-six controls pass, and the book discrepancy has an owner. |
 | `2026-12-07` | `.2al` | Run the six declaration checks, scoped pass-order check and pinned book gate. Compare the neutral policy body to its sources. | All checks pass. The book and policy describe the current checks and preserve the adoption measurements as historical. |
 | `2026-12-07` | `.2am` | Re-derive the read budget and rollover verdict and run focused controls for the part selector and empty sample. | All 24 candidates are accounted for. Thirty-eight controls pass and existing follow-ups retain their owners. |
+| `2026-12-07` | `.2an` | Run focused Rust tests and compare CLI introspection and neutral emission. Check the steering taxonomy against its table. | All 22 candidates are accounted for. Twenty-nine focused tests pass, and the steering documentation correction has an owner. |
 
 ### Structured-emission review
 
@@ -1134,6 +1142,32 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.md` at `57360955`.
 | 964 | Historical split executed under separate owners. | `5664a195`, `bd58da18` and `2d8643fe` carry the selector, dimension and empty-sample results. The masked-section reporting issue stays with part five's `.44`. |
 | 971 | Sealed owners repointed and resulting debt tracked. | `9e99fcf4` adds the sealed-owner check after repointing the existing fields. Part five's `.41` retains the remaining task-tree index debt. |
 
+### Coverage-steered generation review
+
+Source `docs/tasks/COVERAGE-STEERED-GENERATION.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 51 | Steering and later coverage expansion delivered. | `2530bfdd` adds the multiplier, `c4c78435` brings the hierarchy sites through it, and `af8bd9c2` and `4a15ecdd` extend it to motifs and emission. |
+| 59 | Design choices resolved and in-run adaptation deferred. | Decision `0023` records the external feedback loop. `12416c19` delivers the derive helper and CLI, and the Roadmap retains the deferred schedule. |
+| 74 | Original steering contract has focused current checks. | Six snapshots pass and the explicit neutral CLI weight reproduces the default seed-42 RTL. Current weight validation and roll controls pass. |
+| 108-110 | Original book and API docs shipped with the then-current schema. | `605ec44e` delivered the documentation. Current CLI introspection reports schema `1.75`. `.2ao` owns the stale schema and eligibility wording. |
+| 116 | Shared roll path and hierarchy effect verified. | `c4c78435` shares the primitive. The current CLI reproduces the book's seed-42 hierarchy example at 0 of 5 versus 5 of 5 fires. |
+| 129-131 | Roll ownership and historical cause correction implemented. | `c4c78435` moves roll recording beside `roll_knob_into`. `2d447c3e` makes the counter fields private. The three current roll tests pass. |
+| 143 | Former motif-key gap closed. | `af8bd9c2` adds `memory_prob` to the motif category. Current seed 1 accepts weight 2.0 and moves memory selection from 0 to 1 fire in one attempt. `.2ao` owns the stale book rejection example. |
+| 159 | Motif registration and telemetry delivered. | `af8bd9c2` implements the named rolls. Current motif readout shows an eligible attempt, and the current registry derives the key list from its rows. |
+| 180 | Counter fields and mutation path scoped. | `2d447c3e` makes the maps private, with read-only accessors. `absorb` moves pending motif counts and the current unit tests confirm the readout projection. |
+| 188 | Single source for IDs, names and categories delivered. | `f3359265` removes the repeated handwritten table. The current table has 51 unique rows in nine categories and documented category parity passes. |
+| 202 | Hierarchy route fix remains reproducible. | `c4c78435` implements the shared roll path. The current CLI example reproduces the measured 0 of 5 to 5 of 5 change. |
+| 211 | In-run adaptation remains deferred under the recorded scope. | The Roadmap retains the condition for a future `.7`. The existing helper derives weights between runs. |
+| 268 | Steering primitive decision settled. | Decision `0023` records the single-roll multiplier and the rationale for the separate scheduling decision. |
+| 276 | Runtime target representation and entry points delivered. | `12416c19` implements CLI overrides and the derive helper. Current exact config and CLI tests pass. |
+| 280 | The existing key steers and counts both parent-flop paths. | `src/gen/hierarchy.rs` applies `HierarchyParentFlopProb` to composed cone and dedicated helper decisions. `.2ao` owns explicit documentation of the pooled readout and preserves the single configuration key. |
+| 289 | Shared primitive placement settled. | `c4c78435` implements `src/ir/knob_roll.rs` with the counter type and `roll_knob_into`. |
+| 318 | Historical serialization transition delivered. | `2530bfdd` omits empty steering from serialization and `51518917` adds the readout. The current serialization control passes. |
+| 329 | Current rate and reproducibility controls cover the original proof shape. | Neutral seed-42 emission is byte-identical and the current hierarchy example reports both attempts and fires. `.2ao` owns clarification of what equal counts in a single sample establish. |
+| 367 | Registration followed by the recorded completed slices. | The subsequent task commits deliver the steering model, configuration, readout and category expansion. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1178,6 +1212,7 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.md` at `57360955`.
 | `.2ak` | `NOTHING-LEFT-HANGING.2ak — review claim-verification adoption` | Account for the adopted policy, probes, controls and surviving work. |
 | `.2al` | `NOTHING-LEFT-HANGING.2al — document current claim checks` | Correct book and policy descriptions of automated declaration checks and human review. |
 | `.2am` | `NOTHING-LEFT-HANGING.2am — finish fourth-part containment review` | Account for the remaining part, reference and declaration records. |
+| `.2an` | `NOTHING-LEFT-HANGING.2an — review coverage-steered generation` | Verify steering behavior and trace the original design, delivered scopes, and deferred schedule. |
 
 ## Changelog
 
