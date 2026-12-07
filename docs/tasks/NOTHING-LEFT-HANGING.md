@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -141,9 +141,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2m — verify the archive catalogue`
 
 - ID: `NOTHING-LEFT-HANGING.2n`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the next bounded group from the third containment part.`
   Acceptance: `Start at baseline line 97 with --review-file. Follow each concrete issue to the current behavior or owner and preserve the sealed source.`
+  Verification: `Reviewed 14 blocks through baseline line 273. Verified the compliance driver registration and original breach repairs, the ledger ruling and index, the bootstrap width and warning repairs, and the roadmap reduction. The live development-notes index check reproduces the root and 29 shards from 573 sections. Current frontier checks pass and the sealed source matches its baseline Git object. Counts are 248 reviewed and 1,649 remaining, with the largest outstanding source at REVERIFY-EXECUTABILITY.md line 63.`
+  Commit: `NOTHING-LEFT-HANGING.2n — review ledger and roadmap records`
+
+- ID: `NOTHING-LEFT-HANGING.2o`
+  Status: `pending`
+  Goal: `Review the first bounded group from the command verification record.`
+  Acceptance: `Start at baseline line 63 of REVERIFY-EXECUTABILITY.md with --review-file. Check the concrete issues against the current runner, policy and owning leaves. Record the dispositions against the baseline.`
   Verification: `pending`
   Commit: `pending`
 
@@ -165,7 +172,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.14 | `NOTHING-LEFT-HANGING.2n` | `pending` | Review the third containment part from baseline line 97. |
+| 2.15 | `NOTHING-LEFT-HANGING.2o` | `pending` | Review command verification records from baseline line 63. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -200,6 +207,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2k` | Reconcile `--review-file`, run `live_doc_inventory.py --authority` and `--operations`, verify the current registry, and trace the successor owners. | 15 more reviewed. The live checks passed. The root and shards each have five reused requirements, and outstanding navigation work retains its deferred owners. |
 | `2026-12-07` | `.2l` | Check the original retirement and resolution commits, remove and restore one archive catalogue row with `scripts/negative_control.sh`, and reconcile `--review-file`. | 18 more reviewed. The doctrine driver returned 0 while the row was absent. The repair is first in sequence at `.2m`. |
 | `2026-12-07` | `.2m` | Run script syntax, clean enumeration, four archive Markdown probes, archive retrieval, and the pinned book gate. | The clean checks passed. Each missing, extra, repeated or unlinked row fails the catalogue check. Both archive descriptors still retrieve their historical files. |
+| `2026-12-07` | `.2n` | Verify the corresponding delivery revisions, successor owner chain, `gen_dev_notes_index.py --check`, the sealed blob, and `--review-file`. | 14 more reviewed. The current development-notes index and all 29 shards reproduce from the ledger. |
 
 ### Structured-emission review
 
@@ -369,6 +377,24 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md` at `57360955`.
 | 249 | Catalogue ruling executed and unrelated conditions assigned. | `084c2864` implements exact-file precedence and the execution checks. `d64ff66a` corrects the earlier floor verdict. Part five's `.19` and `.12` still own the predicate and moving-claim follow-ups. |
 | 256 | Catalogue removal completed, and subsequent classification landed. | `084c2864` removes the duplicate and retires its measurement. `593efd4e` completes the classification. Part five's `.16` retains the generic bound and completeness follow-up. |
 
+### Third containment part review
+
+Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 97 | Compliance checks delivered and original failures dispositioned. | `97bb4702` adds the checks, `87b7df7a` and `8f4a1b3b` address the width and aggregate breaches, and `0c82c721` repairs the two live debt owners. `9ec050cb` settles the ratchet before `c2c8cc81` registers the check. Deferred control maintenance retains part five's `.12`. |
+| 104 | Driver registration and follow-up restore repair delivered. | `c2c8cc81` executes registered checks directly and records its corrected probe count. `22218984` fixes restoring executable modes. The registry record reduction and sweep registration remain deferred in part five's `.22` and `.37`. |
+| 112 | Ledger split has current owners. | `75c3f449` rules on partitioning. `79ae5fc7` delivers the index. `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.39` owns the rest of the execution. |
+| 120-121 | Evidence and ruling delivered. | `75c3f449` measures overlap and records the corrected claims alongside decision `0090`. `d1e402da` records the part boundaries under decision `0091`. Execution is owned as at line 112. |
+| 136 | Bounded ledger index and its controls delivered. | `fadc9e93` shares the shard planner, `79ae5fc7` emits the index, and `b3aed21e` adds its remaining controls. The current generator check reproduces the index and shards. |
+| 188 | Bootstrap width and warning handled in their two slices. | `87b7df7a` lifts the long procedure from the table. `0f00f9a3` updates the warning treatment and registry ownership. |
+| 202 | Mandatory-read reduction and warning follow-ups accounted for. | `0f00f9a3` executes decision `0087`. `369701a6` fixes the quantum and ceiling derivation. The separate Unicode issue remains deferred in part five's `.34`. |
+| 224 | Roadmap analysis split carried through to execution. | `7a60e563` delivers the proof and ruling. `8f4a1b3b` executes it. |
+| 230-231 | Roadmap evidence and ruling delivered. | `7a60e563` records the probe and decision `0082`. Part five's `.24` owns the question about the seven non-phase sections. |
+| 237-238 | Roadmap reduction delivered and further treatment assigned. | `8f4a1b3b` executes the ruling and re-pins the baseline downward. The outstanding questions are deferred in part five's `.24` and `.25`. |
+| 273 | Owners corrected and final original breach settled. | `0c82c721` corrects the two owners. `9ec050cb` discharges the remaining ratchet interpretation before registration. The current doctrine driver passes. |
+
 ### Fifth containment part review
 
 Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.md` at `57360955`.
@@ -410,6 +436,7 @@ Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.md` at `57360955`.
 | `.2k` | `NOTHING-LEFT-HANGING.2k — review bounded index adoption records` | Reconcile fifteen records with the current collection checks and successor owners. |
 | `.2l` | `NOTHING-LEFT-HANGING.2l — review containment and archive ownership` | Record 18 dispositions and schedule the reproduced archive catalogue omission. |
 | `.2m` | `NOTHING-LEFT-HANGING.2m — verify the archive catalogue` | Check that every tracked archive descriptor has exactly one link in the catalogue. |
+| `.2n` | `NOTHING-LEFT-HANGING.2n — review ledger and roadmap records` | Add fourteen dispositions and confirm the ledger index still reproduces. |
 
 ## Changelog
 
