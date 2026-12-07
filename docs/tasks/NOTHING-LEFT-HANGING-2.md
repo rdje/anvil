@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`, `.1u`, `.1v`, `.1w`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`, `.1l`, `.1m`, `.1n`, `.1o`, `.1p`, `.1q`, `.1r`, `.1s`, `.1t`, `.1u`, `.1v`, `.1w`, `.1x`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -182,9 +182,16 @@ lookup. Its frontier records the state at the seal.
   Commit: `NOTHING-LEFT-HANGING-2.1v — clarify one-shot introspection scope`
 
 - ID: `NOTHING-LEFT-HANGING-2.1w`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the recorded claim-shape shadow-run dispositions.`
   Acceptance: `Review the eleven outstanding candidates in CLAIM-SHAPE-SHADOW-RUN.md at baseline 57360955, starting at line 105. Trace recorded controls, rulings and ownership. Preserve the fresh-executor boundary on .2b2 and reconcile both review parts.`
+  Verification: `The baseline blob matches. All 26 census controls pass. The current challenge derives 7, 4 and 9 pairs, with 19 distinct identities, 16 assertions, three refusals, zero unanswered and zero orphaned. Reviewed the recorded dispute and correction without conducting the independent .2b2 exercise, scoring a new round or changing any ruling. The live .1 frontier row repeats the old 6,014 result as a current-tip count even though .1b corrected it to 6,021 at 6e87bd8. .1x owns the frontier correction. Census: 1,089 reviewed and 808 remaining.`
+  Commit: `NOTHING-LEFT-HANGING-2.1w — review claim measurement records`
+
+- ID: `NOTHING-LEFT-HANGING-2.1x`
+  Status: `pending`
+  Goal: `Correct the live claim-census frontier summary.`
+  Acceptance: `Reconcile the historical working-tree measurement in the .1 frontier row with its corrected immutable basis in .1b. Read the actual .2b1b correction before repairing the adjacent shorthand about the regex result. Keep the historical verification and ledger entries intact, and preserve the independent-review and scoring gates.`
   Verification: `pending`
   Commit: `pending`
 
@@ -234,7 +241,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.16 | `NOTHING-LEFT-HANGING-2.1w` | `pending` | Review the recorded claim-shape dispositions and preserve the independent review boundary. |
+| 1.17 | `NOTHING-LEFT-HANGING-2.1x` | `pending` | Correct the current claim measurement summary. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -280,6 +287,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1r` | Check classifier fixtures and a completed three-seed reference run, run the updated fact card, and verify the README and book. | Current report fields, comparison classes and first-run guidance agree with the intended interpretation. |
 | `2026-12-07` | `.1t` | Compare the book and original records with CLI, MCP stdio, cached artifacts, prompts and controlled tool outputs. | Schema and byte equality hold. The reproduced prompt-field and CLI-scope documentation issues have separate owners. |
 | `2026-12-07` | `.1v` | Check DUT CLI and MCP equality, reject the two unsupported DUT output combinations, and compare the non-DUT manifests and RTL across the two entry points. | All three lanes agree with the documented entry-point scope. The pinned book checks and rendered guidance pass. |
+| `2026-12-07` | `.1w` | Trace the historical corrections, run the census controls and check the recorded-round registry join. | All 19 identities carry recorded answers. The independent authorship and scoring gates stay in place. `.1x` owns the stale summary. |
 
 ### Direct case-qualifier decision review
 
@@ -451,6 +459,24 @@ Source `docs/tasks/AGENT-INTROSPECTION-MCP.md` at `57360955`.
 | 332 | Validation followed the original read-only cut. | `5db5ebc9` delivers the initial slice, and `65db6c38` introduces `validate`. Both the original and expanded tools appear in current discovery. |
 | 335 | Schema versioning was specified. | `defc196e` establishes the wire record. Current `SCHEMA_VERSION`, the book and both entry points report `1.75`. |
 
+### Claim measurement record review
+
+Source `docs/tasks/CLAIM-SHAPE-SHADOW-RUN.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 105 | The tracked producer and predeclared criterion shipped. | `6e87bd8c` introduces the census. Its current 26 control rows pass. `.1x` owns the correction to the original row's mutable-basis wording. |
+| 134 | The process-separated assertion runner shipped. | `34b1fd69` introduces seeded execution. The later challenge confirms that the current registry accounts for each historical identity. |
+| 141 | The obligation and independent judgment have separate owners. | `30edba02` splits the two work items. `.2b1` landed, and `.2b2` retains the fresh-author requirement. |
+| 149 | The answer parity result still reproduces. | `ee914e59` introduces the check. Current output shows 20 pairs, 19 distinct identities and 19 recorded answers. |
+| 163 | The original characterization was withdrawn. | `633564d9` records that the predicate found its requested substring and the label overstated the test. `.1x` owns the remaining shorthand in the frontier. |
+| 169 | The independent demonstration is still pending. | `.2b2` requires a fresh context. This review traces its recorded ownership and leaves the exercise for that executor. |
+| 373 | The deployment criterion was resolved before data collection. | `6e87bd8c` records the rules. Checking registry coverage does not score a round. |
+| 377 | The ledger has an assigned location and ample room. | The Shadow-Run Ledger is a separate section in the owning 103,007-byte task record. Its relocation remains a capacity decision for that tree. |
+| 389 | The label correction is traceable. | `633564d9` preserves the regex result and corrects the interpretation. |
+| 408 | The original published count was corrected. | `899a99d5` gives 6,021 on the immutable `6e87bd8` basis. The historical 6,014 remains an original observation. |
+| 420 | The current enumeration and answer split reproduce. | The live challenge re-derives R1 7, R2 4 and R3 9, with 16 assertions and three refusals across distinct identities. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -472,6 +498,7 @@ Source `docs/tasks/AGENT-INTROSPECTION-MCP.md` at `57360955`.
 | `.1r` | `NOTHING-LEFT-HANGING-2.1r — explain tool disagreement reports` | Bring the first-run guidance, API description and fact evidence into agreement with tool results. |
 | `.1t` | `NOTHING-LEFT-HANGING-2.1t — review MCP introspection closure` | Review the original API stages and assign the prompt and CLI scope repairs. |
 | `.1v` | `NOTHING-LEFT-HANGING-2.1v — clarify one-shot introspection scope` | Explain where each artifact lane exposes its introspection document. |
+| `.1w` | `NOTHING-LEFT-HANGING-2.1w — review claim measurement records` | Confirm the recorded registry join, preserve independent authorship and assign the summary corrections. |
 
 ## Changelog
 
