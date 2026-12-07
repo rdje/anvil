@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -253,9 +253,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2ac — review workflow audit repairs`
 
 - ID: `NOTHING-LEFT-HANGING.2ad`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the capability breadth history and remaining owners.`
   Acceptance: `Resume at baseline line 57 of CAPABILITY-BREADTH-EXPANSION.md. Trace dated observations and open items to current generation, tool checks and documented scope. Preserve the baseline source and reconcile the census.`
+  Verification: `Reviewed all 32 candidates and confirmed the baseline blob is unchanged. The current seed-3 book example matches the emitted Mealy decode. Setting zero matches the default RTL and the two module counts are zero and one. Five focused FSM and qualifier tests passed. Replaying two historical warning cases and checking the RTL with Yosys SAT located the remaining post-reset shift at duplication seed 20. SIGNOFF-AUTOMATION-EXPANSION.4l owns it. The census reports 583 reviewed and 1,314 remaining, with CI-GATE-HEALTH.md baseline line 202 next after the scheduled repairs.`
+  Commit: `NOTHING-LEFT-HANGING.2ad — review capability breadth`
+
+- ID: `NOTHING-LEFT-HANGING.2ae`
+  Status: `pending`
+  Goal: `Align Mealy FSM guidance and capability breadth status with the current generator.`
+  Acceptance: `Check the seed-3 example's two next-state decodes and both output modes. Make clear in the book that the selector feeds next-state logic in both modes and also feeds Mealy output logic. Preserve the supported reset contract, demonstrate the live counters in the fact card, and correct the roadmap's superseded SV option and completed qualifier status. Hand off to the remaining shift warning in SIGNOFF-AUTOMATION-EXPANSION.4l, then resume the audit at CI-GATE-HEALTH.md baseline line 202.`
   Verification: `pending`
   Commit: `pending`
 
@@ -277,7 +284,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.30 | `NOTHING-LEFT-HANGING.2ad` | `pending` | Review capability breadth from baseline line 57. |
+| 2.31 | `NOTHING-LEFT-HANGING.2ae` | `pending` | Correct the current Mealy documentation and breadth status. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -328,6 +335,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2aa` | Review the successor history, compare generation variants with the release CLI, check qualifier co-occurrence and reconcile the census. | All 37 candidates in the source reviewed. Both loop competition and the plain CasezMux decoder contradict descriptions still printed by the CLI. `.2ab` owns the repair. |
 | `2026-12-07` | `.2ab` | Compare the rebuilt release output, list both matrix scenarios, inspect five saturated runs, run the card command, and check book, containment and pinned source hygiene. | The text matches the live overlap and decoder behavior. Five pre-edit RTL samples match byte for byte, and both case-mux chains appear in each saturation run. |
 | `2026-12-07` | `.2ac` | Review workflow history and rerun the four focused control suites and boot-volume checks. | All 36 candidates reconciled. The current controls pass and existing custody and check boundaries hold. |
+| `2026-12-07` | `.2ad` | Compare the Mealy book example and readout, run five focused tests, restore two historical Yosys cases and check the remaining shift with SAT. | All 32 candidates accounted for. The guide correction and the remaining shift warning have named owners. |
 
 ### Structured-emission review
 
@@ -811,6 +819,37 @@ Source `docs/tasks/UNGATED-PRACTICE-AUDIT.md` at `57360955`.
 | 907 | Historical registration repeat resolved through the existing owner. | `f2b21a20` closes `.12`, and `31f9fe3e` removes the stale local registrations. The separate owner-held clone is outside this audit. |
 | 1030 | The commit specification reconciliation was completed. | `7abbd229` closes `.6` and records the applicable check scope. |
 
+### Capability breadth review
+
+Source `docs/tasks/CAPABILITY-BREADTH-EXPANSION.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 57 | Applicable coverage gates delivered. | `b8ee1ceb` adds the Mealy scenario and `955e387f` adds the direct case qualifier gate. The `.7` branch documents construct-specific acceptance. |
+| 75 | Original version-distinctive premise superseded. | `db7af1ea` resolves `.6d` and decision `0134` records the criteria. Enum and multidimensional packed declarations belong to the 2012-legal work. |
+| 92-97 | Core Mealy generation delivered. | `dc7df685` puts a selectable table on the existing FSM. The current two construction tests pass, and seed 3 produces the same RTL with Mealy omitted and set to zero. |
+| 125 | Example still generates the displayed transition and output cases. | `df21b5cd` ships the example. The current per-module Mealy count changes from zero to one when enabled. `.2ae` owns the stale explanation and fact-card verification. |
+| 137-150 | Direct qualifiers, categories and coverage delivered. | `18e75ad9` establishes the `qualifiers` steering category and retained annotations. `955e387f` adds the measured interaction and tool plans. |
+| 171-180 | Qualifier metrics and acceptance delivered. | `c1cc6a1f` introduces the two counts and `955e387f` covers the tool plans. The current co-occurrence test passes. The original 359 is the dated bank figure. |
+| 192-193 | The requested campaign ran and its follow-ups acquired owners. | `c6361a44`, `fa35797b` and `39704c99` deliver the instrument, triage and run. The later decisions remain in each finding's lane. |
+| 649 | Memory port contract verified at the earlier focused scope. | Decision `0138` and the authored `tests/fixtures/memory_forms_contract.sv` define the three timing and collision contracts, with 256 reference patterns recorded under `.7d.1`. |
+| 1470 | Additional equivalent spelling pairs retain their owner and evidence requirement. | `.7l.2` remains deferred with the criteria it must satisfy. |
+| 1580 | Historical pre-probe limitation was superseded by measurement. | Decision `0044` and `.3` give the direct qualifier findings. `955e387f` adds the maintained gate. |
+| 1609 | Original up-opt selection resolved by the scope decision. | `db7af1ea` and decision `0134` record the verdict and the accepted 2012-legal additions. |
+| 1615-1620 | Whole-FSM output choice and IR disposition recorded. | Decision `0024` and `dc7df685` deliver the table and opaque `FsmOut`. Mealy blocks remain excluded from FSM dedup. `54990673` and `ce865605` expose selector support via the dedicated provenance query. |
+| 1623 | Direct qualifier design correction delivered. | `18e75ad9` uses a separate category and rolls `unique` ahead of `priority`. The current co-occurrence control confirms the maintained projection boundary. |
+| 1641 | Original preset restriction applies to its dated scope. | `.4a` and `.4b.1` keep the direct qualifier knobs outside the structured emission preset. The existing book measurements using `qualifiers-max` name a campaign profile. |
+| 1649 | Procedural if qualifier branch delivered. | `533acfbc` and `cb2b3cb0` implement and gate `unique`, `priority` and `unique0` on eligible `if` chains. The current tool-plan control passes. Open direct-case and FSM choices remain subject to the criteria in `0134`. |
+| 1739 | Generated dual-port behavior verified. | `42e34cad` records paired runs over the same 256-pattern reference and catches an altered collision priority. |
+| 1805 | Dated metric and schema proof retained. | `c1cc6a1f` records the introduction at 1.28. The book and current introspection use the maintained metric names. |
+| 1810 | Original calibration findings accounted for. | `0ce0104d`, `fa1d529e`, `5dfb3444` and `5e193ada` deliver the four fixes. The evidence-bank case was reclassified under `.5b` with its reason. |
+| 1812 | Mealy guide and runnable behavior verified with schema succession. | `df21b5cd` ships the original description. The current flat and hierarchical counters are explained in the book. `.2ae` corrects the still-current card. |
+| 1939 | Initial pending entry discharged by later owners. | `.2` shipped the Mealy strand, and `.6d` superseded the original selection premise under decision `0134`. |
+| 1953-1983 | Repeated Mealy delivery records supported. | Decision `0024`, `dc7df685`, `c8b05620`, `b8ee1ceb` and `df21b5cd` provide the design, generation, metric, scenario and documentation evidence. |
+| 1991 | Third strand opened and shipped its first construct. | Decision `0044`, `18e75ad9` and `955e387f` give the design, selectors and gate. `.2ae` reconciles the stale mixed roadmap status. |
+| 2107 | Historical findings reconciled, with one current warning still present. | `45512fee` fixes F6, `a81d244d` fixes F7, and `.4b` and `.4i` in signoff handle F8b narrowly. The historical dedup-identity seed 15 warning is absent on the current ten-module hierarchy. Duplication seed 20 still produces a warning after regeneration. `SIGNOFF-AUTOMATION-EXPANSION.4l` owns that remaining case. |
+| 2228 | Direct qualifier documentation and strand closure delivered. | `f0eb8fbb` closes `.4b.3` and the enclosing implementation. `.2ae` updates the roadmap's present-tense status. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -845,6 +884,7 @@ Source `docs/tasks/UNGATED-PRACTICE-AUDIT.md` at `57360955`.
 | `.2aa` | `NOTHING-LEFT-HANGING.2aa — review structured emission follow-ups` | Finish the successor review and register the reproduced guidance defect. |
 | `.2ab` | `NOTHING-LEFT-HANGING.2ab — describe emission pass overlap` | Sync the guide, book, fact card and matrix descriptions with the existing pass order. |
 | `.2ac` | `NOTHING-LEFT-HANGING.2ac — review workflow audit repairs` | Reconcile 36 entries against their owning changes and confirmed check scope. |
+| `.2ad` | `NOTHING-LEFT-HANGING.2ad — review capability breadth` | Account for 32 records and own the reproduced guidance and shift-warning findings. |
 
 ## Changelog
 

@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Quality — downstream signoff automation breadth`
 - Created: `2026-06-15`
-- Last updated: `2026-12-06`
+- Last updated: `2026-12-07`
 - Owner: repo-local workflow
 
 ## Goal
@@ -100,10 +100,10 @@ lanes; it is opened `proposed` and promoted to `active` after
   Commit: `SIGNOFF-AUTOMATION-EXPANSION.3`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4`
-  Status: `done` (container, all children complete or superseded)
+  Status: `active` (the remaining F8a case is owned by .4l)
   Goal: `THE ACCEPTANCE HARNESS PANICS INSTEAD OF REPORTING, and it classifies an optimization HINT as a failure. Two defects in the same surface, both measured at CAPABILITY-BREADTH-EXPANSION.5c (2026-08-15) over a 960-artifact campaign. (F7) downstream::generate_dut_artifact (src/downstream/mod.rs:1233) emits with NO validate_design call, while src/emit/sv.rs:857 does .expect("child input is bound by validated design") -- an assertion about a precondition its own caller never establishes. PROVEN BY AN A/B ON ONE SEED: anvil --config all-live --seed 47 --count 1 exits 1 with the named DesignValidateError because src/main.rs validates first; anvil hunt --seed 47 --seeds 1 --config all-live on the SAME seed exits 101 with the panic. Same input, two behaviours, one of them a crash -- and the crash is on the path anvil hunt, tool_matrix and the MCP validate tool all take. (F8b) first_tool_warning matches ANY Yosys line starting with `Warning:`, so `candiate for shiftadd optimization` -- Yosys telling you it COULD optimize -- is reported as an acceptance divergence. Measured: 1 of the campaign's 3 findings is that message.`
   Acceptance: `F7: the unvalidated path cannot panic. DECIDE WHICH IS THE CONTRACT rather than patching the symptom -- either generate_dut_artifact validates and returns Result (every caller then handles a generator defect as data, which is what a hunt harness wants: an invalid design is a FINDING, not a crash), or the emitter stops asserting and returns Result itself. The first is preferred on the evidence -- the emitter's expect names validation as the precondition, so establishing it is the smaller change -- but the caller set (hunt, tool_matrix, MCP validate, the bundle writer) must be walked, because a panic today is an exit-101 that a campaign reports as a dead profile and a Result tomorrow is a finding it can carry. Prove it with the seed-47 A/B above: BOTH paths must report the same defect, neither may panic, and a #[test] must FAIL if the validate call is deleted (DOCTRINE_ENFORCEMENT.md section 9). F8b: an optimization hint is not a warning-as-failure. DO NOT WIDEN first_tool_warning INTO A SHARED CLASSIFIER -- .4b.2b already refused that shape for iverilog's `sorry:` and split the tool plan instead; the same reasoning applies, and this tree's Non-Goals bind "no weakening of the warning-as-failure discipline", so whatever is done must NARROW by evidence rather than by taste. Measure the Yosys message population over the banked corpus first: which `Warning:` lines are advisory and which are real. DUT output byte-identical throughout -- neither defect is in the generator.`
-  Children: `SIGNOFF-AUTOMATION-EXPANSION.4a`, `SIGNOFF-AUTOMATION-EXPANSION.4b`, `SIGNOFF-AUTOMATION-EXPANSION.4d`, `SIGNOFF-AUTOMATION-EXPANSION.4e`, `SIGNOFF-AUTOMATION-EXPANSION.4f`, `SIGNOFF-AUTOMATION-EXPANSION.4g`, `SIGNOFF-AUTOMATION-EXPANSION.4h`, `SIGNOFF-AUTOMATION-EXPANSION.4i`, `SIGNOFF-AUTOMATION-EXPANSION.4j`, `SIGNOFF-AUTOMATION-EXPANSION.4c`, `SIGNOFF-AUTOMATION-EXPANSION.4k`
+  Children: `SIGNOFF-AUTOMATION-EXPANSION.4a`, `SIGNOFF-AUTOMATION-EXPANSION.4b`, `SIGNOFF-AUTOMATION-EXPANSION.4d`, `SIGNOFF-AUTOMATION-EXPANSION.4e`, `SIGNOFF-AUTOMATION-EXPANSION.4f`, `SIGNOFF-AUTOMATION-EXPANSION.4g`, `SIGNOFF-AUTOMATION-EXPANSION.4h`, `SIGNOFF-AUTOMATION-EXPANSION.4i`, `SIGNOFF-AUTOMATION-EXPANSION.4j`, `SIGNOFF-AUTOMATION-EXPANSION.4c`, `SIGNOFF-AUTOMATION-EXPANSION.4k`, `SIGNOFF-AUTOMATION-EXPANSION.4l`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4a`
   Status: `done`
@@ -216,6 +216,13 @@ lanes; it is opened `proposed` and promoted to `active` after
   Verification: `pending`
   Commit: `pending`
 
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.4l`
+  Status: `pending`
+  Goal: `Resolve the reachable-state constant shift warning in duplication profile seed 20.`
+  Acceptance: `Recreate the old duplication config from the profile recipe at 39704c99 if the local knobs file is absent. Run the current CLI for seed 20 and check mod_20_0000 with the repository Yosys plans. The 2-bit shr_2 shifts by the 8-bit sum flop_31 + 79. Its post-reset zero follows from the flop's fixed high bit; a free flop value of 177 allows result 2. Preserve arbitrary-state and reset semantics where required. Decide whether the normal generator can avoid this non-varying shift soundly or the signoff scope needs an explicit evidence-based resolution. Keep other real warnings actionable. Prove the result with a variant whose shift can be nonzero after reset and validate the affected export and user-facing documentation.`
+  Verification: `2026-12-07, pending repair. The saved and regenerated seed-20 exports each produce the constant-shift warning with Yosys 0.68+post synth -noabc; both exit 0. The emitted flop resets to zero. The low bit of or_19 is one, so eq_49 is always false and mux_53 selects zero. The other D arm is AND-masked by 0x6b. With flop outputs free, Yosys SAT proves D bit 7 always zero, proves shr_2 zero when Q bit 7 is zero, and returns result 2 at free Q=177 for the unconstrained proof. The current seed-15 dedup-identity top is mod_15_0009 and synthesizes without the historical warning. Prior .4e covers the separate combinational bounds defect.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -228,6 +235,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 | 3c | `SIGNOFF-AUTOMATION-EXPANSION.4g.4` | `done` | Count live bit prefixes and retain both hierarchy support and qualifier coverage. |
 | 4 | `SIGNOFF-AUTOMATION-EXPANSION.4h` | `done` | The tighter shared bound moves 26 seeded outputs and increases emitted comparisons without changing root repair counts. |
 | 5 | `SIGNOFF-AUTOMATION-EXPANSION.4i` | `done` | The two real synthesis plans accept the hint and exercise the adjoining rewrite boundary. |
+| 6 | `SIGNOFF-AUTOMATION-EXPANSION.4l` | `pending` | Resolve the warning on the post-reset constant shift in duplication seed 20. |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4j` | `done` | **The census now runs its whole plan.** 402 of 440 runs finish, 0 warnings, 0 classes; the other 38 are `union soft`, which Yosys cannot parse. |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.4e` | `done` | **The fix now reaches its module.** Census read 0 lines, against the 2 at `56a9d035`. 3 of 200 default modules moved, each reviewed by SAT and simulation. **[Corrected `2026-11-06`: that census read `synth -noabc` only; see `.4j`.]** |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.3` | `done` | **The `--diff-sim` column reports a mismatch the DUT does not have** — `normalize_trace` drops a 4-state simulator's `x` lines and keeps the 2-state simulator's, then compares positionally. Measured at `CAPABILITY-BREADTH-EXPANSION.5a`; it **blocks** that tree's `.5c` pass B. |
