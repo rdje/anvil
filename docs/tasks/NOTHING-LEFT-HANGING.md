@@ -407,9 +407,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `pending`
 
 - ID: `NOTHING-LEFT-HANGING.2az`
-  Status: `pending`
+  Status: `done`
   Goal: `Finish reviewing existing unused-signal-bit records.`
   Acceptance: `Resume at UNUSED-BITS-OF-SIGNAL.md baseline line 271. Trace the remaining candidates in that file, run focused controls that do not need a compiler rebuild while the host is reserved for a peer, and reconcile the census.`
+  Verification: `Reviewed all 18 remaining candidates and confirmed baseline blob identity. The two diagnostics pass 5 and 9 controls and four focused release tests pass from the existing commit test binary. Both matrix switches remain present. Seed 7 emits 108,300 identical bytes with default and explicit zero knobs. At seeds 1, 7 and 42 the fold totals at zero are 29, 56 and 30 and each is zero at one. KNOB-ERGONOMICS-AND-PRESETS.6 owns the default ruling. Census reports 888 reviewed, 1,009 remaining, and OVERFLOW-DESTINATION-INSTRUMENTATION.md baseline line 7 next for records only.`
+  Commit: `NOTHING-LEFT-HANGING.2az — finish unused-signal-bit review`
+
+- ID: `NOTHING-LEFT-HANGING.2bb`
+  Status: `pending`
+  Goal: `Account for the historical overflow instrumentation records.`
+  Acceptance: `Review the 17 candidates from line 7 of OVERFLOW-DESTINATION-INSTRUMENTATION.md at baseline 57360955. Trace the historical measurements, ratified meanings and remaining deferral without changing the overflow task or resuming instrumentation. Verify the current relevant contract with lightweight checks and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -438,7 +445,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.51 | `NOTHING-LEFT-HANGING.2az` | `pending` | Resume the unused-signal-bit audit during the peer's build. |
+| 2.51 | `NOTHING-LEFT-HANGING.2bb` | `pending` | Review the overflow records while the instrumentation itself stays deferred. |
 | 2.52 | `NOTHING-LEFT-HANGING.2ay` | `pending` | Correct the unknown target message in the coordinated Rust slot. |
 | 2.53 | `NOTHING-LEFT-HANGING.2ba` | `pending` | Reconcile the two stale knowledge cards and re-run their evidence. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
@@ -512,6 +519,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2av` | Trace the delivered design and source records, replay fourteen queries with complete inputs, and check four flat motif configurations. | All 18 candidates are accounted for. The replay confirms three open issues with assigned fixes and verifies all five flat counters. |
 | `2026-12-07` | `.2aw` | Run the three book config exports, five analysis calls and the parent driver lookup. Compare the reply excerpts and check the rendered book. | All examples resolve, all excerpt values agree, and the pinned book and links pass. |
 | `2026-12-07` | `.2ax` | Match all array keys and anchors to live replies, query an absent memory and an unreachable node, and check continuous-read adjacency and path steps. | The fourteen result rows agree. Empty optional arrays and absent sinks are omitted, and the continuous read appears in both relations. The pinned book checks pass. |
+| `2026-12-07` | `.2az` | Trace the historical dispositions, replay fourteen diagnostic controls and four focused tests, and compare the current defaults and fold counts. | All eighteen records are accounted for. The explicit-off RTL matches and the enabled sample has zero folds. |
 
 ### Structured-emission review
 
@@ -1365,6 +1373,31 @@ Source `docs/tasks/SEMANTIC-INTROSPECTION-EXPANSION.md` at `57360955`.
 | 1124 | Five metric counters remain addressable. | `5dfb3444` lands the counters and shared derivation. The four current flat runs confirm all five keys and the per-module scope. |
 | 1142 | Flat-lane reporting defect fixed. | `5dfb3444` closes `.16`. The current seed-3 FSM and memory examples return nonzero per-module counts directly. |
 
+### Unused-signal-bits follow-up review
+
+Source `docs/tasks/UNUSED-BITS-OF-SIGNAL.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 271 | Attribution correction landed. | `4c64ce18` reports two sufficient passes, with separate control and treatment population counts. The current attribution self-test confirms both arms are parsed and empty output has a floor. |
+| 367 | Difference between the IR and emitted-text predicates settled. | `9c5db119` and decision `0120` record the original comparison. The present emitter and IR counter test passes. |
+| 373 | Construction constraint delivered. | `113b5ec6` records the decision, `740467ae` puts the constraint in construction, and `86163eb5` repairs selectors made constant by later passes. The builder control passes. |
+| 380 | Previously deferred unread registers attributed. | `ee82e6bb` traces all 16 sampled flops to readers removed by the same fold. The historical five were an earlier count. |
+| 386 | Default decision has an explicit owner. | `KNOB-ERGONOMICS-AND-PRESETS.6` owns corpus costs and the owner ruling. On the current CLI both defaults are zero and explicit zero emits the same 108,300 bytes at seed 7. |
+| 391 | General narrowing proposal has an explicit disposition. | Decisions `0118`, `0119` and `0131` preserve its premise, measured reach and replacement. The shipped knobs and remaining sampled classes are documented without a claim of zero warnings. |
+| 395 | Acceptance and diagnostic scopes remain distinct. | The current Verilator adapter builds `--lint-only` with optional language selection. The book names `-Wall` for its measured warning attribution. |
+| 409 | Slice source treatment delivered as measured. | `7d87470d` records the three historical arms and tests. The current builder and live sweep tests confirm opportunities and actual reuse. |
+| 414 | Finalization repair delivered and checked. | `86163eb5` records the 40-seed result, existing controls and two discovered builder issues. Current CLI fold counters go to zero at seeds 1, 7 and 42 with the knob enabled. |
+| 415 | Full-population experiment saved in an authored record. | `723a4b50` and decision `0124` use the emitted population and record the scoped counts. All nine current residue census controls pass. |
+| 416 | Counter shares the emitter condition. | `eac7cacc` implements the shared condition. The current emitted-text comparison test passes. |
+| 418 | Original constructor guarantee and later repair both have evidence. | `740467ae` tests the shared selector. The current builder test passes and the public sample reproduces the reduction. |
+| 435 | Implemented successor is recorded. | `723a4b50` adds the current census and decision. `86163eb5` executes the resulting `.4a1a1` repair. |
+| 441 | Both branches of the decision have completed owners. | `113b5ec6` records the implementation split. `.4a` closes and `ee82e6bb` completes `.5` attribution. |
+| 466 | Claimed zero-fold sample is historical evidence. | `86163eb5` records the 40-seed check at the original revision. The current three-seed quick comparison covers the same enabled setting. |
+| 468 | Population distinction is recorded and checkable. | `723a4b50` separates forced fixtures from emitted population. The current self-test refuses missing inputs and an impossible fold count. |
+| 501 | Ruling and follow-up are complete. | Decision `0122` intentionally applies the treatment before construction. `.4a1a1` verifies the later repair and `.5` traces the remaining class. |
+| 528 | Worktree disposition and product response are both recorded. | `adb07e5a` preserves the obsolete implementation's analysis, `31f9fe3e` records removed registrations and decision `0041` records custody. The later treatment and counters are covered above. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1420,6 +1453,7 @@ Source `docs/tasks/SEMANTIC-INTROSPECTION-EXPANSION.md` at `57360955`.
 | `.2av` | `NOTHING-LEFT-HANGING.2av — review semantic introspection` | Reconcile the original query records and register the current book and diagnostic repairs. |
 | `.2aw` | `NOTHING-LEFT-HANGING.2aw — fix configured analysis examples` | Use complete configurations and verified payloads for all five examples. |
 | `.2ax` | `NOTHING-LEFT-HANGING.2ax — document all analysis result arrays` | Link all fourteen worked examples and clarify the serialized result and path fields. |
+| `.2az` | `NOTHING-LEFT-HANGING.2az — finish unused-signal-bit review` | Reconcile the remaining historical records and verify the current scoped behavior. |
 
 ## Changelog
 
