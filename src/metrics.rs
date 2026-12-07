@@ -510,7 +510,7 @@ pub struct Metrics {
     /// `STRUCTURED-EMISSION-EXPANSION.12b.2` — count of co-supported gate groups
     /// the emitter projects as one multi-output combinational `task automatic`
     /// (decision `0025`); `= m.multi_output_task_groups.len()`. Zero unless
-    /// `multi_output_task_emit_prob > 0.0` grouped qualifying co-supported pairs.
+    /// `multi_output_task_emit_prob > 0.0` selected a qualifying group.
     /// Separate from `num_emitted_combinational_tasks` (the single-gate
     /// `task_emit_prob` surface). A post-hoc structural count of an emitter-surface
     /// annotation — adding it changes no emitted RTL (default-off byte-identical).

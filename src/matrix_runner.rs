@@ -175,7 +175,7 @@ struct ModuleReport {
     /// `STRUCTURED-EMISSION-EXPANSION.12b.2b` — whether this module's emitted SV
     /// carries at least one multi-output combinational `task automatic`
     /// emit-projection (the `multi_output_task_emit_prob` rendering of a
-    /// co-supported gate pair; decision `0025`). Detected from the emitted SV text
+    /// co-supported gate group from decision `0025`). Detected from the emitted SV text
     /// (the `<leader>__mt(` call/decl token, distinct from the single-gate
     /// `task_emit` `<wire>__t(` and the cone `<root>__cf(` surfaces). Lights the
     /// `saw_multi_output_task_emit` coverage fact when the module is also accepted

@@ -169,11 +169,11 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2q — finish the sealed emission review`
 
 - ID: `NOTHING-LEFT-HANGING.2r`
-  Status: `pending`
+  Status: `done`
   Goal: `Describe the multi-output task's actual group size in the CLI and reports.`
   Acceptance: `Reproduce the old help with anvil --help and verify the current group limit in the implementation. Replace pair-only wording in the CLI, configuration and report descriptions, and the short guide. Keep accurate pair examples and historical delivery notes. Verify the built CLI and scenario behavior, the existing projection tests and the current book.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `The pinned release build passed. The built anvil --help and all three tool_matrix --multi-output-task-gate --list-scenarios descriptions state two to eight gates. The book's seed-3 command emits its two-output task. The seed-3 default and explicit probability zero produce identical bytes. Nine forced seeds with the sequential matrix settings emitted five two-output and two three-output tasks. cargo +1.98.0 test --release --lib multi_output_task passed 22/22 after a restart with stable host headroom. The pinned all-target check, format and Clippy gate passed, and the mdBook gate built and tested successfully.`
+  Commit: `NOTHING-LEFT-HANGING.2r — describe multi-output task groups`
 
 - ID: `NOTHING-LEFT-HANGING.2s`
   Status: `pending`
@@ -200,7 +200,6 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.18 | `NOTHING-LEFT-HANGING.2r` | `pending` | Correct the current multi-output task descriptions. |
 | 2.19 | `NOTHING-LEFT-HANGING.2s` | `pending` | Review CI gate records from baseline line 54. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
@@ -240,6 +239,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2o` | Inspect field and policy changes, run runner and census self-tests, verify source identity, and reconcile `--review-file`. | 18 more reviewed. All 39 targeted controls passed. |
 | `2026-12-07` | `.2p` | Check `gen_task_index.py --check`, the private shard controls, the lane census self-test, the sealed blob, and `--review-file`. | 21 more reviewed. All 69 index shards reproduce, and all 35 focused controls passed. |
 | `2026-12-07` | `.2q` | Confirm the structured-emission delivery changes, current book versions, projection limits, CLI help and sealed source, then reconcile `--review-file`. | The final 50 blocks finish the 133 in that source. The CLI's pair wording needs correction and is owned by `.2r`. |
+| `2026-12-07` | `.2r` | Pinned release build, CLI help and matrix scenario listing, nine forced seed samples, seed-3 default comparison, 22 Rust checks, all-target check, pinned hygiene and pinned book gate. | The CLI and scenario descriptions report two to eight gates. Seven observed groups include two triples, explicit zero matches default bytes for the checked seed, and all 22 focused tests passed. |
 
 ### Structured-emission review
 
@@ -344,7 +344,7 @@ Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md` at `57360955`.
 | 1870-1872 | Eighth-surface refresh and earlier analyze samples accounted for. | `ee34e4c6` refreshes the eighth-surface examples and `fd8aa7c6` updates the older analyze samples. The current example versions agree with the schema constant. |
 | 1874-1875 | CaseMux design delivered and CasezMux follow-up closed. | `45645334` implements the CaseMux chain. `61b8c8e2` adds the CasezMux projection and `1908a0d8` corrects first-match behavior. |
 | 1876-1877 | Seventh-surface check and refresh completed. | `2fc1a16b` adds the metric and matrix check. `470699ef` updates the examples and user documentation. |
-| 1883 | Wider-group design delivered. Current help correction assigned to `.2r`. | `87905282` records the design, `68aeea24` implements the limit of eight, and `f6c9c1a0` documents it. The CLI help still carries the initial pair description from `cae38ceb`. |
+| 1883 | Wider-group design and current help correction delivered. | `87905282` records the design, `68aeea24` implements the limit of eight, and `f6c9c1a0` documents it. `.2r` corrects the retained pair wording and verifies both CLI entry points. |
 | 1884-1886 | Sixth-surface refresh closed. | `21bc84c5` adds the metric. `ca2ffb79` completes the user docs and example refresh. |
 | 1889 | Deferred runner-up shipped as the sixth surface. | `cae38ceb` adds the multi-output task. `ca2ffb79` documents it and `68aeea24` later widens the groups. |
 | 1894 | Cone-function follow-up shipped. | `081583d7` adds the projection and `6125ea51` documents it. Multi-output tasks and nested generate shipped separately. |
@@ -548,6 +548,7 @@ Source `docs/tasks/REVERIFY-EXECUTABILITY.md` at `57360955`.
 | `.2o` | `NOTHING-LEFT-HANGING.2o — review command verification repairs` | Record 18 dispositions and verify the current runner and its two diagnostic censuses. |
 | `.2p` | `NOTHING-LEFT-HANGING.2p — review index and registry follow-ups` | Reconcile 21 entries and verify the current task index and lane inventory checks. |
 | `.2q` | `NOTHING-LEFT-HANGING.2q — finish the sealed emission review` | Complete the original structured-emission record and assign the current multi-output wording correction. |
+| `.2r` | `NOTHING-LEFT-HANGING.2r — describe multi-output task groups` | Correct the stale pair wording in help, reports, source descriptions and documentation. |
 
 ## Changelog
 

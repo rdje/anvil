@@ -1332,19 +1332,15 @@ pub struct Config {
     pub cone_function_emit_prob: f64,
 
     /// `STRUCTURED-EMISSION-EXPANSION.12b` (decision `0025`). Per-leader
-    /// probability that a co-supported **pair** of qualifying combinational gates
-    /// (the same admissible candidate set as `task_emit_prob`) is co-emitted as
-    /// one multi-output combinational `task automatic`: the pair shares a
-    /// non-constant operand (so the deduplicated task has a shared input formal
-    /// feeding both outputs) and is mutually fan-in-independent (so the shared
-    /// `always_comb` task call is cycle-free). A behaviour-preserving emit-time
-    /// projection — no new IR node / no new computed truth, the
-    /// `task_emit`/`cone_function` precedent — mutually exclusive with the eight
-    /// other per-gate projections (the pass runs after `task_emit`, before
-    /// `cone_function`). Separate from `task_emit_prob` so the shipped single-gate
-    /// `task` surface stays byte-identical. `default = 0.0` keeps every existing
-    /// output byte-identical (rules-first; never generate-then-filter). See
-    /// decision `0025` + `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md`.
+    /// probability of emitting a group of two to eight qualifying combinational
+    /// gates as one multi-output `task automatic`. Each added gate shares a
+    /// non-constant operand with a member and is fan-in-independent of every
+    /// member. A shared operand becomes one task input, and that independence
+    /// keeps the shared `always_comb` call cycle-free. The candidate gate kinds
+    /// match `task_emit_prob`. This behaviour-preserving projection is mutually
+    /// exclusive with sibling per-gate projections and runs after `task_emit`
+    /// and before `cone_function`. Its default of `0.0` preserves the default
+    /// emitted bytes. See decision `0025` and the structured-emission task tree.
     #[serde(default = "default_multi_output_task_emit_prob")]
     pub multi_output_task_emit_prob: f64,
 

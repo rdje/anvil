@@ -542,7 +542,7 @@ struct Cli {
     /// Per-qualifying-cone probability of the whole-cone `function automatic` emit-projection.
     #[arg(long)]
     cone_function_emit_prob: Option<f64>,
-    /// Per-leader probability of the multi-output `task automatic` emit-projection (a co-supported gate pair).
+    /// Probability for each eligible ungrouped gate to lead a multi-output `task automatic` for two to eight co-supported gates.
     #[arg(long)]
     multi_output_task_emit_prob: Option<f64>,
     /// Per-qualifying-mux probability of the procedural `always_comb` if/else emit-projection.

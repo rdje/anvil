@@ -3822,7 +3822,7 @@ fn build_multi_output_task_sweep_scenarios(base_seed: u64) -> Result<Vec<Scenari
         scenarios.push(make_scenario(
             &format!("{strategy_slug}_nodeid_egraph_multi_output_task"),
             &format!(
-                "{strategy_label} strategy, node-id + e-graph, comb-only DUT with multi_output_task_emit_prob = 1.0 — co-emits every qualifying co-supported, fan-in-independent gate pair as one multi-output `task automatic` with deduplicated input formals (decision 0025; lights saw_multi_output_task_emit)."
+                "{strategy_label} strategy, node-id + e-graph, comb-only DUT with multi_output_task_emit_prob = 1.0. Projects eligible co-supported, fan-in-independent groups of two to eight gates into multi-output `task automatic` blocks with deduplicated input formals. Lights saw_multi_output_task_emit."
             ),
             multi_output_task_focus_config(strategy, seed),
         )?);
@@ -3834,11 +3834,10 @@ fn build_multi_output_task_sweep_scenarios(base_seed: u64) -> Result<Vec<Scenari
 /// `STRUCTURED-EMISSION-EXPANSION.12b.2b` anchor config for the multi-output
 /// `task automatic` emit-projection. A comb-only (`flop_prob = 0.0`), node-id +
 /// e-graph DUT with `multi_output_task_emit_prob = 1.0`, so the gen-time
-/// `annotate_multi_output_task_groups` pass groups every qualifying co-supported
-/// pair and the emitter renders each as one multi-output `task automatic` + call.
-/// The surface fires only on a co-supported *independent* pair (a fanout signal
-/// feeding two sibling gates that don't feed each other), so — unlike the
-/// `cone_function_focus_config` — this sets a **high** `terminal_reuse_prob`
+/// `annotate_multi_output_task_groups` pass selects co-supported, fan-in-independent
+/// groups and the emitter renders each as one multi-output `task automatic` and call.
+/// A group forms when at least two eligible gates share a non-constant operand
+/// and neither depends on the other. The focus config sets a high `terminal_reuse_prob`
 /// (`0.6`, so gates reuse shared input terminals → co-support) and a **shallow**
 /// `max_depth` (`2`, keeping siblings fan-in-independent) with `min_outputs >= 2`.
 /// Downstream-clean across Verilator + both Yosys modes + Icarus (the live surface

@@ -610,7 +610,7 @@ the default lane.
 
 The sixth surface **generalizes the [third surface](#the-third-surface-a-combinational-task-automatic)**.
 The single-gate task had one `output`. The sixth surface co-emits a
-**co-supported group** of combinational gates (`k >= 2`, up to 8) into **one**
+**co-supported group** of two to eight combinational gates into **one**
 `task automatic` with several `output` arguments and a **deduplicated** `input`
 list: a non-constant operand the gates *share* becomes **one** input formal feeding
 multiple outputs — the "co-supported sink". One `always_comb` call drives a

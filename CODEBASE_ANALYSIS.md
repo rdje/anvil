@@ -1025,7 +1025,7 @@ src/
 │                     co-equal roots, not absorbed, so no use-count rule).
 │                     `cone_function_emit::sibling_marked` extended to exclude
 │                     members. Generalizes the decision 0014 single-gate task to
-│                     a co-supported pair; its OWN `multi_output_task_emit_prob`
+│                     a co-supported group with its own `multi_output_task_emit_prob`
 │                     knob + `--multi-output-task-emit-prob` flag so the
 │                     single-gate surface stays byte-identical (nothing retired).
 │                     Default-off (`multi_output_task_emit_prob == 0.0`)

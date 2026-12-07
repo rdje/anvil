@@ -442,7 +442,7 @@ separate flag namespace; its flags are tabled under
 | `--generate-loop-emit-prob` | 0.0  | Per-qualifying-replication probability of the `generate for` emit-projection |
 | `--task-emit-prob`      | 0.0      | Per-qualifying-gate probability of the `task automatic` emit-projection |
 | `--cone-function-emit-prob` | 0.0  | Per-qualifying-cone probability of the whole-cone `function automatic` emit-projection |
-| `--multi-output-task-emit-prob` | 0.0 | Per-leader probability of the multi-output `task automatic` emit-projection (a co-supported gate pair) |
+| `--multi-output-task-emit-prob` | 0.0 | Probability for each eligible ungrouped gate to lead a multi-output `task automatic` for two to eight co-supported gates |
 | `--mux-if-emit-prob`    | 0.0      | Per-qualifying-mux probability of the procedural `always_comb` if/else emit-projection |
 | `--case-mux-if-emit-prob` | 0.0    | Per-qualifying-`CaseMux` probability of the procedural `always_comb` if/else-if priority-chain emit-projection |
 | `--casez-mux-if-emit-prob` | 0.0   | Per-qualifying-`CasezMux` probability of selecting data with an if chain after a `casez` decoder |
