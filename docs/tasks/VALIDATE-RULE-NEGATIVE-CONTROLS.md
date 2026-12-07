@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `VALIDATE-RULE-NEGATIVE-CONTROLS`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: `Quality / gate quality — IR validation`
 - Created: `2026-08-30`
 - Last updated: `2026-12-07`
@@ -75,7 +75,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 ## Task Tree
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS`
-  Status: `active`
+  Status: `done`
   Goal: `Know which IR validation rules can be deleted with the test suite still green, and close what that measurement shows is worth closing.`
   Children: `VALIDATE-RULE-NEGATIVE-CONTROLS.0`, `VALIDATE-RULE-NEGATIVE-CONTROLS.1`, `VALIDATE-RULE-NEGATIVE-CONTROLS.2`
 
@@ -116,7 +116,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.1c — measure validator guard coverage`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2`
-  Status: `active`
+  Status: `done`
   Goal: `Add direct rejection coverage where the measured validator results warrant it.`
   Children: `.2a` (casez fixture), `.2b` (remaining coverage groups)
 
@@ -128,7 +128,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2a — cover casez constant operands`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b`
-  Status: `active`
+  Status: `done`
   Goal: `Resolve the remaining unexercised and excluded validation checks by family.`
   Children: `.2b.1` (scope), `.2b.2` (FSM row size), `.2b.3` (references and drives), `.2b.4` (memory), `.2b.5` (FSM shape), `.2b.6` (hierarchy), `.2b.7` (mux shapes), `.2b.11` (derived gate widths), `.2b.8` (remaining gate shapes), `.2b.9` (excluded sites), `.2b.10` (verification)
 
@@ -203,11 +203,11 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
   Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9 — test structural branches`
 
 - ID: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.10`
-  Status: `pending`
+  Status: `done`
   Goal: `Verify the completed coverage repair.`
   Acceptance: `Run the current inventory, full library calibration and named witness replay once the fixtures land. Compare exact historical categories against the current guard roster, account for added and excluded checks, and investigate unexpected survival before closure. Run the pinned local CI gate and sync the book.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-07. At 699a5090 the release coverage baseline passes 1,217 tests with six ignored, and 60 named tests exercise all 100 registered returns. Every one of the 99 replayed returns is detected, including all 41 previously detected returns and all 58 prior gaps. The two casez rejection tests identify the selected check independently, and the valid fixture passes. The 21 sites outside replay match the direct-test table, including four checked gate width calculations and one checked FSM row size added during the repair. The current inventory has 120 sites. The pinned local CI run passes 1,488 tests with zero failures and 36 ignored across 30 targets, all 15 repository checks, and mdBook build and tests.`
+  Commit: `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.10 — verify validator coverage`
 
 ## Current Frontier
 
@@ -228,7 +228,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 | 2.2.08 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11` | `done` | Unrepresentable derived widths return `GateWidthOverflow`. |
 | 2.2.09 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8` | `done` | Five native tests exercise the twelve assigned gate checks. |
 | 2.2.10 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9` | `done` | Four tests close the seven remaining gaps. All 21 sites map to passing direct tests. |
-| 2.2.11 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.10` | `pending` | Refresh the cohort measurements after implementation. |
+| 2.2.11 | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.10` | `done` | All 99 supported returns detected and 21 other sites checked directly. |
 | — | `VALIDATE-RULE-NEGATIVE-CONTROLS.0` | `done` | **Registered `2026-08-30` on a measured negative control**, not on a reading: 805 lib tests pass with the casez constant-pattern rule disabled, and the mutation was proved to have landed before the verdict was read. |
 
 ## Decisions
@@ -266,12 +266,9 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 ## Open Questions
 
-- Is the right remedy a test per surviving rule, or one property test over `validate` that
-  asserts every rule rejects a constructed violation? The second scales with the rule set and the
-  first does not — but the second needs a generator of violations, which may be harder than the
-  rules it guards. `.1`'s measurement decides; it does not block the frontier.
-- Does `validate_design`'s rule set belong in the same sweep as `validate`'s? They have different
-  callers and different blast radii. `.1` states which it swept and why.
+- None. The inventory includes both validators. The repair uses direct
+  fixtures grouped by contract, and the final run checks each eligible
+  rejection against the tests that reach it.
 
 ## Blockers
 
@@ -281,6 +278,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `.2b.10` | Run inventory self-tests, `--controls`, `--replay`, compare all historical site dispositions, and run pinned hygiene with tests, repository checks and pinned mdBook. | 99 of 99 eligible returns detected, including all 58 prior gaps. The 21 other sites match the direct tests. Local CI passes with 1,488 tests passed and 36 ignored. |
 | `2026-12-07` | `.2b.9` | Compare the 21 current inventory IDs with the native-test table and run those exact 14 release tests. Run cargo check, pinned hygiene, mdBook and frontier checks. | All 14 pass, with exact matches for all named tests. Four new tests cover seven previously untested branches and preserve the ordinary binding and cycle checks. |
 | `2026-12-07` | `.2b.8` | Run release `ir::validate::tests`, compare production bytes, run cargo check, pinned hygiene, pinned mdBook and both frontier checks. | All 67 pass. Five tests cover twelve assigned checks from passing gate fixtures. |
 | `2026-12-07` | `.2b.11` | Run `derived_gate_widths`, the for-fold and selectable slice/concat release pipeline tests, byte-compare and lint the seed-3 sample, and run inventory, all-target, hygiene, mdBook and frontier checks. | Four invalid dimensions return the exact width error. Three representable boundaries pass. Both generated-circuit tests and the identical RTL sample pass their checks. |
@@ -302,8 +300,7 @@ sizing a remedy. That is `.1`, and it is deliberately not a fix.
 The line numbers refer to `src/ir/validate.rs` at `c93341a9`. Each
 number names one distinct rejection site. The neighboring fixtures
 explain nearby coverage. The initial library baseline reached none of
-the listed rejection sites.
-The casez constancy site at 1365 was subsequently covered by `.2a`.
+the listed rejection sites. The final replay detects every listed site.
 
 | Lines | Rejection conditions | Neighboring fixture |
 | --- | --- | --- |
@@ -367,6 +364,7 @@ and bindings supplied by local fixtures.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.2b.10` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.10 — verify validator coverage` | Compare the historical and current measurements, record full local CI and close the tree. |
 | `.2b.9` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.9 — test structural branches` | Cover missing bindings and cyclic instantiation, and identify all direct tests for this group. |
 | `.2b.8` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.8 — test non-mux gate shapes` | Cover the remaining gate size, count and index errors. |
 | `.2b.11` | `VALIDATE-RULE-NEGATIVE-CONTROLS.2b.11 — check derived gate widths` | Use checked arithmetic for slice, concat and for-fold dimensions. |

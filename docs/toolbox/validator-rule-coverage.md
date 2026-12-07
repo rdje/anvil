@@ -62,7 +62,15 @@ python3 scripts/validator_rule_coverage.py --replay .cache/scratch/validator-rul
 
 The runner checks that the Rust sources and Cargo inputs still match
 the calibrated snapshot. It requires the selected guard marker and
-the native verdict for each replay. The recorded result is 41
-detected guards, 58 guards the baseline never reaches, and 16 sites
-outside the single-return replay scope. The async-read cycle check
-is one of the held-out sites because it terminates the traversal.
+the native verdict for each replay. The initial result had 41
+detected guards, 58 unexercised guards, and 16 sites outside replay.
+
+After the coverage repairs, the release run at `699a5090` exercises all
+100 registered returns across 60 tests. The replay detects every one of
+the 99 eligible returns, including all 58 original gaps. Native tests
+cover the 21 other sites. That group includes the async-read cycle check,
+whose return terminates traversal, and five added width checks that need
+their ordinary bindings or values.
+
+The [verification record](../tasks/VALIDATE-RULE-NEGATIVE-CONTROLS.md)
+maps those 21 sites to their exact native tests.

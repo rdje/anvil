@@ -320,18 +320,15 @@ For contributors, `python3 scripts/validator_rule_coverage.py` lists the
 places where these validators reject a module or a design. The inventory
 includes checks in their local helpers. Each row points to the exact
 source location used by the library test-coverage review.
-The isolated calibration runs those library tests against selected
-single-return guards and records which tests actually reach them.
-The initial witness replay detected all 41 guards it exercised. The
-casez constant-pattern check had only a valid fixture at the time.
-Two direct rejection tests now replace the pattern and wildcard
-operands independently and assert the validator's error for each.
-Both tests detect the disabled check in an isolated control, and the
-valid fixture passes with the check enabled or disabled.
+The coverage run identifies the library tests that exercise each check.
+In the verified release run, every one of the 99 eligible checks was
+detected when tested independently, including 58 that the original
+suite never exercised. The `casez` tests independently replace the
+pattern and wildcard operands and check the validator's error for each.
 
-Direct tests also cover the branches that establish node or port
-bindings, return a required value, or terminate a cycle check. For
-example, a memory read referring to an undeclared memory reports
+Direct tests cover the other 21 checks, including branches that establish
+node or port bindings, return a required value, or terminate a traversal.
+For example, a memory read referring to an undeclared memory reports
 `DanglingMemRead`, and a missing FSM selector reports `UndefinedFsmSel`.
 
 ### Instances and designs
