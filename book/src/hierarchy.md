@@ -395,11 +395,16 @@ The design-level validator checks:
 - module names are unique,
 - every module passes local validation,
 - every instance references a real child module,
+- each portless instance references a child that emits without a port list,
+- planned data-input and output widths match the emitted interface,
 - every child emitted input is bound exactly once,
 - every referenced child output node names a real child output port at
-  the right width,
+  the right width, with at most one exposure of that port per instance,
 - widths match at every binding/exposure point, and
 - the module graph is acyclic.
+
+For example, binding a four-bit parent signal to an eight-bit child
+input reports `ChildInputWidthMismatch`. A child output may remain open.
 
 That separation is deliberate. `validate(&Module)` guards one module's
 internal circuit invariants. `validate_design(&Design)` guards the

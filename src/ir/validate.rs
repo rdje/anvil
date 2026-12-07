@@ -2685,6 +2685,132 @@ mod tests {
     }
 
     #[test]
+    fn rejects_design_with_missing_top_or_duplicate_module_name() {
+        let mut design = depth1_design(8, 8);
+        validate_design(&design).expect("valid wrapper design must pass");
+        let top = std::mem::replace(&mut design.top, "missing_top".into());
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::MissingTop(name)) if name == "missing_top"
+        ));
+
+        design.top = top;
+        design.modules[0].name = design.top.clone();
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::DuplicateModuleName(name)) if name == design.top
+        ));
+    }
+
+    #[test]
+    fn rejects_design_with_mismatched_planned_widths() {
+        let mut design = depth1_design(8, 8);
+        let profile = ModuleInterfaceProfile {
+            data_input_widths: vec![8],
+            output_widths: vec![8],
+        };
+        design.modules[0].planned_interface_profile = Some(profile.clone());
+        validate_design(&design).expect("profile matching the child interface must pass");
+
+        design.modules[0].planned_interface_profile = Some(ModuleInterfaceProfile {
+            data_input_widths: vec![4],
+            ..profile.clone()
+        });
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::PlannedDataInputProfileMismatch { module, expected, got })
+                if module == "child" && expected == [4] && got == [8]
+        ));
+
+        design.modules[0].planned_interface_profile = Some(ModuleInterfaceProfile {
+            output_widths: vec![4],
+            ..profile
+        });
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::PlannedOutputProfileMismatch { module, expected, got })
+                if module == "child" && expected == [4] && got == [8]
+        ));
+    }
+
+    #[test]
+    fn rejects_design_portless_instance_with_visible_child_ports() {
+        let mut design = depth1_design(8, 8);
+        validate_design(&design).expect("ordinary binding to a child with ports must pass");
+        design.modules[1].instances[0].role = InstanceRole::NoPortChild;
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::NoPortChildInterface { module, instance })
+                if module == "top" && instance == "u_0"
+        ));
+    }
+
+    #[test]
+    fn rejects_design_with_duplicate_or_missing_child_input() {
+        let mut design = depth1_design(8, 8);
+        validate_design(&design).expect("one binding for the child input must pass");
+        let binding = design.modules[1].instances[0].inputs[0];
+        design.modules[1].instances[0].inputs.push(binding);
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::DuplicateChildInputBinding { module, instance, port })
+                if module == "top" && instance == "u_0" && port == binding.0
+        ));
+
+        design.modules[1].instances[0].inputs.clear();
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::MissingChildInputBinding { module, instance, port })
+                if module == "top" && instance == "u_0" && port == binding.0
+        ));
+    }
+
+    #[test]
+    fn rejects_design_with_mismatched_child_connection_widths() {
+        let mut design = depth1_design(8, 8);
+        let (_, narrow) = add_input(&mut design.modules[1], "narrow_i", 4);
+        validate_design(&design).expect("eight-bit child bindings and exposures must pass");
+        let binding = design.modules[1].instances[0].inputs[0];
+        design.modules[1].instances[0].inputs[0].1 = narrow;
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::ChildInputWidthMismatch {
+                module, instance, port, expected: 8, got: 4,
+            }) if module == "top" && instance == "u_0" && port == binding.0
+        ));
+
+        let parent = &mut design.modules[1];
+        parent.instances[0].inputs[0] = binding;
+        let (_, output) = parent.drives[0];
+        let Node::InstanceOutput { width, port, .. } = &mut parent.nodes[output as usize] else {
+            panic!("the parent output must be driven by an instance output");
+        };
+        *width = 4;
+        let child_port = *port;
+        parent.outputs[0].width = 4;
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::ChildOutputWidthMismatch {
+                module, instance, port, expected: 8, got: 4,
+            }) if module == "top" && instance == "u_0" && port == child_port
+        ));
+    }
+
+    #[test]
+    fn rejects_design_with_duplicate_child_output_exposure() {
+        let mut design = depth1_design(8, 8);
+        validate_design(&design).expect("one exposure of the child output must pass");
+        let parent = &mut design.modules[1];
+        let (_, output) = parent.drives[0];
+        parent.nodes.push(parent.nodes[output as usize].clone());
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::DuplicateChildOutputExposure { module, instance, port: 1 })
+                if module == "top" && instance == "u_0"
+        ));
+    }
+
+    #[test]
     fn rejects_invalid_local_instance_references() {
         let mut design = depth1_design(8, 8);
         validate_design(&design).expect("valid wrapper design must pass");
