@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks), `.2am` (finish the fourth containment part)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage), `.2g` (continue live-document adoption triage), `.2h` (review the fifth part's owner roster), `.2i` (continue sealed containment triage), `.2j` (resume sealed emission triage), `.2k` (review the second containment part), `.2l` (review the first containment boundary), `.2m` (check the archive catalogue), `.2n` (review the third containment part), `.2o` (review command verification records), `.2p` (review index and registry follow-ups), `.2q` (review structured-emission decisions and evidence), `.2r` (correct multi-output task descriptions), `.2s` (review CI gate records), `.2t` (review the next third-part containment records), `.2u` (review historical containment verification), `.2v` (review fourth-part containment records), `.2w` (review trust-hardening records), `.2x` (review unused-signal-bits records), `.2y` (continue command verification review), `.2z` (repair table cell counting), `.2aa` (review the structured-emission successor), `.2ab` (correct structured-emission overlap descriptions), `.2ac` (continue workflow audit review), `.2ad` (review capability breadth records), `.2ae` (correct Mealy and breadth guidance), `.2af` (continue CI gate review), `.2ag` (finish the second containment part), `.2ah` (review the shadow enumeration sweep), `.2ai` (continue trust-hardening review), `.2aj` (finish the third containment part), `.2ak` (review claim-verification adoption), `.2al` (correct the book on claim checks), `.2am` (finish the fourth containment part), `.2an` (review coverage steering)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -316,9 +316,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2al — document current claim checks`
 
 - ID: `NOTHING-LEFT-HANGING.2am`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the remaining fourth-part containment records.`
   Acceptance: `Resume at baseline line 564 of LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.md. Trace the earlier adoption, reference and declaration work and confirm current owners for unresolved items. Preserve the baseline source and reconcile the census.`
+  Verification: `Reviewed all 24 remaining candidates and confirmed the baseline blob matches. Thirty-eight controls pass across the part-depth and empty-sample instruments. Current debt, partitions and frontier checks pass. At f0164f6d the read-budget census reports 229,405 of 262,144 B. The pressure probe reports no required read-path rollover in its 26 live records. Existing debt and read-path owners are retained. The census reports 773 reviewed, 1,124 remaining and COVERAGE-STEERED-GENERATION.md baseline line 51 next.`
+  Commit: `NOTHING-LEFT-HANGING.2am — finish fourth-part containment review`
+
+- ID: `NOTHING-LEFT-HANGING.2an`
+  Status: `pending`
+  Goal: `Review the coverage-steered generation records.`
+  Acceptance: `Resume at baseline line 51 of COVERAGE-STEERED-GENERATION.md. Verify claimed steering and coverage behavior through the focused current entry points. Identify owners for outstanding observations, preserve the baseline evidence and reconcile the census.`
   Verification: `pending`
   Commit: `pending`
 
@@ -340,7 +347,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.39 | `NOTHING-LEFT-HANGING.2am` | `pending` | Review the fourth containment part from baseline line 564. |
+| 2.40 | `NOTHING-LEFT-HANGING.2an` | `pending` | Review coverage steering from baseline line 51. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -400,6 +407,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2aj` | Reproduce ledger indexes, check relative links, run the focused probe controls and compare current containment declarations. | All 27 candidates are accounted for. Fifty-five controls pass and the 33 file links resolve. |
 | `2026-12-07` | `.2ak` | Run focused adoption and card-runner controls, compare the policy body byte for byte, and execute the containment checker. | All 24 candidates are accounted for. Fifty-six controls pass, and the book discrepancy has an owner. |
 | `2026-12-07` | `.2al` | Run the six declaration checks, scoped pass-order check and pinned book gate. Compare the neutral policy body to its sources. | All checks pass. The book and policy describe the current checks and preserve the adoption measurements as historical. |
+| `2026-12-07` | `.2am` | Re-derive the read budget and rollover verdict and run focused controls for the part selector and empty sample. | All 24 candidates are accounted for. Thirty-eight controls pass and existing follow-ups retain their owners. |
 
 ### Structured-emission review
 
@@ -1095,6 +1103,37 @@ Source `docs/tasks/CLAIM-VERIFICATION-ADOPTION.md` at `57360955`.
 | 221 | Historical link evidence triage complete. | Decision `0074` and `12de4d90` preserve the distinct dispositions and promote reproducible inputs. |
 | 252 | Historical scope split complete. | `.1a` through `.1d` hold the completed results. The original population counts remain tied to their adoption sample. |
 
+### Fourth containment part follow-up review
+
+Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 564 | Malformed field-span question remains owned. | The adjoining correction records 13 sites in nine files at the measured revision. Part five's `.50` retains the repair decision for immutable records. |
+| 600 | Read-budget measurement delivered. | `9c626882` and `b83156cd` establish the measurement and correct its input set. The current census reports 229,405 B of 262,144 B at `f0164f6d`. `.3` in part five retains the enforcement question. |
+| 608 | Catalogue bound decision split and executed. | `1df3b5c9` defines the per-member contract and `6c03f225` performs the relocation. The historical edit probabilities describe the old catalogue. |
+| 615 | Distinct read and containment triggers delivered. | `622bf017` and decision `0102` prescribe the ordering. The current pressure probe reports five read-path warnings and zero required rollovers among 26 live records. |
+| 636 | Per-member instrument catalogue rule delivered. | Decision `0098` defines the member boundary. The current part-depth probe passes 26 controls. Part five's `.56` retains the instrument records' debt. |
+| 643 | Earlier TOOLBOX relocation block was resolved. | The ruling in `0099` made the transfer possible and `6c03f225` completed it. Part five's `.56` through `.59` retain the four residual items. |
+| 648 | Toolbox collection debt remains owned. | Part five's `.56` retains the separate instrument contract. Current `--partitions` and `--debt` report the collection against its pinned limit. |
+| 678 | Doctrine collection debt remains owned. | Part five's `.60` retains the single-section record contract. Current `--partitions` and `--debt` report the collection against its pinned limit. |
+| 738 | Local doctrine records moved out of the portable body. | `371c2735` records the historical byte and word comparison. Today's catalogue check covers 15 doctrine records. |
+| 739 | Fifth rollover delivered through the read-path trigger. | Decision `0102` defines the subject. `421d1014` executes the rollover in the successor. Its `.2` records the separate warning disposition. |
+| 824 | Historical open-question routing is traceable. | Part five's `.1` transfers the remaining leaf owners. Its frontier records the current deferred statuses. |
+| 873 | Doctrine body split delivered and later references kept current. | Decision `0101` and `371c2735` record the split's measured effect. The current source's pass-order scope was clarified at `f0164f6d`. |
+| 877 | Earlier catalogue reduction dependency is resolved. | `4b297128` records the block and the later `6c03f225` executes the catalogue move. The remaining whole-file read issue belongs to part five's `.58`. |
+| 879 | Historical catalogue growth evidence led to a delivered member scheme. | The split in `d83a21c7` led to decision `0098` and the executable relocation. The present catalogue has 130 named members at exact parity. |
+| 885 | Empty-sample calculation implemented. | `2d8643fe` delivers decision `0097`. All 12 current focused controls pass. Part five's `.51` retains the remaining line debt. |
+| 892 | Declaration work split and delivered. | `5664a195` implements the selector and `bd58da18` records the dimension decision. The separate raw-versus-masked attribution issue remains owned by part five's `.44`. |
+| 894 | Corrected historical size comparisons retained. | `1c9d50dd` records the rank correction, the skipped comparison and the basis moved by publication. Its numbers belong to that revision. |
+| 897 | Book classification and reference comparison delivered. | `a8dcbc79` records the reference inventory and prior book classification. The current part-depth controls pass. |
+| 900 | Fourth rollover and missing container field repaired. | `e10d8232` seals the earlier record after declaring its three children. The current frontier check reports zero violations. |
+| 908 | Doctrine instance move delivered. | `371c2735` is the recorded implementation for decision `0101`. |
+| 944 | Later doctrine-record questions remain assigned. | Part five's `.60`, `.61` and `.62` respectively own per-record debt, the classifier's member-path recognition and portable adoption instructions. |
+| 956 | Empty-sample rule delivered and follow-ups assigned. | `2d8643fe` records the minted records. Part five's `.51` and `.52` retain the line-debt and delegated-failure distinctions. |
+| 964 | Historical split executed under separate owners. | `5664a195`, `bd58da18` and `2d8643fe` carry the selector, dimension and empty-sample results. The masked-section reporting issue stays with part five's `.44`. |
+| 971 | Sealed owners repointed and resulting debt tracked. | `9e99fcf4` adds the sealed-owner check after repointing the existing fields. Part five's `.41` retains the remaining task-tree index debt. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -1138,6 +1177,7 @@ Source `docs/tasks/CLAIM-VERIFICATION-ADOPTION.md` at `57360955`.
 | `.2aj` | `NOTHING-LEFT-HANGING.2aj — finish third-part containment review` | Account for the remaining ledger, Roadmap, bootstrap and ownership records. |
 | `.2ak` | `NOTHING-LEFT-HANGING.2ak — review claim-verification adoption` | Account for the adopted policy, probes, controls and surviving work. |
 | `.2al` | `NOTHING-LEFT-HANGING.2al — document current claim checks` | Correct book and policy descriptions of automated declaration checks and human review. |
+| `.2am` | `NOTHING-LEFT-HANGING.2am — finish fourth-part containment review` | Account for the remaining part, reference and declaration records. |
 
 ## Changelog
 
