@@ -148,7 +148,7 @@ occurrences in the instantiated hierarchy. An occurrence is sequential if
 its module or a descendant carries state.
 
 ```bash
-anvil --seed 3 --hierarchy-depth 1 --num-leaf-modules 1 \
+cargo run --release -- --seed 3 --hierarchy-depth 1 --num-leaf-modules 1 \
   --num-child-instances 2 --fsm-prob 1 --introspect
 ```
 

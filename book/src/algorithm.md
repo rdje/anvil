@@ -382,8 +382,8 @@ same seed with both settings and inspect
 `introspection.coverage_readout.knob_fire_rates.memory_prob` in the output.
 
 ```bash
-anvil --seed 1 --memory-prob 0.3 --introspect
-anvil --seed 1 --memory-prob 0.3 --steer memory_prob=2.0 --introspect
+cargo run --release -- --seed 1 --memory-prob 0.3 --introspect
+cargo run --release -- --seed 1 --memory-prob 0.3 --steer memory_prob=2.0 --introspect
 ```
 
 The first run records one attempt and zero fires. The second applies a `0.6`
