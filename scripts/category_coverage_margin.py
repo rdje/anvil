@@ -12,7 +12,9 @@ test failed naming `red_and` as if the op had been lost. It had not: `red_and` f
 on about one seed in 64 at those knobs, and it had been passing with five seeds to
 spare.
 
-**The category table is READ OFF the test, never copied.** Widths in particular:
+The probe reads the category names, expected operations and literal config
+overrides from the test, and checks each effective config with `--dump-config`.
+Widths matter in particular:
 `pick_gate`'s `bucket_live` only lets `compare` and `reduce` fire at `target_width ==
 1`, so a hand-written table that puts `compare` at width 4 measures a run in which the
 bucket never fires at all — 209 gates, zero comparisons, and a *"NOT ALL SEEN"* verdict
@@ -21,7 +23,7 @@ draft of this file did, and its "0 gates" floor could not catch it because there
 plenty of gates. The floors below assert the parse, the config keys and the
 denominators instead.
 
-**NOT a gate.** It builds a release binary and shells out once per seed, so it cannot
+**NOT a gate.** It uses a release binary and runs it once per seed, so it cannot
 meet `DOCTRINE_ENFORCEMENT.md` §4(3)/(4); the exit code reports *instrument* health.
 The property it measures is asserted by the `cargo test` oracle, which is where a lost
 op is supposed to be caught — this tool exists to tell a lost op apart from a spent
@@ -41,6 +43,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent.parent
 BINARY = ROOT / "target" / "release" / "anvil"
@@ -51,18 +54,6 @@ SCRATCH = ROOT / ".cache" / "scratch" / "category-coverage-margin"
 # found nothing print the same number (`0126`).
 BINARY_TIMEOUT_S = 120
 
-# The knobs the test silences so a category's own bucket is the only live one. Read
-# here rather than parsed, because they are the same in every entry and a per-entry
-# parse would report their uniformity as a finding.
-QUIET_KNOBS = (
-    "flop_prob",
-    "comb_mux_prob",
-    "case_mux_prob",
-    "casez_mux_prob",
-    "for_fold_prob",
-    "priority_encoder_prob",
-    "coefficient_prob",
-)
 WEIGHT_KNOBS = (
     "gate_bitwise_weight",
     "gate_arith_weight",
@@ -86,56 +77,81 @@ def _run(cmd: list[str], timeout: int | None = None) -> subprocess.CompletedProc
 # --------------------------------------------------------------------------- parse
 
 
-def parse_categories(source: str) -> list[dict]:
-    """Extract the test's own `category_runs` table: name, live weight, width, ops.
-
-    Anchored on the test function and on `let category_runs = [`, so a second array
-    elsewhere in the file cannot be picked up by accident.
-    """
-    if TEST_FN not in source:
+def category_test_body(source: str) -> str:
+    _, marker, body = source.partition(TEST_FN)
+    if not marker:
         raise ProbeError(
             f"{TEST_FN} is not in tests/pipeline.rs — the test this instrument "
             "measures the margin of has been renamed or removed"
         )
-    body = source[source.index(TEST_FN) :]
-    marker = "let category_runs = ["
-    if marker not in body:
-        raise ProbeError(f"'{marker}' not found inside {TEST_FN}")
-    body = body[body.index(marker) :]
+    return body.split("\n#[test]", 1)[0]
 
+
+def parse_categories(source: str) -> list[dict]:
+    """Read the categories, literal config overrides and expected ops from the test."""
+    body = category_test_body(source)
+    table_match = re.search(r"let category_runs = \[(.*?)\n    \];", body, re.S)
+    if table_match is None:
+        raise ProbeError(f"category_runs table not found inside {TEST_FN}")
+    table = table_match[1]
     cats: list[dict] = []
-    for name, chunk in re.findall(
-        r'\(\s*\n\s*"([a-z_]+)",\s*\n\s*Config\s*\{(.*?)\n\s*\},', body, re.S
-    ):
-        ops_m = re.search(r"BTreeSet::from\(\[([^\]]*)\]", body[body.index(chunk) :])
-        if ops_m is None:
-            raise ProbeError(f"category {name}: no BTreeSet::from([...]) follows its Config")
-        ops = re.findall(r'"([a-z_0-9]+)"', ops_m.group(1))
-        weights = {
-            k: int(v) for k, v in re.findall(r"(gate_\w+_weight):\s*(\d+)", chunk)
-        }
-        live = [k for k, v in weights.items() if v != 0]
-        widths = {k: int(v) for k, v in re.findall(r"((?:min|max)_width):\s*(\d+)", chunk)}
+    row_pattern = re.compile(
+        r'\(\s*"([a-z_]+)",\s*Config\s*\{([^}]+)\},\s*'
+        r'BTreeSet::from\(\[([^\]]*)\]\.map\(str::to_string\)\),\s*\),'
+    )
+    previous_end = 0
+    for match in row_pattern.finditer(table):
+        if table[previous_end:match.start()].strip():
+            raise ProbeError("unrecognized entry in the category_runs table")
+        previous_end = match.end()
+        name, fields, op_text = match.groups()
+        fields = fields.strip()
+        defaults = "..Config::default()"
+        if not fields.endswith(defaults):
+            raise ProbeError(f"category {name}: Config must extend Config::default()")
+        overrides = {}
+        for line in fields.removesuffix(defaults).splitlines():
+            line = line.partition("//")[0].strip()
+            if not line:
+                continue
+            field = re.fullmatch(r"([a-z_][a-z_0-9]*):\s*(.+),", line)
+            if field is None:
+                raise ProbeError(f"category {name}: unsupported Config field {line!r}")
+            key, literal = field.groups()
+            try:
+                value = json.loads(literal)
+            except json.JSONDecodeError as exc:
+                raise ProbeError(f"category {name}: unsupported Config value for {key}: {literal}") from exc
+            if type(value) not in (int, float, bool) or key in overrides:
+                raise ProbeError(f"category {name}: unsupported or repeated Config field {key}")
+            overrides[key] = value
+        if not all(key in overrides for key in (*WEIGHT_KNOBS, "min_width", "max_width")):
+            raise ProbeError(f"category {name}: weights and both widths must be explicit")
+        live = [key for key in WEIGHT_KNOBS if overrides[key] != 0]
         if len(live) != 1:
             raise ProbeError(
                 f"category {name}: {len(live)} live weight(s) {live} — the table is "
                 "expected to raise exactly one bucket per category"
             )
-        if not ops:
-            raise ProbeError(f"category {name}: empty expected-op set")
-        if "min_width" not in widths or "max_width" not in widths:
-            raise ProbeError(f"category {name}: min_width/max_width not both pinned")
-        cats.append(
-            {"name": name, "live": live[0], "ops": ops, "weights": weights, "widths": widths}
-        )
+        try:
+            ops = json.loads("[" + op_text.rstrip().removesuffix(",") + "]")
+        except json.JSONDecodeError as exc:
+            raise ProbeError(f"category {name}: invalid expected operations") from exc
+        if not ops or any(type(op) is not str for op in ops) or len(ops) != len(set(ops)):
+            raise ProbeError(f"category {name}: expected operations must be distinct names")
+        cats.append({"name": name, "ops": ops, "overrides": overrides})
+    if table[previous_end:].strip():
+        raise ProbeError("unrecognized entry in the category_runs table")
     if not cats:
         raise ProbeError("parsed 0 categories out of a non-empty category_runs table")
+    if len({cat["name"] for cat in cats}) != len(cats):
+        raise ProbeError("category_runs contains duplicate category names")
     return cats
 
 
 def parse_seed_window(source: str) -> int:
     """The window the test actually declares — the figure every margin is against."""
-    m = re.search(r"const SEED_WINDOW: u64 = (\d+);", source)
+    m = re.search(r"const SEED_WINDOW: u64 = (\d+);", category_test_body(source))
     if m is None:
         raise ProbeError(
             "no `const SEED_WINDOW: u64 = N;` in tests/pipeline.rs — the window is "
@@ -166,26 +182,30 @@ def default_config() -> dict:
     return json.loads(res.stdout)
 
 
-def config_for(cat: dict, base: dict) -> Path:
-    cfg = dict(base)
-    over: dict[str, object] = {w: (1 if w == cat["live"] else 0) for w in WEIGHT_KNOBS}
-    over.update({k: 0.0 for k in QUIET_KNOBS})
-    over.update(cat["widths"])
+def config_for(cat: dict, base: dict, scratch: Path) -> Path:
+    over = cat["overrides"]
     missing = [k for k in over if k not in base]
     if missing:
         raise ProbeError(
             f"category {cat['name']}: keys absent from --dump-config: {missing} — the "
             "override set has drifted from the binary's own Config"
         )
-    cfg.update(over)
-    SCRATCH.mkdir(parents=True, exist_ok=True)
-    path = SCRATCH / f"{cat['name']}.json"
+    cfg = {**base, **over}
+    path = scratch / f"{cat['name']}.json"
     path.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+    result = _run(
+        [str(BINARY), "--config", str(path), "--seed", "0", "--dump-config"],
+        timeout=BINARY_TIMEOUT_S,
+    )
+    if result.returncode:
+        raise ProbeError(f"category {cat['name']}: config rejected: {result.stderr.strip()}")
+    if json.loads(result.stdout) != cfg:
+        raise ProbeError(f"category {cat['name']}: --dump-config did not match the extracted config")
     return path
 
 
-def measure(cat: dict, base: dict, seeds: int) -> dict:
-    path = config_for(cat, base)
+def measure(cat: dict, base: dict, seeds: int, scratch: Path) -> dict:
+    path = config_for(cat, base, scratch)
     first: dict[str, int] = {}
     gates = 0
     scanned = 0
@@ -248,13 +268,13 @@ def self_test() -> int:
     # width 1 (`pick_gate`'s `bucket_live`); a table that guessed 4 would measure a
     # run in which the bucket never fires, and report the probe's own bug as a
     # missing op.
-    narrow = {c["name"]: c["widths"]["min_width"] for c in cats}
+    narrow = {c["name"]: c["overrides"]["min_width"] for c in cats}
     row("T2 compare and reduce are parsed at width 1",
         narrow.get("compare") == 1 and narrow.get("reduce") == 1, str(narrow))
 
     # T3 — exactly one bucket is live per category, or the measurement is of a mix.
     row("T3 each category raises exactly one gate bucket",
-        all(sum(1 for v in c["weights"].values() if v) == 1 for c in cats))
+        all(sum(c["overrides"][key] != 0 for key in WEIGHT_KNOBS) == 1 for c in cats))
 
     # T4 — the op sets are the test's own, not this file's.
     reduce_ops = next((c["ops"] for c in cats if c["name"] == "reduce"), [])
@@ -293,6 +313,28 @@ def self_test() -> int:
     except ProbeError:
         row("T8 a category with no live bucket is a floor", True)
 
+    prefix, body = source.split(TEST_FN, 1)
+    changed = body.replace("gate_bitwise_weight: 1,", "gate_bitwise_weight: 9,", 1)
+    changed = changed.replace("flop_prob: 0.0,", "flop_prob: 0.25,", 1)
+    overrides = parse_categories(prefix + TEST_FN + changed)[0]["overrides"]
+    row("T9 literal weights and probabilities are read exactly",
+        overrides["gate_bitwise_weight"] == 9 and overrides["flop_prob"] == 0.25)
+
+    unsupported = body.replace("flop_prob: 0.0,", "flop_prob: test_probability(),", 1)
+    try:
+        parse_categories(prefix + TEST_FN + unsupported)
+        row("T10 config expressions outside the literal parser are a floor", False)
+    except ProbeError as exc:
+        row("T10 config expressions outside the literal parser are a floor",
+            "unsupported Config value for flop_prob" in str(exc))
+
+    duplicate = body.replace('"arith",', '"bitwise",', 1)
+    try:
+        parse_categories(prefix + TEST_FN + duplicate)
+        row("T11 duplicate names cannot overwrite a result", False)
+    except ProbeError as exc:
+        row("T11 duplicate names cannot overwrite a result", "duplicate category names" in str(exc))
+
     failed = sum(1 for _, ok, _ in rows if not ok)
     for name, ok, note in rows:
         print(f"  [{'ok' if ok else 'FAIL'}] {name}{(' — ' + note) if note else ''}")
@@ -325,8 +367,10 @@ def main() -> int:
                 raise ProbeError(f"--only {args.only!r} matched no category")
         base = default_config()
         out = {"seed_window": window, "seeds_scanned_max": args.seeds, "categories": {}}
-        for cat in cats:
-            out["categories"][cat["name"]] = measure(cat, base, args.seeds)
+        SCRATCH.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=SCRATCH) as scratch:
+            for cat in cats:
+                out["categories"][cat["name"]] = measure(cat, base, args.seeds, Path(scratch))
     except ProbeError as exc:
         print(f"category-coverage-margin: FLOOR — {exc}", file=sys.stderr)
         return 2

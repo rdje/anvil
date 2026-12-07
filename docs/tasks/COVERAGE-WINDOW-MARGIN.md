@@ -122,9 +122,24 @@ subset picked before the criterion is written is the criterion fitted to the ans
   Commit: `this COVERAGE-WINDOW-MARGIN.1a commit`
 
 - ID: `COVERAGE-WINDOW-MARGIN.1b`
-  Status: `pending`
+  Status: `active`
   Goal: `Measure the worst first-hit seed, and therefore the margin, of every EXISTENCE window .1a named.`
   Acceptance: `THE SUBJECT IS THE 23 EXISTENCE SWEEPS AND NOTHING ELSE -- the 28 with no margin and the 5 statistical ones are out of scope by .1a's ruling, and re-including one would be measuring a quantity that is not defined for it. FOR EACH: the worst seed at which the property the sweep samples for FIRST holds, measured over a window well past the declared one, and the margin that follows. A PRODUCER WITH A FLOOR: scripts/category_coverage_margin.py parses ONE test's config table today and its floors are what caught its own first defect -- a config whose knobs put the bucket outside bucket_live measured 209 gates and zero comparisons while a 0 gates floor passed cleanly. Extending it must keep that: every extracted config is checked against anvil --dump-config, and a sweep whose knobs cannot be derived is REPORTED, never guessed. THE COST IS REAL AND IS PART OF THE PLAN: this builds a release binary and shells out per seed per property, so the leaf states its wall-clock and may run the 23 in batches, but it may not silently sample a subset -- an unmeasured sweep is reported as unmeasured. DO NOT WIDEN ANY WINDOW: .2 rules the treatment on these numbers.`
+  Children: `.1b.1` (gate-category sweep), `.1b.2` (remaining recorded sweeps)
+  Verification: `2026-12-07. Run the same partition against 827a239c and 7935940a. The mechanical total changed from 56 to 61. All 23 existence rows keep the same file, test function and declared window. The five additional unclassified rows are outside this leaf's historical population. Split the implementation at the existing gate-category probe so its effective-config check and result can land and be used by the remaining measurements.`
+  Commit: `pending`
+
+- ID: `COVERAGE-WINDOW-MARGIN.1b.1`
+  Status: `done`
+  Goal: `Measure the gate-category window from the current test's effective config.`
+  Acceptance: `Read the category configs and expected operations from gate_categories_are_exercisable_end_to_end. Reject unsupported config expressions and check each reconstructed config with anvil --dump-config before generation. Preserve the existing coverage floors and verify a deliberately different category config is rejected or measured exactly. Run the six category cases through the declared window and a longer bound. Record worst first-hit seeds, margin, and elapsed time. Keep the test's window and the remaining 22 sweeps separate.`
+  Verification: `2026-12-07. The category probe reads all literal overrides, both widths and each expected-operation list from the test, then checks the exact effective config through the live CLI. Eleven parser controls pass, including changed weights and probabilities, unsupported expressions, duplicate names and the empty bucket. The real CLI echoes a changed gate weight of 9 and flop probability of 0.25. A planted effective-seed mismatch is rejected before generation. At 7935940a, --seeds 128 and --seeds 256 finish in 0.286 s and 0.265 s on this host. Both traverse the same 58 seeds in total, stopping as soon as each category is covered. For the declared window of 128, arith, bitwise, shift and struct finish at seed zero with margin 127, compare at 14 with margin 113, and reduce at 38 with margin 89. There are no missing operations. The native category test, partition controls and pinned book pass.`
+  Commit: `COVERAGE-WINDOW-MARGIN.1b.1 — verify category seed margins`
+
+- ID: `COVERAGE-WINDOW-MARGIN.1b.2`
+  Status: `pending`
+  Goal: `Measure the other 22 existence sweeps in the historical population.`
+  Acceptance: `Use the historical partition's file and test-function identity to match every sweep. Record each measured window and any sweep whose exact configuration or condition cannot be observed. Keep the per-sweep floors and avoid changing the test windows.`
   Verification: `pending`
   Commit: `pending`
 
@@ -141,7 +156,9 @@ subset picked before the criterion is written is the criterion fitted to the ans
 | --- | --- | --- | --- |
 | — | `COVERAGE-WINDOW-MARGIN.1` | `active` | **Split `2026-08-31`** into `.1a` (criterion + partition) and `.1b` (measure), on a dependency rather than on size — and the split was forced: `.1a`'s first act moved the denominator from **50** sweeps in one file to **56** over four. |
 | — | `COVERAGE-WINDOW-MARGIN.1a` | `done` | **Landed `2026-08-31`.** Criterion written first, then the partition: **56** sweeps over 4 files — **23 EXISTENCE** (have a margin) · **25 INVARIANT** · **4 statistical** · **4 unclassified**, the last ruled by reading into 3 *saturating* and 1 *fraction*, a **fourth shape** the criterion did not name. Ruled: **23 have a margin, 28 do not, 5 are statistical**. |
-| 1 | `COVERAGE-WINDOW-MARGIN.1b` | `pending` | Measure the worst first-hit seed of the **23** existence windows — and only those; the other 33 have no such quantity. Extends `category_coverage_margin.py` keeping the floors that caught its own first defect. |
+| — | `COVERAGE-WINDOW-MARGIN.1b` | `active` | Measure the 23 historically registered existence windows. |
+| 1.1 | `COVERAGE-WINDOW-MARGIN.1b.1` | `done` | All six exact configs reproduce the recorded first-hit seeds. |
+| 1.2 | `COVERAGE-WINDOW-MARGIN.1b.2` | `pending` | Measure and account for the remaining 22 existence windows. |
 | 2 | `COVERAGE-WINDOW-MARGIN.2` | `pending` | Rule the treatment on `.1`'s numbers, with the wall-clock cost of a widened window measured per option rather than asserted. |
 | — | `COVERAGE-WINDOW-MARGIN.0` | `done` | **Registered `2026-08-31`.** 50 fixed windows, 46 test functions, 11 sizes, one derivation — and it is the window that already failed. |
 
@@ -182,6 +199,7 @@ subset picked before the criterion is written is the criterion fitted to the ans
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-07` | `COVERAGE-WINDOW-MARGIN.1b.1` | Both probe self-tests, altered and mismatching live config controls, 128 and 256 seed bounds, native category test and pinned mdBook. | The probe checks the effective config and reproduces all six first hits. Compare and reduce leave margins of 113 and 89 seeds. The other four leave 127 each. |
 | `2026-08-31` | `COVERAGE-WINDOW-MARGIN.1a` | **Write the criterion, then apply it — and re-derive the population first.** `python3 scripts/seed_window_partition.py --self-test` (**11 rows**, two of them against the LIVE tree); the partition itself; `cargo check --all-targets`; `bash scripts/check_doctrines.sh`; `scripts/frontier_integrity.py`; `scripts/index_frontier_agreement.py`. No `src/` change, **no window widened**. | **56 sweeps over 4 files, not 50 over 1** — `for seed in 0..W` over every tracked `*.rs` finds **52** in `tests/pipeline.rs` and **4** in `src/`, closing the lower bound `.0`'s own Open Questions predicted. **Two named windows, not one** (`SEEDS = 24`, `SEED_WINDOW = 128`), both resolved from their own `const` — `.0`'s *exactly one* is corrected additively, while its second half survives because `SEEDS` carries no derivation. **Mechanical partition: 23 EXISTENCE · 25 INVARIANT · 4 statistical · 4 unclassified · 0 assertion-free.** The four unclassified are **a fourth shape the criterion did not name** — a post-loop threshold that is a *function of `N`*, where both sides shrink together — ruled by reading into **3 saturating** invariants written as counts and **1 fraction**. **Ruled totals: 23 have a margin, 28 do not, 5 are statistical**, and the producer is deliberately **not** tuned to reproduce that ruling. **Three defects found by running it**, each fixed only because it was provable without the counts: innermost-`fn` attribution against a criterion that says `#[test] fn`; a `\b` before an alternation branch beginning with `>`, which cannot match `total_fires > 0` at all (**+9** sweeps once repaired); and an after-region that swallowed the second loop in the four test `fn`s holding two. |
 | `2026-08-31` | `COVERAGE-WINDOW-MARGIN.0` | **Register the class, and re-derive its size at the moment of writing.** The population counted over the landed tree (`for seed in 0..<literal>u64` across `tests/*.rs`, attributed to its enclosing `fn`); `scripts/category_coverage_margin.py --self-test` (8/8); `scripts/check_doctrines.sh`. No `src/` change. | **50 sweeps, 46 test functions, 11 window sizes, one derivation.** The single derived window is the one that already failed. **An earlier reading of 51 was stale on arrival** — taken before the same slice replaced one literal with the named constant — and is corrected additively where it was published, rather than rewritten. What is measured is the population; what is **not** measured is how much of it samples for existence at all, which is `.1`'s partition and is deliberately left open rather than estimated here. |
 
@@ -189,6 +207,7 @@ subset picked before the criterion is written is the criterion fitted to the ans
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `COVERAGE-WINDOW-MARGIN.1b.1` | `COVERAGE-WINDOW-MARGIN.1b.1 — verify category seed margins` | Check exact test configs through the live CLI and record the measured window. |
 | `COVERAGE-WINDOW-MARGIN.1a` | `COVERAGE-WINDOW-MARGIN.1a — the criterion first, and the population was not the one the tree was written against` | Splits `.1`; adds `scripts/seed_window_partition.py` + record + row. **No `src/` change.** |
 | `COVERAGE-WINDOW-MARGIN.0` | `COVERAGE-WINDOW-MARGIN.0 — a fixed seed window is a margin, and nobody measured one` | Registers this tree from a near-miss measured while landing `POOL-INDEX-STALENESS.3`. Corrects the stale `51` additively at both sites that published it. **No `src/` change.** |
 

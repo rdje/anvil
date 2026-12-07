@@ -55,11 +55,18 @@ probe reported **209 gates and zero comparisons**, and a *"NOT ALL SEEN in 128"*
 that was entirely its own fault. A *"0 gates"* floor passes cleanly there, because there
 were plenty of gates — they were just all the wrong op.
 
-So the name, the live weight, both widths and the expected-op set are **parsed out of
-`tests/pipeline.rs`**, and the declared `SEED_WINDOW` with them. Rows `T2` and `T8` of
-`--self-test` are the ones that hold this: `T2` asserts `compare` and `reduce` parse at
-width 1, and `T8` requires a category whose bucket has been zeroed to trip a floor rather
-than measure the `And` fallback.
+The probe reads the literal config fields, expected operations, and
+`SEED_WINDOW` from the category test. It checks each resulting config with
+`anvil --dump-config` before generating any RTL for that category. The
+self-test checks that `compare` and `reduce` use width one, that literal
+weights and probabilities survive parsing, and that unsupported config
+expressions and empty category weights fail the probe.
+
+At `7935940a`, comparisons needed seed 14 and reductions needed seed 38
+to cover their expected operations. Each other category completed at seed
+zero. The declared window of 128 leaves 113 seeds for comparisons, 89 for
+reductions, and 127 for each other category. The run with a bound of 256
+found the same first-hit seeds and stopped when each category was complete.
 
 ## Floors
 
@@ -71,12 +78,13 @@ Every one exists because its absence produces a plausible number rather than an 
 | `SEED_WINDOW` is a named constant | a literal back in the loop, leaving margins with nothing to measure against |
 | exactly one live bucket per category | a mixed measurement read as one category's |
 | every override key exists in `--dump-config` | an override set drifted from the binary's own `Config` |
+| the effective config echoes every extracted value | a measurement made with different settings |
 | a non-zero gate count per category | *"the op is missing"* where the truth is *"the probe measured nothing"* |
 | a per-invocation deadline (`120 s`) | a stalled sweep and a clean one publishing the same figure (`0126`) |
 
 ## NOT a gate
 
-It builds a release binary and shells out once per seed, so it cannot meet
+It uses a release binary and runs it once per seed, so it cannot meet
 `DOCTRINE_ENFORCEMENT.md` §4(3)/(4); its exit code reports **instrument** health, never the
 repository's compliance. The property itself is asserted by the `cargo test` oracle, which
 is the right place for a lost op to be caught. What that oracle *cannot* do is tell a lost
@@ -91,20 +99,11 @@ python3 scripts/category_coverage_margin.py            # every category, 128 see
 python3 scripts/category_coverage_margin.py --seeds 256
 python3 scripts/category_coverage_margin.py --only reduce
 python3 scripts/category_coverage_margin.py --json
-python3 scripts/category_coverage_margin.py --self-test # 8 rows, no binary
+python3 scripts/category_coverage_margin.py --self-test # 11 rows, no binary
 ```
 
 ## Known limit
 
-**It measures the margin of one test.** The same fixed-window sampling shape occurs **50**
-times across `tests/pipeline.rs`, in **11** distinct window sizes (`0..4` through `0..64`),
-and none of the others has a recorded derivation either. That class is owned by
-[`COVERAGE-WINDOW-MARGIN`](../tasks/COVERAGE-WINDOW-MARGIN.md), whose `.1` generalises this
-parse; the limit is stated here rather than left for the next author to discover it the way
-this one was discovered: as a coverage failure naming the wrong cause.
-
-**The count was published as 51 one commit earlier and was stale on arrival** — read
-*before* the same slice replaced one of those literals with the named `SEED_WINDOW`.
-Re-derived on the landed tree: **50** sweeps across **46** test functions. Recorded rather
-than quietly fixed, because the instrument on this page exists for exactly that class of
-mistake.
+This probe measures the category test. The historical partition found 23
+existence sweeps across the repository. The other 22 are owned by
+[`COVERAGE-WINDOW-MARGIN.1b.2`](../tasks/COVERAGE-WINDOW-MARGIN.md).

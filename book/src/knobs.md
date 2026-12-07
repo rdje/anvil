@@ -2280,6 +2280,19 @@ down-weight lowers each probed knob, because a one-sided proof is satisfied by a
 mechanism that only ever raises a probability, and a whole-category average is
 satisfied by any one member moving.
 
+### Check a category's seed window
+
+The category test collects each expected operation across seeds. The
+measurement script reads the test's config, verifies it with `--dump-config`,
+and reports the first seed for each operation. In the 128-seed window,
+the last required comparison appears at seed 14 and the last reduction
+at seed 38. Those categories have 113 and 89 seeds of margin, respectively.
+
+<!-- book-test: skip — runs a repository probe using the prebuilt release binary -->
+```bash
+python3 scripts/category_coverage_margin.py --seeds 256
+```
+
 ## Provenance
 
 <!--provenance-->
