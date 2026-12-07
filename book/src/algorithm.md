@@ -338,43 +338,29 @@ the live logic instead of a provisional wider first draft.
 
 ## Construction-time coverage steering
 
-Every probabilistic choice in the algorithm above — *is this leaf a flop?
-a priority encoder? a sibling-routed child input?* — flows through one
-primitive, `ir::knob_roll::roll_knob_into`, which takes exactly one seeded
-`gen_bool(prob)` draw and records the attempt/fire for telemetry. **Coverage
-steering** biases those choices toward under-exercised constructs by adjusting
-that probability — and **only** that probability — *before* the draw:
+Every steerable knob roll flows through `ir::knob_roll::roll_knob_into`.
+Examples include choosing a flop, a priority encoder, or a sibling-routed
+child input. The primitive makes one seeded `gen_bool` call per eligible roll
+and records the attempt and its result. **Coverage steering** multiplies the
+base probability before that call.
 
 ```text
 effective_prob = clamp01( prob * weight(knob) )    // weight defaults to 1.0
 fired          = rng.gen_bool(effective_prob)        // still exactly ONE draw
 ```
 
-`weight(knob)` is a deterministic lookup in the steering target (a
-`SteeringConfig`): the per-knob weight if set, else the per-category weight, else
-the neutral `1.0`. That is the entire mechanism, and the design choices that make
-it safe are deliberate:
+`SteeringConfig` resolves the weight from the per-knob entry, then the
+category entry, then the neutral default of `1.0`.
 
-- **It is a prior, not a filter.** Steering bends the *distribution of a
-  decision*; it never builds an artifact and discards it for missing a target.
-  There is no rejection path and no second artifact — the project's first
-  doctrine (*rules-first, no generate-then-filter*) holds by construction. A
-  filter would be the forbidden mode; a probability multiplier is not.
-- **The draw count is unchanged.** Exactly one `gen_bool` per roll, just as
-  without steering — so output stays byte-stable per `(seed, knobs,
-  steering-config)`.
-- **Unsteered is byte-identical to today.** With no steering target every
-  `weight` is `1.0`, and the primitive short-circuits to the exact
-  `prob.min(1.0)` it always computed — so the default path is provably unchanged
-  (the snapshot tests prove it), and even an *explicit* neutral weight of `1.0`
-  reproduces the same bytes.
-- **"One primitive" is enforced by the compiler, not by convention.** The roll
-  counters live in the same module as the primitive, and the method that writes
-  them is **private** to it. Rolling a knob anywhere else in the crate — bumping
-  the counters directly, next to a bare `gen_bool` — does not compile. This is
-  not decoration: for two months the hierarchy planner carried seven roll helpers
-  of its own that recorded the identical telemetry while skipping the multiplier,
-  which left `--steer hierarchy=…` silently biasing nothing. See
+- **The weight applies during construction.** The resulting choice determines
+  which structures and rolls are reached later. A roll can require a positive
+  base probability or a structure selected earlier in the run.
+- **Neutral steering preserves the RTL bytes.** With no steering entries,
+  the primitive uses `prob.min(1.0)`. An explicit neutral weight of `1.0`
+  produces the same RTL. Repeating a seed, configuration, and steering target
+  reproduces the same result.
+- **The compiler protects the counters.** Their fields and recording method
+  are private to the module that applies steering. See
   [why the guard exists](#why-the-guard-is-a-compile-error).
 
 The target is set programmatically (the `steering` block of `Config`, so it
@@ -383,27 +369,28 @@ knob name (`flop_prob`) or one of the coarse categories — <!--enum:steer-categ
 `selectors`, `datapath`, `terminals`, `sharing`, `hierarchy`, `motifs`,
 `emission`, `qualifiers`<!--/enum:steer-categories--> — so one entry can emphasise a whole family.
 
-The last two are worth distinguishing, because they sit at opposite ends of the
-same pipeline and at opposite ends of *resolution*. **`motifs`** selects *what
-kind of module this is* — a memory, an FSM, a parameterized leaf, a multi-clock
-design — and rolls **once per module**. **`emission`** selects how an
-already-built cone is *rendered* — the ten structured-emission surfaces — and
-rolls **once per candidate gate**, so a single module contributes thousands of
-attempts. They are deliberately separate categories: merged, any per-category
-rate would be dominated by `emission` and would tell you nothing about the motif
-knobs. The *achieved* coverage to steer toward is read back
-from the introspection [`coverage_readout`](agent-mcp.md#anvil---introspect) /
-the MCP `coverage` tool, and the
-[measure → derive → re-steer loop](agent-mcp.md#coverage-steered-generation)
-closes it.
+`motifs` covers module-level choices such as memory selection and FSM output
+style. `emission` covers how the completed graph is rendered, with rolls on
+eligible gates or cones. One module can contribute many emission attempts.
+The introspection [`coverage_readout`](agent-mcp.md#anvil---introspect) and the
+MCP `coverage` tool report the counts used in the
+[measure → derive → re-steer loop](agent-mcp.md#coverage-steered-generation).
 
-Scope, stated precisely: **every knob that appears in the coverage readout is
-steerable at every one of its decision sites** — the readout and the steering
-surface are the same set of rolls, because one primitive produces both. Knobs
-*outside* that set are not silently unsteerable; naming one is an error
-(`--steer memory_prob=2.0` → `unknown steer key "memory_prob"`). Widening the set
-to the remaining motif and emission knobs, so they gain telemetry *and*
-steerability together, is a recorded follow-up.
+Each registered knob has one steering key and one counter pair that pools
+its eligible rolls. `memory_prob` is in the `motifs` category. Generate the
+same seed with both settings and inspect
+`introspection.coverage_readout.knob_fire_rates.memory_prob` in the output.
+
+```bash
+anvil --seed 1 --memory-prob 0.3 --introspect
+anvil --seed 1 --memory-prob 0.3 --steer memory_prob=2.0 --introspect
+```
+
+The first run records one attempt and zero fires. The second applies a `0.6`
+probability and records one attempt and one fire. ANVIL accepts steering keys
+from the knob and category registry. For example, it rejects
+`--steer library_prob=2.0` because `library_prob` is a reserved configuration
+field without a knob roll.
 
 ### Why the guard is a compile error
 

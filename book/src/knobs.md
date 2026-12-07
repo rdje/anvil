@@ -1552,7 +1552,9 @@ for the full walk-through, including the strip-the-token-and-`diff` proof.
   cones, parent-output helper routes, and parent-composed child-input
   cones. Range `[0.0, 1.0]`.
   Default `0.0`, so hierarchy remains combinational unless state is
-  explicitly requested.
+  explicitly requested. The steering key and coverage counters pool rolls for
+  composed cones and helper routes. The reported rate is their combined
+  `fires / attempts`.
 - `hierarchy_module_dedup` — opt-in `bool`, default `false`. When
   `true`, the generator runs the post-finalisation module-dedup pass
   (`src/ir/dedup.rs`) after `generate_design` has assembled and
@@ -2265,13 +2267,11 @@ counts across their original windows.
 
 ### From measuring rolls to steering them
 
-These same attempt/fire counters are the foundation of **coverage steering**:
-the achieved fire-rate `fires / attempts` *is* the achieved coverage, and the
-introspection `coverage_readout` (schema `1.12`) and the MCP `coverage` tool
-surface it per-knob and per-category. Steering bends those rates toward the
-under-exercised constructs by multiplying a knob's probability *before* its
-single roll — a construction-time prior, never a generate-then-filter, and
-byte-identical when unset. Set a target with `--steer <key>=<weight>` (a knob
+**Coverage steering** uses the attempt and fire counts from eligible rolls.
+`introspection.coverage_readout` and the MCP `coverage` tool report those
+counts and the observed `fires / attempts` per knob and per category. ANVIL
+applies the weight before each eligible roll and preserves the default RTL
+when steering is unset. Set a target with `--steer <key>=<weight>` (a knob
 name or a category — <!--enum:steer-categories-->`state` / `selectors` / `datapath` / `terminals` / `motifs` / `emission` /
 `qualifiers` / `sharing` / `hierarchy`<!--/enum:steer-categories-->) or the `steering` config block. See
 [The Fanin Cone Algorithm](algorithm.md#construction-time-coverage-steering) for
@@ -2297,15 +2297,14 @@ cargo run --release -- --seed 42 --hierarchy-depth 1 --num-leaf-modules 2 \
   --steer hierarchy=9.0 --introspect
 ```
 
-Read `introspection.coverage_readout.knob_fire_rates` from each. If a steer ever
-leaves a rate *identical* rather than merely close, that is the signature of a
-roll site that has escaped the primitive — the failure mode described under
-[why the guard is a compile error](algorithm.md#why-the-guard-is-a-compile-error).
-The regression test for it (`steering_shifts_hierarchy_category_construct_distribution`)
-is deliberately **per-knob and two-sided**: it asserts an up-weight raises *and* a
-down-weight lowers each probed knob, because a one-sided proof is satisfied by a
-mechanism that only ever raises a probability, and a whole-category average is
-satisfied by any one member moving.
+Read `introspection.coverage_readout.knob_fire_rates` from each. A weight can
+change the probability while a particular seed produces the same outcome.
+For example, the [memory steering example](algorithm.md#construction-time-coverage-steering)
+records zero memory fires in both runs when repeated at seed `42`. Compare
+each knob across a fixed seed window and check that the runs reach the intended
+rolls. The hierarchy regression test
+`steering_shifts_hierarchy_category_construct_distribution` checks both an
+increase and a decrease in observed fire rate for each probed knob.
 
 The steering tests check that they reach the relevant roll sites before
 comparing rates. In the recorded replay, seed zero reaches the

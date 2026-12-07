@@ -93,7 +93,7 @@ Things worth knowing:
 - **`module_metrics`** here *is* `metrics::compute(&module)` — the same metrics
   the manifest already carries — re-projected under a stable key. A `design`
   run carries `design_metrics` and a per-child `modules` list instead.
-- **`coverage_readout`** (schema `1.12`) is the run's **achieved coverage** —
+- **`introspection.coverage_readout`** reports the run's **achieved coverage** —
   per-knob and per-category empirical fire rates (`fires / attempts` over the
   construction-time rolls) plus the gate-kind / operand-arity / depth histograms.
   It is a SCHEMA-DERIVED projection of the metrics ANVIL already records (no new
@@ -1425,12 +1425,11 @@ The steering target is the durable, reproducible artifact a sweep or a CI findin
 pins to: re-running with the same `(seed, knobs, steering-config)` is
 byte-identical forever. The taxonomy a category key uses is the fixed set
 <!--enum:steer-categories-->`state` / `selectors` / `datapath` / `terminals` / `sharing` / `hierarchy` /
-`motifs` / `emission` / `qualifiers`<!--/enum:steer-categories-->; a key may also be any individual knob name (e.g.
-`flop_prob`). Two of those are worth telling apart before you steer by category:
-`motifs` picks *what kind of module this is* and rolls at most once per module,
-while `emission` picks how an already-built cone is *rendered* and rolls once per
-candidate gate — so a single module contributes thousands of `emission` attempts
-against one `motifs` attempt. See
+`motifs` / `emission` / `qualifiers`<!--/enum:steer-categories-->. A key can also be
+a registered knob name such as `flop_prob`. Motif knobs apply to eligible modules.
+Emission knobs apply to eligible gates or cones, so one module can contribute
+many emission attempts. Use the attempt counts alongside the rates when choosing
+the next weights. See
 [Knobs and Reproducibility](knobs.md) for the per-knob roll-rate contract and
 [The Fanin Cone Algorithm](algorithm.md#construction-time-coverage-steering) for
 the steering mechanism.

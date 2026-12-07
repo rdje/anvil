@@ -1665,13 +1665,12 @@ other five remain `active` with a design-first `.1` ADR frontier:
    [`0034`](docs/decisions/0034-one-steering-aware-knob-roll-primitive.md)) on a
    measured defect in the shipped surface: `src/gen/hierarchy.rs` defines **seven roll
    primitives of its own** that record the same `knob_rolls` telemetry as `roll_knob`
-   while omitting the steering multiplier, so **6 of the 22 `KnobId`s never reach the
-   prior** and the whole documented `hierarchy` steering category is a **silent no-op**
+   while omitting the steering multiplier. At that point **15 of the 22 `KnobId`s**
+   were fully steered, **6** skipped the multiplier at every site and **1** reached
+   it at two of three sites. The `hierarchy` category missed the dedicated rolls
    (a 9× weight leaves the recorded fire counts bit-identical; an 800× category spread
-   emits byte-identical SV). This is steering gap 3 in miniature — *"the probability
-   knobs must be exercised without hidden bias from whichever implementation path is
-   currently easiest"* — and it is why the lane's API-completeness claim (decision
-   `0017`) held for 16 of 22 knobs rather than all of them. `.3b` folds every roll onto
+   emits byte-identical SV). This fell short of decision `0017`'s completeness
+   requirement for probability knobs. `.3b` folds every roll onto
    one steering-aware primitive and makes a second primitive a compile error; `.4` then
    takes steering's *width* (the 16 Bernoulli knobs with no `KnobId` at all — the
    recorded decision-`0023` follow-up). The closed `.1`/`.2` scope is not revisited.
@@ -1679,13 +1678,10 @@ other five remain `active` with a design-first `.1` ADR frontier:
    **TREE CLOSED `2026-07-31` at `.6`.** Steering is complete in all three
    dimensions: **reach** (`.3` + `.5` — every `KnobId` is steered at every one of
    its roll sites, and a second prior-skipping primitive is a compile error),
-   **width** (`.4` — all **38** knobs that actually roll have a `KnobId`, a
-   category and per-roll telemetry; three are excluded *by kind* and say so
-   loudly, so decision `0017`'s API-completeness gate now holds for every
-   capability that rolls), and **maintainability** (`.6` — the `KnobId` list is
-   *derived* from one `knob_ids!` table, so adding the 39th knob is one row and
-   there is no second list to forget; `.4b.1`'s `index()` guard retired with the
-   list it guarded, taking its documented tail-truncation gap with it). The one
+   **width** (`.4` — all **38** rolling knobs at closure had a `KnobId`, a
+   category and per-roll telemetry), and **maintainability** (`.6` — the
+   current `KnobId` list derives from one `knob_ids!` table, with one row per
+   knob. The derived list removed the need for `.4b.1`'s `index()` guard). The one
    deferred decision-`0023` follow-up, the **in-generator adaptive schedule**
    (re-deriving steering weights *during* a `--count` run rather than between
    runs), was deferred at `.1` by design, blocks nothing, and would reopen the
