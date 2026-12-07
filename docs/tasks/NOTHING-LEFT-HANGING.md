@@ -43,7 +43,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 - ID: `NOTHING-LEFT-HANGING.2`
   Status: `active`
-  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record)
+  Children: `.2a` (review format and first five blocks), `.2b` (next group in the same record), `.2c` (count reviewed blocks from the census), `.2d` (resume the structured-emission review), `.2e` (review the largest remaining record), `.2f` (continue structured-emission triage)
   Goal: `Triage: every real item gets an owner, a resolution, or a reason.`
   Acceptance: `Work through the census heaviest first. An item whose work already landed gets its pointer. An item needing work gets a leaf in the tree whose lane owns it. An item deliberately declined gets the reason. Corrections are additive. Report the count at each slice, and do not close until the census reads zero unclassified.`
   Verification: `pending`
@@ -78,9 +78,16 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Commit: `NOTHING-LEFT-HANGING.2d — resolve earlier loop and task records`
 
 - ID: `NOTHING-LEFT-HANGING.2e`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the first bounded group from the largest remaining sealed record.`
   Acceptance: `Use --review-file to locate the next candidate in LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md at line 112 in 57360955. Check each concrete item against the current successor and its evidence. Preserve the sealed file and reconcile the review through the census.`
+  Verification: `Reviewed eight baseline blocks in the sealed live-document adoption predecessor. Current --authority passes, including TOOLBOX.md and docs/toolbox. The historical apply/restore defect was fixed by NEGATIVE-CONTROL-MODE-FIDELITY.1. The registry has three remaining pending per-part definitions with deferred owners in the fifth task part. The sealed predecessor matches its 57360955 Git blob. The census gives 42 reviewed, 1,855 remaining, and its next candidate is the structured-emission record at line 1074.`
+  Commit: `NOTHING-LEFT-HANGING.2e — review early containment records`
+
+- ID: `NOTHING-LEFT-HANGING.2f`
+  Status: `pending`
+  Goal: `Review the next structured-emission group selected by the remaining counts.`
+  Acceptance: `Use --review-file to locate the next candidate at baseline line 1074. Record a bounded group after verifying current dispositions, preserve the sealed record, and derive the next review position.`
   Verification: `pending`
   Commit: `pending`
 
@@ -102,7 +109,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 2.5 | `NOTHING-LEFT-HANGING.2e` | `pending` | Review the largest remaining record starting at baseline line 112. |
+| 2.6 | `NOTHING-LEFT-HANGING.2f` | `pending` | Review the next structured-emission group starting at baseline line 1074. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
 | 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
@@ -128,6 +135,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | `2026-12-07` | `.2b` | Verify twelve baseline locators, the cited feature commits, the Slice predicate and the successor task record. | Twelve more reviewed. One proposal gained an owning leaf. The next baseline block starts at line 867. |
 | `2026-12-07` | `.2c` | Run `python3 -B scripts/hanging_item_census.py --self-test` and the `--review-file` comparison in text and JSON. | 19 controls passed. Seventeen reviewed, 1,880 remaining. The largest unfinished record has 116 rows left and starts at line 867. |
 | `2026-12-07` | `.2d` | Inspect the loop and task delivery commits and corresponding book sections, then reconcile the review table with `--review-file`. | 34 reviewed, 1,863 remaining. The next candidate is line 112 of the sealed live-document adoption record. |
+| `2026-12-07` | `.2e` | Verify the original containment and mode-fidelity commits, current registry ownership, and `python3 -B scripts/live_doc_inventory.py --authority`. | Eight reviewed. Current authority passed. The review census gives 42 reviewed and 1,855 remaining. |
 
 ### Structured-emission review
 
@@ -170,6 +178,21 @@ Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md` at `57360955`.
 | 1062 | Deferred example refresh resolved. | `.12b.3` at `ca2ffb79` updated the book examples. This is the same refresh as line 354. |
 | 1067 | Multi-output task design delivered. | `.12b.1` records the implementation. The design text gives separate reasons for declining shared predicate and suppressed-wire alternatives. |
 
+### Live-document adoption review
+
+Source `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 112 | Policy adoption completed. | Decision `0052` records the adoption. `README.md` links the repository's `LIVE_DOCUMENT_SIZE_CONTAINMENT.md`. |
+| 127 | Extensionless bootstrap coverage resolved. | `.2` at `f91fcf97` classifies the inventory. `.cursorrules` and `.windsurfrules` have explicit registry records. |
+| 134 | Read-ceiling distinction completed. | `.3` at `345263c7` added the separate read measures. The current bootstrap scopes the subject read in Tier 2. The failed control described an earlier attempted invocation. |
+| 148 | Limit declaration and mode-fidelity issues resolved. | `.4a` at `0c300aaa` recorded implied density. `NEGATIVE-CONTROL-MODE-FIDELITY.1` at `22218984` fixed preserving executable modes during apply and restore. |
+| 162 | Update-quantum derivation completed. | `.4b1` at `b543ad5a` introduced the derivation. The follow-up at `5c118887` records the measured ceiling and its correction. |
+| 176 | Maintained-reference policy adopted. Remaining part definitions have owners. | `.4b2a` at `b86a14d5` added the class rules. The registry's three pending definitions point to `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.5` and `.42`, both deferred. |
+| 177 | Authority and navigation responsibilities are recorded. | `.4b2a` implemented the authority measure. The current registry carries the remaining deferred owners as in line 176. The current `--authority` check passed. |
+| 184 | Historical partition pressure and stale authority tally have dispositions. | `.5b` at `5d92644e` handled the denominator. `.20` at `8947f36c` removed the stale tally. The current authority report passed for `TOOLBOX.md`. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -179,6 +202,7 @@ Source `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md` at `57360955`.
 | `.2b` | `NOTHING-LEFT-HANGING.2b — review function and loop follow-ups` | Review twelve more blocks and assign the slice-aware function proposal. |
 | `.2c` | `NOTHING-LEFT-HANGING.2c — reconcile authored reviews with the census` | Join authored reviews to exact baseline locators and derive the next remaining row. |
 | `.2d` | `NOTHING-LEFT-HANGING.2d — resolve earlier loop and task records` | Add 17 verified dispositions for earlier structured-emission work. |
+| `.2e` | `NOTHING-LEFT-HANGING.2e — review early containment records` | Add eight dispositions and preserve the original sealed record. |
 
 ## Changelog
 
