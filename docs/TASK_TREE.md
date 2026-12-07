@@ -82,7 +82,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `CLAIM-SHAPE-SHADOW-RUN` | **`.2` in progress** — rounds 1–3 captured, **0 adjudicated**, and the owner's trigger **arrived `2026-08-31`**, so they are now scoreable. `.2b1a` corrected 3 of 21 published claims on that same challenge; `.2b2` still needs a fresh executor. |
 | `REVERIFY-EXECUTABILITY` | **None active** — `.3b` ruled a gate *structurally* impossible and answered with a change-scoped `COMMIT.md` step ([`0117`](decisions/0117-a-published-command-is-re-run-when-its-card-is-staged.md)). **Not sealed:** its accepted limit is a live risk. |
 | `OVERFLOW-DESTINATION-INSTRUMENTATION` | **`.4` next** — carry the corrected rule into the portable policy. `.9` **superseded** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2`, which executed it. |
-| `UNGATED-PRACTICE-AUDIT` | **`.11b` next** — keep the release Action's temporary path in the workflow checkout. |
+| `UNGATED-PRACTICE-AUDIT` | **`.11c` next** — check supported shell calls that create temporary files without an explicit destination. |
 | `MCP-COMPLETENESS` | **None active** — `.9` verified the shipped MCP surface. `.10` preserved generator validation findings and ordinary artifact resources. |
 | `AGENT-APP-INTEGRATION` | **None active** — both local milestones passed. Hosted and directory work is deferred. |
 | `TRUST-HARDENING` | **None active** — the scheduled stdout and Rule 9 repairs are complete. |

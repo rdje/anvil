@@ -661,7 +661,10 @@ anvil hunt --seed 1 --seeds 64 --tools verilator,yosys --out ./hunt-bundles
 
 The repository includes a composite GitHub Action for CI. A published
 release tag selects its matching binary archive. The Action also accepts a
-locally built executable.
+locally built executable. The download and extraction use a private
+directory under the workspace's `.cache/scratch/`. The Action removes
+that directory when it exits. The default bundle output is
+`anvil-hunt-bundles/` in the workspace.
 
 ```yaml
 # .github/workflows/fuzz-with-anvil.yml

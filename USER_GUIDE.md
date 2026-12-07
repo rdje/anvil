@@ -2692,6 +2692,10 @@ release binary, runs the hunt against **your installed** tool(s), uploads a
 reproducer bundle per finding as a CI artifact, and (by default) fails the job
 on any finding.
 
+Release downloads use a private directory under the workspace's `.cache/scratch/`.
+The Action removes it on exit. The default report and bundle output is the
+workspace's `anvil-hunt-bundles/` directory, which the ANVIL checkout ignores.
+
 ```yaml
 # .github/workflows/fuzz-with-anvil.yml
 name: Fuzz my SV tool with ANVIL

@@ -59,7 +59,10 @@ else
   target="${arch}-${os}"
   archive="anvil-${VERSION}-${target}.${ext}"
   url="https://github.com/${repo}/releases/download/${VERSION}/${archive}"
-  workdir="$(mktemp -d)"
+  workspace="${GITHUB_WORKSPACE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+  mkdir -p "${workspace}/.cache/scratch"
+  workdir="$(mktemp -d "${workspace}/.cache/scratch/anvil-action-release.XXXXXXXX")"
+  trap 'rm -rf -- "$workdir"' EXIT
   echo "Downloading ${url}"
   curl -fsSL "$url" -o "${workdir}/${archive}"
   if [ "$ext" = "zip" ]; then

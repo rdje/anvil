@@ -1,6 +1,7 @@
 /target
 /book/book-out
 /generated/
+/anvil-hunt-bundles/
 *.swp
 *.log
 *.vcd
