@@ -46,7 +46,7 @@ lookup. Its frontier records the state at the seal.
 - ID: `NOTHING-LEFT-HANGING-2.1`
   Status: `active`
   Goal: `Continue the dispositions under NOTHING-LEFT-HANGING.2.`
-  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`
+  Children: `.1a`, `.1b`, `.1c`, `.1d`, `.1e`, `.1f`, `.1g`, `.1h`, `.1i`, `.1j`, `.1k`
 
 - ID: `NOTHING-LEFT-HANGING-2.1a`
   Status: `done`
@@ -105,9 +105,16 @@ lookup. Its frontier records the state at the seal.
   Commit: `pending`
 
 - ID: `NOTHING-LEFT-HANGING-2.1j`
-  Status: `pending`
+  Status: `done`
   Goal: `Review the CLI table shadow closure records.`
   Acceptance: `Review the twelve outstanding candidates in USER-GUIDE-CLI-TABLE-SHADOW.md at baseline 57360955, starting at line 159. Trace the table ownership and delivered checks, verify the live guide and book contract with focused checks, and reconcile both review parts.`
+  Verification: `The baseline blob matches. Historical source and book reconstruct 93 of 107 root option names and 21 of 37 matrix option names in the fence, with the 22nd matrix name in surrounding prose. Current command help, canonical guide heads and source checks agree across 134 root knob entries, 58 matrix entries and 11 hunt entries. The current book's field-only definition excludes preset selectors and convenience entries that the guide includes. The corresponding fact card cites the former matrix registry location and presents the original hunt count without a date. .1k owns those documentation corrections. Census: 1,044 reviewed and 853 remaining.`
+  Commit: `NOTHING-LEFT-HANGING-2.1j — review CLI reference closure`
+
+- ID: `NOTHING-LEFT-HANGING-2.1k`
+  Status: `pending`
+  Goal: `Correct the book's CLI flag table description and the related fact card.`
+  Acceptance: `Describe direct knob options and convenience options using current examples. State exactly what the parity gate derives, repair the moved registry locator, and keep historical option counts dated. Check the book against the live guide, command help and configuration resolution.`
   Verification: `pending`
   Commit: `pending`
 
@@ -143,7 +150,7 @@ lookup. Its frontier records the state at the seal.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.7 | `NOTHING-LEFT-HANGING-2.1j` | `pending` | Review the CLI table shadow closure records. |
+| 1.8 | `NOTHING-LEFT-HANGING-2.1k` | `pending` | Correct the current book rule and fact card. |
 | 3 | `NOTHING-LEFT-HANGING-2.3` | `pending` | Carry the preventive check after the current product queue. |
 | 4 | `NOTHING-LEFT-HANGING-2.4` | `pending` | Reconcile recorded leaf statuses and actual completion. |
 | — | `NOTHING-LEFT-HANGING-2.5` | `deferred` | Update the stale Rustdoc at the next IR source slice or after publication. |
@@ -176,6 +183,7 @@ lookup. Its frontier records the state at the seal.
 | `2026-12-07` | `.1f` | Trace the historical task design, run fifteen grouping tests, and compare the two seed-3 renderings. | Both match the book and pass the scoped downstream checks, including all 256 input combinations. |
 | `2026-12-07` | `.1g` | Run the sixteen parity tests, compare the book's seed-7 output and manifest, and try the harness commands with spaces in the fixture path. | The original scoped behavior passes. Reproduction in both lanes assigns the path defect to `.1h`. |
 | `2026-12-07` | `.1h` | Compare the old and new Yosys invocations and run both parity targets, pinned Rust hygiene and the book checks. | Both real-tool gates match every supported fact across five seeds each from fixture directories containing spaces. Thirty ordinary tests pass. |
+| `2026-12-07` | `.1j` | Re-derive both historical book counts, compare live command help with canonical guide heads, and run enumeration parity. | The three current option sets agree. The reproduced documentation drift is assigned to `.1k`. |
 
 ### Direct case-qualifier decision review
 
@@ -276,6 +284,25 @@ Source `docs/tasks/PHASE-7-ORACLE-MICRODESIGN.md` at `57360955`.
 | 429 | The extractor and scope split was completed. | `900061cc` lands the extractor. The suite checks the exact scope and absent categories. |
 | 615 | Both correction and closure commits are identifiable. | `590be2dd` corrects the width semantics and `20a7b4ac` records the closing verification. |
 
+### CLI reference closure review
+
+Source `docs/tasks/USER-GUIDE-CLI-TABLE-SHADOW.md` at `57360955`.
+
+| Line | Disposition | Evidence |
+| --- | --- | --- |
+| 159 | The root flag copy was removed. | `ccfbc230` replaced it with a pointer to the guide. The prior chapter's root fences name 93 of the 107 options. The live book's field-only definition is too narrow and `.1k` owns its correction. |
+| 166 | The matrix option copy was replaced by the reference. | `9b73e808` moved the missing entries to the guide before deleting the book snapshot. Pair 6 now matches all 58 declared options. |
+| 203 | The original deferral ended. | `cd7f24bd` recorded the derived knob contract and reconciled the table. The current 134 root heads equal the projection plus `--profile`. |
+| 215 | The partition retained its intended scope. | The 93 and 14 historical counts belong to the initial correction. Current root help has 134 documented knob flags and 14 mode options. |
+| 387 | The table's inclusion rule was decided. | The guide includes direct knob options and convenience options. The field-only explanation in the book is assigned to `.1k`. |
+| 389 | Both flags remain scoped to the hunt command in this reference. | The `hunt` option headings still contain `--divergence` and `--no-minimize`; the root option headings omit both. The matrix has its own `--divergence` option. |
+| 392 | The two historical counts used different scopes. | The `f2d282e` and `5ce2dd3` chapter blobs match. The root option fences in `5ce2dd3` leave 14 of 107 options outside the snapshot. |
+| 397 | The matrix copy was removed and the remaining list acquired a check. | `9b73e808` removed the book snapshot. `6e954941` added exact heading parity on the guide, now driven by `src/matrix_plan.rs`. |
+| 403 | Both matrix numerators are reproducible. | The `ccfbc230` book fence names 21 options, and surrounding text adds the `--diff-sim` cross-reference. The historical matrix registry declares 35, with two built-ins. |
+| 409 | The hunt table has a matching exact check. | `4f36cde9` reused the clap reader. The current guide heads and the eleven declared options agree. |
+| 443 | The original re-measurement describes the historical revision. | `cd7f24bd` documents the revised counts. The current root help still mentions `--diff-sim` under Commands without declaring it as a root option. `.1k` updates the fact card's present references. |
+| 464 | The original classification led to verified repairs. | `cd7f24bd`, `9a7772bd`, `ccfbc230`, `9b73e808`, `6e954941` and `4f36cde9` establish the canonical homes and three checks. |
+
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
@@ -288,6 +315,7 @@ Source `docs/tasks/PHASE-7-ORACLE-MICRODESIGN.md` at `57360955`.
 | `.1f` | `NOTHING-LEFT-HANGING-2.1f — review multi-output task delivery` | Trace the decision and verify the current shared-input task example. |
 | `.1g` | `NOTHING-LEFT-HANGING-2.1g — review microdesign parity delivery` | Review the historical closure and assign the reproduced fixture path issue. |
 | `.1h` | `NOTHING-LEFT-HANGING-2.1h — repair parity fixture paths` | Keep both real-tool checks working when their fixture path contains a space. |
+| `.1j` | `NOTHING-LEFT-HANGING-2.1j — review CLI reference closure` | Account for the historical choices and assign two current documentation corrections. |
 
 ## Changelog
 
